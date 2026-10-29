@@ -1,69 +1,47 @@
 import classNames from "classnames";
 import { Fragment, KeyboardEventHandler, ReactElement, useMemo, useRef } from "react";
 import { ClearButton } from "../../assets/icons";
-import { SelectionBaseProps, SingleSelector } from "../../helpers/types";
+import { SingleSelector } from "../../helpers/types";
 import { getInputLabel, getValidationErrorId } from "../../helpers/utils";
 import { useDownshiftSingleSelectProps } from "../../hooks/useDownshiftSingleSelectProps";
 import { useFloatingMenu } from "../../hooks/useFloatingMenu";
 import { useLazyLoading } from "../../hooks/useLazyLoading";
 import { ComboboxWrapper } from "../ComboboxWrapper";
 import { InputPlaceholder } from "../Placeholder";
+import { SelectionProps } from "../SelectionProps";
 import { SingleSelectionMenu } from "./SingleSelectionMenu";
 
-export function SingleSelection({
-    selector,
-    tabIndex = 0,
-    a11yConfig,
-    keepMenuOpen,
-    menuFooterContent,
-    ariaRequired,
-    ...options
-}: SelectionBaseProps<SingleSelector>): ReactElement {
+export function SingleSelection({ core, snapshot, keepMenuOpen }: SelectionProps<SingleSelector>): ReactElement {
+    // Behaviour hooks still read the selector through the core; the markup reads the snapshot only.
+    const { selector } = core;
+    const inputId = snapshot.id;
+    const tabIndex = snapshot.tabIndex ?? 0;
     const {
         getInputProps,
         getToggleButtonProps,
         getItemProps,
-        selectedItem,
         getMenuProps,
         reset,
         isOpen,
         highlightedIndex,
         selectItem
-    } = useDownshiftSingleSelectProps(selector, options, a11yConfig.a11yStatusMessage);
+    } = useDownshiftSingleSelectProps(core, { inputId, labelId: `${inputId}-label` });
     const inputRef = useRef<HTMLInputElement>(null);
     const { refs, floatingStyles } = useFloatingMenu(keepMenuOpen === true ? false : isOpen);
-    const lazyLoading = selector.lazyLoading ?? false;
     const { onScroll } = useLazyLoading({
-        hasMoreItems: selector.options.hasMore ?? false,
-        isInfinite: lazyLoading,
+        hasMoreItems: snapshot.loading.hasMore,
+        isInfinite: snapshot.loading.lazy,
         isOpen,
-        loadMore: () => {
-            if (selector.options.loadMore) {
-                selector.options.loadMore();
-            }
-        },
+        loadMore: snapshot.loadMore,
         datasourceFilter: selector.options.datasourceFilter,
-        readOnly: selector.readOnly
+        readOnly: snapshot.readOnly
     });
 
-    const selectedItemCaption = useMemo(
-        () => selector.caption.render(selectedItem, "label"),
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-        [
-            selectedItem,
-            selector.status,
-            selector.caption,
-            selector.caption.emptyCaption,
-            selector.currentId,
-            selector.caption.formatter
-        ]
-    );
-
-    const inputLabel = getInputLabel(options.inputId);
-    const errorId = getValidationErrorId(options.inputId);
+    const inputLabel = getInputLabel(inputId);
+    const errorId = getValidationErrorId(inputId);
     const hasLabel = useMemo(() => Boolean(inputLabel), [inputLabel]);
     const onInputKeyDown = useMemo<KeyboardEventHandler<HTMLInputElement> | undefined>(() => {
-        if (!selector.clearable) {
+        if (!snapshot.clearable) {
             return undefined;
         }
 
@@ -72,72 +50,62 @@ export function SingleSelection({
                 selectItem(null);
             }
         };
-    }, [selector.clearable, selectItem]);
+    }, [snapshot.clearable, selectItem]);
 
     const inputProps = getInputProps(
         {
-            disabled: selector.readOnly,
-            readOnly: selector.options.filterType === "none",
+            disabled: snapshot.readOnly,
+            readOnly: !snapshot.filterable,
             ref: inputRef,
-            "aria-required": ariaRequired.value,
-            "aria-label": !hasLabel && options.ariaLabel ? options.ariaLabel : undefined,
+            "aria-required": snapshot.a11y.required,
+            "aria-label": !hasLabel && snapshot.a11y.label ? snapshot.a11y.label : undefined,
             onKeyDown: onInputKeyDown
         },
         { suppressRefError: true }
     );
+    const customContentEverywhere = snapshot.hints.customContent === "everywhere";
     return (
         <Fragment>
             <ComboboxWrapper
                 ref={refs.setReference}
                 isOpen={isOpen || keepMenuOpen === true}
-                readOnly={selector.readOnly}
-                readOnlyStyle={options.readOnlyStyle}
+                readOnly={snapshot.readOnly}
+                readOnlyStyle={snapshot.hints.readOnlyStyle}
                 getToggleButtonProps={getToggleButtonProps}
-                validation={selector.validation}
-                isLoading={lazyLoading && selector.options.isLoading}
+                validation={snapshot.validation}
+                isLoading={snapshot.loading.lazy && snapshot.loading.isLoading}
                 errorId={errorId}
             >
                 <div
                     className={classNames("widget-combobox-selected-items", {
-                        "widget-combobox-custom-content": selector.customContentType === "yes"
+                        "widget-combobox-custom-content": customContentEverywhere
                     })}
                 >
                     <input
                         className={classNames("widget-combobox-input", {
-                            "widget-combobox-input-nofilter":
-                                selector.options.filterType === "none" || selector.readOnly
+                            "widget-combobox-input-nofilter": !snapshot.filterable || snapshot.readOnly
                         })}
                         tabIndex={tabIndex}
                         {...inputProps}
                         placeholder=" "
                         aria-labelledby={hasLabel ? inputProps["aria-labelledby"] : undefined}
-                        aria-describedby={selector.validation ? errorId : undefined}
-                        aria-invalid={selector.validation ? true : undefined}
+                        aria-describedby={snapshot.a11y.describedBy}
+                        aria-invalid={snapshot.validation ? true : undefined}
                     />
-                    <InputPlaceholder
-                        isEmpty={!selector.currentId || !selector.caption.render(selectedItem, "label")}
-                        type={selector.customContentType === "yes" ? "custom" : "text"}
-                    >
-                        {selectedItemCaption}
+                    <InputPlaceholder isEmpty={!snapshot.value} type={customContentEverywhere ? "custom" : "text"}>
+                        {snapshot.selectedContent}
                     </InputPlaceholder>
                 </div>
-                {((!selector.readOnly && selector.clearable && selector.currentId !== null) ||
-                    (selector.selectorType === "static" &&
-                        selector.currentId !== null &&
-                        !selector.readOnly &&
-                        selector.clearable &&
-                        selector.attributeType !== "boolean")) && (
+                {!snapshot.readOnly && snapshot.clearable && snapshot.value !== null && (
                     <button
                         tabIndex={tabIndex}
                         className="widget-combobox-clear-button"
-                        aria-label={a11yConfig.ariaLabels?.clearSelection}
+                        aria-label={snapshot.t("clearSelection")}
                         onClick={e => {
                             e.stopPropagation();
                             inputRef.current?.focus();
-                            if (selectedItem || selector.selectorType === "static") {
-                                selector.setValue(null);
-                                reset();
-                            }
+                            snapshot.clear();
+                            reset();
                         }}
                     >
                         <ClearButton />
@@ -145,17 +113,12 @@ export function SingleSelection({
                 )}
             </ComboboxWrapper>
             <SingleSelectionMenu
-                selector={selector}
-                selectedItem={selectedItem}
+                snapshot={snapshot}
                 getMenuProps={getMenuProps}
                 getItemProps={getItemProps}
                 isOpen={isOpen || keepMenuOpen === true}
                 highlightedIndex={highlightedIndex}
-                menuFooterContent={menuFooterContent}
-                noOptionsText={options.noOptionsText}
                 alwaysOpen={keepMenuOpen}
-                isLoading={selector.options.isLoading}
-                lazyLoading={lazyLoading}
                 onScroll={onScroll}
                 floatingRef={refs.setFloating}
                 floatingStyles={floatingStyles}

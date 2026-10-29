@@ -1,0 +1,294 @@
+import { act, renderHook } from "@testing-library/react";
+import { Big } from "big.js";
+import {
+    actionValue,
+    EditableValueBuilder,
+    ReferenceSetValueBuilder,
+    ReferenceValueBuilder
+} from "@mendix/widget-plugin-test-utils";
+import { ComboboxContainerProps } from "../../../typings/ComboboxProps";
+import {
+    associationMultiProps,
+    associationSingleProps,
+    enumerationProps,
+    itemA,
+    itemB,
+    itemC,
+    itemD,
+    staticProps
+} from "../../helpers/__tests__/fixtures";
+import { useComboboxCore } from "../../hooks/useComboboxCore";
+import { ComboboxCore } from "../ComboboxCore";
+import { createComboboxContainer } from "../createComboboxContainer";
+import { CB_TOKENS as CB } from "../tokens";
+
+function createCore(props: ComboboxContainerProps): ComboboxCore {
+    return createComboboxContainer(props).get(CB.core);
+}
+
+describe("ComboboxCore", () => {
+    describe("single mode (enumeration)", () => {
+        it("derives the envelope, flags and hints", () => {
+            const snapshot = createCore(enumerationProps()).snapshot;
+
+            expect(snapshot).toMatchObject({
+                id: "comboBox1",
+                tabIndex: 0,
+                mode: "single",
+                status: "ready",
+                readOnly: false,
+                validation: undefined,
+                clearable: true,
+                filterable: true,
+                canSelectAll: false,
+                allSelected: "none",
+                chips: [],
+                a11y: { label: undefined, required: false, describedBy: undefined },
+                hints: {
+                    readOnlyStyle: "bordered",
+                    selectedItemsStyle: "text",
+                    selectionMethod: "checkbox",
+                    loadingType: "spinner",
+                    customContent: "none"
+                },
+                loading: { lazy: false, isLoading: false, hasMore: false },
+                slots: { menuFooter: undefined }
+            });
+        });
+
+        it("lists the options with captions and marks the selected one", () => {
+            const snapshot = createCore(enumerationProps()).snapshot;
+
+            expect(snapshot.options.map(o => [o.id, o.caption, o.selected])).toEqual([
+                ["red", "Formatted red", false],
+                ["green", "Formatted green", true],
+                ["blue", "Formatted blue", false]
+            ]);
+            expect(snapshot.value).toBe("green");
+            expect(snapshot.selected).toMatchObject({ id: "green", caption: "Formatted green", selected: true });
+        });
+
+        it("has no selected option when the attribute is empty", () => {
+            const attribute = new EditableValueBuilder<string>().withUniverse("red", "green").build();
+            const snapshot = createCore(enumerationProps(attribute)).snapshot;
+
+            expect(snapshot.value).toBeNull();
+            expect(snapshot.selected).toBeNull();
+            expect(snapshot.t("emptyOption")).toBe("Select...");
+        });
+
+        it("maps an unavailable selector to the unavailable status", () => {
+            const attribute = new EditableValueBuilder<string>().isUnavailable().build();
+            const snapshot = createCore(enumerationProps(attribute)).snapshot;
+
+            expect(snapshot.status).toBe("unavailable");
+        });
+
+        it("translates texts and formats the parametrised ones", () => {
+            const snapshot = createCore(enumerationProps()).snapshot;
+
+            expect(snapshot.t("noOptions")).toBe("No options");
+            expect(snapshot.t("clearSelection")).toBe("Clear");
+            expect(snapshot.t("a11ySelectedValue", "green")).toBe("Selected value: green");
+            expect(snapshot.t("a11yOptionsAvailable", 3)).toBe("Options available: 3");
+            expect(snapshot.t("a11yNoOption")).toBe("No options");
+        });
+
+        it("points describedBy at the validation message when there is one", () => {
+            const attribute = new EditableValueBuilder<string>().withUniverse("red").withValidation("Required").build();
+            const snapshot = createCore(enumerationProps(attribute)).snapshot;
+
+            expect(snapshot.validation).toBe("Required");
+            expect(snapshot.a11y.describedBy).toBe("comboBox1-validation-message");
+        });
+
+        it("writes selection commands to the attribute", () => {
+            const props = enumerationProps();
+            const core = createCore(props);
+
+            core.snapshot.select("red");
+            expect(props.attributeEnumeration.setValue).toHaveBeenLastCalledWith("red");
+
+            // The mock attribute keeps "green" selected, so toggling it deselects.
+            core.snapshot.toggleItem("green");
+            expect(props.attributeEnumeration.setValue).toHaveBeenLastCalledWith(undefined);
+
+            core.snapshot.select("blue");
+            core.snapshot.clear();
+            expect(props.attributeEnumeration.setValue).toHaveBeenLastCalledWith(undefined);
+        });
+
+        it("filters the options when the input value changes", () => {
+            const core = createCore(enumerationProps());
+
+            core.snapshot.setInputValue("gree");
+
+            expect(core.snapshot.options.map(o => o.id)).toEqual(["green"]);
+        });
+
+        it("runs the filter-input action with the typed text once the debounce elapses", () => {
+            jest.useFakeTimers();
+            const action = actionValue<NonNullable<ComboboxContainerProps["onChangeFilterInputEvent"]>>();
+            const core = createCore(enumerationProps(undefined, { onChangeFilterInputEvent: action }));
+
+            core.snapshot.setInputValue("re");
+            expect(action.execute).not.toHaveBeenCalled();
+
+            jest.advanceTimersByTime(200);
+            expect(action.execute).toHaveBeenCalledWith({ filterInput: "re" });
+            jest.useRealTimers();
+        });
+    });
+
+    describe("multi mode (association)", () => {
+        it("derives chips in the stored order and the select-all state", () => {
+            const attr = new ReferenceSetValueBuilder().withValue([itemC, itemA]).build();
+            const snapshot = createCore(associationMultiProps({ attr, selectAllButton: true })).snapshot;
+
+            expect(snapshot.mode).toBe("multi");
+            expect(snapshot.value).toEqual(["obj_c", "obj_a"]);
+            expect(snapshot.chips.map(c => [c.id, c.caption])).toEqual([
+                ["obj_c", "Cherry"],
+                ["obj_a", "Apple"]
+            ]);
+            expect(snapshot.selected).toBeNull();
+            expect(snapshot.canSelectAll).toBe(true);
+            expect(snapshot.allSelected).toBe("some");
+            expect(snapshot.options.map(o => [o.id, o.selected])).toEqual([
+                ["obj_a", true],
+                ["obj_b", false],
+                ["obj_c", true],
+                ["obj_d", false]
+            ]);
+        });
+
+        it("joins the selected captions for the text style", () => {
+            const attr = new ReferenceSetValueBuilder().withValue([itemA, itemB]).build();
+            const snapshot = createCore(associationMultiProps({ attr })).snapshot;
+
+            expect(snapshot.selectedContent).toBe("Apple, Banana");
+        });
+
+        it("adds, removes, toggles, clears and selects all through the association", () => {
+            const attr = new ReferenceSetValueBuilder().withValue([itemA]).build();
+            const core = createCore(associationMultiProps({ attr }));
+            const snapshot = core.snapshot;
+
+            snapshot.select("obj_b");
+            expect(attr.setValue).toHaveBeenLastCalledWith([itemA, itemB]);
+
+            snapshot.select("obj_a");
+            expect(attr.setValue).toHaveBeenCalledTimes(1);
+
+            snapshot.deselect("obj_a");
+            expect(attr.setValue).toHaveBeenLastCalledWith([]);
+
+            snapshot.toggleItem("obj_c");
+            expect(attr.setValue).toHaveBeenLastCalledWith([itemA, itemC]);
+
+            snapshot.selectAll();
+            expect(attr.setValue).toHaveBeenLastCalledWith([itemA, itemB, itemC, itemD]);
+
+            snapshot.clear();
+            expect(attr.setValue).toHaveBeenLastCalledWith([]);
+        });
+
+        it("reports the forced boxes style as a hint", () => {
+            const snapshot = createCore(
+                associationMultiProps({ selectedItemsStyle: "text", optionsSourceAssociationCustomContentType: "yes" })
+            ).snapshot;
+
+            expect(snapshot.hints.selectedItemsStyle).toBe("boxes");
+            expect(snapshot.hints.customContent).toBe("everywhere");
+        });
+    });
+
+    describe("snapshot", () => {
+        it("keeps the commands, hints and translate function across props pushes", () => {
+            const container = createComboboxContainer(enumerationProps());
+            const core = container.get(CB.core);
+            const before = core.snapshot;
+
+            container.setProps(enumerationProps());
+            const after = core.snapshot;
+
+            expect(after).not.toBe(before);
+            expect(after.hints).toBe(before.hints);
+            expect(after.select).toBe(before.select);
+            expect(after.t).toBe(before.t);
+        });
+
+        it("marks the option selected by a props push", () => {
+            const container = createComboboxContainer(staticProps());
+            const core = container.get(CB.core);
+
+            container.setProps(
+                staticProps(new EditableValueBuilder<string | Big | boolean | Date>().withValue("two").build())
+            );
+
+            expect(core.snapshot.options.map(o => o.selected)).toEqual([false, true, false]);
+            expect(core.snapshot.options.map(o => o.caption)).toEqual(["One", "Two", "Three"]);
+        });
+
+        it("returns the cached snapshot until an observable changes", () => {
+            const core = createCore(enumerationProps());
+
+            expect(core.snapshot).toBe(core.snapshot);
+
+            core.snapshot.setInputValue("b");
+
+            expect(core.snapshot.options.map(o => o.id)).toEqual(["blue"]);
+        });
+    });
+});
+
+describe("useComboboxCore", () => {
+    it("keeps one core per host and re-renders once when the search term changes", () => {
+        let renders = 0;
+        const { result, rerender } = renderHook(
+            (props: ComboboxContainerProps) => {
+                renders++;
+                return useComboboxCore(props);
+            },
+            { initialProps: enumerationProps() }
+        );
+        const core = result.current.core;
+
+        rerender(enumerationProps());
+        expect(result.current.core).toBe(core);
+        const before = renders;
+
+        act(() => {
+            result.current.snapshot.setInputValue("gree");
+        });
+
+        expect(renders).toBe(before + 1);
+        expect(result.current.snapshot.options.map(o => o.id)).toEqual(["green"]);
+    });
+
+    it("pushes the latest props into the selector once per render", () => {
+        const { result, rerender } = renderHook((props: ComboboxContainerProps) => useComboboxCore(props), {
+            initialProps: enumerationProps()
+        });
+        const updateProps = jest.spyOn(result.current.core.selector, "updateProps");
+        const next = enumerationProps();
+
+        rerender(next);
+
+        expect(updateProps).toHaveBeenCalledTimes(1);
+        expect(updateProps).toHaveBeenCalledWith(next);
+    });
+
+    it("reflects a props update in the same render without a render-phase update", () => {
+        const error = jest.spyOn(console, "error").mockImplementation(() => {});
+        const { result, rerender } = renderHook((props: ComboboxContainerProps) => useComboboxCore(props), {
+            initialProps: associationSingleProps()
+        });
+
+        rerender(associationSingleProps({ attr: new ReferenceValueBuilder().withValue(itemB).build() }));
+
+        expect(result.current.snapshot.value).toBe("obj_b");
+        expect(error).not.toHaveBeenCalled();
+        error.mockRestore();
+    });
+});
