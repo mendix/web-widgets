@@ -7,7 +7,7 @@ import { useComboboxCore } from "./hooks/useComboboxCore";
 import "./ui/Combobox.scss";
 
 export default function Combobox(props: ComboboxContainerProps): ReactElement {
-    const { snapshot } = useComboboxCore(props);
+    const snapshot = useComboboxCore(props);
 
     if (snapshot.status === "unavailable") {
         return (

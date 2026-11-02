@@ -2,14 +2,20 @@ import { act, renderHook } from "@testing-library/react";
 import { Big } from "big.js";
 import {
     actionValue,
+    dynamic,
     EditableValueBuilder,
+    list,
     ReferenceSetValueBuilder,
-    ReferenceValueBuilder
+    ReferenceValueBuilder,
+    SelectionSingleValueBuilder
 } from "@mendix/widget-plugin-test-utils";
 import { ComboboxContainerProps } from "../../../typings/ComboboxProps";
 import {
+    allItems,
     associationMultiProps,
     associationSingleProps,
+    databaseSingleProps,
+    datasource,
     enumerationProps,
     itemA,
     itemB,
@@ -278,7 +284,7 @@ describe("ComboboxCore", () => {
             expect(core.snapshot.isOpen).toBe(false);
         });
 
-        it("requests the first page on open when lazy loading, once per datasource filter", () => {
+        it("requests the first page on open when lazy loading, once per datasource filter and read-only state", () => {
             const container = createComboboxContainer(
                 associationSingleProps({ lazyLoading: true, captionType: "attribute" })
             );
@@ -300,6 +306,20 @@ describe("ComboboxCore", () => {
             );
             core.snapshot.open();
             expect(loadMore).toHaveBeenCalledTimes(2);
+
+            const filtered = datasource();
+            Object.assign(filtered, { filter: { type: "function", name: "contains" } });
+            container.setProps(
+                associationSingleProps({
+                    lazyLoading: true,
+                    captionType: "attribute",
+                    attr: new ReferenceValueBuilder().isReadOnly().build(),
+                    ds: filtered
+                })
+            );
+            core.snapshot.open();
+            core.snapshot.open();
+            expect(loadMore).toHaveBeenCalledTimes(3);
             dispose();
         });
 
@@ -349,11 +369,26 @@ describe("ComboboxCore", () => {
 
             expect(core.snapshot.options.map(o => o.id)).toEqual(["blue"]);
         });
+
+        it("keeps the snapshot when a push brings no new values, and rebuilds it for one", () => {
+            const props = enumerationProps();
+            const container = createComboboxContainer(props);
+            const dispose = container.get(CB.setupService).setup();
+            const core = container.get(CB.core);
+            const before = core.snapshot;
+
+            container.setProps({ ...props });
+            expect(core.snapshot).toBe(before);
+
+            container.setProps({ ...props, ariaLabel: dynamic.available("Changed") });
+            expect(core.snapshot).not.toBe(before);
+            dispose();
+        });
     });
 });
 
 describe("useComboboxCore", () => {
-    it("keeps one core per host and re-renders once when the search term changes", () => {
+    it("keeps one core per host, so its commands keep their reference, and re-renders once when the search term changes", () => {
         let renders = 0;
         const { result, rerender } = renderHook(
             (props: ComboboxContainerProps) => {
@@ -362,31 +397,73 @@ describe("useComboboxCore", () => {
             },
             { initialProps: enumerationProps() }
         );
-        const core = result.current.core;
+        const { setInputValue } = result.current;
 
         rerender(enumerationProps());
-        expect(result.current.core).toBe(core);
+        expect(result.current.setInputValue).toBe(setInputValue);
         const before = renders;
 
         act(() => {
-            result.current.snapshot.setInputValue("gree");
+            result.current.setInputValue("gree");
         });
 
         expect(renders).toBe(before + 1);
-        expect(result.current.snapshot.options.map(o => o.id)).toEqual(["green"]);
+        expect(result.current.options.map(o => o.id)).toEqual(["green"]);
     });
 
-    it("pushes the latest props into the selector once per render", () => {
+    it("pushes the latest props through the gate on every render", () => {
         const { result, rerender } = renderHook((props: ComboboxContainerProps) => useComboboxCore(props), {
             initialProps: enumerationProps()
         });
-        const updateProps = jest.spyOn(result.current.core.selector, "updateProps");
-        const next = enumerationProps();
+        const next = enumerationProps(
+            new EditableValueBuilder<string>().withUniverse("red", "green", "blue").withValue("blue").build()
+        );
 
         rerender(next);
 
-        expect(updateProps).toHaveBeenCalledTimes(1);
-        expect(updateProps).toHaveBeenCalledWith(next);
+        expect(result.current.value).toBe("blue");
+    });
+
+    describe("writes to Mendix values after the render commits", () => {
+        let rendering = false;
+        function useWidget(props: ComboboxContainerProps): ReturnType<typeof useComboboxCore> {
+            rendering = true;
+            const handle = useComboboxCore(props);
+            rendering = false;
+            return handle;
+        }
+
+        it("sets the datasource limit for new props once the render commits", () => {
+            const limitWrites: boolean[] = [];
+            const loaded = list(allItems);
+            (loaded.setLimit as jest.Mock).mockImplementation(() => limitWrites.push(rendering));
+            const { rerender } = renderHook(useWidget, {
+                initialProps: associationSingleProps({ ds: list.loading() })
+            });
+
+            rerender(associationSingleProps({ ds: loaded }));
+
+            expect(limitWrites).toEqual([false]);
+        });
+
+        it("syncs the datasource selection for new props once the render commits", () => {
+            const bound = (): ComboboxContainerProps["databaseAttributeString"] =>
+                new EditableValueBuilder<string>()
+                    .withValue("v_b")
+                    .build() as ComboboxContainerProps["databaseAttributeString"];
+            const selectionWrites: boolean[] = [];
+            const selection = new SelectionSingleValueBuilder().build();
+            jest.spyOn(selection, "setSelection").mockImplementation(() => {
+                selectionWrites.push(rendering);
+            });
+            const { rerender } = renderHook(useWidget, {
+                initialProps: databaseSingleProps({ ds: list.loading(), databaseAttributeString: bound() })
+            });
+
+            rerender(databaseSingleProps({ selection, databaseAttributeString: bound() }));
+
+            expect(selectionWrites).toEqual([false]);
+        });
     });
 
     it("reflects a props update in the same render without a render-phase update", () => {
@@ -397,7 +474,7 @@ describe("useComboboxCore", () => {
 
         rerender(associationSingleProps({ attr: new ReferenceValueBuilder().withValue(itemB).build() }));
 
-        expect(result.current.snapshot.value).toBe("obj_b");
+        expect(result.current.value).toBe("obj_b");
         expect(error).not.toHaveBeenCalled();
         error.mockRestore();
     });
