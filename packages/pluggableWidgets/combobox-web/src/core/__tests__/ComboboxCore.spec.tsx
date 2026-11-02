@@ -203,6 +203,102 @@ describe("ComboboxCore", () => {
         });
     });
 
+    describe("ui state", () => {
+        it("opens, closes and toggles the menu", () => {
+            const core = createCore(enumerationProps());
+            expect(core.snapshot.isOpen).toBe(false);
+
+            core.snapshot.open();
+            expect(core.snapshot.isOpen).toBe(true);
+
+            core.snapshot.toggle();
+            expect(core.snapshot.isOpen).toBe(false);
+
+            core.snapshot.toggle();
+            core.snapshot.close();
+            expect(core.snapshot.isOpen).toBe(false);
+        });
+
+        it("highlights one option at a time", () => {
+            const core = createCore(enumerationProps());
+
+            core.snapshot.highlight(1);
+
+            expect(core.snapshot.highlightedIndex).toBe(1);
+            expect(core.snapshot.options.map(o => o.highlighted)).toEqual([false, true, false]);
+
+            core.snapshot.highlight(-1);
+            expect(core.snapshot.options.every(o => !o.highlighted)).toBe(true);
+        });
+
+        it("exposes the search term as the input value and keeps a reset silent", () => {
+            jest.useFakeTimers();
+            const action = actionValue<NonNullable<ComboboxContainerProps["onChangeFilterInputEvent"]>>();
+            const core = createCore(enumerationProps(undefined, { onChangeFilterInputEvent: action }));
+
+            core.snapshot.setInputValue("gr");
+            expect(core.snapshot.inputValue).toBe("gr");
+
+            core.snapshot.setInputValue("", "reset");
+            expect(core.snapshot.inputValue).toBe("");
+            expect(core.snapshot.options).toHaveLength(3);
+
+            jest.advanceTimersByTime(200);
+            expect(action.execute).toHaveBeenCalledTimes(1);
+            expect(action.execute).toHaveBeenCalledWith({ filterInput: "gr" });
+            jest.useRealTimers();
+        });
+
+        it("runs the enter and leave actions, and leave closes the menu", () => {
+            const onEnterEvent = actionValue();
+            const onLeaveEvent = actionValue();
+            const core = createCore(enumerationProps(undefined, { onEnterEvent, onLeaveEvent }));
+
+            core.snapshot.open();
+            core.snapshot.enter();
+            expect(onEnterEvent.execute).toHaveBeenCalledTimes(1);
+            expect(core.snapshot.isOpen).toBe(true);
+
+            core.snapshot.leave();
+            expect(onLeaveEvent.execute).toHaveBeenCalledTimes(1);
+            expect(core.snapshot.isOpen).toBe(false);
+        });
+
+        it("requests the first page on open when lazy loading, once per datasource filter", () => {
+            const container = createComboboxContainer(
+                associationSingleProps({ lazyLoading: true, captionType: "attribute" })
+            );
+            const dispose = container.get(CB.setupService).setup();
+            const core = container.get(CB.core);
+            const loadMore = jest.spyOn(core.selector.options, "loadMore");
+
+            core.snapshot.open();
+            core.snapshot.close();
+            core.snapshot.open();
+            expect(loadMore).toHaveBeenCalledTimes(1);
+
+            container.setProps(
+                associationSingleProps({
+                    lazyLoading: true,
+                    captionType: "attribute",
+                    attr: new ReferenceValueBuilder().isReadOnly().build()
+                })
+            );
+            core.snapshot.open();
+            expect(loadMore).toHaveBeenCalledTimes(2);
+            dispose();
+        });
+
+        it("does not request a page on open without lazy loading", () => {
+            const core = createCore(enumerationProps());
+            const loadMore = jest.spyOn(core.selector.options, "loadMore");
+
+            core.snapshot.open();
+
+            expect(loadMore).not.toHaveBeenCalled();
+        });
+    });
+
     describe("snapshot", () => {
         it("keeps the commands, hints and translate function across props pushes", () => {
             const container = createComboboxContainer(enumerationProps());
