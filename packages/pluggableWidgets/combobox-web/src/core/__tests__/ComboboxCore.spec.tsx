@@ -249,6 +249,20 @@ describe("ComboboxCore", () => {
             jest.useRealTimers();
         });
 
+        it("drops the filter text when a single-select menu closes and keeps it for a multi-select", () => {
+            const single = createCore(enumerationProps());
+            single.snapshot.open();
+            single.snapshot.setInputValue("gr");
+            single.snapshot.close();
+            expect(single.snapshot.inputValue).toBe("");
+
+            const multi = createCore(associationMultiProps());
+            multi.snapshot.open();
+            multi.snapshot.setInputValue("ap");
+            multi.snapshot.close();
+            expect(multi.snapshot.inputValue).toBe("ap");
+        });
+
         it("runs the enter and leave actions, and leave closes the menu", () => {
             const onEnterEvent = actionValue();
             const onLeaveEvent = actionValue();

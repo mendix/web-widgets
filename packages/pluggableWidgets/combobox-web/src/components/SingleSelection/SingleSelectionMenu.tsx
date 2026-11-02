@@ -1,28 +1,24 @@
-import { UseComboboxPropGetters } from "downshift/typings";
 import { CSSProperties, ReactElement, Ref } from "react";
 import { ComboboxSnapshot } from "../../core/ComboboxSnapshot";
+import { ComboboxBehavior } from "../../hooks/useComboboxBehavior";
 import { ComboboxMenuWrapper } from "../ComboboxMenuWrapper";
 import { ComboboxOptionWrapper } from "../ComboboxOptionWrapper";
 import { Loader } from "../Loader";
 
-interface ComboboxMenuProps extends Partial<UseComboboxPropGetters<string>> {
+interface ComboboxMenuProps {
     snapshot: ComboboxSnapshot;
+    behavior: ComboboxBehavior;
     isOpen: boolean;
-    highlightedIndex: number | null;
     alwaysOpen?: boolean;
-    onScroll: (e: any) => void;
     floatingRef?: Ref<HTMLDivElement>;
     floatingStyles?: CSSProperties;
 }
 
 export function SingleSelectionMenu({
     snapshot,
+    behavior,
     isOpen,
-    highlightedIndex,
-    getMenuProps,
-    getItemProps,
     alwaysOpen,
-    onScroll,
     floatingRef,
     floatingStyles
 }: ComboboxMenuProps): ReactElement {
@@ -33,7 +29,7 @@ export function SingleSelectionMenu({
             alwaysOpen={alwaysOpen}
             floatingRef={floatingRef}
             floatingStyles={floatingStyles}
-            getMenuProps={getMenuProps}
+            menuProps={behavior.getMenuProps()}
             isEmpty={options.length <= 0}
             isLoading={loading.isLoading}
             isOpen={isOpen}
@@ -50,17 +46,14 @@ export function SingleSelectionMenu({
             }
             menuFooterContent={snapshot.slots.menuFooter}
             noOptionsText={snapshot.t("noOptions")}
-            onScroll={loading.lazy ? onScroll : undefined}
         >
             {isOpen &&
                 options.map((option, index) => (
                     <ComboboxOptionWrapper
                         key={option.id}
-                        isHighlighted={alwaysOpen ? false : highlightedIndex === index}
+                        isHighlighted={alwaysOpen ? false : option.highlighted}
                         isSelected={option.selected}
-                        item={option.id}
-                        getItemProps={getItemProps}
-                        index={index}
+                        optionProps={behavior.getOptionProps(index)}
                     >
                         {option.content}
                     </ComboboxOptionWrapper>
