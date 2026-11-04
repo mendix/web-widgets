@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- We fixed an issue where a long selected value made the combobox wider than its container, for example in an Auto-fill layout grid column. The value is now truncated with an ellipsis again.
+
 ## [2.11.0] - 2026-12-01
 
 ### Added
