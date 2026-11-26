@@ -38,6 +38,8 @@ Judge each test against two imaginary edits:
 
 Drive components through RTL queries and user events. Derive expected values from the requirement. Pair "this never happens" with a case where it does.
 
+Mock Mendix values the way the client delivers them: after `setValue` or any other change, re-render with a new object from the builder (`builder.build()`) and assert the value passed to `setValue`, not `.value` on the old object.
+
 Pick the layer from what the behavior depends on. Logic and state: a unit test. What the browser does (size, position, scrolling, focus, keyboard, canvas, pointer input, observers): a component test, because jsdom has no layout and a stubbed `getBoundingClientRect` or `ResizeObserver` only checks the stub. Runtime data and actions: an e2e test. Details: docs/requirements/component-test-guidelines.md.
 
 ## Component Test Rules (Vitest browser mode)
