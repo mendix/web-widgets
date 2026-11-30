@@ -58,6 +58,7 @@
         "@mendix/run-e2e": "workspace:*",
         "@mendix/widget-plugin-component-kit": "workspace:*",
         "@mendix/widget-plugin-platform": "workspace:*",
+        "@mendix/widget-plugin-test-utils": "workspace:*",
         "@types/react-color": "^2.17.6",
         "cross-env": "^7.0.3"
     }
