@@ -21,3 +21,12 @@ To run unit tests: `pnpm run test`. Under the hood, this is a Jest CLI. Addition
 - other Jest options can be used
 
 Note: do not put `--` in between.
+
+## Run component tests
+
+Widgets with a `test:browser` script also have component tests: specs in `component-tests/` that run in headless Chromium with Vitest browser mode. To run them: `pnpm run test:browser`. It type-checks the specs, then runs them once. For example:
+
+- `pnpm run test:browser -t "fit to width"` to run specific tests
+- `pnpm run test:browser watch` to rerun on change
+
+See `automation/component-tests/README.md` for first-time setup and `docs/requirements/component-test-guidelines.md` for when to write one.

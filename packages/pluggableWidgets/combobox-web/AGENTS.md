@@ -302,6 +302,12 @@ Uses `@mendix/widget-plugin-test-utils` builders:
 - `list(items)` — creates mock ListValue
 - `setupIntersectionObserverStub()` — stubs browser IntersectionObserver
 
+### Component Tests (`component-tests/Combobox.spec.tsx`)
+
+**Run:** `cd packages/pluggableWidgets/combobox-web && pnpm run test:browser`
+
+Headless Chromium with the widget's SCSS and Atlas. Covers what the unit tests can't, because they mock `useFloatingMenu`: where the menu opens and how wide it is, the 320px height cap, scrolling inside the menu, the highlighted option scrolled into view, and keyboard selection. The highlight is read from the input's `aria-activedescendant`; `aria-selected` marks the selection. `test.fails` keeps a known bug: near the bottom of the viewport the menu doesn't flip above the field.
+
 ### E2E Tests (`e2e/Combobox.spec.js`, ~195 LOC)
 
 **Run:** `cd packages/pluggableWidgets/combobox-web && pnpm run e2e`
@@ -327,6 +333,7 @@ Uses Playwright with visual regression (18 screenshots). Session management: log
 
 ```
 pnpm run test    — Unit tests (Jest)
+pnpm run test:browser — Component tests (Vitest, headless Chromium)
 pnpm run build   — Production build
 pnpm run dev     — Dev server with hot reload
 pnpm run start   — Start server (set MX_PROJECT_PATH first)
