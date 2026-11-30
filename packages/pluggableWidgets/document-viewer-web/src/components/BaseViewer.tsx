@@ -1,4 +1,5 @@
-import { CSSProperties, Fragment, PropsWithChildren, ReactElement, ReactNode, useCallback } from "react";
+import classNames from "classnames";
+import { CSSProperties, Fragment, PropsWithChildren, ReactElement, ReactNode, Ref, useCallback } from "react";
 import { DocumentViewerContainerProps } from "../../typings/DocumentViewerProps";
 import { downloadFile } from "../utils/helpers";
 import { useZoomScale } from "../utils/useZoomScale";
@@ -20,10 +21,12 @@ interface BaseViewerProps extends PropsWithChildren {
     fileName: string;
     CustomControl?: ReactNode;
     SecondaryControl?: ReactNode;
+    contentClassName?: string;
+    contentRef?: Ref<HTMLDivElement>;
 }
 
 const BaseViewer = (props: BaseViewerProps): ReactElement => {
-    const { fileName, CustomControl, SecondaryControl, children } = props;
+    const { fileName, CustomControl, SecondaryControl, contentClassName, contentRef, children } = props;
     return (
         <Fragment>
             <div className="widget-document-viewer-controls">
@@ -33,7 +36,9 @@ const BaseViewer = (props: BaseViewerProps): ReactElement => {
                 <div className="widget-document-viewer-controls-icons">{CustomControl}</div>
             </div>
             {SecondaryControl}
-            <div className="widget-document-viewer-content">{children}</div>
+            <div className={classNames("widget-document-viewer-content", contentClassName)} ref={contentRef}>
+                {children}
+            </div>
         </Fragment>
     );
 };
