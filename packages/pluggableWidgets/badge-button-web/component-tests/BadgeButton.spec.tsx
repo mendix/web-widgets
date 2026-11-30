@@ -30,15 +30,7 @@ async function renderBadgeButton(props: BadgeButtonContainerProps): Promise<Rend
 describe("BadgeButton", () => {
     // The "Style" design property in Atlas; no class falls back to btn-primary. axe checks the contrast of both the
     // label on the button and the count on the badge; it skips one-character text, so the count has two digits.
-    test.each(["", "btn-primary", "btn-secondary"])("has no accessibility violations in style %o", async className => {
-        const screen = await renderBadgeButton(badgeButtonProps({ class: className }));
-
-        await expectAccessible(screen.container);
-    });
-
-    // color-contrast: white label on the button and the brand-colored count on the white badge are below 4.5:1
-    // with the Atlas 3 colors (success 2.72, warning 2.1, danger 4.12).
-    test.fails.each(["btn-success", "btn-warning", "btn-danger"])(
+    test.each(["", "btn-primary", "btn-secondary", "btn-success", "btn-warning", "btn-danger"])(
         "has no accessibility violations in style %o",
         async className => {
             const screen = await renderBadgeButton(badgeButtonProps({ class: className }));
