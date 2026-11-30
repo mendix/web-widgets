@@ -1,0 +1,55 @@
+{
+    "name": "@mendix/component-tests",
+    "version": "0.1.0",
+    "description": "Runs widget component tests in headless Chromium with Vitest browser mode",
+    "copyright": "© Mendix Technology BV 2026. All rights reserved.",
+    "license": "Apache-2.0",
+    "private": true,
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/mendix/web-widgets.git"
+    },
+    "bin": {
+        "run-component-tests": "bin/run-component-tests.mjs"
+    },
+    "type": "module",
+    "exports": {
+        "./a11y": {
+            "types": "./lib/a11y.d.ts",
+            "default": "./lib/a11y.mjs"
+        },
+        "./client": {
+            "types": "./lib/client.d.ts"
+        },
+        "./network": {
+            "types": "./lib/network.d.ts",
+            "default": "./lib/network.mjs"
+        },
+        "./pointer": {
+            "types": "./lib/pointer.d.ts",
+            "default": "./lib/pointer.mjs"
+        },
+        "./vitest.config.mjs": "./vitest.config.mjs"
+    },
+    "scripts": {
+        "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
+        "lint": "eslint ."
+    },
+    "dependencies": {
+        "@vitejs/plugin-react": "^6.3.0",
+        "@vitest/browser-playwright": "^5.1.2",
+        "axe-core": "^4.12.1",
+        "cross-zip": "^4.0.1",
+        "playwright": "^1.62.0",
+        "sass": "^1.102.0",
+        "typescript": "^5.9.3",
+        "vite": "^8.4.0",
+        "vitest": "^5.1.2",
+        "vitest-browser-react": "^2.3.0"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@mendix/prettier-config-web-widgets": "workspace:*",
+        "globals": "^17.4.0"
+    }
+}

@@ -32,13 +32,20 @@
         "publish-marketplace": "rui-publish-marketplace",
         "push-update": "node scripts/push-update.ts",
         "release:module": "node scripts/release.ts",
+        "test:browser": "run-component-tests",
         "update-changelog": "rui-update-changelog-widget",
         "verify": "rui-verify-package-format"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
         "@mendix/automation-utils": "workspace:*",
+        "@mendix/component-tests": "workspace:*",
         "@mendix/prettier-config-web-widgets": "workspace:^",
         "globals": "^17.3.0"
+    },
+    "componentTests": {
+        "themesource": [
+            "src/themesource/webactions"
+        ]
     }
 }

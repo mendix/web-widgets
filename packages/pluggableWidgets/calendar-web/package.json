@@ -35,11 +35,12 @@
         "e2e": "MENDIX_VERSION=11.15.0 MODERN_CLIENT=--modern-web-client run-e2e ci",
         "e2edev": "run-e2e dev --with-preps",
         "format": "pluggable-widgets-tools format",
-        "lint": "eslint src/ package.json",
+        "lint": "eslint src/ component-tests/ package.json",
         "publish-marketplace": "rui-publish-marketplace",
         "release": "cross-env MPKOUTPUT=Calendar.mpk pluggable-widgets-tools release:web",
         "start": "cross-env MPKOUTPUT=Calendar.mpk pluggable-widgets-tools start:server",
         "test": "cross-env TZ=UTC jest --projects jest.config.js",
+        "test:browser": "run-component-tests",
         "update-changelog": "rui-update-changelog-widget",
         "verify": "rui-verify-package-format"
     },
@@ -50,6 +51,7 @@
     },
     "devDependencies": {
         "@mendix/automation-utils": "workspace:*",
+        "@mendix/component-tests": "workspace:*",
         "@mendix/eslint-config-web-widgets": "workspace:*",
         "@mendix/pluggable-widgets-tools": "*",
         "@mendix/prettier-config-web-widgets": "workspace:*",
