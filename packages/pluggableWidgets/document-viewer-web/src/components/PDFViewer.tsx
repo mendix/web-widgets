@@ -17,12 +17,16 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 import BaseViewer from "./BaseViewer";
 import { DocRendererElement, DocumentRendererProps, DocumentStatus } from "./documentRenderer";
 import { downloadFile } from "../utils/helpers";
+import { useElementWidth } from "../utils/useElementWidth";
 import { usePDFHighlightPositions } from "../utils/usePDFHighlightPositions";
 import { usePDFSearch } from "../utils/usePDFSearch";
 import { useZoomScale } from "../utils/useZoomScale";
 
 const PDFViewer: DocRendererElement = (props: DocumentRendererProps) => {
-    const { file, setDocumentStatus, pdfjsWorkerUrl } = props;
+    const { file, setDocumentStatus, pdfjsWorkerUrl, widthUnit } = props;
+    // With "fit content" the widget is as wide as the page, so there is no external width to fit to.
+    const fitsToWidth = widthUnit !== "contentFit";
+    const [contentRef, fitWidth] = useElementWidth<HTMLDivElement>(fitsToWidth);
     const options = useMemo(() => {
         const origin = (window.mx?.appUrl ?? window.location.origin).replace(/\/$/, "");
         return {
@@ -182,7 +186,7 @@ const PDFViewer: DocRendererElement = (props: DocumentRendererProps) => {
         setCurrentPage
     );
 
-    const highlightRects = usePDFHighlightPositions(pdfDoc, currentPage, zoomLevel, matches);
+    const highlightRects = usePDFHighlightPositions(pdfDoc, currentPage, zoomLevel, fitWidth, matches);
 
     const searchMatchLabel = debouncedQuery.trim()
         ? isSearching
@@ -200,6 +204,8 @@ const PDFViewer: DocRendererElement = (props: DocumentRendererProps) => {
         <BaseViewer
             {...props}
             fileName={file.value?.name || ""}
+            contentClassName={fitsToWidth ? "widget-document-viewer-pdf-container" : undefined}
+            contentRef={contentRef}
             SecondaryControl={
                 showSearch ? (
                     <div className="widget-document-viewer-search-bar">
@@ -299,7 +305,6 @@ const PDFViewer: DocRendererElement = (props: DocumentRendererProps) => {
                         ></button>
                         <button
                             onClick={reset}
-                            disabled={zoomLevel >= 10}
                             className="icons icon-FitToWidth btn btn-icon-only"
                             aria-label={"Fit to width"}
                             title={"Fit to width"}
@@ -321,7 +326,7 @@ const PDFViewer: DocRendererElement = (props: DocumentRendererProps) => {
                     }
                 >
                     <div className="widget-document-viewer-highlight-layer">
-                        <Page pageNumber={currentPage} scale={zoomLevel} />
+                        <Page pageNumber={currentPage} width={fitWidth} scale={zoomLevel} />
                         {highlightRects.map(rect => (
                             <div
                                 key={rect.globalMatchIndex}
