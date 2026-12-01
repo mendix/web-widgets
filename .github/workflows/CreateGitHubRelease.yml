@@ -104,12 +104,13 @@ jobs:
                   echo "result=$result" >> "$GITHUB_OUTPUT"
               env:
                   JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} # to read the titles and branches of the PRs
             - name: Summary
               run: |
                   release=$(gh release view "$RELEASE_TAG" --json name,url)
                   name=$(jq -r .name <<<"$release")
                   url=$(jq -r .url <<<"$release")
-                  issues=$(jq -r 'if .status == "assigned" then (.assigned | join(", ")) else "skipped (\(.reason))" end' <<<"$JIRA_ISSUES")
+                  issues=$(jq -r 'if .status == "assigned" then (.assigned | join(", ")) elif (.issues // []) != [] then "\(.issues | join(", ")) (not assigned: \(.reason))" else "skipped (\(.reason))" end' <<<"$JIRA_ISSUES")
                   {
                     echo "### Draft release [$name]($url)"
                     echo "- Jira version: $(jq -r '.status' <<<"$JIRA_VERSION")"

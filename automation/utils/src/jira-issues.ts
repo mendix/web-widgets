@@ -39,11 +39,15 @@ export function findPreviousReleaseTag(tags: string[], releaseTag: string): stri
     return previous?.tag;
 }
 
-export function findIssueKeys(commitMessages: string[], projectKey: string): string[] {
-    const pattern = new RegExp(`\\b${projectKey}-\\d+\\b`, "g");
+/**
+ * Finds issue keys in commit messages, PR titles and branch names. A key may be
+ * followed by `_` or a letter, as in branch `fix/WC-3552_hide-placeholder`.
+ */
+export function findIssueKeys(texts: string[], projectKey: string): string[] {
+    const pattern = new RegExp(`(?<![A-Za-z0-9])${projectKey}-\\d+(?!\\d)`, "g");
     const keys = new Set<string>();
-    for (const message of commitMessages) {
-        for (const key of message.match(pattern) ?? []) {
+    for (const text of texts) {
+        for (const key of text.match(pattern) ?? []) {
             keys.add(key);
         }
     }
