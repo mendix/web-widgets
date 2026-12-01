@@ -1,19 +1,12 @@
+import { SystemTextDefaults } from "@mendix/widget-plugin-grid/system-texts/main";
+import { mockTexts as mockSystemTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { list } from "@mendix/widget-plugin-test-utils";
 import { GalleryContainerProps, Translations } from "../../typings/GalleryProps";
+import { galleryTextDefaults } from "../model/services/system-texts.defaults";
 
-/** English defaults of the Gallery system texts, as declared in Gallery.xml. */
-export const defaultSystemTexts: { [K in keyof Translations]: string } = {
-    filterSectionTitle: "Filters",
-    emptyMessageTitle: "No items",
-    ariaLabelListBox: "Gallery"
-};
-
-/** Mock of the `texts` prop that the Mendix runtime passes for system texts. */
-export function mockTexts(overrides?: Partial<typeof defaultSystemTexts>): GalleryContainerProps["texts"] {
-    const texts = { ...defaultSystemTexts, ...overrides };
-    return {
-        translate: (key, ..._params) => texts[key]
-    };
+/** Mock of the `texts` prop: the en_US system texts from Gallery.xml, with optional overrides. */
+export function mockTexts(overrides?: Partial<SystemTextDefaults<Translations>>): GalleryContainerProps["texts"] {
+    return mockSystemTexts(galleryTextDefaults, overrides);
 }
 
 export function mockContainerProps(): GalleryContainerProps {
