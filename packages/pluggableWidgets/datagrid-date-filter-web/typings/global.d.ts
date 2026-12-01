@@ -4,11 +4,28 @@ export interface MXLocalePatterns {
     time: string;
 }
 
+/**
+ * Date names the runtime sends with the session locale. Not a public API: the shape can
+ * change, and older runtimes may not send it.
+ */
+export interface MXLocaleDates {
+    months: string[];
+    shortMonths: string[];
+    abbreviatedMonths: string[];
+    abbreviatedShortMonths: string[];
+    weekdays: string[];
+    shortWeekdays: string[];
+    eras: string[];
+    dayPeriods: string[];
+}
+
 export interface MXSessionLocale {
     code: string;
     firstDayOfWeek: number;
     languageTag: string;
     patterns: MXLocalePatterns;
+    minimalDaysInFirstWeek?: number;
+    dates?: MXLocaleDates;
 }
 
 export interface MXSessionConfig {
