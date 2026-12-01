@@ -293,7 +293,9 @@ function batch() {
         }
         lines.push("");
     }
-    lines.push("Ticked tasks are assumed done because the PR passed review and QA. Push back on any that are not.");
+    lines.push(
+        "Open tasks are ticked because the change merged after review and QA: they were either done and not checked off, or no longer needed as the change moved on."
+    );
 
     writeFileSync(values.out, `${lines.join("\n")}\n`);
     console.log(lines.join("\n"));
@@ -301,7 +303,7 @@ function batch() {
         appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`);
     }
     if (process.env.GITHUB_OUTPUT) {
-        appendFileSync(process.env.GITHUB_OUTPUT, `archived=${archived.length}\n`);
+        appendFileSync(process.env.GITHUB_OUTPUT, `archived=${archived.length}\nfailed=${failed.length}\n`);
     }
 }
 
