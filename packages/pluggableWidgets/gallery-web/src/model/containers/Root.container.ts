@@ -10,11 +10,11 @@ import {
 import {
     isAllItemsSelectedAtom,
     isCurrentPageSelectedAtom,
-    selectedCountMultiAtom,
-    selectionCounterTextsStore
+    selectedCountMultiAtom
 } from "@mendix/widget-plugin-grid/core/models/selection.model";
 import { PageSizeStore } from "@mendix/widget-plugin-grid/pagination/main";
 import { generateUUID } from "@mendix/widget-plugin-platform/framework/generate-uuid";
+import { selectionCounterTextsStore } from "../models/selection-counter-texts.model";
 import { GallerySetupService } from "../services/GallerySetup.service";
 import { TextsService } from "../services/Texts.service";
 import { CORE_TOKENS as CORE } from "../tokens";
@@ -34,7 +34,7 @@ const _01_datasourceBindings: BindingGroup = {
         injected(totalCountAtom, CORE.mainGate);
         injected(isAllItemsPresentAtom, CORE.data.offset, CORE.data.hasMoreItems);
         injected(selectedCountMultiAtom, CORE.mainGate);
-        injected(selectionCounterTextsStore, CORE.mainGate, CORE.selection.selectedCount);
+        injected(selectionCounterTextsStore, CORE.texts, CORE.selection.selectedCount);
     },
     define(container: Container) {
         container.bind(CORE.data.hasMoreItems).toInstance(hasMoreItemsAtom).inTransientScope();

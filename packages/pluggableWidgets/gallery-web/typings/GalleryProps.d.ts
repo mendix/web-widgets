@@ -5,7 +5,6 @@
  */
 import {
     ActionValue,
-    DynamicValue,
     EditableValue,
     ListActionValue,
     ListExpressionValue,
@@ -39,6 +38,10 @@ export interface Translations {
     filterSectionTitle: [];
     emptyMessageTitle: [];
     ariaLabelListBox: [];
+    selectedCountTemplateSingular: [params: [count: string]];
+    selectedCountTemplatePlural: [params: [count: string]];
+    clearSelectionButtonLabel: [];
+    loadMoreButtonCaption: [];
 }
 
 export interface GalleryContainerProps {
@@ -73,7 +76,6 @@ export interface GalleryContainerProps {
     showPagingButtons: ShowPagingButtonsEnum;
     showTotalCount: boolean;
     pagingPosition: PagingPositionEnum;
-    loadMoreButtonCaption?: DynamicValue<string>;
     dynamicPageSize?: EditableValue<Big>;
     dynamicPage?: EditableValue<Big>;
     totalCountValue?: EditableValue<Big>;
@@ -87,9 +89,6 @@ export interface GalleryContainerProps {
     storeFilters: boolean;
     storeSort: boolean;
     ariaLabelItem?: ListExpressionValue<string>;
-    selectedCountTemplateSingular?: DynamicValue<string>;
-    selectedCountTemplatePlural?: DynamicValue<string>;
-    clearSelectionButtonLabel?: DynamicValue<string>;
 }
 
 export interface GalleryPreviewProps {
@@ -127,7 +126,6 @@ export interface GalleryPreviewProps {
     showPagingButtons: ShowPagingButtonsEnum;
     showTotalCount: boolean;
     pagingPosition: PagingPositionEnum;
-    loadMoreButtonCaption: string;
     dynamicPageSize: string;
     dynamicPage: string;
     totalCountValue: string;
@@ -142,7 +140,4 @@ export interface GalleryPreviewProps {
     storeFilters: boolean;
     storeSort: boolean;
     ariaLabelItem: string;
-    selectedCountTemplateSingular: string;
-    selectedCountTemplatePlural: string;
-    clearSelectionButtonLabel: string;
 }
