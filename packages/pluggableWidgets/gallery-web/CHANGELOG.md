@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The gallery now requires Mendix 11.18 or newer.
+
+- We moved the texts of the gallery to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single gallery. When you update the widget, Studio Pro drops the values you set for the moved text properties, so set them again as system texts or overrides.
+
 ## [3.11.9] - 2026-11-04
 
 ### Fixed
