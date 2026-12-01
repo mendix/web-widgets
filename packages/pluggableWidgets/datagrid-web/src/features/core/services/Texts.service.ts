@@ -1,20 +1,18 @@
 import { makeAutoObservable } from "mobx";
+import { SelectionCounterTexts } from "@mendix/widget-plugin-grid/core/models/selection.model";
+import { SelectAllTexts } from "@mendix/widget-plugin-grid/select-all/select-all.model";
 import { SystemTextsService } from "@mendix/widget-plugin-grid/system-texts/main";
 import { DerivedPropsGate } from "@mendix/widget-plugin-mobx-kit/main";
 import { datagridTextDefaults } from "./system-texts.defaults";
 import { Translations } from "../../../../typings/DatagridProps";
 import { MainGateProps } from "../../../../typings/MainGateProps";
 
-export class TextsService {
+export class TextsService implements SelectionCounterTexts, SelectAllTexts {
     private readonly systemTexts: SystemTextsService<Translations>;
 
-    constructor(private gate: DerivedPropsGate<MainGateProps>) {
+    constructor(gate: DerivedPropsGate<MainGateProps>) {
         this.systemTexts = new SystemTextsService(gate, datagridTextDefaults);
         makeAutoObservable(this);
-    }
-
-    private get props(): MainGateProps {
-        return this.gate.props;
     }
 
     get exportDialogLabel(): string {
@@ -49,7 +47,31 @@ export class TextsService {
         return this.systemTexts.translate("filterSectionTitle");
     }
 
-    get loadMoreButtonCaption(): string | undefined {
-        return this.props.loadMoreButtonCaption?.value;
+    get loadMoreButtonCaption(): string {
+        return this.systemTexts.translate("loadMoreButtonCaption");
+    }
+
+    get clearSelectionButtonLabel(): string {
+        return this.systemTexts.translate("clearSelectionButtonLabel");
+    }
+
+    selectedCountSingularText(count: number): string {
+        return this.systemTexts.translate("selectedCountTemplateSingular", [`${count}`]);
+    }
+
+    selectedCountPluralText(count: number): string {
+        return this.systemTexts.translate("selectedCountTemplatePlural", [`${count}`]);
+    }
+
+    get selectAllText(): string {
+        return this.systemTexts.translate("selectAllText");
+    }
+
+    selectAllCountText(totalCount: number): string {
+        return this.systemTexts.translate("selectAllTemplate", [`${totalCount}`]);
+    }
+
+    allSelectedCountText(selectedCount: number): string {
+        return this.systemTexts.translate("allSelectedText", [`${selectedCount}`]);
     }
 }

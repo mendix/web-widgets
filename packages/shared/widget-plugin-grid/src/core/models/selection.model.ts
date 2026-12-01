@@ -1,4 +1,3 @@
-import { DynamicValue } from "mendix";
 import { computed, observable } from "mobx";
 import { atomFactory, ComputedAtom, DerivedPropsGate } from "@mendix/widget-plugin-mobx-kit/main";
 
@@ -82,25 +81,27 @@ interface ObservableSelectorTexts {
     selectedCountText: string;
 }
 
+/** Translated texts of the selection counter, provided by the widget. */
+export interface SelectionCounterTexts {
+    readonly clearSelectionButtonLabel: string;
+    selectedCountSingularText(count: number): string;
+    selectedCountPluralText(count: number): string;
+}
+
+/** @injectable */
 export function selectionCounterTextsStore(
-    gate: DerivedPropsGate<{
-        clearSelectionButtonLabel?: DynamicValue<string>;
-        selectedCountTemplateSingular?: DynamicValue<string>;
-        selectedCountTemplatePlural?: DynamicValue<string>;
-    }>,
+    texts: SelectionCounterTexts,
     selectedCount: ComputedAtom<number>
 ): ObservableSelectorTexts {
     return observable({
         get clearSelectionButtonLabel() {
-            return gate.props.clearSelectionButtonLabel?.value || "Clear selection";
+            return texts.clearSelectionButtonLabel;
         },
         get selectedCountText() {
-            const formatSingular = gate.props.selectedCountTemplateSingular?.value || "%d item selected";
-            const formatPlural = gate.props.selectedCountTemplatePlural?.value || "%d items selected";
             const count = selectedCount.get();
 
-            if (count > 1) return formatPlural.replace("%d", `${count}`);
-            if (count === 1) return formatSingular.replace("%d", "1");
+            if (count > 1) return texts.selectedCountPluralText(count);
+            if (count === 1) return texts.selectedCountSingularText(count);
             return "";
         }
     });
