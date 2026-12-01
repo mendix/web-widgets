@@ -123,6 +123,17 @@ export interface Translations {
     allSelectedText: [params: [count: string]];
     clearSelectionButtonLabel: [];
     loadMoreButtonCaption: [];
+    paginationAriaLabel: [];
+    firstPageAriaLabel: [];
+    previousPageAriaLabel: [];
+    nextPageAriaLabel: [];
+    lastPageAriaLabel: [];
+    pagingStatusRangeWithTotal: [params: [firstItem: string, lastItem: string, totalItems: string]];
+    pagingStatusRange: [params: [firstItem: string, lastItem: string]];
+    pagingStatusCountWithTotal: [params: [itemCount: string, totalItems: string]];
+    pagingStatusAriaLabel: [params: [status: string]];
+    columnSelectorLabel: [];
+    sortColumnAriaLabel: [params: [columnCaption: string]];
 }
 
 export interface DatagridContainerProps {

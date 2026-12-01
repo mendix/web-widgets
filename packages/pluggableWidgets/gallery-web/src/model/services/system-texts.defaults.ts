@@ -1,3 +1,4 @@
+import { paginationTextDefaults } from "@mendix/widget-plugin-grid/components/Pagination";
 import { SystemTextDefaults } from "@mendix/widget-plugin-grid/system-texts/main";
 import { Translations } from "../../../typings/GalleryProps";
 
@@ -9,5 +10,6 @@ export const galleryTextDefaults: SystemTextDefaults<Translations> = {
     selectedCountTemplateSingular: "{1} item selected",
     selectedCountTemplatePlural: "{1} items selected",
     clearSelectionButtonLabel: "Clear selection",
-    loadMoreButtonCaption: "Load More"
+    loadMoreButtonCaption: "Load More",
+    ...paginationTextDefaults
 };
