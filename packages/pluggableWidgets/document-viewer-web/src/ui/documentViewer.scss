@@ -59,12 +59,20 @@ div.widget-document-viewer {
         overflow: auto;
     }
 
-    // The measured fit width must not depend on the rendered page, or a zoomed page widens its own container.
     &-pdf-container {
-        contain: inline-size;
-        contain-intrinsic-inline-size: var(--widget-document-viewer-pdf-page-width, none);
         min-width: 0;
         scrollbar-gutter: stable;
+    }
+
+    // The measured fit width must not depend on the rendered page, or a zoomed page widens its own container.
+    &-pdf-fit-area {
+        contain: inline-size;
+        min-width: 0;
+    }
+
+    &-pdf-width-reserve {
+        display: block;
+        max-width: 100%;
     }
 
     &-pagination {

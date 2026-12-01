@@ -51,9 +51,11 @@ function renderedPageWidth(): number | undefined {
     return width === undefined ? undefined : width * scale;
 }
 
-function reservedContentWidth(container: HTMLElement): string {
-    const content = container.querySelector<HTMLElement>(".widget-document-viewer-content")!;
-    return content.style.getPropertyValue("--widget-document-viewer-pdf-page-width");
+function reservedContentWidth(container: HTMLElement): number | undefined {
+    const reserve = container.querySelector<HTMLCanvasElement>(
+        ".widget-document-viewer-content > canvas[aria-hidden='true']"
+    );
+    return reserve ? reserve.width : undefined;
 }
 
 describe("PDFViewer fit to width layout", () => {
@@ -106,12 +108,12 @@ describe("PDFViewer fit to width layout", () => {
         const { container } = render(<PDFViewer {...buildProps()} />);
         loadDocumentAndPage();
 
-        expect(reservedContentWidth(container)).toBe(`${LETTER_WIDTH}px`);
+        expect(reservedContentWidth(container)).toBe(LETTER_WIDTH);
 
         fireEvent.click(screen.getByLabelText("Zoom in"));
         fireEvent.click(screen.getByLabelText("Zoom in"));
 
-        expect(reservedContentWidth(container)).toBe(`${LETTER_WIDTH}px`);
+        expect(reservedContentWidth(container)).toBe(LETTER_WIDTH);
     });
 
     it("does not reserve a width when the widget width is fit to content", () => {
@@ -119,6 +121,6 @@ describe("PDFViewer fit to width layout", () => {
         const { container } = render(<PDFViewer {...buildProps({ widthUnit: "contentFit" })} />);
         loadDocumentAndPage();
 
-        expect(reservedContentWidth(container)).toBe("");
+        expect(reservedContentWidth(container)).toBeUndefined();
     });
 });
