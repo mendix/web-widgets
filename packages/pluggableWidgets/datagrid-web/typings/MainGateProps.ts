@@ -3,9 +3,7 @@ import { DatagridContainerProps } from "./DatagridProps";
 /** Type to declare props available through main gate. */
 export type MainGateProps = Pick<
     DatagridContainerProps,
-    | "allSelectedText"
     | "class"
-    | "clearSelectionButtonLabel"
     | "columns"
     | "configurationAttribute"
     | "configurationStorageType"
@@ -17,7 +15,6 @@ export type MainGateProps = Pick<
     | "enableSelectAll"
     | "filtersPlaceholder"
     | "itemSelection"
-    | "loadMoreButtonCaption"
     | "name"
     | "onClick"
     | "onClickTrigger"
@@ -28,8 +25,6 @@ export type MainGateProps = Pick<
     | "refreshIndicator"
     | "refreshInterval"
     | "rowClass"
-    | "selectAllTemplate"
-    | "selectAllText"
     | "selectionCounterPosition"
     | "showNumberOfRows"
     | "showPagingButtons"

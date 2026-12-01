@@ -84,9 +84,6 @@ export function mockContainerProps(overrides?: Partial<DatagridContainerProps>):
         configurationStorageType: "attribute",
         configurationAttribute: undefined,
         storeFiltersInPersonalization: true,
-        selectAllText: dynamic.available("Select all items"),
-        selectAllTemplate: dynamic.available("Select all %d items"),
-        allSelectedText: dynamic.available("All items selected"),
         useCustomPagination: false,
         customPagination: undefined,
         ...overrides
