@@ -25,7 +25,8 @@ module.exports = defineConfig({
                 outputDir: "../../../automation/run-e2e/ctrf",
                 outputFile: "ctrf" + Date.now() + ".json"
             }
-        ]
+        ],
+        ...(process.env.CI ? [["html", { open: "never" }]] : [])
     ],
     /* webServer: [
         {
