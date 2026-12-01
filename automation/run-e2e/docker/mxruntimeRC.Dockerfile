@@ -10,6 +10,9 @@ EXPOSE $RUNTIME_PORT $ADMIN_PORT
 
 COPY --link mendix.tar.gz /tmp/runtime.tar.gz
 
+# The Ubuntu archive is sometimes unreachable from CI runners for a short while.
+RUN echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
+
 #install dependency -> git
 RUN apt-get update -qqy && \
     apt-get install -qqy git wget && \
