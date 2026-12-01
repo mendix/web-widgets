@@ -87,6 +87,20 @@ $ E2E_HOST_NETWORK=1 pnpm run e2e
 
 On Linux the runtime containers run as root. After each run, and before the next one, the runner hands the files they write in `tests/` and `results/` back to your user. You don't need `sudo` to clean up the test project.
 
+### Where the mxbuild and mxruntime images come from
+
+`pnpm run e2e` uses a local `mxbuild:<version>` and `mxruntime:<version>` image when you have one. Otherwise it pulls the image from `ghcr.io/mendix/web-widgets`, and if that fails it builds the image from `docker/`. The registry tag is the Mendix version plus a hash of the Dockerfile, so a changed Dockerfile is built locally until its image is published.
+
+The [Publish mxbuild and mxruntime images](../../.github/workflows/PublishMxImages.yml) workflow publishes them from `main` when `mendix-versions.json` or a Dockerfile changes. To publish a new Mendix version before the pull request that adds it is merged, run that workflow from `main` with the version as input.
+
+To pull the images on your own machine, log in to GHCR with a personal access token that has the `read:packages` scope:
+
+```sh
+$ echo <token> | docker login ghcr.io -u <github-user> --password-stdin
+```
+
+Release candidate runs (`RC=true`) always build their images from the downloaded Mendix build. Those images are never pulled or published.
+
 ### Focusing a test
 
 To focus a test to only execute it instead of the whole suite, for that is possible to use `test.only` annotation in the test specification. You can see more details [here](https://playwright.dev/docs/test-annotations#focus-a-test).
