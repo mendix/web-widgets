@@ -54,11 +54,7 @@ export const ListItem = observer(function ListItem(props: ListItemProps): ReactE
             tabIndex={keyNavProps.tabIndex}
             data-selected={isSelected ? true : undefined}
         >
-            {itemVM.hasOnClick(item) === true ? (
-                <ListItemButton>{itemVM.content(item)}</ListItemButton>
-            ) : (
-                itemVM.content(item)
-            )}
+            {itemVM.hasOnClick(item) ? <ListItemButton>{itemVM.content(item)}</ListItemButton> : itemVM.content(item)}
         </div>
     );
 });

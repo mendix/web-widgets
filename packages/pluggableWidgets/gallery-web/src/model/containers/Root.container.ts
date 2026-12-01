@@ -56,7 +56,6 @@ const _04_textsBindings: BindingGroup = {
 
 const groups = [_01_datasourceBindings, _02_selectionBindings, _03_paginationBindings, _04_textsBindings];
 
-// Inject tokens from groups
 for (const grp of groups) {
     grp.inject?.();
 }
@@ -72,7 +71,6 @@ export class RootContainer extends Container {
     constructor() {
         super();
 
-        // Setup service
         this.bind(CORE.setupService).toInstance(GallerySetupService).inSingletonScope();
 
         for (const grp of groups) {
