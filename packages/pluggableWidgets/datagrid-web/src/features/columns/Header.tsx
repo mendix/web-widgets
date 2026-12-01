@@ -16,7 +16,7 @@ import { useColumn, useColumnsStore } from "./tokens";
 import { FaArrowsAltV } from "../../ui/icons/FaArrowsAltV";
 import { FaLongArrowAltDown } from "../../ui/icons/FaLongArrowAltDown";
 import { FaLongArrowAltUp } from "../../ui/icons/FaLongArrowAltUp";
-import { useDatagridConfig } from "../core/tokens";
+import { useDatagridConfig, useTexts } from "../core/tokens";
 
 export interface HeaderProps {
     isLast?: boolean;
@@ -31,6 +31,7 @@ export interface HeaderProps {
 export function Header(props: HeaderProps): ReactElement {
     const { columnsFilterable, id: gridId, columnsDraggable, columnsResizable, columnsSortable } = useDatagridConfig();
     const columnsStore = useColumnsStore();
+    const texts = useTexts();
     const column = useColumn();
     const canDrag = columnsDraggable && column.canDrag;
     const canSort = columnsSortable && column.canSort;
@@ -77,7 +78,7 @@ export function Header(props: HeaderProps): ReactElement {
                     className={classNames("column-header", { clickable: canSort }, `align-column-${column.alignment}`)}
                     style={{ pointerEvents: props.isDragging ? "none" : undefined }}
                     {...sortProps}
-                    aria-label={canSort ? "sort " + caption : caption}
+                    aria-label={canSort ? texts.sortColumnAriaLabel(caption) : caption}
                 >
                     <span>{caption.length > 0 ? caption : "\u00a0"}</span>
                     {sortIcon}
