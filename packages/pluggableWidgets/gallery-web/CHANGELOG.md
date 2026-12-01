@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - The aria labels in the "Texts" tab ("Filter section", "Empty message" and "Content description") are now system texts. You translate and change them once for the whole app in the system texts editor, and you can still override them for a single gallery.
 
+- The selection count texts ("Item count singular" and "Item count plural"), the "Clear selection" label and the "Load more" caption are now system texts. In the selection count texts, use `{1}` instead of `%d` to show the number of selected items.
+
 - The filter section, the empty message and the list of items now have the accessible names "Filters", "No items" and "Gallery" by default.
 
 ### Fixed

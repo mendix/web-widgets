@@ -1,7 +1,7 @@
 import { render, RenderResult } from "@testing-library/react";
 import { ContainerProvider } from "brandi-react";
 import { ReactElement } from "react";
-import { dynamic, ListValueBuilder } from "@mendix/widget-plugin-test-utils";
+import { ListValueBuilder } from "@mendix/widget-plugin-test-utils";
 import { GalleryContainerProps } from "../../../typings/GalleryProps";
 import { createGalleryContainer } from "../../model/containers/createGalleryContainer";
 import { mockContainerProps } from "../../utils/mock-container-props";
@@ -131,8 +131,7 @@ describe("Gallery bar controls", () => {
                 class: "widget-gallery-pagination-left",
                 pagination: "loadMore",
                 showTotalCount: true,
-                datasource: new ListValueBuilder().withSize(10).withHasMore(true).build(),
-                loadMoreButtonCaption: dynamic.available("Load more")
+                datasource: new ListValueBuilder().withSize(10).withHasMore(true).build()
             });
 
             expect(
@@ -146,8 +145,7 @@ describe("Gallery bar controls", () => {
                 class: "widget-gallery-pagination-center",
                 pagination: "loadMore",
                 showTotalCount: true,
-                datasource: new ListValueBuilder().withSize(10).withHasMore(true).build(),
-                loadMoreButtonCaption: dynamic.available("Load more")
+                datasource: new ListValueBuilder().withSize(10).withHasMore(true).build()
             });
 
             expect(view.container.querySelector(`.${SLOTS.footer.end} .widget-gallery-load-more-btn`)).not.toBeNull();
