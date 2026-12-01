@@ -2,52 +2,67 @@
 /**
  * openspec-archive.mjs
  *
- * Finds the per-package OpenSpec changes a branch touches and either checks
- * that the finished ones are archived, or archives them.
- *
- * A touched change is "finished" when every task in its tasks.md is checked.
+ * Keeps per-package OpenSpec changes from going stale once their work is merged.
+ * A change counts as implemented when a pull request touches both the change folder
+ * and code in the same package outside openspec/. A PR that only adds a proposal does not count.
  *
  * Usage:
- *   node automation/scripts/openspec-archive.mjs check --base <ref> [--repo <dir>]
- *   node automation/scripts/openspec-archive.mjs archive --base <ref> [--repo <dir>]
+ *   node automation/scripts/openspec-archive.mjs remind --base <ref> --out <file>
+ *   node automation/scripts/openspec-archive.mjs batch --out <file> [--dry-run]
  *
- * check:   validates every touched change; exits 1 if any fails validation or
- *          is finished but not archived. Changes with open tasks only warn.
- * archive: archives every finished touched change and makes one commit per
- *          package. Does not push.
+ * remind: for a PR branch. Writes a markdown reminder listing the implemented changes in the
+ *         PR, whether each is archived yet, and any validation problems. Never fails on them.
+ *         Writes nothing when the PR implements no change.
+ * batch:  for a main checkout. Archives every open change that a merged PR implemented: ticks
+ *         leftover tasks, runs `openspec archive`, and makes one commit per package. Writes a
+ *         PR body and sets the `archived` output to the number of archived changes. Needs
+ *         GH_TOKEN and GITHUB_REPOSITORY to look up merged PRs. Does not push. With --dry-run
+ *         it archives in the working tree but makes no commits, to preview the result.
  *
- * The OpenSpec CLI runs through npx at a pinned version. Set OPENSPEC_BIN to
- * use a different binary, e.g. a global install for local runs.
+ * The OpenSpec CLI runs through npx at a pinned version unless OPENSPEC_BIN names a binary.
  */
 
 import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
 const OPENSPEC_VERSION = "1.4.1";
+const MARKER = "<!-- openspec-archive-reminder -->";
 const CHANGE_PATH = /^(packages\/[^/]+\/[^/]+)\/openspec\/changes\/([^/]+)\//;
+const ARCHIVED_PATH = /^(packages\/[^/]+\/[^/]+)\/openspec\/changes\/archive\/\d{4}-\d{2}-\d{2}-([^/]+)\//;
+const OPEN_TASK = /^(\s*[-*] )\[ \](.*)$/;
 
 const { positionals, values } = parseArgs({
     allowPositionals: true,
     options: {
         base: { type: "string" },
-        repo: { type: "string", default: process.cwd() }
+        out: { type: "string" },
+        repo: { type: "string", default: process.cwd() },
+        "dry-run": { type: "boolean", default: false }
     }
 });
 const [mode] = positionals;
-if (!["check", "archive"].includes(mode) || !values.base) {
-    console.error("Usage: openspec-archive.mjs <check|archive> --base <ref> [--repo <dir>]");
+if (!values.out || !(mode === "batch" || (mode === "remind" && values.base))) {
+    console.error("Usage: openspec-archive.mjs remind --base <ref> --out <file> | batch --out <file>");
     process.exit(2);
 }
 const repo = values.repo;
 
-function run(cmd, args, cwd) {
-    const result = spawnSync(cmd, args, { cwd, encoding: "utf8" });
+function run(cmd, args, cwd = repo) {
+    const result = spawnSync(cmd, args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
     if (result.error) {
         throw result.error;
     }
-    return { ok: result.status === 0, stdout: result.stdout, stderr: result.stderr };
+    return { ok: result.status === 0, output: `${result.stdout}${result.stderr}`.trim(), stdout: result.stdout };
+}
+
+function must(cmd, args, cwd) {
+    const result = run(cmd, args, cwd);
+    if (!result.ok) {
+        throw new Error(`${cmd} ${args.join(" ")} failed:\n${result.output}`);
+    }
+    return result.stdout;
 }
 
 function openspec(args, cwd) {
@@ -55,45 +70,145 @@ function openspec(args, cwd) {
     return bin ? run(bin, args, cwd) : run("npx", ["--yes", `@fission-ai/openspec@${OPENSPEC_VERSION}`, ...args], cwd);
 }
 
-function git(args) {
-    const result = run("git", args, repo);
-    if (!result.ok) {
-        throw new Error(`git ${args.join(" ")} failed:\n${result.stderr}`);
-    }
-    return result.stdout;
+function changeDir(change) {
+    return join(repo, change.pkg, "openspec", "changes", change.name);
 }
 
-function touchedChanges() {
-    const files = git(["diff", "--name-only", `${values.base}...HEAD`]).split("\n");
-    const byKey = new Map();
+function hasSpecs(change) {
+    return existsSync(join(changeDir(change), "specs"));
+}
+
+function validate(change) {
+    // A change without specs/ (tooling or docs only) has no deltas, which validate rejects.
+    if (!hasSpecs(change)) {
+        return { ok: true };
+    }
+    return openspec(["validate", change.name, "--type", "change", "--no-interactive"], join(repo, change.pkg));
+}
+
+function touchesPackageCode(files, pkg) {
+    return files.some(file => file.startsWith(`${pkg}/`) && !file.startsWith(`${pkg}/openspec/`));
+}
+
+function codeBlock(text) {
+    return ["", "```", text, "```", ""];
+}
+
+function remind() {
+    const files = must("git", ["diff", "--name-only", `${values.base}...HEAD`])
+        .split("\n")
+        .filter(Boolean);
+    const changes = new Map();
     for (const file of files) {
-        const match = CHANGE_PATH.exec(file);
-        if (!match || match[2] === "archive") {
+        const archived = ARCHIVED_PATH.exec(file);
+        const open = archived ? null : CHANGE_PATH.exec(file);
+        const match = archived ?? open;
+        if (!match || (open && match[2] === "archive")) {
             continue;
         }
         const [, pkg, name] = match;
-        const dir = join(repo, pkg, "openspec", "changes", name);
-        if (existsSync(dir)) {
-            byKey.set(`${pkg}/${name}`, { pkg, name, hasSpecs: existsSync(join(dir, "specs")) });
+        const key = `${pkg}/${name}`;
+        const isOpen = existsSync(changeDir({ pkg, name }));
+        if (touchesPackageCode(files, pkg) && (isOpen || archived)) {
+            changes.set(key, { pkg, name, archived: !isOpen });
         }
     }
-    return [...byKey.values()];
+    if (changes.size === 0) {
+        console.log("PR implements no OpenSpec change.");
+        return;
+    }
+
+    const lines = [MARKER, "### OpenSpec changes in this PR", ""];
+    let pending = false;
+    for (const change of changes.values()) {
+        const label = `\`${change.pkg}\` → \`${change.name}\``;
+        if (change.archived) {
+            lines.push(`- ✅ ${label}: archived`);
+            continue;
+        }
+        pending = true;
+        const validation = validate(change);
+        lines.push(`- 📌 ${label}: not archived yet`);
+        if (!validation.ok) {
+            lines.push(`  - ⚠️ Validation failed, so archiving will fail too:`, ...codeBlock(validation.output));
+        }
+    }
+    if (pending) {
+        lines.push(
+            "",
+            "Before merge, archive it and ask for re-approval:",
+            "",
+            "```bash",
+            ...[...changes.values()]
+                .filter(c => !c.archived)
+                .map(c => `cd ${c.pkg} && openspec archive ${c.name} -y && cd -`),
+            "```",
+            "",
+            "Or skip it: the weekly OpenSpec archive PR picks up merged changes."
+        );
+    }
+    writeFileSync(values.out, `${lines.join("\n")}\n`);
+    console.log(lines.join("\n"));
 }
 
-function withStatus(changes) {
-    const listings = new Map();
-    return changes.map(change => {
-        if (!listings.has(change.pkg)) {
-            const result = openspec(["list", "--json"], join(repo, change.pkg));
-            if (!result.ok) {
-                throw new Error(`openspec list failed in ${change.pkg}:\n${result.stderr}`);
+function openChanges() {
+    const packages = must("git", ["ls-files", "packages/*/*/openspec/changes/*/*"])
+        .split("\n")
+        .map(file => CHANGE_PATH.exec(file))
+        .filter(match => match && match[2] !== "archive");
+    const byKey = new Map(packages.map(([, pkg, name]) => [`${pkg}/${name}`, { pkg, name }]));
+    return [...byKey.values()].filter(change => existsSync(changeDir(change)));
+}
+
+const prFiles = new Map();
+
+function github(path) {
+    return JSON.parse(must("gh", ["api", "--paginate", "--slurp", path]) || "[]").flat();
+}
+
+function implementingPr(change) {
+    const repository = process.env.GITHUB_REPOSITORY;
+    const commits = must("git", ["log", "--format=%H", "--", join(change.pkg, "openspec", "changes", change.name)])
+        .split("\n")
+        .filter(Boolean);
+    for (const sha of commits) {
+        const prs = github(`repos/${repository}/commits/${sha}/pulls`).filter(pr => pr.merged_at);
+        for (const pr of prs) {
+            if (!prFiles.has(pr.number)) {
+                const files = github(`repos/${repository}/pulls/${pr.number}/files?per_page=100`);
+                prFiles.set(
+                    pr.number,
+                    files.map(f => f.filename)
+                );
             }
-            listings.set(change.pkg, JSON.parse(result.stdout).changes);
+            if (touchesPackageCode(prFiles.get(pr.number), change.pkg)) {
+                return pr.number;
+            }
         }
-        const entry = listings.get(change.pkg).find(c => c.name === change.name);
-        const finished = Boolean(entry && entry.totalTasks > 0 && entry.completedTasks === entry.totalTasks);
-        return { ...change, finished, progress: entry ? `${entry.completedTasks}/${entry.totalTasks}` : "?" };
-    });
+    }
+    return null;
+}
+
+function tickOpenTasks(change) {
+    const file = join(changeDir(change), "tasks.md");
+    if (!existsSync(file)) {
+        return [];
+    }
+    const ticked = [];
+    const lines = readFileSync(file, "utf8")
+        .split("\n")
+        .map(line => {
+            const match = OPEN_TASK.exec(line);
+            if (!match) {
+                return line;
+            }
+            ticked.push(match[2].trim());
+            return `${match[1]}[x]${match[2]}`;
+        });
+    if (ticked.length > 0) {
+        writeFileSync(file, lines.join("\n"));
+    }
+    return ticked;
 }
 
 function packageScope(pkg) {
@@ -101,83 +216,97 @@ function packageScope(pkg) {
     return name.replace(/^@mendix\//, "");
 }
 
-function summary(lines) {
-    const text = lines.join("\n");
-    console.log(text);
-    if (process.env.GITHUB_STEP_SUMMARY) {
-        appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`);
-    }
-}
+function batch() {
+    const archived = [];
+    const skipped = [];
+    const failed = [];
+    const ready = [];
 
-function check(changes) {
-    const lines = ["## OpenSpec changes in this PR", ""];
-    let failed = false;
-    for (const change of changes) {
-        const label = `\`${change.pkg}\` → \`${change.name}\` (tasks ${change.progress})`;
-        // A change without specs/ (tooling or docs only) has no deltas, which validate rejects.
-        const validation = change.hasSpecs
-            ? openspec(["validate", change.name, "--type", "change", "--no-interactive"], join(repo, change.pkg))
-            : { ok: true };
-        if (!validation.ok) {
-            failed = true;
-            lines.push(
-                `- ❌ ${label}: validation failed`,
-                "",
-                "```",
-                (validation.stdout + validation.stderr).trim(),
-                "```"
-            );
-            console.log(`::error::OpenSpec change ${change.pkg}/${change.name} failed validation`);
-        } else if (change.finished) {
-            failed = true;
-            lines.push(
-                `- ❌ ${label}: all tasks done but not archived. Add the \`openspec:archive\` label, or run \`cd ${change.pkg} && openspec archive ${change.name} -y\` and commit.`
-            );
-            console.log(`::error::OpenSpec change ${change.pkg}/${change.name} is finished but not archived`);
+    for (const change of openChanges()) {
+        const pr = implementingPr(change);
+        if (pr === null) {
+            skipped.push(change);
         } else {
-            lines.push(`- ⚠️ ${label}: tasks still open, not archived yet`);
-            console.log(`::warning::OpenSpec change ${change.pkg}/${change.name} has open tasks`);
+            ready.push({ ...change, pr });
         }
     }
-    if (failed) {
-        lines.push("", "Archive finished changes before requesting final review.");
-    }
-    summary(lines);
-    return failed ? 1 : 0;
-}
 
-function archive(changes) {
-    const finished = changes.filter(c => c.finished);
-    if (finished.length === 0) {
-        console.log("No finished OpenSpec changes to archive.");
-        return 0;
-    }
-    const byPkg = Map.groupBy(finished, c => c.pkg);
-    for (const [pkg, pkgChanges] of byPkg) {
-        for (const { name, hasSpecs } of pkgChanges) {
-            const args = hasSpecs ? ["archive", name, "-y"] : ["archive", name, "-y", "--skip-specs"];
+    for (const [pkg, changes] of Map.groupBy(ready, c => c.pkg)) {
+        const done = [];
+        for (const change of changes) {
+            const validation = validate(change);
+            if (!validation.ok) {
+                failed.push({ ...change, output: validation.output });
+                continue;
+            }
+            const ticked = tickOpenTasks(change);
+            const args = ["archive", change.name, "-y", ...(hasSpecs(change) ? [] : ["--skip-specs"])];
             const result = openspec(args, join(repo, pkg));
             if (!result.ok) {
-                console.error(`openspec archive ${name} failed in ${pkg}:\n${result.stdout}${result.stderr}`);
-                return 1;
+                // Successful archives are staged, so this only drops what the failed one left behind.
+                must("git", ["checkout", "--", join(pkg, "openspec")]);
+                must("git", ["clean", "-fdq", "--", join(pkg, "openspec")]);
+                failed.push({ ...change, output: result.output });
+                continue;
             }
-            console.log(result.stdout.trim());
+            must("git", ["add", "--all", join(pkg, "openspec")]);
+            done.push({ ...change, ticked });
         }
-        const names = pkgChanges.map(c => c.name);
-        const subject =
-            names.length === 1
-                ? `chore(${packageScope(pkg)}): archive ${names[0]} openspec change`
-                : `chore(${packageScope(pkg)}): archive ${names.join(", ")} openspec changes`;
-        git(["add", "--all", join(pkg, "openspec")]);
-        git(["commit", "--no-verify", "-m", subject]);
-        console.log(`Committed: ${subject}`);
+        if (done.length === 0) {
+            continue;
+        }
+        const names = done.map(c => c.name).join(", ");
+        const noun = done.length === 1 ? "change" : "changes";
+        const subject = `chore(${packageScope(pkg)}): archive ${names} openspec ${noun}`;
+        if (values["dry-run"]) {
+            console.log(`Dry run, would commit: ${subject}`);
+        } else {
+            must("git", ["commit", "--no-verify", "-m", subject]);
+        }
+        archived.push(...done);
     }
-    return 0;
+
+    const lines = [
+        "Weekly archive of OpenSpec changes whose work is merged. A change qualifies when a merged PR touched both the change and code in its package.",
+        ""
+    ];
+    if (archived.length > 0) {
+        lines.push("### Archived", "");
+        for (const change of archived) {
+            lines.push(`- \`${change.pkg}\` → \`${change.name}\` (#${change.pr})`);
+            for (const task of change.ticked) {
+                lines.push(`  - ticked by the bot: ${task}`);
+            }
+        }
+        lines.push("");
+    }
+    if (failed.length > 0) {
+        lines.push("### Not archived: validation or archive failed", "");
+        for (const change of failed) {
+            lines.push(`- \`${change.pkg}\` → \`${change.name}\` (#${change.pr})`, ...codeBlock(change.output));
+        }
+    }
+    if (skipped.length > 0) {
+        lines.push("### Skipped: no merged PR with code yet", "");
+        for (const change of skipped) {
+            lines.push(`- \`${change.pkg}\` → \`${change.name}\``);
+        }
+        lines.push("");
+    }
+    lines.push("Ticked tasks are assumed done because the PR passed review and QA. Push back on any that are not.");
+
+    writeFileSync(values.out, `${lines.join("\n")}\n`);
+    console.log(lines.join("\n"));
+    if (process.env.GITHUB_STEP_SUMMARY) {
+        appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lines.join("\n")}\n`);
+    }
+    if (process.env.GITHUB_OUTPUT) {
+        appendFileSync(process.env.GITHUB_OUTPUT, `archived=${archived.length}\n`);
+    }
 }
 
-const changes = withStatus(touchedChanges());
-if (changes.length === 0) {
-    console.log("PR touches no open OpenSpec changes.");
-    process.exit(0);
+if (mode === "remind") {
+    remind();
+} else {
+    batch();
 }
-process.exit(mode === "check" ? check(changes) : archive(changes));

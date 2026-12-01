@@ -63,9 +63,9 @@ Pick the layer from what the behavior depends on. Logic and state: a unit test. 
 - OpenSpec specs/changes are PER-PACKAGE — never create them at the monorepo root.
   Always `cd packages/<type>/<name>` before any `openspec new/init/archive`. The
   root `openspec/` directory is off-limits (enforced by `.claude/hooks/validate-openspec-path.sh`).
-- Archive a finished OpenSpec change (all tasks checked) in the same PR, before final review.
-  The `OpenSpec Archive` check fails otherwise; add the `openspec:archive` label to let CI
-  archive and commit it, or run `openspec archive <change> -y` in the package yourself.
+- An OpenSpec change is done once the PR that implements it merges. Archive it in that PR
+  before merge (`openspec archive <change> -y` in the package, then ask for re-approval), as the
+  PR reminder comment suggests. Skipped changes are archived by the weekly OpenSpec archive PR.
 - XML property keys: lowerCamelCase, must match TypeScript props exactly
 - Don't override core Atlas UI classes
 - Prefer tree-shakable imports for new dependencies
