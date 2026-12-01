@@ -127,6 +127,18 @@ jobs:
                   echo "mxruntime_path=.docker-cache/mxruntime_$MENDIX_VERSION.tar" | tee -a "$GITHUB_OUTPUT"
                   echo "mxruntime_tag=mxruntime:$MENDIX_VERSION" | tee -a "$GITHUB_OUTPUT"
 
+    mxtools-cache:
+        name: Cache mxbuild & mxruntime images
+        needs: [check-sha]
+        # Same gate as the e2e job
+        if: >-
+            ${{ github.event_name == 'push' ||
+                github.event_name == 'pull_request' &&
+                github.event.pull_request.head.repo.full_name == 'mendix/web-widgets' }}
+        # Builds the images once when the cache has no entry for this Mendix version,
+        # instead of every e2e chunk building them.
+        uses: ./.github/workflows/CreateMxtoolsCache.yml
+
     build:
         name: Run ${{ matrix.target }} task on ${{ matrix.os }}
         runs-on: ${{ matrix.os }}
@@ -210,6 +222,7 @@ jobs:
         needs:
             - check-sha
             - mxversion
+            - mxtools-cache
             - e2e-plan
         # Run job only if it's push to main or PR from web-widgets, don't run for fork PRs
         if: >-
