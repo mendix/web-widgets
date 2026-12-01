@@ -16,7 +16,7 @@ if (!input || !output || !entry) {
     process.exit(1);
 }
 
-const work = mkdtempSync(join(tmpdir(), "probe-mpk-"));
+const work = mkdtempSync(join(process.env.PROBE_WORK_DIR ?? tmpdir(), "probe-mpk-"));
 try {
     execFileSync("python3", ["-m", "zipfile", "-e", resolve(input), work]);
     const entryPath = join(work, entry);

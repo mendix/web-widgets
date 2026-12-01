@@ -32,14 +32,28 @@ so tests can change data and check recorded actions.
 
 ### Against a real Mendix runtime
 
-`runtime/mx-runtime.sh start` downloads a JDK, mxbuild and the Mendix runtime (the version datagrid-web's e2e
-uses, 11.15.0) into `~/.cache/mxrt`. It also downloads the datagrid-web test project, builds Datagrid,
-swaps in a probe build of it, compiles the app and starts it on `:8080`. Docker is not needed;
-the script runs mxbuild and m2ee directly on Linux (x64 or arm64).
+`runtime/mx-runtime.sh` runs the app with the Docker setup of `automation/run-e2e`. It uses that setup's
+`docker-compose.yml`, `m2ee.yml` and `runtime.sh`, and the `mxbuild:<version>` / `mxruntime:<version>` images,
+which must already exist locally. The version is 11.15.0, as in datagrid-web's e2e script; set
+`MENDIX_VERSION` to change it.
+
+On each start the script:
+
+1. Copies the datagrid-web test project fresh into its own folder.
+2. Builds Datagrid and puts a probe build of it into the project.
+3. Runs mxbuild and the runtime as compose project `runx-widget-harness`.
+4. Publishes the app on `:8280`.
+
+Settings:
+
+- **Folder:** `${XDG_CACHE_HOME:-~/.cache}/runx-widget-harness`; `MXRT_DIR` overrides it. Everything the setup
+  writes goes there: the test project copy, deployment, database and logs.
+- **Port:** `MX_RUNTIME_PORT` overrides `:8280`. The script stops if the port is already in use.
+- **Docker access:** if the Docker socket refuses access, the script runs Docker through `sg docker`.
 
 ```sh
 runtime/mx-runtime.sh start
-MX_RUNTIME_URL=http://localhost:8080 pnpm run test:e2e    # adds the "runtime" project
+MX_RUNTIME_URL=http://localhost:8280 pnpm run test:e2e    # adds the "runtime" project
 runtime/mx-runtime.sh stop
 ```
 
@@ -51,7 +65,7 @@ real props and observe the next ones. Data changes go through the documented cli
 
 Each behavior spec in `e2e/behavior/store-behavior.spec.ts` asserts the same expectations on both targets.
 Observed with Mendix 11.15.0, the React client (`--modern-web-client`) and the datagrid-web test project,
-on 2026-11-27. "Observed" means a behavior spec passes on the real runtime. "Docs" means the `mendix` typings
+on 2026-11-27, and rerun on the Docker setup on 2026-12-01. "Observed" means a behavior spec passes on the real runtime. "Docs" means the `mendix` typings
 document it.
 
 | Behavior                                                                                      | Real runtime                                                                                                                       | Harness                                                                                            | Source                                                      |
