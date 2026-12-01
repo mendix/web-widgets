@@ -11,11 +11,11 @@
  *   node automation/scripts/openspec-archive.mjs batch --out <file> [--dry-run]
  *
  * remind: for a PR branch. Writes a markdown reminder listing the implemented changes in the
- *         PR, whether each is archived yet, and any validation problems. Never fails on them.
- *         Writes nothing when the PR implements no change.
- * batch:  for a main checkout. Archives every open change that a merged PR implemented: ticks
- *         leftover tasks, runs `openspec archive`, and makes one commit per package. Writes a
- *         PR body and sets the `archived` output to the number of archived changes. Needs
+ *         PR, whether each is archived yet, its open tasks, and any validation problems. Never
+ *         fails on them. Writes nothing when the PR implements no change.
+ * batch:  for a main checkout. Archives every open change that a merged PR implemented with
+ *         `openspec archive`, leaving open tasks unticked, and makes one commit per package.
+ *         Writes a PR body and sets the `archived` and `failed` outputs. Needs
  *         GH_TOKEN and GITHUB_REPOSITORY to look up merged PRs. Does not push. With --dry-run
  *         it archives in the working tree but makes no commits, to preview the result.
  *
@@ -31,7 +31,7 @@ const OPENSPEC_VERSION = "1.4.1";
 const MARKER = "<!-- openspec-archive-reminder -->";
 const CHANGE_PATH = /^(packages\/[^/]+\/[^/]+)\/openspec\/changes\/([^/]+)\//;
 const ARCHIVED_PATH = /^(packages\/[^/]+\/[^/]+)\/openspec\/changes\/archive\/\d{4}-\d{2}-\d{2}-([^/]+)\//;
-const OPEN_TASK = /^(\s*[-*] )\[ \](.*)$/;
+const OPEN_TASK = /^\s*[-*] \[ \](.*)$/;
 
 const { positionals, values } = parseArgs({
     allowPositionals: true,
@@ -90,6 +90,18 @@ function touchesPackageCode(files, pkg) {
     return files.some(file => file.startsWith(`${pkg}/`) && !file.startsWith(`${pkg}/openspec/`));
 }
 
+function openTasks(change) {
+    const file = join(changeDir(change), "tasks.md");
+    if (!existsSync(file)) {
+        return [];
+    }
+    return readFileSync(file, "utf8")
+        .split("\n")
+        .map(line => OPEN_TASK.exec(line))
+        .filter(Boolean)
+        .map(match => match[1].trim());
+}
+
 function codeBlock(text) {
     return ["", "```", text, "```", ""];
 }
@@ -128,7 +140,11 @@ function remind() {
         }
         pending = true;
         const validation = validate(change);
+        const tasks = openTasks(change);
         lines.push(`- 📌 ${label}: not archived yet`);
+        if (tasks.length > 0) {
+            lines.push(`  - Open tasks. Tick the ones this PR finished:`, ...tasks.map(task => `    - [ ] ${task}`));
+        }
         if (!validation.ok) {
             lines.push(`  - ⚠️ Validation failed, so archiving will fail too:`, ...codeBlock(validation.output));
         }
@@ -136,7 +152,7 @@ function remind() {
     if (pending) {
         lines.push(
             "",
-            "Before merge, archive it and ask for re-approval:",
+            "Before merge, tick the finished tasks in `tasks.md`, archive the change and ask for re-approval:",
             "",
             "```bash",
             ...[...changes.values()]
@@ -189,28 +205,6 @@ function implementingPr(change) {
     return null;
 }
 
-function tickOpenTasks(change) {
-    const file = join(changeDir(change), "tasks.md");
-    if (!existsSync(file)) {
-        return [];
-    }
-    const ticked = [];
-    const lines = readFileSync(file, "utf8")
-        .split("\n")
-        .map(line => {
-            const match = OPEN_TASK.exec(line);
-            if (!match) {
-                return line;
-            }
-            ticked.push(match[2].trim());
-            return `${match[1]}[x]${match[2]}`;
-        });
-    if (ticked.length > 0) {
-        writeFileSync(file, lines.join("\n"));
-    }
-    return ticked;
-}
-
 function packageScope(pkg) {
     const { name } = JSON.parse(readFileSync(join(repo, pkg, "package.json"), "utf8"));
     return name.replace(/^@mendix\//, "");
@@ -239,7 +233,7 @@ function batch() {
                 failed.push({ ...change, output: validation.output });
                 continue;
             }
-            const ticked = tickOpenTasks(change);
+            const tasks = openTasks(change);
             const args = ["archive", change.name, "-y", ...(hasSpecs(change) ? [] : ["--skip-specs"])];
             const result = openspec(args, join(repo, pkg));
             if (!result.ok) {
@@ -250,7 +244,7 @@ function batch() {
                 continue;
             }
             must("git", ["add", "--all", join(pkg, "openspec")]);
-            done.push({ ...change, ticked });
+            done.push({ ...change, tasks });
         }
         if (done.length === 0) {
             continue;
@@ -274,8 +268,8 @@ function batch() {
         lines.push("### Archived", "");
         for (const change of archived) {
             lines.push(`- \`${change.pkg}\` → \`${change.name}\` (#${change.pr})`);
-            for (const task of change.ticked) {
-                lines.push(`  - ticked by the bot: ${task}`);
+            if (change.tasks.length > 0) {
+                lines.push(`  - archived with open tasks:`, ...change.tasks.map(task => `    - [ ] ${task}`));
             }
         }
         lines.push("");
@@ -294,7 +288,7 @@ function batch() {
         lines.push("");
     }
     lines.push(
-        "Open tasks are ticked because the change merged after review and QA: they were either done and not checked off, or no longer needed as the change moved on."
+        "Open tasks stay unticked: the bot cannot tell whether they were done or dropped. If you know one was done, tick it in the archived `tasks.md` on this branch before merging."
     );
 
     writeFileSync(values.out, `${lines.join("\n")}\n`);
