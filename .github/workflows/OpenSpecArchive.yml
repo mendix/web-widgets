@@ -120,13 +120,23 @@ jobs:
                   GH_TOKEN: ${{ secrets.GH_PAT }}
                   GH_PAT: ${{ secrets.GH_PAT }}
                   ARCHIVED: ${{ steps.archive.outputs.archived }}
+                  FAILED: ${{ steps.archive.outputs.failed }}
                   BASE: ${{ github.event.repository.default_branch }}
+                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
               run: |
                   OPEN_PR=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BATCH_BRANCH" --state open --json number --jq '.[0].number // empty')
                   if [ "$ARCHIVED" = "0" ]; then
+                    if [ "$FAILED" = "0" ]; then
+                      MESSAGE="Nothing left to archive: these changes were archived on main in the meantime."
+                    else
+                      MESSAGE="Nothing could be archived this week: $FAILED change(s) failed validation or archiving. See $RUN_URL"
+                    fi
                     if [ -n "$OPEN_PR" ]; then
-                      gh pr close "$OPEN_PR" --repo "$GITHUB_REPOSITORY" --delete-branch \
-                        --comment "Nothing left to archive: these changes were archived on main in the meantime."
+                      gh pr close "$OPEN_PR" --repo "$GITHUB_REPOSITORY" --delete-branch --comment "$MESSAGE"
+                    fi
+                    if [ "$FAILED" != "0" ]; then
+                      echo "::error::$FAILED OpenSpec change(s) failed validation or archiving; see the job summary"
+                      exit 1
                     fi
                     exit 0
                   fi
