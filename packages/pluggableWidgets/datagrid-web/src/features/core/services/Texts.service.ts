@@ -1,7 +1,8 @@
 import { makeAutoObservable } from "mobx";
+import { PaginationTranslations } from "@mendix/widget-plugin-grid/components/Pagination";
 import { SelectionCounterTexts } from "@mendix/widget-plugin-grid/core/models/selection.model";
 import { SelectAllTexts } from "@mendix/widget-plugin-grid/select-all/select-all.model";
-import { SystemTextsService } from "@mendix/widget-plugin-grid/system-texts/main";
+import { SystemTexts, SystemTextsService } from "@mendix/widget-plugin-grid/system-texts/main";
 import { DerivedPropsGate } from "@mendix/widget-plugin-mobx-kit/main";
 import { datagridTextDefaults } from "./system-texts.defaults";
 import { Translations } from "../../../../typings/DatagridProps";
@@ -45,6 +46,18 @@ export class TextsService implements SelectionCounterTexts, SelectAllTexts {
 
     get headerAriaLabel(): string {
         return this.systemTexts.translate("filterSectionTitle");
+    }
+
+    get pagination(): SystemTexts<PaginationTranslations> {
+        return this.systemTexts;
+    }
+
+    get columnSelectorLabel(): string {
+        return this.systemTexts.translate("columnSelectorLabel");
+    }
+
+    sortColumnAriaLabel(columnCaption: string): string {
+        return this.systemTexts.translate("sortColumnAriaLabel", [columnCaption]);
     }
 
     get loadMoreButtonCaption(): string {

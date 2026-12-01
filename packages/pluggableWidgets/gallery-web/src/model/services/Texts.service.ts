@@ -1,7 +1,8 @@
 import { ObjectItem } from "mendix";
 import { makeAutoObservable } from "mobx";
+import { PaginationTranslations } from "@mendix/widget-plugin-grid/components/Pagination";
 import { SelectionCounterTexts } from "@mendix/widget-plugin-grid/core/models/selection.model";
-import { SystemTextsService } from "@mendix/widget-plugin-grid/system-texts/main";
+import { SystemTexts, SystemTextsService } from "@mendix/widget-plugin-grid/system-texts/main";
 import { DerivedPropsGate } from "@mendix/widget-plugin-mobx-kit/main";
 import { galleryTextDefaults } from "./system-texts.defaults";
 import { Translations } from "../../../typings/GalleryProps";
@@ -33,6 +34,10 @@ export class TextsService implements SelectionCounterTexts {
 
     get emptyMessageAriaLabel(): string {
         return this.systemTexts.translate("emptyMessageTitle");
+    }
+
+    get pagination(): SystemTexts<PaginationTranslations> {
+        return this.systemTexts;
     }
 
     get loadMoreCaption(): string {
