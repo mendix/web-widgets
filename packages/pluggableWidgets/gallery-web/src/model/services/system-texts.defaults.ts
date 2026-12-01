@@ -5,5 +5,9 @@ import { Translations } from "../../../typings/GalleryProps";
 export const galleryTextDefaults: SystemTextDefaults<Translations> = {
     filterSectionTitle: "Filters",
     emptyMessageTitle: "No items",
-    ariaLabelListBox: "Gallery"
+    ariaLabelListBox: "Gallery",
+    selectedCountTemplateSingular: "{1} item selected",
+    selectedCountTemplatePlural: "{1} items selected",
+    clearSelectionButtonLabel: "Clear selection",
+    loadMoreButtonCaption: "Load More"
 };

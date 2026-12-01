@@ -8,9 +8,9 @@ import { GalleryGateProps } from "../../typings/GalleryGateProps";
 export class TextsService {
     private readonly systemTexts: SystemTextsService<Translations>;
 
-    constructor(private gate: DerivedPropsGate<GalleryGateProps>) {
+    constructor(gate: DerivedPropsGate<GalleryGateProps>) {
         this.systemTexts = new SystemTextsService(gate, galleryTextDefaults);
-        makeAutoObservable(this);
+        makeAutoObservable(this, { selectedCountText: false });
     }
 
     get headerAriaLabel(): string {
@@ -25,7 +25,17 @@ export class TextsService {
         return this.systemTexts.translate("emptyMessageTitle");
     }
 
-    get loadMoreCaption(): string | undefined {
-        return this.gate.props.loadMoreButtonCaption?.value;
+    get loadMoreCaption(): string {
+        return this.systemTexts.translate("loadMoreButtonCaption");
+    }
+
+    get clearSelectionButtonLabel(): string {
+        return this.systemTexts.translate("clearSelectionButtonLabel");
+    }
+
+    selectedCountText(count: number): string {
+        if (count > 1) return this.systemTexts.translate("selectedCountTemplatePlural", [`${count}`]);
+        if (count === 1) return this.systemTexts.translate("selectedCountTemplateSingular", ["1"]);
+        return "";
     }
 }

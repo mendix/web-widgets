@@ -152,14 +152,6 @@
                         <enumerationValue key="both">Both</enumerationValue>
                     </enumerationValues>
                 </property>
-                <property key="loadMoreButtonCaption" type="textTemplate" required="false">
-                    <caption>Load more caption</caption>
-                    <description />
-                    <translations>
-                        <translation lang="en_US">Load More</translation>
-                        <translation lang="nl_NL">Laad meer</translation>
-                    </translations>
-                </property>
                 <property key="dynamicPageSize" type="attribute" required="false">
                     <caption>Page size attribute</caption>
                     <description>Attribute to set the page size dynamically.</description>
@@ -271,36 +263,44 @@
                             <translation lang="nl_NL">Galerij</translation>
                         </translations>
                     </text>
+                    <text key="selectedCountTemplateSingular">
+                        <caption>Item count singular</caption>
+                        <translations>
+                            <translation lang="en_US">{1} item selected</translation>
+                            <translation lang="nl_NL">{1} item geselecteerd</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Count" />
+                        </parameters>
+                    </text>
+                    <text key="selectedCountTemplatePlural">
+                        <caption>Item count plural</caption>
+                        <translations>
+                            <translation lang="en_US">{1} items selected</translation>
+                            <translation lang="nl_NL">{1} items geselecteerd</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Count" />
+                        </parameters>
+                    </text>
+                    <text key="clearSelectionButtonLabel">
+                        <caption>Clear selection label</caption>
+                        <translations>
+                            <translation lang="en_US">Clear selection</translation>
+                            <translation lang="nl_NL">Selectie wissen</translation>
+                        </translations>
+                    </text>
+                    <text key="loadMoreButtonCaption">
+                        <caption>Load more caption</caption>
+                        <translations>
+                            <translation lang="en_US">Load More</translation>
+                            <translation lang="nl_NL">Laad meer</translation>
+                        </translations>
+                    </text>
                 </systemProperty>
                 <property key="ariaLabelItem" type="textTemplate" dataSource="datasource" required="false">
                     <caption>Item description</caption>
                     <description>Assistive technology will read this upon reaching each gallery item.</description>
-                </property>
-            </propertyGroup>
-            <propertyGroup caption="Captions">
-                <property key="selectedCountTemplateSingular" type="textTemplate" required="false">
-                    <caption>Item count singular</caption>
-                    <description>Must include '%d' to denote number position</description>
-                    <translations>
-                        <translation lang="en_US">%d item selected</translation>
-                        <translation lang="nl_NL">%d item geselecteerd</translation>
-                    </translations>
-                </property>
-                <property key="selectedCountTemplatePlural" type="textTemplate" required="false">
-                    <caption>Item count plural</caption>
-                    <description>Must include '%d' to denote number position</description>
-                    <translations>
-                        <translation lang="en_US">%d items selected</translation>
-                        <translation lang="nl_NL">%d items geselecteerd</translation>
-                    </translations>
-                </property>
-                <property key="clearSelectionButtonLabel" type="textTemplate" required="false">
-                    <caption>Clear selection label</caption>
-                    <description>Customize the label of the 'Clear section' button</description>
-                    <translations>
-                        <translation lang="en_US">Clear selection</translation>
-                        <translation lang="nl_NL">Selectie wissen</translation>
-                    </translations>
                 </property>
             </propertyGroup>
         </propertyGroup>
