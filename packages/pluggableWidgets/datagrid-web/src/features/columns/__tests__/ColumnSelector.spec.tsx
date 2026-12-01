@@ -190,6 +190,7 @@ function mockColumnSelectorProps(): ColumnSelectorProps {
             }
         ] as GridColumn[],
         id: "selector-under-test",
+        label: "Column selector",
         visibleLength: 1
     };
 }

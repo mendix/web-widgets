@@ -2,9 +2,11 @@ import { observer } from "mobx-react-lite";
 import { ReactNode } from "react";
 import { Pagination as PaginationComponent } from "@mendix/widget-plugin-grid/components/Pagination";
 import { usePaginationVM } from "./tokens";
+import { useTexts } from "../core/tokens";
 
 export const Pagination = observer(function Pagination(): ReactNode {
     const paging = usePaginationVM();
+    const texts = useTexts();
 
     if (!paging.paginationVisible) return null;
 
@@ -20,6 +22,7 @@ export const Pagination = observer(function Pagination(): ReactNode {
             showPagingButtons={paging.showPagingButtons}
             previousPage={() => paging.setPage(n => n - 1)}
             pagination={paging.pagination}
+            texts={texts.pagination}
         />
     );
 });

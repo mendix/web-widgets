@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - The filter section, the empty message and the list of items now have the accessible names "Filters", "No items" and "Gallery" by default.
 
+- The paging buttons and the paging status now use system texts, so you can translate them. Before, they were always in English.
+
 ### Fixed
 
 - We fixed an issue where the "Filter section" aria label was not applied to the filter section.

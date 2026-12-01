@@ -561,6 +561,102 @@
                             <translation lang="nl_NL">Laad meer</translation>
                         </translations>
                     </text>
+                    <text key="paginationAriaLabel">
+                        <caption>Pagination</caption>
+                        <translations>
+                            <translation lang="en_US">Pagination</translation>
+                            <translation lang="nl_NL">Paginering</translation>
+                        </translations>
+                    </text>
+                    <text key="firstPageAriaLabel">
+                        <caption>First page button</caption>
+                        <translations>
+                            <translation lang="en_US">Go to first page</translation>
+                            <translation lang="nl_NL">Ga naar de eerste pagina</translation>
+                        </translations>
+                    </text>
+                    <text key="previousPageAriaLabel">
+                        <caption>Previous page button</caption>
+                        <translations>
+                            <translation lang="en_US">Go to previous page</translation>
+                            <translation lang="nl_NL">Ga naar de vorige pagina</translation>
+                        </translations>
+                    </text>
+                    <text key="nextPageAriaLabel">
+                        <caption>Next page button</caption>
+                        <translations>
+                            <translation lang="en_US">Go to next page</translation>
+                            <translation lang="nl_NL">Ga naar de volgende pagina</translation>
+                        </translations>
+                    </text>
+                    <text key="lastPageAriaLabel">
+                        <caption>Last page button</caption>
+                        <translations>
+                            <translation lang="en_US">Go to last page</translation>
+                            <translation lang="nl_NL">Ga naar de laatste pagina</translation>
+                        </translations>
+                    </text>
+                    <text key="pagingStatusRangeWithTotal">
+                        <caption>Paging status</caption>
+                        <translations>
+                            <translation lang="en_US">{1} to {2} of {3}</translation>
+                            <translation lang="nl_NL">{1} tot {2} van {3}</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="First item" />
+                            <parameter caption="Last item" />
+                            <parameter caption="Total items" />
+                        </parameters>
+                    </text>
+                    <text key="pagingStatusRange">
+                        <caption>Paging status without total</caption>
+                        <translations>
+                            <translation lang="en_US">{1} to {2}</translation>
+                            <translation lang="nl_NL">{1} tot {2}</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="First item" />
+                            <parameter caption="Last item" />
+                        </parameters>
+                    </text>
+                    <text key="pagingStatusCountWithTotal">
+                        <caption>Loaded items status</caption>
+                        <translations>
+                            <translation lang="en_US">{1} of {2}</translation>
+                            <translation lang="nl_NL">{1} van {2}</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Item count" />
+                            <parameter caption="Total items" />
+                        </parameters>
+                    </text>
+                    <text key="pagingStatusAriaLabel">
+                        <caption>Paging status for assistive technology</caption>
+                        <translations>
+                            <translation lang="en_US">Currently showing {1}</translation>
+                            <translation lang="nl_NL">Momenteel weergegeven: {1}</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Status" />
+                        </parameters>
+                    </text>
+                    <text key="columnSelectorLabel">
+                        <caption>Column selector</caption>
+                        <translations>
+                            <translation lang="en_US">Column selector</translation>
+                            <translation lang="nl_NL">Kolomselectie</translation>
+                        </translations>
+                    </text>
+                    <text key="sortColumnAriaLabel">
+                        <caption>Sort column button</caption>
+                        <translations>
+                            <translation lang="en_US">sort {1}</translation>
+                            <translation lang="nl_NL">sorteer {1}</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Column caption" />
+                        </parameters>
+                    </text>
                 </systemProperty>
             </propertyGroup>
         </propertyGroup>

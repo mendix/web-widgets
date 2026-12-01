@@ -42,6 +42,15 @@ export interface Translations {
     selectedCountTemplatePlural: [params: [count: string]];
     clearSelectionButtonLabel: [];
     loadMoreButtonCaption: [];
+    paginationAriaLabel: [];
+    firstPageAriaLabel: [];
+    previousPageAriaLabel: [];
+    nextPageAriaLabel: [];
+    lastPageAriaLabel: [];
+    pagingStatusRangeWithTotal: [params: [firstItem: string, lastItem: string, totalItems: string]];
+    pagingStatusRange: [params: [firstItem: string, lastItem: string]];
+    pagingStatusCountWithTotal: [params: [itemCount: string, totalItems: string]];
+    pagingStatusAriaLabel: [params: [status: string]];
 }
 
 export interface GalleryContainerProps {
