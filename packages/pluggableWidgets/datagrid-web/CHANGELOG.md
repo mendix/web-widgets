@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - The filter section now has the accessible name "Filters" by default.
 
+- The paging buttons, the paging status, the column selector and the sort label of column headers now use system texts, so you can translate them. Before, they were always in English.
+
 ### Fixed
 
 - We fixed an issue where the "Selecting all label" property was ignored and the progress dialog used the "Select all label" text instead.

@@ -1,3 +1,4 @@
+import { paginationTextDefaults } from "@mendix/widget-plugin-grid/components/Pagination";
 import { SystemTextDefaults } from "@mendix/widget-plugin-grid/system-texts/main";
 import { Translations } from "../../../typings/GalleryProps";
 
@@ -5,5 +6,6 @@ import { Translations } from "../../../typings/GalleryProps";
 export const galleryTextDefaults: SystemTextDefaults<Translations> = {
     filterSectionTitle: "Filters",
     emptyMessageTitle: "No items",
-    ariaLabelListBox: "Gallery"
+    ariaLabelListBox: "Gallery",
+    ...paginationTextDefaults
 };

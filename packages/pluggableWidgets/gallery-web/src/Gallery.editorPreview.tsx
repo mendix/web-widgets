@@ -1,6 +1,11 @@
 import classNames from "classnames";
 import { createContext, createElement, PropsWithChildren, ReactElement, ReactNode, useContext, useState } from "react";
-import { Pagination as PagingButtons } from "@mendix/widget-plugin-grid/components/Pagination";
+import {
+    Pagination as PagingButtons,
+    paginationTextDefaults,
+    PaginationTranslations
+} from "@mendix/widget-plugin-grid/components/Pagination";
+import { SystemTextsService } from "@mendix/widget-plugin-grid/system-texts/main";
 import { getGlobalSortContext, SortAPI } from "@mendix/widget-plugin-sorting/react/context";
 import { GalleryPreviewProps } from "../typings/GalleryProps";
 import { LoadMoreButton } from "./components/LoadMore";
@@ -30,6 +35,8 @@ function Preview(props: GalleryPreviewProps): ReactElement {
     );
 }
 
+const paginationTexts = new SystemTextsService<PaginationTranslations>({ props: {} }, paginationTextDefaults);
+
 const Pagination = (): ReactNode => {
     const props = useProps();
     return (
@@ -44,6 +51,7 @@ const Pagination = (): ReactNode => {
             showPagingButtons={"always"}
             previousPage={() => {}}
             pagination={props.pagination}
+            texts={paginationTexts}
         />
     );
 };

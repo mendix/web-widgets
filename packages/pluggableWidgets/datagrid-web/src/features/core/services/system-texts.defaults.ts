@@ -1,3 +1,4 @@
+import { paginationTextDefaults } from "@mendix/widget-plugin-grid/components/Pagination";
 import { SystemTextDefaults } from "@mendix/widget-plugin-grid/system-texts/main";
 import { Translations } from "../../../../typings/DatagridProps";
 
@@ -10,5 +11,8 @@ export const datagridTextDefaults: SystemTextDefaults<Translations> = {
     selectAllRowsLabel: "Select all rows",
     singleSelectionColumnLabel: "Select single row",
     selectingAllLabel: "Selecting all items...",
-    cancelSelectionLabel: "Cancel selection"
+    cancelSelectionLabel: "Cancel selection",
+    ...paginationTextDefaults,
+    columnSelectorLabel: "Column selector",
+    sortColumnAriaLabel: "sort {1}"
 };

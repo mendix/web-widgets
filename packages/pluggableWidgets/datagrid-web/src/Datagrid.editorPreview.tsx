@@ -4,7 +4,12 @@ import { Selectable } from "mendix/preview/Selectable";
 import { createContext, CSSProperties, PropsWithChildren, ReactElement, ReactNode, useContext } from "react";
 import { ColumnsPreviewType, DatagridPreviewProps } from "typings/DatagridProps";
 import { If } from "@mendix/widget-plugin-component-kit/If";
-import { Pagination as PagingButtons } from "@mendix/widget-plugin-grid/components/Pagination";
+import {
+    Pagination as PagingButtons,
+    paginationTextDefaults,
+    PaginationTranslations
+} from "@mendix/widget-plugin-grid/components/Pagination";
+import { SystemTextsService } from "@mendix/widget-plugin-grid/system-texts/main";
 import { ColumnPreview } from "./editor/ColumnPreview";
 import { FaArrowsAltV } from "./ui/icons/FaArrowsAltV";
 import { FaEye } from "./ui/icons/FaEye";
@@ -314,6 +319,8 @@ const SelectionCounter = (): ReactNode => {
     );
 };
 
+const paginationTexts = new SystemTextsService<PaginationTranslations>({ props: {} }, paginationTextDefaults);
+
 const Pagination = (): ReactNode => {
     const props = useProps();
     return (
@@ -328,6 +335,7 @@ const Pagination = (): ReactNode => {
             showPagingButtons={"always"}
             previousPage={() => {}}
             pagination={props.pagination}
+            texts={paginationTexts}
         />
     );
 };
