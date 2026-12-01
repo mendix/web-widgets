@@ -52,4 +52,11 @@ describe("Gallery aria labels", () => {
 
         expect(screen.getByRole("region", { name: "Geen producten" })).toBeInTheDocument();
     });
+
+    it("falls back to the en_US texts when the runtime provides no texts", () => {
+        renderGallery({ texts: undefined });
+
+        expect(screen.getByRole("region", { name: "Filters" })).toBeInTheDocument();
+        expect(screen.getByRole("list", { name: "Gallery" })).toBeInTheDocument();
+    });
 });

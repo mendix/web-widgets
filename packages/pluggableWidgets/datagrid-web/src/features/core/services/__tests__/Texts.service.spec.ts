@@ -33,4 +33,14 @@ describe("TextsService", () => {
 
         expect(container.get(CORE.texts).selectRowLabel).toBe("Rij selecteren");
     });
+
+    it("falls back to the en_US texts when the runtime provides no texts", () => {
+        const props = mockContainerProps();
+        // @ts-expect-error -- design mode preview renders the widget without the texts prop
+        delete props.texts;
+        const [container] = createDatagridContainer(props);
+
+        expect(container.get(CORE.texts).headerAriaLabel).toBe("Filters");
+        expect(container.get(CORE.texts).selectRowLabel).toBe("Select row");
+    });
 });
