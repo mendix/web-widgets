@@ -3,21 +3,50 @@ name: Run E2E test nightly
 
 on:
     schedule:
-        # At 02:00 on every day-of-week.
-        - cron: "0 02 * * 1-5"
+        # At 01:23 UTC, Monday through Friday. GitHub delays scheduled runs under load,
+        # and most of all at the start of the hour, so this avoids minute 0.
+        - cron: "23 1 * * 1-5"
 
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: true
 
 jobs:
+    mxversion:
+        name: Read Mendix version
+        runs-on: ubuntu-latest
+        outputs:
+            mxversion: ${{ steps.readfile.outputs.mxversion }}
+            mxbuild_path: ${{ steps.readfile.outputs.mxbuild_path }}
+            mxruntime_path: ${{ steps.readfile.outputs.mxruntime_path }}
+            mx_tools_cache_key: mx-tools-cache:${{ steps.readfile.outputs.mxversion }}
+        steps:
+            - name: Checkout
+              uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+              with:
+                  fetch-depth: 1
+            - name: Set job outputs
+              id: readfile
+              run: |
+                  MENDIX_VERSION=$(jq -r '.latest' automation/run-e2e/mendix-versions.json)
+                  echo "mxversion=$MENDIX_VERSION" | tee -a "$GITHUB_OUTPUT"
+                  echo "mxbuild_path=.docker-cache/mxbuild_$MENDIX_VERSION.tar" | tee -a "$GITHUB_OUTPUT"
+                  echo "mxruntime_path=.docker-cache/mxruntime_$MENDIX_VERSION.tar" | tee -a "$GITHUB_OUTPUT"
+
     e2e:
         name: Run automated end-to-end tests nightly
         runs-on: ubuntu-latest
+        needs: [mxversion]
+        timeout-minutes: 60
 
         permissions:
             packages: read
             contents: read
+
+        env:
+            MENDIX_VERSION: ${{ needs.mxversion.outputs.mxversion }}
+            MXBUILD_PATH: ${{ needs.mxversion.outputs.mxbuild_path }}
+            MXRUNTIME_PATH: ${{ needs.mxversion.outputs.mxruntime_path }}
 
         strategy:
             fail-fast: false
@@ -25,15 +54,32 @@ jobs:
                 index: [0, 1, 2, 3]
 
         steps:
+            # Restored before checkout, which would otherwise clean .docker-cache from the workspace.
+            # On a cache miss run-e2e builds the images itself.
+            - name: Download mxtools cache
+              uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
+              id: cache
+              with:
+                  path: |
+                      ${{ env.MXBUILD_PATH }}
+                      ${{ env.MXRUNTIME_PATH }}
+                  key: ${{ needs.mxversion.outputs.mx_tools_cache_key }}
+            - name: Load mxbuild & mxruntime images
+              if: steps.cache.outputs.cache-hit == 'true'
+              run: |
+                  docker load --input ${{ env.MXBUILD_PATH }}
+                  docker load --input ${{ env.MXRUNTIME_PATH }}
+                  docker image ls -a
+
             - name: Checkout
-              uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+              uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
               with:
                   fetch-depth: 0
             - name: Setup pnpm
-              uses: pnpm/action-setup@a3252b78c470c02df07e9d59298aecedc3ccdd6d # v3.0.0
+              uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4.2.0
 
             - name: Setup node
-              uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+              uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
               with:
                   node-version-file: ".nvmrc"
                   cache: "pnpm"
@@ -56,12 +102,12 @@ jobs:
                   sudo find ${{ github.workspace }}/packages/* -type d -exec chmod 755 {} \;
                   sudo find ${{ github.workspace }}/packages/* -type f -exec chmod 644 {} \;
 
-            - name: Archive test screenshot diff results
-              uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882 # v4.4.3
+            - name: Archive test results
+              uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
               if: failure()
               with:
-                  name: test-screenshot-results-${{ matrix.index }}
+                  name: test-results-${{ matrix.index }}
                   path: |
-                      ${{ github.workspace }}/packages/**/**/test-results/**/*.png
-                      ${{ github.workspace }}/packages/**/**/test-results/**/*.zip
-                  if-no-files-found: error
+                      ${{ github.workspace }}/packages/**/**/test-results/
+                      ${{ github.workspace }}/packages/**/**/playwright-report/
+                  if-no-files-found: warn
