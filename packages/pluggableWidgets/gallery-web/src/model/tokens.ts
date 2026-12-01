@@ -48,12 +48,8 @@ const label = (name: string): string => `Gallery[${name}]`;
 /** Core tokens shared across containers through root container. */
 export const CORE_TOKENS = {
     data: {
-        hasMoreItems: token<ComputedAtom<boolean | undefined>>(label("@computed:hasMoreItems")),
         itemCount: token<ComputedAtom<number>>(label("@computed:itemCount")),
-        limit: token<ComputedAtom<number>>(label("@computed:limit")),
-        offset: token<ComputedAtom<number>>(label("@computed:offset")),
-        totalCount: token<ComputedAtom<number>>(label("@computed:totalCount")),
-        isAllItemsPresent: token<ComputedAtom<boolean>>(label("@computed:isAllItemsPresent"))
+        totalCount: token<ComputedAtom<number>>(label("@computed:totalCount"))
     },
 
     mainGate: token<DerivedPropsGate<GalleryGateProps>>(label("@gate:mainGate")),
@@ -63,8 +59,6 @@ export const CORE_TOKENS = {
 
     selection: {
         selectedCount: token<ComputedAtom<number>>(label("@computed:selectedCount")),
-        isAllItemsSelected: token<ComputedAtom<boolean>>(label("@computed:isAllItemsSelected")),
-        isCurrentPageSelected: token<ComputedAtom<boolean>>(label("@computed:isCurrentPageSelected")),
         selectedCounterTextsStore: token<{
             clearSelectionButtonLabel: string;
             selectedCountText: string;

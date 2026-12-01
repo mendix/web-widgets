@@ -14,7 +14,7 @@ type ListItemProps = {
 };
 
 export const ListItem = observer(function ListItem(props: ListItemProps): ReactElement {
-    const { item, itemIndex, ...rest } = props;
+    const { item, itemIndex } = props;
 
     const eventsVM = useItemEventsVM().get();
     const selectActions = useSelectActions();
@@ -35,7 +35,6 @@ export const ListItem = observer(function ListItem(props: ListItemProps): ReactE
 
     return (
         <div
-            {...rest}
             className={classNames(
                 "widget-gallery-item",
                 {
