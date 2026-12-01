@@ -19,12 +19,15 @@ jobs:
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   fetch-depth: 0
+                  persist-credentials: false
             - name: Setup node
               uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
               with:
                   node-version-file: ".nvmrc"
             - name: Check OpenSpec changes
-              run: node automation/scripts/openspec-archive.mjs check --base "origin/${{ github.base_ref }}"
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+              run: node automation/scripts/openspec-archive.mjs check --base "origin/$BASE_REF"
 
     archive:
         name: Archive finished OpenSpec changes
@@ -41,7 +44,9 @@ jobs:
             contents: read
             pull-requests: write
         steps:
-            # The script runs from the base branch so a PR cannot change the code that runs with GH_PAT.
+            # Nothing from the PR branch runs while GH_PAT is available: the script comes from the base
+            # branch, openspec is installed outside the PR tree (a PR could add an .npmrc), and only the
+            # final push step gets the PAT.
             - name: Checkout base branch scripts
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -55,33 +60,47 @@ jobs:
                   ref: ${{ github.head_ref }}
                   path: pr
                   fetch-depth: 0
-                  # Pushing with a PAT (acts as uicontent) so the new commit triggers CI; GITHUB_TOKEN pushes do not.
-                  token: ${{ secrets.GH_PAT }}
+                  persist-credentials: false
             - name: Setup node
               uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
               with:
                   node-version-file: "base/.nvmrc"
+            - name: Install OpenSpec CLI
+              working-directory: ${{ runner.temp }}
+              run: npm install --global @fission-ai/openspec@1.4.1
             - name: Archive and commit
               working-directory: pr
               env:
+                  BASE_REF: ${{ github.base_ref }}
                   GH_NAME: ${{ secrets.GH_NAME }}
                   GH_EMAIL: ${{ secrets.GH_EMAIL }}
+                  OPENSPEC_BIN: openspec
               run: |
                   git config user.name "$GH_NAME"
                   git config user.email "$GH_EMAIL"
-                  git fetch origin "${{ github.base_ref }}"
-                  node ../base/automation/scripts/openspec-archive.mjs archive --base "origin/${{ github.base_ref }}"
-                  git push origin "HEAD:${{ github.head_ref }}"
+                  node ../base/automation/scripts/openspec-archive.mjs archive --base "origin/$BASE_REF"
+            # A PAT (acts as uicontent) so the new commit triggers CI; GITHUB_TOKEN pushes do not.
+            - name: Push
+              working-directory: pr
+              env:
+                  HEAD_REF: ${{ github.head_ref }}
+                  GH_PAT: ${{ secrets.GH_PAT }}
+              run: |
+                  AUTH=$(printf 'x-access-token:%s' "$GH_PAT" | base64 -w0)
+                  echo "::add-mask::$AUTH"
+                  git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push origin "HEAD:$HEAD_REF"
             - name: Remove label
               if: always()
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              run: gh pr edit ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --remove-label "openspec:archive"
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
+              run: gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label "openspec:archive"
             - name: Report failure
               if: failure()
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
                   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
               run: |
-                  gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --body \
+                  gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body \
                     "Automatic OpenSpec archiving failed ([run]($RUN_URL)). Archive the change by hand: \`cd packages/<type>/<name> && openspec archive <change> -y\` (or \`/opsx:archive\`), then commit and push."
