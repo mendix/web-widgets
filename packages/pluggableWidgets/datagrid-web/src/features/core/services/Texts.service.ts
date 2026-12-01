@@ -1,5 +1,6 @@
 import { makeAutoObservable } from "mobx";
-import { SystemTextsService } from "@mendix/widget-plugin-grid/system-texts/main";
+import { PaginationTranslations } from "@mendix/widget-plugin-grid/components/Pagination";
+import { SystemTexts, SystemTextsService } from "@mendix/widget-plugin-grid/system-texts/main";
 import { DerivedPropsGate } from "@mendix/widget-plugin-mobx-kit/main";
 import { datagridTextDefaults } from "./system-texts.defaults";
 import { Translations } from "../../../../typings/DatagridProps";
@@ -47,6 +48,18 @@ export class TextsService {
 
     get headerAriaLabel(): string {
         return this.systemTexts.translate("filterSectionTitle");
+    }
+
+    get pagination(): SystemTexts<PaginationTranslations> {
+        return this.systemTexts;
+    }
+
+    get columnSelectorLabel(): string {
+        return this.systemTexts.translate("columnSelectorLabel");
+    }
+
+    sortColumnAriaLabel(columnCaption: string): string {
+        return this.systemTexts.translate("sortColumnAriaLabel", [columnCaption]);
     }
 
     get loadMoreButtonCaption(): string | undefined {
