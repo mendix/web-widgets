@@ -1,0 +1,67 @@
+## MODIFIED Requirements
+
+### Requirement: Session locale and date format configure the calendar
+
+The widget SHALL derive the calendar's locale, first day of week, and accepted date formats from the active Mendix session locale. When the session locale provides date names, the calendar's month names, weekday names, era names, and day-period labels SHALL come from the session locale, so that they match the rest of the app. The widget SHALL register this locale under the session's full language tag. When the session locale does not provide usable date names, the widget SHALL fall back to the built-in date library locale that best matches the language tag. Short day and month tokens SHALL be widened so values with leading zeros parse, uppercase day-of-week tokens SHALL be lowercased to match the picker's format standard, and both the widened and original patterns SHALL be accepted when they differ. Date parsing SHALL be strict. The month and year selectors SHALL be rendered as dropdowns.
+
+#### Scenario: Calendar names come from the session locale
+
+- **WHEN** the session locale provides month and weekday names
+- **AND** the user opens the calendar
+- **THEN** the month dropdown options and the calendar header show the session locale's month names
+- **AND** the weekday row shows the session locale's weekday names
+
+#### Scenario: Language without a matching date library locale
+
+- **WHEN** the session language tag has no exact date library locale (for example `ar-IQ`)
+- **AND** the session locale provides month and weekday names
+- **THEN** the calendar shows the session locale's names, not the names of the language-only fallback locale (for example `ar`)
+
+#### Scenario: Locale is registered under the full language tag
+
+- **WHEN** the widget sets up the calendar locale
+- **THEN** the locale is registered and passed to the picker under the session's full language tag
+
+#### Scenario: Week settings come from the session locale
+
+- **WHEN** the widget sets up the calendar locale
+- **THEN** the calendar's first day of week comes from the session locale
+- **AND** the first week of the year follows the session locale's minimal days in first week
+
+#### Scenario: Session date names are missing or malformed
+
+- **WHEN** the session locale has no date names, or a name list has an unexpected length
+- **THEN** the widget registers the built-in date library locale that best matches the language tag
+- **AND** the calendar still opens and filters
+
+#### Scenario: Short format tokens accept padded input
+
+- **WHEN** the session date pattern uses single `d` or `M` tokens
+- **THEN** the picker accepts both the widened pattern and the original session pattern
+
+#### Scenario: Uppercase day-of-week token is normalized
+
+- **WHEN** the session date pattern contains an uppercase `E`
+- **THEN** the pattern passed to the picker uses a lowercase `e`
+
+#### Scenario: Month and year are chosen from dropdowns
+
+- **WHEN** the calendar is open
+- **THEN** month and year are selectable via dropdown selects rather than scroll lists
+
+## ADDED Requirements
+
+### Requirement: Live check of the session locale shape
+
+The widget's e2e suite SHALL include a test that runs the widget in a non-English language and compares the rendered calendar names with the session locale read from the running app. The test SHALL fail when the session locale no longer provides date names in the shape the widget reads.
+
+#### Scenario: Rendered names match live session data
+
+- **WHEN** the e2e test opens the calendar on a page whose language has session month names that differ from the date library's names
+- **THEN** the month dropdown options equal the session locale's month names read from the running app
+- **AND** the weekday row equals the session locale's short weekday names in the calendar's week order
+
+#### Scenario: Session shape changes
+
+- **WHEN** a runtime version renames, moves, or removes the session date names
+- **THEN** the e2e test fails
