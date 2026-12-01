@@ -56,8 +56,25 @@ jobs:
               env:
                   MX_PAT: ${{ secrets.MARKETPLACE_PAT }}
                   GH_PAT: ${{ secrets.GITHUB_TOKEN }}
+            - name: Notify success
+              run: |
+                  release=$(gh release view "$TAG" --json name,url)
+                  app=$(pnpm --silent --filter=$PACKAGE exec node -p 'require("./package.json").marketplace.appNumber')
+                  pnpm --silent exec rui-notify-slack ":rocket: $(jq -r .name <<<"$release") is published on the Marketplace
+                  Marketplace: https://marketplace.mendix.com/link/component/${app}
+                  Release notes: $(jq -r .url <<<"$release")"
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
             # Normally already merged by "Create draft release"; kept as a fallback (no-op when merged).
             - name: Merge changelogs PR
               run: pnpm run merge-changelogs-pr ${{ env.TAG }}
               env:
                   GH_PAT: ${{ secrets.GH_PAT }} # needs to act as uicontent user
+            - name: Notify failure
+              if: failure()
+              run: |
+                  pnpm --silent exec rui-notify-slack ":x: Publishing ${TAG} to the Marketplace failed
+                  ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+              env:
+                  SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

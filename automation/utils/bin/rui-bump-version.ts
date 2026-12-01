@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { bumpPackageJson, bumpXml, hasPackageXml } from "../src/bump-version.ts";
+import { bumpPackageJson, bumpXml, getNewVersion, hasPackageXml } from "../src/bump-version.ts";
 import { resolvePackagePath } from "../src/monorepo.ts";
 import { getPackageInfo, isReleasable } from "../src/package-info.ts";
 import { Version, versionRegex } from "../src/version.ts";
@@ -27,11 +27,11 @@ function checkVersion(version: string, previousVersion: string): void {
 
 async function main(): Promise<void> {
     const npmPackageName = process.argv[2];
-    const version = process.argv[3];
+    const versionOrBump = process.argv[3];
 
-    if (!npmPackageName || !version) {
+    if (!npmPackageName || !versionOrBump) {
         throw new Error(
-            "Usage: rui-bump-version <npm-package-name> <x.y.z>\nExample: rui-bump-version @mendix/combobox-web 1.2.3"
+            "Usage: rui-bump-version <npm-package-name> <x.y.z|patch|minor|major>\nExample: rui-bump-version @mendix/combobox-web 1.2.3"
         );
     }
 
@@ -45,6 +45,7 @@ async function main(): Promise<void> {
     }
 
     const previousVersion = info.version.format();
+    const version = getNewVersion(versionOrBump, previousVersion);
     checkVersion(version, previousVersion);
 
     await bumpPackage(path, version);
