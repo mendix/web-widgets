@@ -1,6 +1,16 @@
+import type {
+    Day,
+    Era,
+    FirstWeekContainsDate,
+    Locale,
+    LocaleDayPeriod,
+    LocaleWidth,
+    LocalizeFnOptions,
+    Month
+} from "date-fns";
 import * as locales from "date-fns/locale";
 import { registerLocale } from "react-datepicker";
-import { MXSessionLocale } from "../../typings/global";
+import { MXLocaleDates, MXSessionLocale } from "../../typings/global";
 
 /**
  * This function takes format string and replace
@@ -53,24 +63,121 @@ interface DateFilterLocale {
     [key: string]: locales.Locale;
 }
 
+type NamesByWidth = { wide: string[] } & Partial<Record<LocaleWidth, string[]>>;
+
+const DATE_NAME_COUNTS: Record<keyof MXLocaleDates, number> = {
+    months: 12,
+    shortMonths: 12,
+    abbreviatedMonths: 12,
+    abbreviatedShortMonths: 12,
+    weekdays: 7,
+    shortWeekdays: 7,
+    eras: 2,
+    dayPeriods: 2
+};
+
 /**
- * Reg current locale in datepicker config.
+ * The runtime can append Unicode extensions to the tag (for example `ar-IQ-u-nu-latn`),
+ * so match on language and region only.
+ */
+function findBuiltInLocale(languageTag: string): locales.Locale | undefined {
+    const [language, region = ""] = languageTag.split("-");
+    const builtIn = locales as DateFilterLocale;
+    return builtIn[language + region] ?? builtIn[language];
+}
+
+/**
+ * The session date names are internal runtime data, so check their shape before using them.
+ */
+function usableDateNames(dates: unknown): MXLocaleDates | undefined {
+    if (typeof dates !== "object" || dates === null) {
+        return undefined;
+    }
+    const record = dates as Record<string, unknown>;
+    const valid = Object.entries(DATE_NAME_COUNTS).every(([key, count]) => {
+        const names = record[key];
+        return Array.isArray(names) && names.length === count && names.every(name => typeof name === "string");
+    });
+    return valid ? (dates as MXLocaleDates) : undefined;
+}
+
+function pickNames(values: NamesByWidth, formattingValues: NamesByWidth, options?: LocalizeFnOptions): string[] {
+    const namesByWidth = options?.context === "formatting" ? formattingValues : values;
+    return namesByWidth[options?.width ?? "wide"] ?? namesByWidth.wide;
+}
+
+function toFirstWeekContainsDate(minimalDaysInFirstWeek: number): FirstWeekContainsDate {
+    return minimalDaysInFirstWeek >= 4 ? 4 : 1;
+}
+
+/**
+ * Mirrors the Mendix client's own date-fns locale, so the calendar shows the same names as
+ * the rest of the app. The client follows Java naming: `months` holds the standalone names
+ * and `shortMonths` the formatting-context names.
+ */
+function createSessionLocale(base: Locale, sessionLocale: MXSessionLocale, dates: MXLocaleDates): Locale {
+    const months: NamesByWidth = { narrow: dates.months, abbreviated: dates.abbreviatedMonths, wide: dates.months };
+    const formattingMonths: NamesByWidth = {
+        narrow: dates.shortMonths,
+        abbreviated: dates.abbreviatedShortMonths,
+        wide: dates.shortMonths
+    };
+    const days: NamesByWidth = {
+        narrow: dates.shortWeekdays,
+        short: dates.shortWeekdays,
+        abbreviated: dates.shortWeekdays,
+        wide: dates.weekdays
+    };
+    const [am, pm] = dates.dayPeriods;
+    const { minimalDaysInFirstWeek } = sessionLocale;
+
+    return {
+        ...base,
+        code: sessionLocale.languageTag,
+        options: {
+            ...base.options,
+            weekStartsOn: sessionLocale.firstDayOfWeek as Day,
+            firstWeekContainsDate:
+                minimalDaysInFirstWeek === undefined
+                    ? base.options?.firstWeekContainsDate
+                    : toFirstWeekContainsDate(minimalDaysInFirstWeek)
+        },
+        localize: {
+            ...base.localize,
+            era: (era: Era) => dates.eras[era],
+            month: (month: Month, options?: LocalizeFnOptions) => pickNames(months, formattingMonths, options)[month],
+            day: (day: Day, options?: LocalizeFnOptions) => pickNames(days, days, options)[day],
+            dayPeriod: (period: LocaleDayPeriod, options?: LocalizeFnOptions) => {
+                if (period === "am") {
+                    return am;
+                }
+                if (period === "pm") {
+                    return pm;
+                }
+                return base.localize.dayPeriod(period, options);
+            }
+        }
+    };
+}
+
+/**
+ * Registers the calendar locale under the session's full language tag.
  * Later this locale can be passed to datepicker as locale prop.
  * @returns {string} registered locale.
  */
 export function setupLocales(locale: MXSessionLocale): string {
     const { languageTag = "en-US" } = locale;
+    const builtIn = findBuiltInLocale(languageTag);
+    const dateNames = usableDateNames(locale.dates);
+    const calendarLocale = dateNames
+        ? createSessionLocale(builtIn ?? locales.enUS, { ...locale, languageTag }, dateNames)
+        : builtIn;
 
-    const [language] = languageTag.split("-");
-    const languageTagWithoutDash = languageTag.replace("-", "");
-
-    if (languageTagWithoutDash in locales) {
-        registerLocale(language, (locales as DateFilterLocale)[languageTagWithoutDash]);
-    } else if (language in locales) {
-        registerLocale(language, (locales as DateFilterLocale)[language]);
+    if (calendarLocale) {
+        registerLocale(languageTag, calendarLocale);
     }
 
-    return language;
+    return languageTag;
 }
 
 export function getLocale(): MXSessionLocale {

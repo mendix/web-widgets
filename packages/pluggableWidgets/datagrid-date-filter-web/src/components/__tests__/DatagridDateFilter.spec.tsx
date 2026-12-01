@@ -12,7 +12,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { AttributeMetaData } from "mendix";
 import { createContext } from "react";
 import { DatagridDateFilterContainerProps } from "../../../typings/DatagridDateFilterProps";
-import { MXGlobalObject, MXSessionConfig } from "../../../typings/global";
+import { MXGlobalObject, MXLocaleDates, MXSessionConfig, MXSessionLocale } from "../../../typings/global";
 import DatagridDateFilter from "../../DatagridDateFilter";
 
 function createMXObjectMock(
@@ -23,7 +23,8 @@ function createMXObjectMock(
         date: "M/d/yyyy",
         datetime: "M/d/yyyy, h:mm a",
         time: "h:mm a"
-    }
+    },
+    extra: Partial<MXSessionLocale> = {}
 ): MXGlobalObject {
     return {
         session: {
@@ -32,12 +33,54 @@ function createMXObjectMock(
                     code,
                     firstDayOfWeek,
                     languageTag: langTag,
-                    patterns
+                    patterns,
+                    ...extra
                 }
             })
         }
     };
 }
+
+const arIQMonths = [
+    "كانون الثاني",
+    "شباط",
+    "آذار",
+    "نيسان",
+    "أيار",
+    "حزيران",
+    "تموز",
+    "آب",
+    "أيلول",
+    "تشرين الأول",
+    "تشرين الثاني",
+    "كانون الأول"
+];
+const arIQWeekdays = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+const arIQDates: MXLocaleDates = {
+    months: arIQMonths,
+    shortMonths: arIQMonths,
+    abbreviatedMonths: arIQMonths,
+    abbreviatedShortMonths: arIQMonths,
+    weekdays: arIQWeekdays,
+    shortWeekdays: ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"],
+    eras: ["ق.م", "م"],
+    dayPeriods: ["ص", "م"]
+};
+
+const numbered = (prefix: string, count: number): string[] =>
+    Array.from({ length: count }, (_, index) => `${prefix} ${index + 1}`);
+
+const contextDates: MXLocaleDates = {
+    months: numbered("Standalone", 12),
+    shortMonths: numbered("Formatting", 12),
+    abbreviatedMonths: numbered("Standalone abbr", 12),
+    abbreviatedShortMonths: numbered("Formatting abbr", 12),
+    weekdays: numbered("Weekday", 7),
+    shortWeekdays: numbered("Wd", 7),
+    eras: ["Before era", "After era"],
+    dayPeriods: ["Before noon", "After noon"]
+};
 
 const commonProps: DatagridDateFilterContainerProps = {
     class: "filter-custom-class",
@@ -345,6 +388,88 @@ describe("Date Filter", () => {
 
             expect(screen.getByText(/joulukuu 2021/i)).toBeInTheDocument();
             expect(getShortWeekDays()).toEqual(["su", "ma", "ti", "ke", "to", "pe", "la"]);
+        });
+
+        describe("with date names in the session locale", () => {
+            function getMonthOptions(): string[] {
+                const monthSelect = document.querySelector(".react-datepicker__month-select") as HTMLSelectElement;
+                return Array.from(monthSelect.options).map(option => option.text);
+            }
+
+            it("shows the session month names for a language without its own date library locale", async () => {
+                window.mx = createMXObjectMock("ar_IQ", "ar-IQ", 6, undefined, { dates: arIQDates });
+                render(<DatagridDateFilter {...commonProps} defaultValue={dynamic.available(new Date(2021, 3, 10))} />);
+
+                await openCalendar();
+
+                expect(screen.getByText("نيسان 2021")).toBeInTheDocument();
+                expect(screen.queryByText(/أبريل/)).not.toBeInTheDocument();
+                expect(getMonthOptions()).toEqual(arIQDates.months);
+            });
+
+            it("shows the session weekday names, starting on the session's first day of week", async () => {
+                window.mx = createMXObjectMock("xx_XX", "xx-XX", 6, undefined, { dates: contextDates });
+                render(<DatagridDateFilter {...commonProps} defaultValue={dynamic.available(new Date(2021, 3, 10))} />);
+
+                await openCalendar();
+
+                const saturdayFirst = (names: string[]): string[] => [names[6], ...names.slice(0, 6)];
+                expect(getShortWeekDays()).toEqual(saturdayFirst(contextDates.shortWeekdays));
+                const columns = screen.getAllByRole("columnheader");
+                saturdayFirst(contextDates.weekdays).forEach((name, index) =>
+                    expect(columns[index]).toHaveAccessibleName(name)
+                );
+            });
+
+            it("uses formatting-context month names, eras and day periods in the input value", async () => {
+                window.mx = createMXObjectMock(
+                    "xx_XX",
+                    "xx-XX",
+                    0,
+                    { date: "d MMMM yyyy G a", datetime: "", time: "" },
+                    { dates: contextDates }
+                );
+                render(
+                    <DatagridDateFilter {...commonProps} defaultValue={dynamic.available(new Date(2021, 11, 10, 9))} />
+                );
+
+                expect(screen.getByRole("textbox")).toHaveValue("10 Formatting 12 2021 After era Before noon");
+
+                await openCalendar();
+
+                expect(screen.getByText("Standalone 12 2021")).toBeInTheDocument();
+            });
+
+            it("falls back to the date library locale when the session has no date names", async () => {
+                window.mx = createMXObjectMock("ar_IQ", "ar-IQ", 6);
+                render(<DatagridDateFilter {...commonProps} defaultValue={dynamic.available(new Date(2021, 3, 10))} />);
+
+                await openCalendar();
+
+                expect(screen.getByText("أبريل 2021")).toBeInTheDocument();
+            });
+
+            it("falls back to the date library locale of the region when the tag has a Unicode extension", async () => {
+                window.mx = createMXObjectMock("zh_CN", "zh-CN-u-nu-latn");
+                render(
+                    <DatagridDateFilter {...commonProps} defaultValue={dynamic.available(new Date(2021, 11, 10))} />
+                );
+
+                await openCalendar();
+
+                expect(screen.getByText("十二月 2021")).toBeInTheDocument();
+            });
+
+            it("falls back to the date library locale when a session name list has the wrong length", async () => {
+                window.mx = createMXObjectMock("ar_IQ", "ar-IQ", 6, undefined, {
+                    dates: { ...arIQDates, months: arIQDates.months.slice(0, 11) }
+                });
+                render(<DatagridDateFilter {...commonProps} defaultValue={dynamic.available(new Date(2021, 3, 10))} />);
+
+                await openCalendar();
+
+                expect(screen.getByText("أبريل 2021")).toBeInTheDocument();
+            });
         });
     });
 
