@@ -6,6 +6,7 @@ import { ColumnsPreviewType, DatagridPreviewProps } from "typings/DatagridProps"
 import { If } from "@mendix/widget-plugin-component-kit/If";
 import { Pagination as PagingButtons } from "@mendix/widget-plugin-grid/components/Pagination";
 import { ColumnPreview } from "./editor/ColumnPreview";
+import { datagridTextDefaults } from "./features/core/services/system-texts.defaults";
 import { FaArrowsAltV } from "./ui/icons/FaArrowsAltV";
 import { FaEye } from "./ui/icons/FaEye";
 import "./editor/DatagridPreview.scss";
@@ -136,7 +137,7 @@ function WidgetFooter(): ReactElement {
                 <div className={cls.pbMid}>
                     {props.pagination === "loadMore" ? (
                         <button className="btn btn-primary widget-datagrid-load-more">
-                            {props.loadMoreButtonCaption}
+                            {datagridTextDefaults.loadMoreButtonCaption}
                         </button>
                     ) : null}
                 </div>
@@ -302,14 +303,13 @@ function EmptyPlaceholder(): ReactElement {
 }
 
 const SelectionCounter = (): ReactNode => {
-    const props = useProps();
     return (
         <div className="widget-datagrid-selection-counter">
             <span className="widget-datagrid-selection-text" aria-live="polite" aria-atomic="true">
-                {props.selectedCountTemplateSingular || "[row count]"}
+                {datagridTextDefaults.selectedCountTemplateSingular}
             </span>
             &nbsp;|&nbsp;
-            <button className="widget-datagrid-btn-link">{props.clearSelectionButtonLabel}</button>
+            <button className="widget-datagrid-btn-link">{datagridTextDefaults.clearSelectionButtonLabel}</button>
         </div>
     );
 };

@@ -116,6 +116,13 @@ export interface Translations {
     singleSelectionColumnLabel: [];
     selectingAllLabel: [];
     cancelSelectionLabel: [];
+    selectedCountTemplateSingular: [params: [count: string]];
+    selectedCountTemplatePlural: [params: [count: string]];
+    selectAllText: [];
+    selectAllTemplate: [params: [count: string]];
+    allSelectedText: [params: [count: string]];
+    clearSelectionButtonLabel: [];
+    loadMoreButtonCaption: [];
 }
 
 export interface DatagridContainerProps {
@@ -170,7 +177,6 @@ export interface DatagridContainerProps {
     showPagingButtons: ShowPagingButtonsEnum;
     showNumberOfRows: boolean;
     pagingPosition: PagingPositionEnum;
-    loadMoreButtonCaption?: DynamicValue<string>;
     dynamicPageSize?: EditableValue<Big>;
     dynamicPage?: EditableValue<Big>;
     totalCountValue?: EditableValue<Big>;
@@ -186,12 +192,6 @@ export interface DatagridContainerProps {
     configurationStorageType: ConfigurationStorageTypeEnum;
     configurationAttribute?: EditableValue<string>;
     storeFiltersInPersonalization: boolean;
-    selectedCountTemplateSingular?: DynamicValue<string>;
-    selectedCountTemplatePlural?: DynamicValue<string>;
-    selectAllText: DynamicValue<string>;
-    selectAllTemplate: DynamicValue<string>;
-    allSelectedText: DynamicValue<string>;
-    clearSelectionButtonLabel?: DynamicValue<string>;
 }
 
 export interface DatagridPreviewProps {
@@ -232,7 +232,6 @@ export interface DatagridPreviewProps {
     showPagingButtons: ShowPagingButtonsEnum;
     showNumberOfRows: boolean;
     pagingPosition: PagingPositionEnum;
-    loadMoreButtonCaption: string;
     dynamicPageSize: string;
     dynamicPage: string;
     totalCountValue: string;
@@ -249,10 +248,4 @@ export interface DatagridPreviewProps {
     configurationAttribute: string;
     storeFiltersInPersonalization: boolean;
     onConfigurationChange: {} | null;
-    selectedCountTemplateSingular: string;
-    selectedCountTemplatePlural: string;
-    selectAllText: string;
-    selectAllTemplate: string;
-    allSelectedText: string;
-    clearSelectionButtonLabel: string;
 }
