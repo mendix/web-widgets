@@ -70,11 +70,6 @@ div.widget-document-viewer {
         min-width: 0;
     }
 
-    &-pdf-width-reserve {
-        display: block;
-        max-width: 100%;
-    }
-
     &-pagination {
         display: flex;
         align-items: center;
@@ -102,6 +97,12 @@ div.widget-document-viewer {
     0% {
         background-position: right;
     }
+}
+
+// Not nested in div.widget-document-viewer: this element is a <canvas>.
+.widget-document-viewer-pdf-width-reserve {
+    display: block;
+    max-width: 100%;
 }
 
 .widget-document-viewer-page-input {
