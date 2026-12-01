@@ -442,7 +442,7 @@
             </propertyGroup>
         </propertyGroup>
         <propertyGroup caption="Texts">
-            <propertyGroup caption="Aria labels">
+            <propertyGroup caption="System texts">
                 <systemProperty key="Text">
                     <text key="filterSectionTitle">
                         <caption>Filter section</caption>
