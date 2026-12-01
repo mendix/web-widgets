@@ -1,11 +1,13 @@
 import classNames from "classnames";
 import { createContext, createElement, PropsWithChildren, ReactElement, ReactNode, useContext, useState } from "react";
 import { Pagination as PagingButtons } from "@mendix/widget-plugin-grid/components/Pagination";
+import { formatText } from "@mendix/widget-plugin-grid/system-texts/main";
 import { getGlobalSortContext, SortAPI } from "@mendix/widget-plugin-sorting/react/context";
 import { GalleryPreviewProps } from "../typings/GalleryProps";
 import { LoadMoreButton } from "./components/LoadMore";
 import { parsePagingAlignment } from "./helpers/pagingAlignment";
 import { BarElement, resolveSlots } from "./helpers/resolveSlots";
+import { galleryTextDefaults } from "./model/services/system-texts.defaults";
 import "./ui/GalleryPreview.scss";
 
 const PropsCtx = createContext<GalleryPreviewProps>({} as GalleryPreviewProps);
@@ -58,14 +60,13 @@ const CustomPagination = (): ReactNode => {
 };
 
 const SelectionCounter = (): ReactNode => {
-    const props = useProps();
     return (
         <div className="widget-gallery-selection-counter">
             <span className="widget-gallery-selection-counter-text" aria-live="polite" aria-atomic="true">
-                {props.selectedCountTemplateSingular}
+                {formatText(galleryTextDefaults.selectedCountTemplateSingular, [["1"]])}
             </span>
             &nbsp;|&nbsp;
-            <button className="widget-gallery-clear-selection">{props.clearSelectionButtonLabel}</button>
+            <button className="widget-gallery-clear-selection">{galleryTextDefaults.clearSelectionButtonLabel}</button>
         </div>
     );
 };
@@ -173,7 +174,7 @@ const Footer = (): ReactNode => {
     const elements: Record<BarElement, ReactNode> = {
         pagination: showCustomPagination ? <CustomPagination /> : <Pagination />,
         counter: <SelectionCounter />,
-        loadMore: <LoadMoreButton>{props.loadMoreButtonCaption}</LoadMoreButton>
+        loadMore: <LoadMoreButton>{galleryTextDefaults.loadMoreButtonCaption}</LoadMoreButton>
     };
 
     return (

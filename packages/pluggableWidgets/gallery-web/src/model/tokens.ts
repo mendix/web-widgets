@@ -38,6 +38,7 @@ import { GalleryConfig } from "./configs/Gallery.config";
 import { GalleryPaginationConfig } from "./configs/GalleryPagination.config";
 import { GallerySettingsConfig } from "./configs/GallerySettings.config";
 import { ItemKeyProvider } from "./models/items.model";
+import { SelectionCounterTexts } from "./models/selection-counter-texts.model";
 import { LayoutService } from "./services/Layout.service";
 import { LoaderService } from "./services/Loader.service";
 import { QueryParamsService } from "./services/QueryParams.service";
@@ -65,10 +66,7 @@ export const CORE_TOKENS = {
         selectedCount: token<ComputedAtom<number>>(label("@computed:selectedCount")),
         isAllItemsSelected: token<ComputedAtom<boolean>>(label("@computed:isAllItemsSelected")),
         isCurrentPageSelected: token<ComputedAtom<boolean>>(label("@computed:isCurrentPageSelected")),
-        selectedCounterTextsStore: token<{
-            clearSelectionButtonLabel: string;
-            selectedCountText: string;
-        }>(label("@store:selectedCounterTextsStore"))
+        selectedCounterTextsStore: token<SelectionCounterTexts>(label("@store:selectedCounterTextsStore"))
     },
 
     // pagination
