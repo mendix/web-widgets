@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- We added the "Can expand" property, which shows the expand icon on a node before its children are loaded. Use it, for example, to load children from an external system when the node is expanded. Available when "Parent association" is set.
+
+- We added the "Expanded attribute" property, which stores whether each node is expanded. Set the attribute to expand or collapse a node from a microflow or nanoflow, for example to restore a tree on page load or to expand a parent after adding a child to it. "Start expanded" is not available when this property is set. Available when "Parent association" is set.
+
+- We added the "On change" action, which runs when the user expands or collapses a node. The action receives an "Expanded" variable with the new state. While the action runs, the node shows a loading indicator, and the tree reloads its data source when the action finishes. Available when "Parent association" is set.
+
+### Changed
+
+- The minimum supported Mendix version is now 10.21.
+
 ## [3.11.7] - 2026-10-02
 
 ### Fixed

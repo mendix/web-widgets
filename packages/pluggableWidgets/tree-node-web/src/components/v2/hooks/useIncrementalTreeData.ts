@@ -1,6 +1,6 @@
 import { ObjectItem } from "mendix";
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { getItemId, getItemTitle, getParentId, isConfigChanged } from "./helpers";
+import { getItemId, getItemTitle, getParentId, isConfigChanged, stateFromExpandedValue } from "./helpers";
 import { TreeNodeContainerProps } from "../../../../typings/TreeNodeProps";
 import { TreeNodeState } from "../../common/TreeNodeState";
 
@@ -23,7 +23,13 @@ export interface TreeNodeV2DataItem {
     title: ReactNode;
 }
 
-export function useIncrementalTreeData(items: ObjectItem[] | undefined, config: TreeConfigRef): TreeNodeV2DataItem[] {
+// Kept out of `TreeConfigRef`: the Mendix client hands over a new instance whenever an attribute value
+// changes, and that must not count as a configuration change (which rebuilds the node map).
+export function useIncrementalTreeData(
+    items: ObjectItem[] | undefined,
+    config: TreeConfigRef,
+    expandedAttribute?: TreeNodeContainerProps["expandedAttribute"]
+): TreeNodeV2DataItem[] {
     const [treeData, setTreeData] = useState<TreeNodeV2DataItem[]>([]);
 
     const rootsRef = useRef<TreeNodeV2DataItem[]>([]);
@@ -35,6 +41,11 @@ export function useIncrementalTreeData(items: ObjectItem[] | undefined, config: 
     // collapse the tree. A rebuild is unavoidable for a config-reference change or a removed
     // item, but it does not have to be destructive.
     const statesByIdRef = useRef<Map<string, TreeNodeState>>(new Map());
+    // The expanded-attribute value last read from the data, per item id. A value is applied only when
+    // it differs from this, so a stale delivery cannot undo a click whose write has not landed yet,
+    // and a read-only attribute does not undo local toggles on every rebuild. Never pruned, for the
+    // same reason as `statesByIdRef`.
+    const observedExpandedByIdRef = useRef<Map<string, boolean | undefined>>(new Map());
 
     useEffect(() => {
         if (items === undefined) {
@@ -111,6 +122,22 @@ export function useIncrementalTreeData(items: ObjectItem[] | undefined, config: 
             placementByIdRef.current.set(node.id, null);
         };
 
+        const applyExpandedAttribute = (node: TreeNodeV2DataItem): void => {
+            if (!expandedAttribute) {
+                return;
+            }
+            const value = expandedAttribute.get(node.item).value;
+            const observed = observedExpandedByIdRef.current;
+            const isFirstObservation = !observed.has(node.id);
+            if (!isFirstObservation && observed.get(node.id) === value) {
+                return;
+            }
+            observed.set(node.id, value);
+            if (typeof value === "boolean") {
+                node.treeNodeState = stateFromExpandedValue(value, node.treeNodeState, isFirstObservation);
+            }
+        };
+
         for (const item of sourceItems) {
             const nodeId = getItemId(item);
             const nextParentId = getParentId(item, config.parentAssociation);
@@ -128,6 +155,8 @@ export function useIncrementalTreeData(items: ObjectItem[] | undefined, config: 
                     placeNode(existingNode);
                 }
 
+                applyExpandedAttribute(existingNode);
+
                 continue;
             }
 
@@ -143,6 +172,7 @@ export function useIncrementalTreeData(items: ObjectItem[] | undefined, config: 
                     (config.startExpanded ? TreeNodeState.EXPANDED : TreeNodeState.COLLAPSED_WITH_JS),
                 title: nextTitle
             };
+            applyExpandedAttribute(newNode);
             nodesByIdRef.current.set(nodeId, newNode);
             placeNode(newNode);
 
@@ -171,7 +201,7 @@ export function useIncrementalTreeData(items: ObjectItem[] | undefined, config: 
 
         previousIdsRef.current = incomingIds;
         setTreeData([...rootsRef.current]);
-    }, [items, config]);
+    }, [items, config, expandedAttribute]);
 
     return treeData;
 }

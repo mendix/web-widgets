@@ -56,6 +56,18 @@
                     <caption>Start expanded</caption>
                     <description />
                 </property>
+                <property key="canExpand" type="expression" dataSource="datasource" required="false">
+                    <caption>Can expand</caption>
+                    <description>Show the expand icon for a node before its children are loaded, for example when the children are fetched by the "On change" action. When not set, a node can be expanded when it has children in the data source.</description>
+                    <returnType type="Boolean" />
+                </property>
+                <property key="expandedAttribute" type="attribute" dataSource="datasource" required="false">
+                    <caption>Expanded attribute</caption>
+                    <description>Stores whether each node is expanded. Change the value in a microflow or nanoflow to expand or collapse a node.</description>
+                    <attributeTypes>
+                        <attributeType name="Boolean" />
+                    </attributeTypes>
+                </property>
                 <property key="children" type="widgets" dataSource="datasource" required="false">
                     <caption>Place other Tree nodes here</caption>
                     <description />
@@ -63,6 +75,15 @@
                 <property key="animate" type="boolean" defaultValue="true">
                     <caption>Animate</caption>
                     <description />
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Events">
+                <property key="onChange" type="action" dataSource="datasource" required="false">
+                    <caption>On change</caption>
+                    <description>Runs when the user expands or collapses a node.</description>
+                    <actionVariables>
+                        <actionVariable key="expanded" caption="Expanded" type="Boolean" />
+                    </actionVariables>
                 </property>
             </propertyGroup>
         </propertyGroup>

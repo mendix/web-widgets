@@ -1,35 +1,49 @@
 import classNames from "classnames";
-import { ValueStatus } from "mendix";
+import { ObjectItem, ValueStatus } from "mendix";
 import { ReactElement, useCallback, useMemo, useState, KeyboardEvent, Fragment } from "react";
 import "./ui/TreeNodeV2.scss";
 import { renderTreeNodeHeaderIcon, TreeNodeHeaderIcon } from "../common/HeaderIcon";
 import { TreeNodeState } from "../common/TreeNodeState";
-import { onKeyDownHandler } from "./hooks/helpers";
+import { isNodeExpandable, onKeyDownHandler } from "./hooks/helpers";
+import { useActionReload } from "./hooks/useActionReload";
 import { useIncrementalTreeData, TreeNodeV2DataItem } from "./hooks/useIncrementalTreeData";
 import { useInfiniteTreeNodes } from "./hooks/useInfiniteTreeNode";
 import { TreeNodeContainerProps } from "../../../typings/TreeNodeProps";
 
-function renderRecursiveNode(
-    node: TreeNodeV2DataItem,
-    renderHeaderIcon: TreeNodeHeaderIcon,
-    iconPlacement: TreeNodeContainerProps["showIcon"],
-    openNodeOn: TreeNodeContainerProps["openNodeOn"],
-    onNodeClick: (node: TreeNodeV2DataItem) => void,
-    isDatasourceLoading: boolean,
-    children?: TreeNodeContainerProps["children"]
-): ReactElement {
+interface NodeRenderContext {
+    renderHeaderIcon: TreeNodeHeaderIcon;
+    iconPlacement: TreeNodeContainerProps["showIcon"];
+    openNodeOn: TreeNodeContainerProps["openNodeOn"];
+    onNodeClick: (node: TreeNodeV2DataItem, isExpandable: boolean) => void;
+    isDatasourceLoading: boolean;
+    canExpand: TreeNodeContainerProps["canExpand"];
+    isActionPending: (item: ObjectItem) => boolean;
+    children: TreeNodeContainerProps["children"];
+}
+
+function renderRecursiveNode(node: TreeNodeV2DataItem, context: NodeRenderContext): ReactElement {
+    const { renderHeaderIcon, iconPlacement, openNodeOn, onNodeClick, isDatasourceLoading, children } = context;
     const hasChildren = node.children.length > 0;
-    // We don't yet know whether this node has children (nothing placed under it yet); show a
-    // spinner only while the datasource is actually fetching, never as a stored/stale node state.
-    const showSpinner = !hasChildren && isDatasourceLoading;
     const isExpanded = node.treeNodeState === TreeNodeState.EXPANDED;
+    const isExecuting = context.isActionPending(node.item);
+    const isExpandable = isNodeExpandable({
+        hasChildren,
+        canExpand: context.canExpand?.get(node.item).value === true,
+        isExpanded,
+        isExecuting,
+        isDatasourceLoading
+    });
+    // Render-time only, never stored on the node (WC-3564): the node's own action is running, or
+    // its children are unknown while the datasource is actually fetching.
+    const showSpinner = isExecuting || (!hasChildren && isDatasourceLoading);
     const isIconClickable = openNodeOn === "iconClick";
     const isHeaderClickable = openNodeOn === "headerClick";
-    const onIconClick = isIconClickable ? () => onNodeClick(node) : undefined;
-    const onHeaderClick = isHeaderClickable ? () => onNodeClick(node) : undefined;
+    const toggle = (): void => onNodeClick(node, isExpandable);
+    const onIconClick = isIconClickable ? toggle : undefined;
+    const onHeaderClick = isHeaderClickable ? toggle : undefined;
 
     const onKeyDown = (event: KeyboardEvent<HTMLLIElement>): void => {
-        onKeyDownHandler<TreeNodeV2DataItem>(event, hasChildren, isExpanded, onNodeClick, node);
+        onKeyDownHandler(event, isExpandable, isExpanded, toggle, undefined);
     };
 
     return (
@@ -38,22 +52,22 @@ function renderRecursiveNode(
             className="widget-tree-node-branch"
             role="treeitem"
             tabIndex={0}
-            aria-expanded={hasChildren ? isExpanded : undefined}
+            aria-expanded={isExpandable ? isExpanded : undefined}
             onKeyDown={onKeyDown}
         >
             <span
                 className={classNames("widget-tree-node-branch-header", {
                     "widget-tree-node-branch-header-reversed": iconPlacement === "left",
-                    "widget-tree-node-branch-header-clickable": hasChildren && isHeaderClickable
+                    "widget-tree-node-branch-header-clickable": isExpandable && isHeaderClickable
                 })}
                 id={`${node.id}TreeNodeBranchHeader`}
                 onClick={onHeaderClick}
             >
                 <span className="widget-tree-node-branch-header-value">{node.title}</span>
-                {(hasChildren || showSpinner) && iconPlacement !== "no" && (
+                {(isExpandable || showSpinner) && iconPlacement !== "no" && (
                     <span
                         className={classNames("widget-tree-node-branch-header-icon-container", {
-                            "widget-tree-node-branch-header-clickable": hasChildren && isIconClickable
+                            "widget-tree-node-branch-header-clickable": isExpandable && isIconClickable
                         })}
                         onClick={onIconClick}
                     >
@@ -70,21 +84,9 @@ function renderRecursiveNode(
                 >
                     <div>{children?.get(node.item)}</div>
                     <ul role="group">
-                        {node.children.map(child => {
-                            return (
-                                <Fragment key={child.id}>
-                                    {renderRecursiveNode(
-                                        child,
-                                        renderHeaderIcon,
-                                        iconPlacement,
-                                        openNodeOn,
-                                        onNodeClick,
-                                        isDatasourceLoading,
-                                        children
-                                    )}
-                                </Fragment>
-                            );
-                        })}
+                        {node.children.map(child => (
+                            <Fragment key={child.id}>{renderRecursiveNode(child, context)}</Fragment>
+                        ))}
                     </ul>
                 </div>
             ) : null}
@@ -123,26 +125,47 @@ export function TreeNodeV2(props: TreeNodeContainerProps): ReactElement {
         [props.headerCaption, props.headerContent, props.headerType, props.parentAssociation, props.startExpanded]
     );
 
-    const treeData = useIncrementalTreeData(props.datasource.items, treeConfig);
+    const treeData = useIncrementalTreeData(props.datasource.items, treeConfig, props.expandedAttribute);
     // The preload filter is derived from the tree, so it has to be given the tree, and the click
     // handler has to ask for a re-derivation after it mutates a node's state.
     const { syncPreloadFilter } = useInfiniteTreeNodes(props, treeData);
     const isDatasourceLoading = props.datasource.status === ValueStatus.Loading;
+    const { trackExecution, isActionPending } = useActionReload(props.datasource, props.onChange);
+    const { expandedAttribute, onChange } = props;
     const onNodeClick = useCallback(
-        (node: TreeNodeV2DataItem) => {
-            if (node.treeNodeState === TreeNodeState.EXPANDED) {
+        (node: TreeNodeV2DataItem, isExpandable: boolean) => {
+            const expand = node.treeNodeState !== TreeNodeState.EXPANDED;
+
+            if (expand) {
+                node.treeNodeState = TreeNodeState.EXPANDED;
+                syncPreloadFilter();
+            } else {
                 // Collapsing leaves the subtree rendered (hidden by CSS), so what the tree needs
                 // from the datasource is unchanged — no re-derivation.
                 node.treeNodeState = TreeNodeState.COLLAPSED_WITH_CSS;
+            }
+
+            // A header click on a leaf still flips its stored state, as before these properties
+            // existed, but it is not an expand or collapse the app should hear about.
+            if (!isExpandable) {
                 forceRender(version => version + 1);
                 return;
             }
 
-            node.treeNodeState = TreeNodeState.EXPANDED;
-            syncPreloadFilter();
+            const attribute = expandedAttribute?.get(node.item);
+            if (attribute && !attribute.readOnly) {
+                attribute.setValue(expand);
+            }
+
+            const action = onChange?.get(node.item);
+            if (action?.canExecute) {
+                action.execute({ expanded: expand });
+                trackExecution(node.item);
+            }
+
             forceRender(version => version + 1);
         },
-        [syncPreloadFilter]
+        [syncPreloadFilter, expandedAttribute, onChange, trackExecution]
     );
 
     if (treeData.length === 0) {
@@ -161,15 +184,16 @@ export function TreeNodeV2(props: TreeNodeContainerProps): ReactElement {
             role="tree"
         >
             {treeData.map(node =>
-                renderRecursiveNode(
-                    node,
+                renderRecursiveNode(node, {
                     renderHeaderIcon,
                     iconPlacement,
-                    props.openNodeOn,
+                    openNodeOn: props.openNodeOn,
                     onNodeClick,
                     isDatasourceLoading,
-                    props.children
-                )
+                    canExpand: props.canExpand,
+                    isActionPending,
+                    children: props.children
+                })
             )}
         </ul>
     );

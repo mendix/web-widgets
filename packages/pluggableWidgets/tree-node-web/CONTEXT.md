@@ -66,6 +66,42 @@ Convergence for the microflow case (where `setFilter` is ignored and the full fl
 
 **Lesson, still worth keeping in mind** — it is why this section reads the way it does. The pre-D6 code went through four attempts, and each one failed in a way inspection and mocked unit tests could not catch: a fire-count cap locked in while `datasource.items` was still transiently empty during load (root-caused only with per-widget-tagged debug logging, since three tree widgets mount on that page at once); a content-gated 2-round cap fixed that but was too shallow against 4-tier data; an unbounded cascade fixed depth but was still blind to a replaced result set. The through-line: **derive what you need from current state, don't log what you have done.** Every one of those bugs was a stale record of history. And still — any change to `setFilter` timing or call count here needs live verification against a real repro project at real depth, because mocks do not reproduce the transient loading window or a real association graph.
 
+## "Can expand", the expanded attribute and "On change" (v2 only)
+
+Three optional properties, shown in Studio Pro only when `parentAssociation` is set. With none of them configured, v2 behaves exactly as before. OpenSpec change: `add-tree-node-expand-control`.
+
+### Expandability is decided at render time, including "turned out empty"
+
+`isNodeExpandable` (`hooks/helpers.ts`) replaces `node.children.length > 0` for the icon, `aria-expanded`, clickability and the keyboard handler. A node is expandable when it has children, or when `canExpand` is true for its object, **unless** it is expanded, has no children, has no pending action, and the datasource is not loading. That last clause is the expandable-but-empty fallback, and it is deliberately not a stored flag: a "this node resolved empty" bit is exactly the kind of per-node record of history that caused WC-3564's stuck states. Consequence, accepted on purpose: a node that stays expanded and empty shows no icon even if `canExpand` is still true. The icon comes back when children arrive or the node is collapsed (for example through its attribute).
+
+The body (`ul role="group"`) still renders only when the node has children, so an expanded empty node does not put an empty group in the accessibility tree.
+
+A header click on a leaf still flips its stored state, as in 3.11.x, but it is not an expand or collapse: it writes no attribute and runs no action.
+
+### The expanded attribute is applied only when its value is new information
+
+`useIncrementalTreeData` keeps `observedExpandedByIdRef`: the attribute value it last **read from the data**, per id, kept across rebuilds and never pruned (same reasoning as `statesByIdRef`). On each delivery, a value equal to the last observed one is ignored, and a different one is applied (`true` → `EXPANDED`, `false` → `COLLAPSED_WITH_CSS`, or `COLLAPSED_WITH_JS` if the node was never rendered open). A user toggle writes the attribute with `setValue` but never touches that map. That one rule gives three properties:
+
+- A stale delivery still carrying the old value cannot undo a click whose write has not landed.
+- A read-only attribute (where nothing is written) does not undo local toggles on every rebuild. "The attribute always wins" would, because rebuilds happen on almost every refresh.
+- Programmatic changes need no event-source bookkeeping: the attribute path never calls `onNodeClick`, so it can never run "On change".
+
+`expandedAttribute` is an input of the tree effect but **not** part of `TreeConfigRef`/`isConfigChanged`: a new instance arrives on every attribute value change, and that must not count as a configuration change.
+
+The pre-load filter is unchanged. An attribute can expand a node that is not visible (an ancestor is collapsed). `deriveDesiredParentIds` only recurses through visible nodes, so that node's children are fetched when its ancestors open, not before. Attribute values come from the data, never from the filter's output, so the tree → filter → tree cycle still terminates.
+
+### "On change" and the reload: an edge detector over prop instances
+
+`ActionValue.execute()` returns nothing. The only way to know an action finished is to watch new prop instances. `useActionReload` tracks each **user-started** action per id through `started → executing → reloading`:
+
+- `started → reloading` when a new `onChange` instance reports it idle without ever having been seen executing (an action too fast to observe).
+- `executing → reloading` when `isExecuting` turns false. `datasource.reload()` is called once per commit, however many actions finished in it.
+- `reloading` ends when a new `items` array arrives and the datasource is not loading.
+
+While an id is in any phase, the node shows the spinner. This covers the gap between the click and the first `isExecuting` prop, and the gap between the action finishing and the reload's `Loading` status. Without it, the empty-node fallback above would briefly drop the icon and `aria-expanded`. This is in-flight bookkeeping, cleared as soon as the round trip completes; it is not node state.
+
+**Live-verify (not reproducible in Jest):** that the Mendix client really hands over a new `onChange` instance when `isExecuting` changes, and a new `items` array after `reload()`. If either does not hold, a node can keep its spinner. Check with a delayed microflow, a no-delay nanoflow, and a microflow datasource, at depth ≥ 4.
+
 ## Decisions log
 
 - 2026-09-15 (WC-3564): initially decided to wire up `props.hasChildren` as the icon-visibility source. **Reverted after live testing crashed the widget** — discovered `hasChildren` is architecturally unavailable in v2 (see above). Corrected to derive `hasChildren` from `node.children.length > 0` (the pre-existing, structurally-correct signal) and drive the spinner from `datasource.status` instead of any per-node stored state.
@@ -75,3 +111,4 @@ Convergence for the microflow case (where `setFilter` is ignored and the full fl
 - 2026-09-22 (WC-3564, found live): replaced the whole delivery-history preload machinery in `useInfiniteTreeNode.ts` (`appendItems`, bootstrap rounds, the `startExpanded = Yes` cascade, the late-arrival sweep, five refs) with a set derived from the tree on every pass (see above). Trigger: a gallery filtering the tree by department replaced the result set, and every node in the new set rendered with no expand affordance at all, because the filter was still frozen at the first set's parents. Rejected adding a fourth heuristic ("was the result set replaced?") — `incoming ∩ previous === ∅` is wrong the moment two departments share an item, and it would have been one more record of history in a mechanism whose every bug so far was a stale record of history. Root defined strictly as `parentId === undefined` (user's call, option 2.a): an orphan renders at root level but is not a root for retrieval, which is what keeps the tree → filter → tree cycle terminating.
 - 2026-09-22 (WC-3564): `deriveDesiredParentIds` deliberately takes no `startExpanded` argument, although the task list specified one. `treeNodeState` already encodes it (a node is created `EXPANDED` under `startExpanded = Yes`), so reading the prop again would double-source the same truth and let the two disagree after a user collapse.
 - 2026-09-17 (WC-3564): removed a stale `NOT YET IMPLEMENTED` requirement from the change's `tree-node-expand-state` spec. It described the reverted first attempt at the bootstrap fix and contradicted the unbounded-cascade requirement in the same file, which the final attempt delivered.
+- 2026-12-01 (`add-tree-node-expand-control`): added "Can expand", "Expanded attribute" and "On change" for v2; `minimumMXVersion` raised to 10.21 for action variables. Kept the one-level look-ahead unchanged rather than skipping it when "Can expand" is set (user's call): skipping changes `setFilter` behavior and needs live verification first. Refined the ticket's "attribute takes precedence over remembered state" into "attribute applies when its observed value changes", because the literal rule undoes local toggles on a read-only attribute at every rebuild. The node opens immediately on click with a spinner, rather than waiting for the action (user's call).
