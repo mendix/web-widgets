@@ -1,6 +1,5 @@
 import {
     ChangeEvent,
-    CSSProperties,
     FormEvent,
     Fragment,
     KeyboardEvent,
@@ -36,15 +35,6 @@ const PDFViewer: DocRendererElement = (props: DocumentRendererProps) => {
     const onPageLoadSuccess = useCallback(
         (page: { originalWidth: number }) => setNaturalPageWidth(page.originalWidth),
         []
-    );
-    // Containment drops the page's intrinsic width; without this a content-sized parent collapses to the toolbar.
-    // Unscaled so zooming can't widen the parent.
-    const contentStyle = useMemo<CSSProperties | undefined>(
-        () =>
-            fitsToWidth && naturalPageWidth !== undefined
-                ? ({ "--widget-document-viewer-pdf-page-width": `${Math.ceil(naturalPageWidth)}px` } as CSSProperties)
-                : undefined,
-        [fitsToWidth, naturalPageWidth]
     );
     const options = useMemo(() => {
         const origin = (window.mx?.appUrl ?? window.location.origin).replace(/\/$/, "");
@@ -224,8 +214,6 @@ const PDFViewer: DocRendererElement = (props: DocumentRendererProps) => {
             {...props}
             fileName={file.value?.name || ""}
             contentClassName={fitsToWidth ? "widget-document-viewer-pdf-container" : undefined}
-            contentRef={contentRef}
-            contentStyle={contentStyle}
             SecondaryControl={
                 showSearch ? (
                     <div className="widget-document-viewer-search-bar">
@@ -333,42 +321,54 @@ const PDFViewer: DocRendererElement = (props: DocumentRendererProps) => {
                 </Fragment>
             }
         >
-            <If condition={!!pdfUrl && pdfjsWorkerUrl?.status === "available"}>
-                <Document
-                    file={pdfUrl}
-                    options={options}
-                    onLoadSuccess={onDocumentLoadSuccess}
-                    onLoadError={() =>
-                        setDocumentStatus({
-                            status: DocumentStatus.error,
-                            message: "Failed to load PDF document"
-                        })
-                    }
-                >
-                    <div className="widget-document-viewer-highlight-layer">
-                        <Page
-                            pageNumber={currentPage}
-                            width={fitWidth}
-                            scale={zoomLevel}
-                            onLoadSuccess={onPageLoadSuccess}
-                        />
-                        {highlightRects.map(rect => (
-                            <div
-                                key={rect.globalMatchIndex}
-                                className={`widget-document-viewer-highlight${
-                                    rect.globalMatchIndex === currentMatchIndex ? " current" : ""
-                                }`}
-                                style={{
-                                    left: rect.x,
-                                    top: rect.y,
-                                    width: rect.width,
-                                    height: rect.height
-                                }}
+            {fitsToWidth && naturalPageWidth !== undefined && (
+                // Counts toward the max-content width but not the min-content width, so a content-sized
+                // parent gets the natural page width while every ancestor can still shrink.
+                <canvas
+                    className="widget-document-viewer-pdf-width-reserve"
+                    width={Math.ceil(naturalPageWidth)}
+                    height={0}
+                    aria-hidden
+                />
+            )}
+            <div ref={contentRef} className={fitsToWidth ? "widget-document-viewer-pdf-fit-area" : undefined}>
+                <If condition={!!pdfUrl && pdfjsWorkerUrl?.status === "available"}>
+                    <Document
+                        file={pdfUrl}
+                        options={options}
+                        onLoadSuccess={onDocumentLoadSuccess}
+                        onLoadError={() =>
+                            setDocumentStatus({
+                                status: DocumentStatus.error,
+                                message: "Failed to load PDF document"
+                            })
+                        }
+                    >
+                        <div className="widget-document-viewer-highlight-layer">
+                            <Page
+                                pageNumber={currentPage}
+                                width={fitWidth}
+                                scale={zoomLevel}
+                                onLoadSuccess={onPageLoadSuccess}
                             />
-                        ))}
-                    </div>
-                </Document>
-            </If>
+                            {highlightRects.map(rect => (
+                                <div
+                                    key={rect.globalMatchIndex}
+                                    className={`widget-document-viewer-highlight${
+                                        rect.globalMatchIndex === currentMatchIndex ? " current" : ""
+                                    }`}
+                                    style={{
+                                        left: rect.x,
+                                        top: rect.y,
+                                        width: rect.width,
+                                        height: rect.height
+                                    }}
+                                />
+                            ))}
+                        </div>
+                    </Document>
+                </If>
+            </div>
         </BaseViewer>
     );
 };
