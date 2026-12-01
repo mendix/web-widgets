@@ -23,10 +23,11 @@ interface BaseViewerProps extends PropsWithChildren {
     SecondaryControl?: ReactNode;
     contentClassName?: string;
     contentRef?: Ref<HTMLDivElement>;
+    contentStyle?: CSSProperties;
 }
 
 const BaseViewer = (props: BaseViewerProps): ReactElement => {
-    const { fileName, CustomControl, SecondaryControl, contentClassName, contentRef, children } = props;
+    const { fileName, CustomControl, SecondaryControl, contentClassName, contentRef, contentStyle, children } = props;
     return (
         <Fragment>
             <div className="widget-document-viewer-controls">
@@ -36,7 +37,11 @@ const BaseViewer = (props: BaseViewerProps): ReactElement => {
                 <div className="widget-document-viewer-controls-icons">{CustomControl}</div>
             </div>
             {SecondaryControl}
-            <div className={classNames("widget-document-viewer-content", contentClassName)} ref={contentRef}>
+            <div
+                className={classNames("widget-document-viewer-content", contentClassName)}
+                ref={contentRef}
+                style={contentStyle}
+            >
                 {children}
             </div>
         </Fragment>

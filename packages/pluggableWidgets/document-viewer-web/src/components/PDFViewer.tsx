@@ -1,5 +1,6 @@
 import {
     ChangeEvent,
+    CSSProperties,
     FormEvent,
     Fragment,
     KeyboardEvent,
@@ -22,11 +23,29 @@ import { usePDFHighlightPositions } from "../utils/usePDFHighlightPositions";
 import { usePDFSearch } from "../utils/usePDFSearch";
 import { useZoomScale } from "../utils/useZoomScale";
 
+// Below this, a fitted page is unreadable; the viewer scrolls horizontally instead.
+const MIN_FIT_WIDTH = 200;
+
 const PDFViewer: DocRendererElement = (props: DocumentRendererProps) => {
     const { file, setDocumentStatus, pdfjsWorkerUrl, widthUnit } = props;
     // With "fit content" the widget is as wide as the page, so there is no external width to fit to.
     const fitsToWidth = widthUnit !== "contentFit";
-    const [contentRef, fitWidth] = useElementWidth<HTMLDivElement>(fitsToWidth);
+    const [contentRef, availableWidth] = useElementWidth<HTMLDivElement>(fitsToWidth);
+    const fitWidth = availableWidth === undefined ? undefined : Math.max(availableWidth, MIN_FIT_WIDTH);
+    const [naturalPageWidth, setNaturalPageWidth] = useState<number | undefined>(undefined);
+    const onPageLoadSuccess = useCallback(
+        (page: { originalWidth: number }) => setNaturalPageWidth(page.originalWidth),
+        []
+    );
+    // Containment drops the page's intrinsic width; without this a content-sized parent collapses to the toolbar.
+    // Unscaled so zooming can't widen the parent.
+    const contentStyle = useMemo<CSSProperties | undefined>(
+        () =>
+            fitsToWidth && naturalPageWidth !== undefined
+                ? ({ "--widget-document-viewer-pdf-page-width": `${Math.ceil(naturalPageWidth)}px` } as CSSProperties)
+                : undefined,
+        [fitsToWidth, naturalPageWidth]
+    );
     const options = useMemo(() => {
         const origin = (window.mx?.appUrl ?? window.location.origin).replace(/\/$/, "");
         return {
@@ -206,6 +225,7 @@ const PDFViewer: DocRendererElement = (props: DocumentRendererProps) => {
             fileName={file.value?.name || ""}
             contentClassName={fitsToWidth ? "widget-document-viewer-pdf-container" : undefined}
             contentRef={contentRef}
+            contentStyle={contentStyle}
             SecondaryControl={
                 showSearch ? (
                     <div className="widget-document-viewer-search-bar">
@@ -326,7 +346,12 @@ const PDFViewer: DocRendererElement = (props: DocumentRendererProps) => {
                     }
                 >
                     <div className="widget-document-viewer-highlight-layer">
-                        <Page pageNumber={currentPage} width={fitWidth} scale={zoomLevel} />
+                        <Page
+                            pageNumber={currentPage}
+                            width={fitWidth}
+                            scale={zoomLevel}
+                            onLoadSuccess={onPageLoadSuccess}
+                        />
                         {highlightRects.map(rect => (
                             <div
                                 key={rect.globalMatchIndex}
