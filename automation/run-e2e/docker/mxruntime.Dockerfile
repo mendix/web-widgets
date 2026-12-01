@@ -14,6 +14,9 @@ EXPOSE $RUNTIME_PORT $ADMIN_PORT
 HEALTHCHECK --interval=5s --timeout=5s --retries=36 --start-period=15s \
     CMD python3 -c "import socket,sys; s=socket.socket(); s.settimeout(4); sys.exit(0) if not s.connect_ex(('127.0.0.1', 8080)) else sys.exit(1)"
 
+# The Ubuntu archive is sometimes unreachable from CI runners for a short while.
+RUN echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
+
 #install dependency -> git
 RUN apt-get update -qqy && \
     apt-get install -qqy git wget && \

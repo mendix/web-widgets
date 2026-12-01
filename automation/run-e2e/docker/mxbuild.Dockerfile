@@ -5,6 +5,9 @@ ARG BUILDPLATFORM
 
 ENV LD_PRELOAD=libfontconfig.so.1
 
+# The Ubuntu archive is sometimes unreachable from CI runners for a short while.
+RUN echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
+
 SHELL ["/bin/bash", "-c"]
 RUN \
 echo "Downloading mxbuild ${MENDIX_VERSION} and docker building for ${BUILDPLATFORM}..." \

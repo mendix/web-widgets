@@ -88,7 +88,15 @@ jobs:
               run: pnpm install
 
             - name: Install Playwright Browsers
-              run: pnpm exec playwright install --with-deps chromium
+              # The Ubuntu archive is sometimes unreachable from runners for a short while.
+              run: |
+                  echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries
+                  for attempt in 1 2 3; do
+                      pnpm exec playwright install --with-deps chromium && exit 0
+                      echo "::warning::Installing Playwright browsers failed (attempt $attempt of 3)"
+                      sleep 30
+                  done
+                  exit 1
 
             - name: Executing E2E tests
               env:
