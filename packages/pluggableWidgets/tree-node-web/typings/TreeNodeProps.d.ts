@@ -3,7 +3,17 @@
  * WARNING: All changes made to this file will be overwritten
  * @author Mendix Widgets Framework Team
  */
-import { DynamicValue, ListExpressionValue, ListReferenceValue, ListValue, ListWidgetValue, WebIcon } from "mendix";
+import {
+    DynamicValue,
+    ListActionValue,
+    ListAttributeValue,
+    ListExpressionValue,
+    ListReferenceValue,
+    ListValue,
+    ListWidgetValue,
+    Option,
+    WebIcon
+} from "mendix";
 import { ComponentType, CSSProperties, ReactNode } from "react";
 
 export type HeaderTypeEnum = "text" | "custom";
@@ -27,12 +37,15 @@ export interface TreeNodeContainerProps {
     hasChildren: ListExpressionValue<boolean>;
     startExpanded: boolean;
     children?: ListWidgetValue;
-    animate: boolean;
+    onChange?: ListActionValue<{ expanded: Option<boolean> }>;
     showIcon: ShowIconEnum;
     expandedIcon?: DynamicValue<WebIcon>;
     collapsedIcon?: DynamicValue<WebIcon>;
     animateIcon: boolean;
     noDataMessage?: DynamicValue<string>;
+    canExpand?: ListExpressionValue<boolean>;
+    expandedAttribute?: ListAttributeValue<boolean>;
+    animate: boolean;
 }
 
 export interface TreeNodePreviewProps {
@@ -56,7 +69,7 @@ export interface TreeNodePreviewProps {
     hasChildren: string;
     startExpanded: boolean;
     children: { widgetCount: number; renderer: ComponentType<{ children: ReactNode; caption?: string }> };
-    animate: boolean;
+    onChange: {} | null;
     showIcon: ShowIconEnum;
     expandedIcon:
         | { type: "glyph"; iconClass: string }
@@ -70,4 +83,7 @@ export interface TreeNodePreviewProps {
         | undefined;
     animateIcon: boolean;
     noDataMessage: string;
+    canExpand: string;
+    expandedAttribute: string;
+    animate: boolean;
 }

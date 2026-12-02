@@ -90,9 +90,47 @@ export function deriveDesiredParentIds(treeData: TreeNodeV2DataItem[], delivered
     return desiredIds;
 }
 
+export interface ExpandabilityFacts {
+    hasChildren: boolean;
+    canExpand: boolean;
+    isExpanded: boolean;
+    isExecuting: boolean;
+    isDatasourceLoading: boolean;
+}
+
+/**
+ * A node declared expandable through "Can expand" stops being expandable once it is open, its action
+ * has finished, the datasource has settled, and it still has no children. Decided from current facts
+ * only, never stored, so it cannot get stuck. See `design.md` D2 of `add-tree-node-expand-control`.
+ */
+export function isNodeExpandable(facts: ExpandabilityFacts): boolean {
+    if (facts.hasChildren) {
+        return true;
+    }
+    const isSettledEmpty = facts.isExpanded && !facts.isExecuting && !facts.isDatasourceLoading;
+    return facts.canExpand && !isSettledEmpty;
+}
+
+/**
+ * The state a node takes from a newly observed expanded-attribute value. A node collapsed before it
+ * was ever rendered stays `COLLAPSED_WITH_JS`, so the preload filter does not start fetching below it.
+ */
+export function stateFromExpandedValue(
+    value: boolean,
+    current: TreeNodeState,
+    isFirstObservation: boolean
+): TreeNodeState {
+    if (value) {
+        return TreeNodeState.EXPANDED;
+    }
+    return isFirstObservation || current === TreeNodeState.COLLAPSED_WITH_JS
+        ? TreeNodeState.COLLAPSED_WITH_JS
+        : TreeNodeState.COLLAPSED_WITH_CSS;
+}
+
 export function onKeyDownHandler<T>(
     event: KeyboardEvent<HTMLLIElement>,
-    hasChildren: boolean,
+    isExpandable: boolean,
     isExpanded: boolean,
     onNodeClick: (node: T) => void,
     node: T
@@ -105,14 +143,14 @@ export function onKeyDownHandler<T>(
     switch (event.key) {
         case "Enter":
         case " ": // Space key
-            if (hasChildren) {
+            if (isExpandable) {
                 event.preventDefault();
                 event.stopPropagation();
                 onNodeClick(node);
             }
             break;
         case "ArrowRight":
-            if (hasChildren) {
+            if (isExpandable) {
                 if (!isExpanded) {
                     event.preventDefault();
                     event.stopPropagation();
@@ -121,7 +159,7 @@ export function onKeyDownHandler<T>(
             }
             break;
         case "ArrowLeft":
-            if (hasChildren && isExpanded) {
+            if (isExpandable && isExpanded) {
                 event.preventDefault();
                 event.stopPropagation();
                 onNodeClick(node);
