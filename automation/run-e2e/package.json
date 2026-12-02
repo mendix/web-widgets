@@ -31,13 +31,13 @@
         "yargs-parser": "^22.0.0"
     },
     "devDependencies": {
-        "@axe-core/playwright": "^4.11.1",
+        "@axe-core/playwright": "^4.14.1",
         "@eslint/js": "^10.0.1",
         "@mendix/prettier-config-web-widgets": "workspace:*",
-        "@playwright/test": "^1.60.0",
+        "@playwright/test": "^1.65.1",
         "@types/node": "*",
-        "eslint-plugin-playwright": "^2.9.0",
+        "eslint-plugin-playwright": "^2.12.2",
         "globals": "^17.4.0",
-        "playwright-ctrf-json-reporter": "^0.0.27"
+        "playwright-ctrf-json-reporter": "^0.3.0"
     }
 }

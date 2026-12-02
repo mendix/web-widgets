@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- We fixed an issue where the list of sort attributes was narrower than the input in Chrome 159 and later.
+
 ## [3.11.4] - 2026-08-24
 
 ### Fixed

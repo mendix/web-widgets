@@ -200,7 +200,7 @@ const ATLAS = {
 
 const DOCKER = {
     // noble = Ubuntu 24.04, matching GitHub Actions ubuntu-latest for identical font rendering
-    PLAYWRIGHT_IMAGE: "mcr.microsoft.com/playwright:v1.56.0-noble",
+    PLAYWRIGHT_IMAGE: "mcr.microsoft.com/playwright:v1.65.1-noble",
     RUNTIME_HEALTH_ATTEMPTS: 60,
     RUNTIME_HEALTH_INTERVAL_MS: 3000,
     CONTAINER_ID_POLL_ATTEMPTS: 100,

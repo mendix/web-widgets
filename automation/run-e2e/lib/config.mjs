@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 export const testsDir = "tests";
 export const testProjectDir = "tests/testProject";
 export const postUnzipProjectDirGlob = "tests/testProjects-*";
@@ -9,8 +11,7 @@ export const atlasCoreReleaseUrl = "https://api.github.com/repos/mendix/atlas/re
 // Defaults, a package can override them with testProject.atlasCoreVersion and testProject.atlasThemeTag
 export const defaultAtlasCoreVersion = "3.17.0";
 export const defaultAtlasThemeTag = "atlasui-theme-files-2024-01-25";
-export const mxVersionMapUrl =
-    "https://raw.githubusercontent.com/mendix/web-widgets/main/automation/run-e2e/mendix-versions.json";
+export const mxVersionMapPath = fileURLToPath(new URL("../mendix-versions.json", import.meta.url));
 export const tmpDirPrefix = "run_e2e_files_";
 export const atlasDirsToRemove = [
     "tests/testProject/themesource/atlas_ui_resources",

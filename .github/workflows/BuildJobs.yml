@@ -94,7 +94,15 @@ jobs:
             - name: Install dependencies
               run: pnpm install
             - name: Install headless Chromium
-              run: pnpm --filter @mendix/component-tests exec playwright install --with-deps --only-shell chromium
+              # The Ubuntu archive is sometimes unreachable from runners for a short while.
+              run: |
+                  echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries
+                  for attempt in 1 2 3; do
+                      pnpm --filter @mendix/component-tests exec playwright install --with-deps --only-shell chromium && exit 0
+                      echo "::warning::Installing headless Chromium failed (attempt $attempt of 3)"
+                      sleep 30
+                  done
+                  exit 1
             - name: Run component tests
               run: pnpm run test:browser ${{ env.since_flag }}
               env:
@@ -126,6 +134,18 @@ jobs:
                   echo "mxbuild_tag=mxbuild:$MENDIX_VERSION" | tee -a "$GITHUB_OUTPUT"
                   echo "mxruntime_path=.docker-cache/mxruntime_$MENDIX_VERSION.tar" | tee -a "$GITHUB_OUTPUT"
                   echo "mxruntime_tag=mxruntime:$MENDIX_VERSION" | tee -a "$GITHUB_OUTPUT"
+
+    mxtools-cache:
+        name: Cache mxbuild & mxruntime images
+        needs: [check-sha]
+        # Same gate as the e2e job
+        if: >-
+            ${{ github.event_name == 'push' ||
+                github.event_name == 'pull_request' &&
+                github.event.pull_request.head.repo.full_name == 'mendix/web-widgets' }}
+        # Builds the images once when the cache has no entry for this Mendix version,
+        # instead of every e2e chunk building them.
+        uses: ./.github/workflows/CreateMxtoolsCache.yml
 
     build:
         name: Run ${{ matrix.target }} task on ${{ matrix.os }}
@@ -210,6 +230,7 @@ jobs:
         needs:
             - check-sha
             - mxversion
+            - mxtools-cache
             - e2e-plan
         # Run job only if it's push to main or PR from web-widgets, don't run for fork PRs
         if: >-
@@ -270,7 +291,15 @@ jobs:
             - name: Install dependencies
               run: pnpm install
             - name: Install Playwright Browsers
-              run: pnpm exec playwright install --with-deps chromium
+              # The Ubuntu archive is sometimes unreachable from runners for a short while.
+              run: |
+                  echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries
+                  for attempt in 1 2 3; do
+                      pnpm exec playwright install --with-deps chromium && exit 0
+                      echo "::warning::Installing Playwright browsers failed (attempt $attempt of 3)"
+                      sleep 30
+                  done
+                  exit 1
             - name: "Executing E2E tests"
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

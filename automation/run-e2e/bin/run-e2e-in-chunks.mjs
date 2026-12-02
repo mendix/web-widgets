@@ -105,7 +105,16 @@ function main() {
 
     const filters = myPackages.map(pkg => `--filter=${pkg.name}`);
 
-    const command = [`pnpm`, `--workspace-root`, `exec`, `turbo run e2e`, `--concurrency=1`, ...filters].join(" ");
+    // Without --continue, the first failing widget skips the rest of the chunk and hides their results.
+    const command = [
+        `pnpm`,
+        `--workspace-root`,
+        `exec`,
+        `turbo run e2e`,
+        `--concurrency=1`,
+        `--continue=dependencies-successful`,
+        ...filters
+    ].join(" ");
 
     execSync(command, { stdio: "inherit" });
 }

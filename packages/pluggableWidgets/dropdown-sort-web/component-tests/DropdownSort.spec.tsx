@@ -83,7 +83,7 @@ describe("Dropdown sort", () => {
         const field = rect(input(screen).element());
         expect(rect(menu).top).toBeCloseTo(field.bottom, 0);
         expect(rect(menu).left).toBeCloseTo(field.left, 0);
-        // The list takes the input's clientWidth, a whole number without its 1px left border.
+        // The list takes the input's offsetWidth, which is rounded to a whole number.
         expect(Math.abs(rect(menu).width - field.width)).toBeLessThan(2);
         await expect.element(page.getByRole("menuitem", { name: "City" })).toHaveFocus();
         await expect.element(input(screen)).toHaveAttribute("aria-expanded", "true");
