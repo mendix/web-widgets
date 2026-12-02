@@ -25,7 +25,7 @@
     "testProject": {
         "githubUrl": "https://github.com/mendix/testProjects",
         "branchName": "tooltip-web-atlas4",
-        "atlasCoreVersion": "4.5.0",
+        "atlasCoreVersion": "4.5.1",
         "atlasThemeTag": "atlasui-theme-files-2025-10-08"
     },
     "scripts": {
