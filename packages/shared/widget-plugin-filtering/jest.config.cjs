@@ -21,6 +21,7 @@ module.exports = {
     },
     extensionsToTreatAsEsm: [".ts"],
     testEnvironment: "jsdom",
+    globalSetup: "<rootDir>/jest.global-setup.cjs",
     collectCoverage: !process.env.CI,
     coverageProvider: "v8"
 };
