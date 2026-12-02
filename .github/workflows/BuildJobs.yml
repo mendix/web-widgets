@@ -128,13 +128,13 @@ jobs:
                   echo "mxruntime_tag=mxruntime:$MENDIX_VERSION" | tee -a "$GITHUB_OUTPUT"
 
     build:
-        name: Run ${{ matrix.target }} task on ${{ matrix.os }}
-        runs-on: ${{ matrix.os }}
+        # The Windows build runs nightly in NightlyWindowsBuild.yml.
+        name: Run ${{ matrix.target }} task on ubuntu-latest
+        runs-on: ubuntu-latest
         needs: [check-sha, check]
 
         strategy:
             matrix:
-                os: [ubuntu-latest, windows-latest]
                 target: [release]
 
         steps:
@@ -150,7 +150,7 @@ jobs:
                   node-version-file: ".nvmrc"
                   cache: "pnpm"
             - name: Get sha of main
-              run: echo "main_sha=$(git rev-parse origin/main)" >> ${{ runner.os == 'Windows' && '$env:GITHUB_ENV' || '$GITHUB_ENV' }}
+              run: echo "main_sha=$(git rev-parse origin/main)" >> $GITHUB_ENV
             - name: Restore Turbo Cache
               uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3
               with:
@@ -165,7 +165,7 @@ jobs:
             - name: Install dependencies
               run: pnpm install
             # Exercises the release scripts' file and zip helpers with the runner's own tooling
-            # (zip/unzip on Linux, PowerShell on Windows), so a break shows up before a release does.
+            # (zip/unzip here, PowerShell in NightlyWindowsBuild.yml), so a break shows up before a release does.
             - name: Test release scripts
               run: pnpm --filter @mendix/automation-utils run test
             - name: Run ${{ matrix.target }} task
