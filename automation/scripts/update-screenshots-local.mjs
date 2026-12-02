@@ -30,6 +30,7 @@ import { pipeline } from "node:stream/promises";
 import { parseArgs, promisify } from "node:util";
 import { createWriteStream } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { prepareImage } from "../run-e2e/lib/docker-utils.mjs";
 
 const execAsync = promisify(exec);
 
@@ -912,6 +913,8 @@ async function cmdUpdate(widgetName) {
 
     // ── 5. Build deployment bundle (mxbuild) ──────────────────────────────────
 
+    await prepareImage("mxbuild", mendixVersion);
+    await prepareImage("mxruntime", mendixVersion);
     await buildDeploymentBundle(mendixVersion);
 
     console.log("\n" + divider());

@@ -1,22 +1,40 @@
 import { execSync, spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import p from "node:path";
 import { fileURLToPath } from "node:url";
 import fetch from "node-fetch";
 import c from "ansi-colors";
+import { mxImageRegistry } from "./config.mjs";
+
+const dockerDir = fileURLToPath(new URL("../docker", import.meta.url));
 
 export function getFullImageName(name, mendixVersion) {
     return `${name}:${mendixVersion}`;
 }
 
+function getDockerfilePath(name) {
+    return p.join(dockerDir, process.env.RC ? `${name}RC.Dockerfile` : `${name}.Dockerfile`);
+}
+
+/**
+ * Name of the image PublishMxImages.yml pushes. The tag carries a hash of the Dockerfile,
+ * so a changed Dockerfile never pulls an image built from the old one.
+ */
+export function getRegistryImageName(name, mendixVersion) {
+    const hash = createHash("sha256")
+        .update(readFileSync(getDockerfilePath(name)))
+        .digest("hex")
+        .slice(0, 12);
+    return `${mxImageRegistry}/${name}:${mendixVersion}-${hash}`;
+}
+
 export async function buildImage(name, mendixVersion) {
     const image = getFullImageName(name, mendixVersion);
-    const dockerDir = fileURLToPath(new URL("../docker", import.meta.url));
-    const dockerFile = p.join(dockerDir, process.env.RC ? `${name}RC.Dockerfile` : `${name}.Dockerfile`);
     const runnumber = process.env.CI && process.env.GITHUB_RUN_ID;
 
     const args = [
-        `--file ${dockerFile}`,
+        `--file ${getDockerfilePath(name)}`,
         `--build-arg MENDIX_VERSION=${mendixVersion}`,
         `--tag ${image}`,
         runnumber ? `--label "runnumber=${runnumber}"` : "",
@@ -26,6 +44,19 @@ export async function buildImage(name, mendixVersion) {
 
     const command = [`docker build`, ...args].join(" ");
     execSync(command, { stdio: "inherit" });
+}
+
+function pullImage(name, mendixVersion) {
+    const remoteImage = getRegistryImageName(name, mendixVersion);
+    console.log(`Pulling ${c.magenta(remoteImage)}...`);
+    const pull = spawnSync("docker", ["pull", remoteImage], { stdio: "inherit" });
+    if (pull.status !== 0) {
+        console.log(c.yellow(`Could not pull ${remoteImage}, building it locally instead.`));
+        return false;
+    }
+
+    execSync(`docker tag ${remoteImage} ${getFullImageName(name, mendixVersion)}`);
+    return true;
 }
 
 export async function prepareImage(name, mendixVersion) {
@@ -39,7 +70,12 @@ export async function prepareImage(name, mendixVersion) {
         return image;
     }
 
-    console.log(`Image not found, creating new ${prettyName} docker image...`);
+    // Release candidate images are built from unreleased Mendix versions and must never come from or go to the registry.
+    if (!process.env.RC && pullImage(name, mendixVersion)) {
+        return image;
+    }
+
+    console.log(`Creating new ${prettyName} docker image...`);
     await buildImage(name, mendixVersion);
     return image;
 }
@@ -112,7 +148,6 @@ export function createDeploymentBundle(mxbuildImage, projectFile) {
 export async function startRuntime(mxruntimeImage, mendixVersion, ip, freePort, { hostNetwork = false } = {}) {
     console.log(`Start mxruntime image`);
 
-    const dockerDir = fileURLToPath(new URL("../docker", import.meta.url));
     const labelPrefix = "e2e.mxruntime";
     const labelValue = Math.round(Math.random() * (999 - 100)) + 100;
     const containerLabel = `${labelPrefix}=${labelValue}`;

@@ -1,0 +1,80 @@
+name: Publish mxbuild and mxruntime images
+# Builds the images that e2e runs pull from GHCR, once per Mendix version and Dockerfile.
+# Release candidate images are built by RunE2ERCNightlies.yml itself and never published.
+
+on:
+    push:
+        branches: [main]
+        paths:
+            - automation/run-e2e/mendix-versions.json
+            - automation/run-e2e/docker/mxbuild.Dockerfile
+            - automation/run-e2e/docker/mxruntime.Dockerfile
+            - .github/workflows/PublishMxImages.yml
+    workflow_dispatch:
+        inputs:
+            mendix-version:
+                description: "Mendix version to publish, for example 11.17.0 (default: latest in mendix-versions.json)"
+                required: false
+                type: string
+
+concurrency:
+    group: ${{ github.workflow }}
+    cancel-in-progress: false
+
+jobs:
+    publish:
+        name: Publish ${{ matrix.image }}
+        # Only images built from main may be published, whoever starts the run.
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            packages: write
+        strategy:
+            fail-fast: false
+            matrix:
+                image: [mxbuild, mxruntime]
+        steps:
+            - name: Checkout
+              uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+              with:
+                  fetch-depth: 1
+
+            - name: Resolve image name
+              id: image
+              env:
+                  INPUT_VERSION: ${{ inputs.mendix-version }}
+                  DOCKERFILE: automation/run-e2e/docker/${{ matrix.image }}.Dockerfile
+              run: |
+                  version="${INPUT_VERSION:-$(jq -r '.latest' automation/run-e2e/mendix-versions.json)}"
+                  if ! [[ "$version" =~ ^[0-9]+(\.[0-9]+){2,3}$ ]]; then
+                      echo "::error::Invalid Mendix version: $version"
+                      exit 1
+                  fi
+                  # Must match getRegistryImageName in automation/run-e2e/lib/docker-utils.mjs
+                  hash=$(sha256sum "$DOCKERFILE" | cut -c1-12)
+                  echo "version=$version" | tee -a "$GITHUB_OUTPUT"
+                  echo "dockerfile=$DOCKERFILE" | tee -a "$GITHUB_OUTPUT"
+                  echo "name=ghcr.io/${{ github.repository }}/${{ matrix.image }}:$version-$hash" | tee -a "$GITHUB_OUTPUT"
+
+            - name: Log in to GHCR
+              run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+            - name: Check whether the image is already published
+              id: published
+              run: |
+                  if docker manifest inspect "${{ steps.image.outputs.name }}" > /dev/null 2>&1; then
+                      echo "exists=true" >> "$GITHUB_OUTPUT"
+                      echo "${{ steps.image.outputs.name }} is already published."
+                  fi
+
+            - name: Build and push
+              if: steps.published.outputs.exists != 'true'
+              run: |
+                  docker build \
+                      --file "${{ steps.image.outputs.dockerfile }}" \
+                      --build-arg MENDIX_VERSION="${{ steps.image.outputs.version }}" \
+                      --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
+                      --tag "${{ steps.image.outputs.name }}" \
+                      automation/run-e2e/docker
+                  docker push "${{ steps.image.outputs.name }}"

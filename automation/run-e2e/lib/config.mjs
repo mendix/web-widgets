@@ -12,6 +12,8 @@ export const atlasCoreReleaseUrl = "https://api.github.com/repos/mendix/atlas/re
 export const defaultAtlasCoreVersion = "3.17.0";
 export const defaultAtlasThemeTag = "atlasui-theme-files-2024-01-25";
 export const mxVersionMapPath = fileURLToPath(new URL("../mendix-versions.json", import.meta.url));
+// Published by .github/workflows/PublishMxImages.yml
+export const mxImageRegistry = "ghcr.io/mendix/web-widgets";
 export const tmpDirPrefix = "run_e2e_files_";
 export const atlasDirsToRemove = [
     "tests/testProject/themesource/atlas_ui_resources",
