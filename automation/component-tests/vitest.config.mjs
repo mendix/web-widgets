@@ -19,6 +19,8 @@ const cameraArgs = [
     "--use-fake-device-for-media-stream",
     ...(fakeCamera ? [`--use-file-for-fake-video-capture=${join(packageDir, fakeCamera)}`] : [])
 ];
+// The browser's time zone, for widgets whose behaviour depends on it: `componentTests.timezoneId` in package.json.
+const timezoneId = packageJson.componentTests?.timezoneId;
 
 export default defineConfig({
     root: packageDir,
@@ -49,7 +51,10 @@ export default defineConfig({
         browser: {
             enabled: true,
             headless: true,
-            provider: playwright({ launchOptions: { args: cameraArgs } }),
+            provider: playwright({
+                launchOptions: { args: cameraArgs },
+                ...(timezoneId ? { contextOptions: { timezoneId } } : {})
+            }),
             instances: [{ browser: "chromium" }],
             viewport: { width: 1280, height: 800 },
             commands: { dragBy, stubRequests, clearStubs },
