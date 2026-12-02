@@ -31,11 +31,11 @@ Today a node is expandable only when `node.children.length > 0`, its state chang
 
 ### D1: Property shape and Studio Pro visibility
 
-| Key                 | XML type                                                                                                                       | TS type (generated)                                   | Group                          |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- | ------------------------------ |
-| `canExpand`         | `expression`, `dataSource="datasource"`, `required="false"`, return type Boolean                                               | `ListExpressionValue<boolean> \| undefined`           | General, after `startExpanded` |
-| `expandedAttribute` | `attribute`, `dataSource="datasource"`, `required="false"`, attribute type Boolean                                             | `ListAttributeValue<boolean> \| undefined`            | General, after `canExpand`     |
-| `onChange`          | `action`, `dataSource="datasource"`, `required="false"`, `<actionVariable key="expanded" caption="Expanded" type="Boolean" />` | `ListActionValue<{ expanded: boolean }> \| undefined` | New "Events" group             |
+| Key                 | XML type                                                                                                                       | TS type (generated)                                   | Group            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- | ---------------- |
+| `canExpand`         | `expression`, `dataSource="datasource"`, `required="false"`, return type Boolean                                               | `ListExpressionValue<boolean> \| undefined`           | Advanced tab     |
+| `expandedAttribute` | `attribute`, `dataSource="datasource"`, `required="false"`, attribute type Boolean                                             | `ListAttributeValue<boolean> \| undefined`            | Advanced tab     |
+| `onChange`          | `action`, `dataSource="datasource"`, `required="false"`, `<actionVariable key="expanded" caption="Expanded" type="Boolean" />` | `ListActionValue<{ expanded: boolean }> \| undefined` | New "Events" tab |
 
 Captions follow the ticket: "Can expand", "Expanded attribute", "On change".
 

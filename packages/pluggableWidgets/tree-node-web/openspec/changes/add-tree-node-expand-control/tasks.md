@@ -1,7 +1,7 @@
 ## 1. Properties and Studio Pro (D1, D6)
 
-- [x] 1.1 Add `canExpand` (expression, Boolean, `dataSource="datasource"`, `required="false"`) and `expandedAttribute` (attribute, Boolean, `dataSource="datasource"`, `required="false"`) to the General group in `src/TreeNode.xml`, after `startExpanded`.
-- [x] 1.2 Add a new "Events" property group with `onChange` (action, `dataSource="datasource"`, `required="false"`, action variable `expanded` of type Boolean).
+- [x] 1.1 Add `canExpand` (expression, Boolean, `dataSource="datasource"`, `required="false"`) and `expandedAttribute` (attribute, Boolean, `dataSource="datasource"`, `required="false"`) to a new "Advanced" tab (last tab) in `src/TreeNode.xml`, together with the existing `animate` property.
+- [x] 1.2 Add a new "Events" tab with `onChange` (action, `dataSource="datasource"`, `required="false"`, action variable `expanded` of type Boolean).
 - [x] 1.3 (Done: the generator accepts the optional expression.) Build once so `typings/TreeNodeProps.d.ts` is regenerated. Do not edit it by hand. Confirm the three props come out optional with the types in D1. If an optional `expression` is not supported, switch `canExpand` to `defaultValue="false"` and record that in D1.
 - [x] 1.4 `TreeNode.editorConfig.ts`: hide the three properties when `parentAssociation` is empty, and hide `startExpanded` when `expandedAttribute` is set.
 - [x] 1.5 Unit test `getProperties` for both visibility rules (property present or absent in the returned properties).

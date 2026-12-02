@@ -36,16 +36,16 @@ export interface TreeNodeContainerProps {
     headerCaption?: ListExpressionValue<string>;
     hasChildren: ListExpressionValue<boolean>;
     startExpanded: boolean;
-    canExpand?: ListExpressionValue<boolean>;
-    expandedAttribute?: ListAttributeValue<boolean>;
     children?: ListWidgetValue;
-    animate: boolean;
     onChange?: ListActionValue<{ expanded: Option<boolean> }>;
     showIcon: ShowIconEnum;
     expandedIcon?: DynamicValue<WebIcon>;
     collapsedIcon?: DynamicValue<WebIcon>;
     animateIcon: boolean;
     noDataMessage?: DynamicValue<string>;
+    canExpand?: ListExpressionValue<boolean>;
+    expandedAttribute?: ListAttributeValue<boolean>;
+    animate: boolean;
 }
 
 export interface TreeNodePreviewProps {
@@ -68,10 +68,7 @@ export interface TreeNodePreviewProps {
     headerCaption: string;
     hasChildren: string;
     startExpanded: boolean;
-    canExpand: string;
-    expandedAttribute: string;
     children: { widgetCount: number; renderer: ComponentType<{ children: ReactNode; caption?: string }> };
-    animate: boolean;
     onChange: {} | null;
     showIcon: ShowIconEnum;
     expandedIcon:
@@ -86,4 +83,7 @@ export interface TreeNodePreviewProps {
         | undefined;
     animateIcon: boolean;
     noDataMessage: string;
+    canExpand: string;
+    expandedAttribute: string;
+    animate: boolean;
 }
