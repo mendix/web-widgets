@@ -16,6 +16,7 @@ Write this to `packages/pluggableWidgets/<widget>/AUDIT.md`. Keep the headings a
 | Category                 | Findings | Critical | High | Medium | Low |
 | ------------------------ | -------- | -------- | ---- | ------ | --- |
 | Unit tests (UT)          | 0        | 0        | 0    | 0      | 0   |
+| Component tests (CT)     | 0        | 0        | 0    | 0      | 0   |
 | E2E tests (E2E)          | 0        | 0        | 0    | 0      | 0   |
 | Performance (PERF)       | 0        | 0        | 0    | 0      | 0   |
 | Dependencies (DEP)       | 0        | 0        | 0    | 0      | 0   |
@@ -35,6 +36,12 @@ Write this to `packages/pluggableWidgets/<widget>/AUDIT.md`. Keep the headings a
 | ID    | Severity | Finding        | Evidence      | Proposed fix                           |
 | ----- | -------- | -------------- | ------------- | -------------------------------------- |
 | UT-01 | High     | <one sentence> | `src/…tsx:42` | <what test to add and what it asserts> |
+
+## Component tests (CT)
+
+| ID    | Severity | Finding        | Evidence      | Proposed fix                                   |
+| ----- | -------- | -------------- | ------------- | ---------------------------------------------- |
+| CT-01 | High     | <one sentence> | `src/…tsx:42` | <what the component test renders and measures> |
 
 ## E2E tests (E2E)
 

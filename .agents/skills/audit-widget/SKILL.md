@@ -1,6 +1,6 @@
 ---
 name: audit-widget
-description: Audit one Mendix pluggable widget and write a point-in-time report (AUDIT.md) on unit tests, e2e, performance, dependencies, security, code smells, missing behaviours and mx-docs drift. Report only — it never changes code.
+description: Audit one Mendix pluggable widget and write a point-in-time report (AUDIT.md) on unit tests, component tests, e2e, performance, dependencies, security, code smells, missing behaviours and mx-docs drift. Report only — it never changes code.
 ---
 
 # Audit Widget
@@ -43,17 +43,18 @@ Read, in this order:
     ```bash
     find src -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.scss" \) | sort
     find src -path "*__tests__*" -name "*.spec.*" | sort
-    ls e2e/*.spec.js
+    ls component-tests/*.spec.tsx e2e/*.spec.js
     ```
 7. The mx-docs page for the widget — locate it with the recipe in the `DOCS` section of [checklists.md](checklists.md) and record its path. Do not read it in full yet.
 
-## 2. Run the eight checks
+## 2. Run the nine checks
 
 Detection heuristics for each category are in [checklists.md](checklists.md). Read it now — it is the substance of this skill.
 
 | Category           | ID prefix | What it answers                                                              |
 | ------------------ | --------- | ---------------------------------------------------------------------------- |
 | Unit tests         | `UT`      | Which modules/branches/states have no Jest+RTL coverage?                     |
+| Component tests    | `CT`      | Which browser behaviours have no real-browser test, or only a stubbed one?   |
 | E2E tests          | `E2E`     | Which user-visible flows have no Playwright spec, or a fragile one?          |
 | Performance        | `PERF`    | What causes avoidable renders, work-in-render, or leaks?                     |
 | Dependencies       | `DEP`     | Which of this widget's own deps are outdated or have known advisories?       |

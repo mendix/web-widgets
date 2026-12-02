@@ -39,11 +39,12 @@
         "e2e": "MENDIX_VERSION=11.15.0 MODERN_CLIENT=--modern-web-client run-e2e ci",
         "e2edev": "run-e2e dev --with-preps",
         "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
-        "lint": "eslint src/ package.json",
+        "lint": "eslint src/ component-tests/ package.json",
         "publish-marketplace": "rui-publish-marketplace",
         "release": "pluggable-widgets-tools release:web",
         "start": "pluggable-widgets-tools start:server",
         "test": "pluggable-widgets-tools test:unit:web",
+        "test:browser": "run-component-tests",
         "update-changelog": "rui-update-changelog-widget",
         "verify": "rui-verify-package-format"
     },
@@ -53,6 +54,7 @@
     },
     "devDependencies": {
         "@mendix/automation-utils": "workspace:*",
+        "@mendix/component-tests": "workspace:*",
         "@mendix/eslint-config-web-widgets": "workspace:*",
         "@mendix/pluggable-widgets-tools": "workspace:*",
         "@mendix/prettier-config-web-widgets": "workspace:*",

@@ -40,6 +40,25 @@ Prefer `@mendix/widget-plugin-test-utils` builders and helpers (`EditableValueBu
 
 ---
 
+## CT — Missing component tests
+
+Target: `component-tests/*.spec.tsx` run by `pnpm run test:browser` (Vitest browser mode, headless Chromium with Atlas). Rules: `docs/requirements/component-test-guidelines.md`. If the widget has no `test:browser` script, report the gaps below as one finding: "no component tests", with the behaviours that need them.
+
+**List the browser behaviours first.** Search `src/` for what jsdom can't do: sizing and positioning (`getBoundingClientRect`, `ResizeObserver`, `@floating-ui`, `offsetWidth`), scrolling (`scrollIntoView`, `scrollTop`, `IntersectionObserver`, virtual lists), focus management, pointer and drag handlers, `<canvas>` or SVG drawing, and third-party renderers (Plotly, Quill, pdf.js).
+
+| Signal                                                                                                                              | Severity |
+| ----------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| A popup or menu positioned in code (floating-ui, manual coordinates) with no test of where it opens                                 | High     |
+| Size or zoom computed from the container with no test that measures the result                                                      | High     |
+| Scroll or virtualisation logic (scroll into view, load more on scroll) with no real-browser test                                    | High     |
+| Pointer or drag interaction (resize, reorder, slider, drawing) with no real-browser test                                            | High     |
+| A Jest spec that stubs `clientWidth`, `getBoundingClientRect`, `ResizeObserver`, `IntersectionObserver`, or canvas                  | Medium   |
+| A Jest spec that mocks the module doing the layout (for example `jest.mock("../hooks/useFloatingMenu")`) and nothing else covers it | Medium   |
+| Focus moved in code (`focus()`, focus trap, roving tabindex) with no test of the focused element                                    | Medium   |
+| `test.fails` with no comment naming the bug, or for a bug the changelog says is fixed                                               | Low      |
+
+---
+
 ## E2E — Missing e2e flows
 
 Target: `e2e/*.spec.js` run via `@mendix/run-e2e`. Rules: `docs/requirements/e2e-test-guidelines.md`.

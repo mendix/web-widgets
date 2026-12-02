@@ -16,6 +16,7 @@ mendixProject
 **/e2e/diffs
 **/screenshot
 **/test-results
+**/.vitest
 **/tests/testProject
 **/pluggableWidgets/**/artifacts
 **/gh-*/release-notes.txt

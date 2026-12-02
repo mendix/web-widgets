@@ -44,6 +44,11 @@
             "inputs": ["src/**", "typings/**", "package.json", "tsconfig.json"],
             "dependsOn": ["^build"]
         },
+        "test:browser": {
+            "outputs": [],
+            "inputs": ["component-tests/**", "src/**", "typings/**", "package.json", "tsconfig.json"],
+            "dependsOn": ["^build"]
+        },
         "lint": {
             "dependsOn": ["^build"],
             "outputs": []

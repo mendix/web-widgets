@@ -153,12 +153,35 @@ Files live in `src/**/__tests__/*.spec.ts(x)` and run with Jest + RTL.
 **What to flag**
 
 - Feature or fix without tests (Medium)
+- A unit test that stubs browser behavior to test it: `clientWidth`, `getBoundingClientRect`, `ResizeObserver`, `IntersectionObserver`, `scrollIntoView`, or canvas. In jsdom it only checks the stub. If the widget has a `test:browser` script, ask for a component test instead (Medium when it is the only test of the fix, Low otherwise). If it has none, mention it under **Questions**.
 - Tests that check the implementation instead of behavior (see "Testing" in `AGENTS.md`). Flag a test that would still pass if the behavior broke: an expected value computed by the code under test, an assertion on data the test built, or `toBeTruthy()` where an exact value is known. Also flag a test that would fail on a pure refactor: spying on private helpers or internal call order, or asserting on internal store fields that the UI doesn't expose.
 - Manual mock objects instead of builders — brittle, miss status edge cases
 - Enzyme patterns (`shallow`, `mount`, `instance()`)
 - Snapshot tests on dynamic content (dates, IDs, async state)
 - Missing mock cleanup between tests
 - Jest config not extending `@mendix/pluggable-widgets-tools/test-config/jest.config.js`
+
+### Component tests
+
+Files live in `component-tests/*.spec.tsx` and run in headless Chromium with Vitest browser mode (`pnpm run test:browser`). Full rules are in `docs/requirements/component-test-guidelines.md`.
+
+**Expected patterns**
+
+- The widget's container component mounted with `render` from `vitest-browser-react`, inside a sized parent
+- Locators by role, label, or text; input through `locator.click()` and `userEvent` from `vitest/browser`
+- Retrying assertions: `expect.element(...)` and `expect.poll(...)`
+- Geometry from `getBoundingClientRect()`, with expected values and tolerances derived from the requirement
+- Mendix data built with `@mendix/widget-plugin-test-utils`
+
+**What to flag**
+
+- A fix to layout, scrolling, focus, or positioning in a widget with a `test:browser` script, and no component test that fails without the fix (Medium)
+- `fireEvent`, `setTimeout` waits, or reading state once without `expect.poll` (Medium when it makes the test flaky)
+- Stubs for the browser APIs the test is about (`ResizeObserver`, `getBoundingClientRect`, canvas). The point of the layer is to use the real ones.
+- An expected size or position computed by the code under test, or a tolerance so wide the assertion can't fail
+- Screenshot comparisons (`toMatchScreenshot`): baselines differ by OS and font
+- `test.fails` without a comment that names the bug. A PR that fixes the bug must turn it into `test`.
+- A component spec under `src/` (Jest would pick it up)
 
 ### E2E tests
 
@@ -213,6 +236,7 @@ Use one severity scale. The verdict follows from the highest severity found; in 
 | `packages/pluggableWidgets/*/src/*.editorPreview.tsx`          | Preview renders without runtime-only data or imports                                  |
 | `packages/pluggableWidgets/*/**/*.scss`                        | Styling: widget-prefixed classes, Atlas UI, no `!important`                           |
 | `packages/pluggableWidgets/*/src/**/__tests__/*.spec.{ts,tsx}` | Unit test coverage, builder usage, RTL patterns                                       |
+| `packages/pluggableWidgets/*/component-tests/*.spec.tsx`       | Real input and retrying assertions, geometry from the requirement, no browser stubs   |
 | `packages/pluggableWidgets/*/e2e/*.spec.js`                    | Fixtures import, selectors, no hardcoded waits                                        |
 | `packages/*/*/CHANGELOG.md`                                    | Entry present and user-facing when behavior changed (widgets and modules only)        |
 | `packages/shared/*/src/**/*.{ts,tsx}`                          | Breaking API changes for consuming widgets                                            |
@@ -223,7 +247,7 @@ Use one severity scale. The verdict follows from the highest severity found; in 
 
 ### What to ignore
 
-- `dist/**`, `**/.turbo/**`, `**/node_modules/**`, `**/test-results/**`, `**/results/**`, `*.mpk` — build output and artifacts
+- `dist/**`, `**/.turbo/**`, `**/node_modules/**`, `**/test-results/**`, `**/results/**`, `**/.vitest/**`, `*.mpk` — build output and artifacts
 - `pnpm-lock.yaml` — unless paired with `package.json` changes
 - `**/__snapshots__/**` — flag only if a snapshot was deleted without a test change
 - `package.json` version fields — bumps happen in the release PR

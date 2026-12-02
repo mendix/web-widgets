@@ -18,7 +18,7 @@ For each fact, get as far down this list as is cheap, and say where it stopped:
 1. **Said so.** Worthless on its own.
 2. **Pointed at it.** A real `file:line`, the platform typings, or the line in the library's source under `node_modules`.
 3. **Walked it.** You traced the bad case step by step and it can't happen.
-4. **Ran it.** A spec or script calls the real code. It fails on the base and passes on the change, or the reverse for a regression.
+4. **Ran it.** A spec or script calls the real code. It fails on the base and passes on the change, or the reverse for a regression. For a browser fact (size, position, focus), the spec runs in a browser: a component test, not a jsdom test with stubs.
 5. **Reproduced it in the running app.** A Playwright e2e run, or the widget in a Mendix test project (see the `debug-widget` skill).
 
 A proof that passes on both the base and the change proves nothing. Always run it against both.
@@ -142,6 +142,7 @@ git checkout -- <path>
     Without `^`, the filter includes the package itself. `--continue` shows every failure, not just the first. Check each package's `Tests:` line in the log, not just `Tasks: N successful`, because a package whose `test` script runs nothing still reports success. To expose timing flakes, run it several times; the parallel load can show failures that a single-package run hides.
 
 - **Type-checking the consumers:** `pnpm turbo build --continue --filter=<consumer> ...`, for the consumers that use the symbol.
+- **A component test for layout and interaction facts** (`pnpm run test:browser`), in widgets with a `test:browser` script. It mounts the real widget with its SCSS and Atlas in headless Chromium: sizes, positions, scrolling, focus, and keyboard are real, and it needs no Mendix project. See `docs/requirements/component-test-guidelines.md`. Run it against the base and the change like a Jest spec.
 - **A raw Playwright script for browser facts.** Use `page.setContent(...)` with the real event wiring, for things like event timestamps, `detail` values, or label forwarding. It takes about a second and needs no Mendix project. Playwright is at `node_modules/.bin/playwright`. Only Chromium is installed locally, so mark Firefox and Safari facts **unproven**.
 - **An e2e spec or a manual run in a Mendix test project**, for anything that depends on the Mendix runtime or Studio Pro.
 
