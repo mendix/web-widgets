@@ -1,4 +1,4 @@
-import { editable } from "@mendix/widget-plugin-test-utils";
+import { editable, EditableValueBuilder } from "@mendix/widget-plugin-test-utils";
 import { AttributePersonalizationStorage } from "../AttributePersonalizationStorage";
 
 describe("AttributePersonalizationStorage", () => {
@@ -37,12 +37,13 @@ describe("AttributePersonalizationStorage", () => {
     });
 
     it("writes settings to the attribute as JSON", () => {
-        const attr = editable<string>();
-        const storage = new AttributePersonalizationStorage({ configurationAttribute: attr });
+        const attr = new EditableValueBuilder<string>();
+        const storage = new AttributePersonalizationStorage({ configurationAttribute: attr.build() });
 
         storage.updateSettings({ name: "grid" });
+        expect(attr.build().setValue).toHaveBeenCalledWith('{"name":"grid"}');
 
-        expect(attr.setValue).toHaveBeenCalledWith('{"name":"grid"}');
+        storage.updateProps({ configurationAttribute: attr.build() });
         expect(storage.settings).toEqual({ name: "grid" });
     });
 
@@ -75,12 +76,15 @@ describe("AttributePersonalizationStorage", () => {
 
     it("reads and writes through the attribute from the latest props", () => {
         const storage = new AttributePersonalizationStorage({ configurationAttribute: editable.with('{"v":1}') });
-        const next = editable.with('{"v":2}');
+        const next = new EditableValueBuilder<string>().withValue('{"v":2}');
 
-        storage.updateProps({ configurationAttribute: next });
+        storage.updateProps({ configurationAttribute: next.build() });
+        expect(storage.settings).toEqual({ v: 2 });
+
         storage.updateSettings({ v: 3 });
+        expect(next.build().setValue).toHaveBeenCalledWith('{"v":3}');
 
-        expect(next.setValue).toHaveBeenCalledWith('{"v":3}');
+        storage.updateProps({ configurationAttribute: next.build() });
         expect(storage.settings).toEqual({ v: 3 });
     });
 });
