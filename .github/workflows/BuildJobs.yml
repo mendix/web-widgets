@@ -94,7 +94,15 @@ jobs:
             - name: Install dependencies
               run: pnpm install
             - name: Install headless Chromium
-              run: pnpm --filter @mendix/component-tests exec playwright install --with-deps --only-shell chromium
+              # The Ubuntu archive is sometimes unreachable from runners for a short while.
+              run: |
+                  echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries
+                  for attempt in 1 2 3; do
+                      pnpm --filter @mendix/component-tests exec playwright install --with-deps --only-shell chromium && exit 0
+                      echo "::warning::Installing headless Chromium failed (attempt $attempt of 3)"
+                      sleep 30
+                  done
+                  exit 1
             - name: Run component tests
               run: pnpm run test:browser ${{ env.since_flag }}
               env:
