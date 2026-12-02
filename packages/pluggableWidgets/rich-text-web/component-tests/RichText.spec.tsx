@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { Locator, page, userEvent } from "vitest/browser";
 import { render, RenderResult } from "vitest-browser-react";
 import { EditableValueBuilder } from "@mendix/widget-plugin-test-utils";
@@ -82,8 +82,13 @@ function toolbarButton(screen: RenderResult, title: string): Locator {
 }
 
 // The widget writes the value 200 ms after the last edit; assert on it with `expect.poll`.
+// The last value the widget passed to setValue.
+function written(props: RichTextContainerProps): string | undefined {
+    return vi.mocked(props.stringAttribute.setValue).mock.lastCall?.[0];
+}
+
 function writtenHtml(props: RichTextContainerProps): Document {
-    return new DOMParser().parseFromString(props.stringAttribute.value ?? "", "text/html");
+    return new DOMParser().parseFromString(written(props) ?? "", "text/html");
 }
 
 function linksIn(props: RichTextContainerProps): Array<[string | null, string | null]> {
@@ -103,7 +108,7 @@ describe("RichText", () => {
         await userEvent.keyboard("there");
 
         await expect
-            .poll(() => props.stringAttribute.value)
+            .poll(() => written(props))
             .toMatch(/^<p>Hello <(strong><em|em><strong)>there<\/(em><\/strong|strong><\/em)><\/p>$/);
     });
 

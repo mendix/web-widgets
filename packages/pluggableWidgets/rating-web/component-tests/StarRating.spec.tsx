@@ -1,5 +1,5 @@
 import { Big } from "big.js";
-import { ReactElement, useEffect, useReducer } from "react";
+import { ReactElement, useEffect, useState } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render, RenderResult } from "vitest-browser-react";
@@ -16,36 +16,38 @@ function rating(value: number): EditableValueBuilder<Big> {
     return new EditableValueBuilder<Big>().withValue(new Big(value));
 }
 
-function ratingProps(patch: Partial<StarRatingContainerProps> = {}): StarRatingContainerProps {
+type Options = Partial<Omit<StarRatingContainerProps, "rateAttribute">>;
+
+function ratingProps(attribute: EditableValueBuilder<Big>, options: Options): StarRatingContainerProps {
     return {
         name: "rating1",
         class: "",
         tabIndex: 0,
-        rateAttribute: rating(1).build(),
+        rateAttribute: attribute.build(),
         maximumStars: 5,
         animation: true,
-        ...patch
+        ...options
     };
 }
 
-// The runtime renders the widget again after setValue; the builder's mock only stores the value.
-function LiveRating(props: StarRatingContainerProps): ReactElement {
-    const [, rerender] = useReducer((n: number) => n + 1, 0);
+// After setValue the runtime renders the widget again with a new attribute object that holds the new value.
+function LiveRating({ attribute, options }: { attribute: EditableValueBuilder<Big>; options: Options }): ReactElement {
+    const [props, setProps] = useState(() => ratingProps(attribute, options));
     useEffect(() => {
-        const setValue = vi.mocked(props.rateAttribute.setValue);
+        const setValue = vi.mocked(attribute.build().setValue);
         const store = setValue.getMockImplementation()!;
         setValue.mockImplementation(value => {
             store(value);
-            rerender();
+            setProps(ratingProps(attribute, options));
         });
-    }, [props.rateAttribute]);
+    }, [attribute, options]);
     return <StarRating {...props} />;
 }
 
-async function renderRating(props: StarRatingContainerProps): Promise<RenderResult> {
+async function renderRating(attribute: EditableValueBuilder<Big>, options: Options = {}): Promise<RenderResult> {
     const screen = await render(
         <div>
-            <LiveRating {...props} />
+            <LiveRating attribute={attribute} options={options} />
             <p>Outside</p>
         </div>
     );
@@ -71,8 +73,9 @@ function litIcons(screen: RenderResult): number {
 
 describe("StarRating", () => {
     test("hovering an icon previews the rating up to it, and leaving shows the rating again", async () => {
-        const props = ratingProps({ rateAttribute: rating(1).build() });
-        const screen = await renderRating(props);
+        const attribute = rating(1);
+        const { setValue } = attribute.build();
+        const screen = await renderRating(attribute);
         expect(litIcons(screen)).toBe(1);
 
         await screen.getByRole("radio", { name: "4" }).hover();
@@ -83,12 +86,13 @@ describe("StarRating", () => {
 
         await screen.getByText("Outside").hover();
         await expect.poll(() => litIcons(screen)).toBe(1);
-        expect(props.rateAttribute.setValue).not.toHaveBeenCalled();
+        expect(setValue).not.toHaveBeenCalled();
     });
 
     test("Tab reaches the current rating, the arrows move between icons and Enter rates", async () => {
-        const props = ratingProps({ rateAttribute: rating(3).build() });
-        const screen = await renderRating(props);
+        const attribute = rating(3);
+        const { setValue } = attribute.build();
+        const screen = await renderRating(attribute);
 
         await userEvent.tab();
         await expect.element(screen.getByRole("radio", { name: "3" })).toHaveFocus();
@@ -99,7 +103,7 @@ describe("StarRating", () => {
         await expect.element(screen.getByRole("radio", { name: "2" })).toHaveFocus();
 
         await userEvent.keyboard("{Enter}");
-        expect(props.rateAttribute.setValue).toHaveBeenLastCalledWith(new Big(2));
+        expect(setValue).toHaveBeenLastCalledWith(new Big(2));
         await expect.element(screen.getByRole("radio", { name: "2" })).toHaveAttribute("aria-checked", "true");
         await expect.poll(() => litIcons(screen)).toBe(2);
 
@@ -109,7 +113,7 @@ describe("StarRating", () => {
     });
 
     test("shows the configured number of icons side by side at the icon size", async () => {
-        const screen = await renderRating(ratingProps({ maximumStars: 7 }));
+        const screen = await renderRating(rating(1), { maximumStars: 7 });
 
         const rects = icons(screen).map(icon => icon.querySelector("svg")!.getBoundingClientRect());
         expect(rects).toHaveLength(7);
@@ -124,18 +128,19 @@ describe("StarRating", () => {
     });
 
     test("the selected icons bounce only when animation is on", async () => {
-        const animated = await renderRating(ratingProps({ rateAttribute: rating(2).build(), animation: true }));
+        const animated = await renderRating(rating(2), { animation: true });
         expect(getComputedStyle(icons(animated)[0]).animationName).toBe("stretch-bounce");
         expect(getComputedStyle(icons(animated)[4]).animationName).toBe("none");
         await animated.unmount();
 
-        const still = await renderRating(ratingProps({ rateAttribute: rating(2).build(), animation: false }));
+        const still = await renderRating(rating(2), { animation: false });
         expect(getComputedStyle(icons(still)[0]).animationName).toBe("none");
     });
 
     test("a read-only rating doesn't preview or change under the pointer", async () => {
-        const props = ratingProps({ rateAttribute: rating(1).isReadOnly().build() });
-        const screen = await renderRating(props);
+        const attribute = rating(1).isReadOnly();
+        const { setValue } = attribute.build();
+        const screen = await renderRating(attribute);
         const fourth = screen.getByRole("radio", { name: "4" });
 
         expect(getComputedStyle(fourth.element()).cursor).toBe("not-allowed");
@@ -143,6 +148,6 @@ describe("StarRating", () => {
         await fourth.click();
 
         expect(litIcons(screen)).toBe(1);
-        expect(props.rateAttribute.setValue).not.toHaveBeenCalled();
+        expect(setValue).not.toHaveBeenCalled();
     });
 });
