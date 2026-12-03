@@ -291,3 +291,30 @@ describe("query", () => {
         await expect.poll(() => latest(h, "query")).toMatchObject({ offset: 1 });
     });
 });
+
+describe("values panel", () => {
+    function entry(atom: string): HTMLElement | null {
+        return document.querySelector(`[data-atom="${atom}"]`);
+    }
+
+    test("shows a value that changed, marks it, and lists the change", async () => {
+        const { runtime } = await mount();
+        const expression = (): HTMLElement | null => entry("expression");
+        await expect.poll(() => expression()?.textContent).toContain('"value": "expr 1"');
+        expect(expression()!.classList).not.toContain("widget-harness-values__entry--changed");
+
+        runtime.update({ expression: "expr 2" });
+
+        await expect.poll(() => expression()?.textContent).toContain('"value": "expr 2"');
+        expect(expression()!.classList).toContain("widget-harness-values__entry--changed");
+        const changes = screen!.getByRole("list", { name: "Last changes" });
+        await expect.poll(() => changes.element().textContent).toContain('expression value: "expr 1" → "expr 2"');
+    });
+
+    test("is not rendered when showValues is off", async () => {
+        await mount(new FakeRuntime({ showValues: false }));
+
+        expect(screen!.getByRole("region", { name: "Harness values" }).query()).toBeNull();
+        expect(entry("expression")).toBeNull();
+    });
+});

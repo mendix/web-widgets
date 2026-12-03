@@ -1,4 +1,5 @@
 import { comparer, reaction, untracked } from "mobx";
+import { ValuesView } from "./values-view";
 
 export interface HarnessLogEntry {
     seq: number;
@@ -46,6 +47,7 @@ export function jsonSafe(value: unknown): unknown {
 
 export class HarnessRecorder {
     readonly handle: HarnessHandle;
+    readonly view = new ValuesView();
     private seq = 0;
     private disposers: Array<() => void> = [];
 
@@ -111,6 +113,7 @@ export class HarnessRecorder {
         this.seq += 1;
 
         this.handle.log.push({ seq: this.seq, t: performance.now(), atom, value });
+        this.view.record(this.seq, atom, value);
     }
 
     private snapshot(): Record<string, unknown> {

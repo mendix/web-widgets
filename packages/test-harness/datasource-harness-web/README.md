@@ -1,6 +1,6 @@
 # Datasource harness (test only)
 
-A pluggable widget that is never released. It takes real Pluggable Widgets API props (a list data source, item selection, pagination attributes, an on click action), feeds them through the real `GateProvider` and builds the data grid models from `@mendix/widget-plugin-grid` the way `datagrid-web` wires them. It renders one status line and records every model value in `window.__harness[harnessName]`, so a test runner can check the models against a real Mendix runtime.
+A pluggable widget that is never released. It takes real Pluggable Widgets API props (a list data source, item selection, pagination attributes, an on click action), feeds them through the real `GateProvider` and builds the data grid models from `@mendix/widget-plugin-grid` the way `datagrid-web` wires them. It renders a status line and a values panel (see below), and records every model value in `window.__harness[harnessName]`, so a test runner can check the models against a real Mendix runtime.
 
 ## Build and test
 
@@ -8,6 +8,10 @@ A pluggable widget that is never released. It takes real Pluggable Widgets API p
 pnpm turbo build --filter=@mendix/datasource-harness-web   # dist/0.1.0/com.mendix.widget.harness.DatasourceHarness.mpk
 pnpm run test:browser                                      # component tests of the contract
 ```
+
+## Values panel
+
+Under the status line the widget shows the recorded values as JSON in three sections (datasource, paging, selection) and the newest 10 changes, so a person can watch the models while using the page. It renders the values the recorder logged, in the same JSON-safe form, and reads no atom itself, so it does not keep computeds alive or change when they are evaluated. Long lists of ids show their first and last entries and a count. Set `showValues` to false to hide it.
 
 ## Contract
 

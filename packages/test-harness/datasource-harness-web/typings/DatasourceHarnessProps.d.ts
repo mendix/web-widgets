@@ -30,6 +30,7 @@ export interface DatasourceHarnessContainerProps {
     style?: CSSProperties;
     tabIndex?: number;
     harnessName: string;
+    showValues: boolean;
     datasource: ListValue;
     refreshInterval: number;
     itemName?: ListAttributeValue<string>;
@@ -71,6 +72,7 @@ export interface DatasourceHarnessPreviewProps {
     renderMode: "design" | "xray" | "structure";
     translate: (text: string) => string;
     harnessName: string;
+    showValues: boolean;
     datasource: {} | { caption: string } | { type: string } | null;
     refreshInterval: number | null;
     itemName: string;

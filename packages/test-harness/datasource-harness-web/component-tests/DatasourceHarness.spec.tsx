@@ -297,3 +297,30 @@ describe("click action", () => {
         expect(rt.clicks).toEqual([]);
     });
 });
+
+describe("values panel", () => {
+    function entry(atom: string): HTMLElement | null {
+        return document.querySelector(`[data-atom="${atom}"]`);
+    }
+
+    test("shows a value that changed, marks it, and lists the change", async () => {
+        const { harness } = await mount();
+        const offset = (): HTMLElement | null => entry("offset");
+        await expect.poll(() => offset()?.textContent).toContain('"offset": 0');
+        expect(offset()!.classList).not.toContain("widget-harness-values__entry--changed");
+
+        harness.call("setPage", 1);
+
+        await expect.poll(() => offset()?.textContent).toContain('"offset": 10');
+        expect(offset()!.classList).toContain("widget-harness-values__entry--changed");
+        const changes = screen!.getByRole("list", { name: "Last changes" });
+        await expect.poll(() => changes.element().textContent).toContain("offset 0 → 10");
+    });
+
+    test("is not rendered when showValues is off", async () => {
+        await mount({ overrides: { showValues: false } });
+
+        expect(screen!.getByRole("region", { name: "Harness values" }).query()).toBeNull();
+        expect(entry("offset")).toBeNull();
+    });
+});
