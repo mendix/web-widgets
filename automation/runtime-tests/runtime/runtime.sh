@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the runtime-tests Mendix app (test-project/) on automation/run-e2e's Docker setup.
+# Runs the runtime-tests Mendix app (test-app/) on automation/run-e2e's Docker setup.
 #
 #   runtime/runtime.sh start    # generate a fresh app, mxbuild, start mxruntime, wait until it serves pages
 #   runtime/runtime.sh stop
@@ -90,7 +90,7 @@ start() {
     mkdir -p "$RT_DIR/tests" "$RT_DIR/results" "$RUNTIME_TESTS_WIDGETS"
 
     log "generating the app in $PROJECT"
-    "$HERE/../test-project/generate.sh" "$PROJECT" >"$RT_DIR/results/generate.log" 2>&1 ||
+    "$HERE/../test-app/generate.sh" "$PROJECT" >"$RT_DIR/results/generate.log" 2>&1 ||
         { tail -30 "$RT_DIR/results/generate.log" >&2; exit 1; }
 
     log "mxbuild + mxruntime $MENDIX_VERSION (compose project $PROJECT_NAME, app $APP_PORT, admin $ADMIN_PORT)"

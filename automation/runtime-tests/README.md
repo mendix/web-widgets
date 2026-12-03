@@ -17,7 +17,7 @@ This is not `e2e`: the script is `test:runtime`, so `pnpm -r run e2e` does not r
 | `specs/<harness>/`       | Specs against the real app (`test:runtime`)                                               |
 | `specs/app/`             | Checks the test app itself: pages, seeded data, data buttons                              |
 | `test/`, `fake-harness/` | Tests of the helper against a static page that fakes a harness (`test:helper`, no Mendix) |
-| `test-project/`          | The test app's source: `generate.sh` + `model.mdl`                                        |
+| `test-app/`              | The test app's source: `generate.sh` + `model.mdl`                                        |
 | `runtime/runtime.sh`     | Starts and stops the app on `automation/run-e2e`'s Docker setup                           |
 
 ## Run
@@ -94,7 +94,7 @@ The context uses `locale: "en-US"` and `timezoneId: "UTC"`.
 
 ## The test app
 
-`test-project/generate.sh <dir>` creates the app from scratch: `mxcli new` (Mendix 11.15.0) plus `model.mdl`. The repo
+`test-app/generate.sh <dir>` creates the app from scratch: `mxcli new` (Mendix 11.15.0) plus `model.mdl`. The repo
 keeps this script, not the generated project (about 170 MB). `runtime.sh start` runs it on every start, so every run
 begins with a fresh model and database.
 
