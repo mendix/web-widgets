@@ -81,7 +81,7 @@ begin
     Date = dateTimeUTC(2026, 6, 1),
     Status = RuntimeTests.ItemStatus.Open,
     RuntimeTests.Item_Category = $Category);
-  commit $NewItem;
+  commit $NewItem refresh;
 end;
 
 /**
@@ -91,7 +91,7 @@ end;
 create microflow RuntimeTests.ACT_Item_IncreaseAmount ($Item: RuntimeTests.Item)
 begin
   change $Item (Amount = $Item/Amount + 1);
-  commit $Item;
+  commit $Item refresh;
 end;
 
 /**
@@ -100,7 +100,7 @@ end;
  */
 create microflow RuntimeTests.ACT_Item_Delete ($Item: RuntimeTests.Item)
 begin
-  delete $Item;
+  delete $Item refresh;
 end;
 
 /**
@@ -131,9 +131,9 @@ end;
 create microflow RuntimeTests.ACT_ResetData ()
 begin
   retrieve $Items from RuntimeTests.Item;
-  delete $Items;
+  delete $Items refresh;
   retrieve $Categories from RuntimeTests.Category;
-  delete $Categories;
+  delete $Categories refresh;
   $Seeded = call microflow RuntimeTests.SUB_SeedData();
 end;
 

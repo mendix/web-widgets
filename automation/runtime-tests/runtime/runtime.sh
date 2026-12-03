@@ -6,6 +6,7 @@
 #   runtime/runtime.sh status
 #
 # Each start generates the app again (fresh model and database). Everything it writes goes to $RT_DIR.
+# A second instance takes its own APP_PORT, ADMIN_PORT, RT_DIR and RUNTIME_TESTS_PROJECT (compose project name).
 # Images must exist locally as mxbuild:<version> and mxruntime:<version> (built by automation/run-e2e).
 # `start` builds the harness widgets (packages/test-harness/*) into $RUNTIME_TESTS_WIDGETS (default $RT_DIR/widgets).
 set -euo pipefail
@@ -17,7 +18,7 @@ MENDIX_VERSION="${MENDIX_VERSION:-11.15.0}"
 RT_DIR="${RT_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/tim-runtime-tests}"
 APP_PORT="${APP_PORT:-8171}"
 ADMIN_PORT="${ADMIN_PORT:-8271}"
-PROJECT_NAME=tim-runtime-tests
+PROJECT_NAME="${RUNTIME_TESTS_PROJECT:-tim-runtime-tests}"
 export RUNTIME_TESTS_WIDGETS="${RUNTIME_TESTS_WIDGETS:-$RT_DIR/widgets}"
 # docker-compose.yml and m2ee.yml expect the project at <workspace>/tests/testProject.
 PROJECT="$RT_DIR/tests/testProject"
