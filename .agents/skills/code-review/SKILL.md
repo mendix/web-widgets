@@ -156,6 +156,7 @@ Files live in `src/**/__tests__/*.spec.ts(x)` and run with Jest + RTL.
 - A unit test that stubs browser behavior to test it: `clientWidth`, `getBoundingClientRect`, `ResizeObserver`, `IntersectionObserver`, `scrollIntoView`, or canvas. In jsdom it only checks the stub. If the widget has a `test:browser` script, ask for a component test instead (Medium when it is the only test of the fix, Low otherwise). If it has none, mention it under **Questions**.
 - Tests that check the implementation instead of behavior (see "Testing" in `AGENTS.md`). Flag a test that would still pass if the behavior broke: an expected value computed by the code under test, an assertion on data the test built, or `toBeTruthy()` where an exact value is known. Also flag a test that would fail on a pure refactor: spying on private helpers or internal call order, or asserting on internal store fields that the UI doesn't expose.
 - Manual mock objects instead of builders — brittle, miss status edge cases
+- A new or changed builder-based unit test of a store, atom, gate or service that reads or writes a Mendix value. Those are tested on the runtime: ask for a spec in `automation/runtime-tests/specs/` (see `docs/requirements/runtime-test-guidelines.md`) (Medium)
 - Enzyme patterns (`shallow`, `mount`, `instance()`)
 - Snapshot tests on dynamic content (dates, IDs, async state)
 - Missing mock cleanup between tests
