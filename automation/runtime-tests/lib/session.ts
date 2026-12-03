@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { chromium, type BrowserContext, type Page } from "playwright";
 import { inject } from "vitest";
 
@@ -9,9 +10,16 @@ const openPages = new Set<Page>();
  * the trial runtime allows only about 5.
  */
 export function sharedContext(): Promise<BrowserContext> {
-    context ??= chromium
-        .connect(inject("wsEndpoint"))
-        .then(browser => browser.newContext({ baseURL: inject("baseURL"), locale: "en-US", timezoneId: "UTC" }));
+    context ??= chromium.connect(inject("wsEndpoint")).then(browser => {
+        const storageState = inject("storageStatePath");
+        return browser.newContext({
+            baseURL: inject("baseURL"),
+            locale: "en-US",
+            timezoneId: "UTC",
+            // The global setup's seed check started the run's session; reuse it.
+            storageState: existsSync(storageState) ? storageState : undefined
+        });
+    });
     return context;
 }
 

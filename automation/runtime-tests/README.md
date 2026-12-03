@@ -33,6 +33,10 @@ runtime/runtime.sh stop
 
 `RUNTIME_TESTS_URL` has no default: the run fails at once when it is unset.
 
+The global setup also fails at once when the app does not hold the 25 seeded items unchanged (`lib/seed-check.ts`), so
+data changed with the pages' buttons is not reported as failing specs. Press Reset data or start a fresh app. The check
+opens the run's Mendix session; the specs' browser context reuses its cookies.
+
 Both scripts type-check first (`tsc`), because Vitest strips types without checking them.
 
 ## The contract
@@ -135,7 +139,9 @@ Module `RuntimeTests`:
     | Reset data (`btnReset`)                          | `ACT_ResetData`: deletes everything and seeds again          |
 
     `ACT_Item_IncreaseAmount($Item)` and `ACT_Item_Delete($Item)` do the same for a given item, for a harness's
-    action properties. Specs click a button with `page.locator(".mx-name-btnAddItem").click()`.
+    action properties. Specs click a button with `page.locator(".mx-name-btnAddItem").click()`. The microflows commit
+    and delete with "refresh in client", so the harness data sources on the page reload and the harness values change.
+    Only `specs/app/test-app.spec.ts` presses them, and it ends with Reset data.
 
 - Security: production level with guest access, because the runtime refuses level Off outside development
   (`DTAPMode: T` in `automation/run-e2e/docker/m2ee.yml`). Every visitor is an anonymous user with full rights on
@@ -144,6 +150,10 @@ Module `RuntimeTests`:
 - Java version 21: the Docker images run JDK 21; a new 11.15 project targets 25 and fails to compile.
 
 ### Harness widgets
+
+Each harness page shows, under the status line, the harness's current values as JSON grouped by section and the
+newest 10 changes (atom, what changed, time); a changed value flashes briefly. The panel shows what the recorder
+logged and reads no model value itself. The widgets' `showValues` property (default on) turns it off.
 
 `runtime.sh start` builds `@mendix/datasource-harness-web` and `@mendix/value-harness-web` and copies their MPKs to
 `$RUNTIME_TESTS_WIDGETS` (default `${XDG_CACHE_HOME:-~/.cache}/tim-runtime-tests/widgets/`); `generate.sh` refuses to
@@ -161,18 +171,23 @@ and `mx check` reports CE8812. The script rewrites that one value in the project
 `runtime/runtime.sh start|stop|status` runs the app with `automation/run-e2e/docker/docker-compose.yml` (images
 `mxbuild:11.15.0` and `mxruntime:11.15.0`, which must exist locally; build them with `automation/run-e2e`).
 
-| Setting         | Default                                         | Override         |
-| --------------- | ----------------------------------------------- | ---------------- |
-| Compose project | `tim-runtime-tests`                             |                  |
-| App port        | 8171                                            | `APP_PORT`       |
-| Admin port      | 8271 (published; see below)                     | `ADMIN_PORT`     |
-| Files           | `${XDG_CACHE_HOME:-~/.cache}/tim-runtime-tests` | `RT_DIR`         |
-| Mendix version  | 11.15.0                                         | `MENDIX_VERSION` |
+| Setting         | Default                                         | Override                |
+| --------------- | ----------------------------------------------- | ----------------------- |
+| Compose project | `tim-runtime-tests`                             | `RUNTIME_TESTS_PROJECT` |
+| App port        | 8171                                            | `APP_PORT`              |
+| Admin port      | 8271 (published; see below)                     | `ADMIN_PORT`            |
+| Files           | `${XDG_CACHE_HOME:-~/.cache}/tim-runtime-tests` | `RT_DIR`                |
+| Mendix version  | 11.15.0                                         | `MENDIX_VERSION`        |
 
 `start` refuses to run when the compose project is already running or either port is in use. It waits until the app
 answers on `/`, and on failure writes `results/compose.log` and tears the containers down. Logs: `results/` under the
 files folder (`generate.log`, `compose-up.log`, `runtime.log`). The containers run as root; `stop` hands their files
 back to you.
+
+A second instance needs all four of its own: for example `APP_PORT=8170 ADMIN_PORT=8270
+RUNTIME_TESTS_PROJECT=tim-runtime-tests-suite RT_DIR=~/.cache/tim-runtime-tests-suite runtime/runtime.sh start`. Use one
+to run the suite while someone works with the data of the other. `runtime/sessions.sh` reads `RUNTIME_TESTS_PROJECT`
+too.
 
 The admin port is published, but the runtime's admin API listens only inside the container (run-e2e's `m2ee.yml`
 sets no admin listen address), so it is not reachable from the host yet.

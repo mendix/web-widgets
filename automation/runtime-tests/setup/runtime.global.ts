@@ -1,5 +1,6 @@
 import type { TestProject } from "vitest/node";
 import { endMendixSession, provideBrowser } from "../lib/browser-server.ts";
+import { assertSeededData } from "../lib/seed-check.ts";
 
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
     const url = process.env.RUNTIME_TESTS_URL;
@@ -10,11 +11,18 @@ export default async function setup(project: TestProject): Promise<() => Promise
         );
     }
     const browser = await provideBrowser(project, url);
-    return async () => {
+    const teardown = async (): Promise<void> => {
         try {
             await endMendixSession(browser.server, url, browser.storageStatePath);
         } finally {
             await browser.close();
         }
     };
+    try {
+        await assertSeededData(browser.server, url, browser.storageStatePath);
+    } catch (e) {
+        await teardown();
+        throw e;
+    }
+    return teardown;
 }
