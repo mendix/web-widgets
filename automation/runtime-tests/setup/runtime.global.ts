@@ -1,5 +1,5 @@
 import type { TestProject } from "vitest/node";
-import { provideBrowser } from "../lib/browser-server.ts";
+import { endMendixSession, provideBrowser } from "../lib/browser-server.ts";
 
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
     const url = process.env.RUNTIME_TESTS_URL;
@@ -9,6 +9,12 @@ export default async function setup(project: TestProject): Promise<() => Promise
                 "RUNTIME_TESTS_URL to the address it prints (for example http://localhost:8171)."
         );
     }
-    const server = await provideBrowser(project, url);
-    return () => server.close();
+    const browser = await provideBrowser(project, url);
+    return async () => {
+        try {
+            await endMendixSession(browser.server, url, browser.storageStatePath);
+        } finally {
+            await browser.close();
+        }
+    };
 }

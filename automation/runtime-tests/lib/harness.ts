@@ -23,6 +23,11 @@ export interface Harness<Atom extends string = string, Action extends string = s
      * Values logged before the call never count.
      */
     next(atom: Atom, predicate?: (value: unknown) => boolean, timeoutMs?: number): Promise<unknown>;
+    /**
+     * Resolves with the atom's current value as soon as it matches `predicate`: at once when `latest` already
+     * matches, otherwise when a matching value is logged.
+     */
+    waitFor(atom: Atom, predicate: (value: unknown) => boolean, timeoutMs?: number): Promise<unknown>;
     /** Resolves once neither the log nor the props count has changed for `quietMs`. */
     waitForSettled(quietMs?: number, timeoutMs?: number): Promise<void>;
     reset(): Promise<void>;
@@ -122,6 +127,23 @@ export async function openHarness<Atom extends string = string, Action extends s
                     throw new Error(
                         `Harness "${name}": no matching value of "${atom}" within ${timeoutMs} ms. ` +
                             `Values logged meanwhile: ${JSON.stringify(seen)}.`
+                    );
+                }
+                await delay(POLL_MS);
+            }
+        },
+
+        async waitFor(atom, predicate, timeoutMs = 5_000) {
+            checkAtom(atom);
+            const deadline = Date.now() + timeoutMs;
+            for (;;) {
+                const value = await harness.latest(atom);
+                if (predicate(value)) {
+                    return value;
+                }
+                if (Date.now() > deadline) {
+                    throw new Error(
+                        `Harness "${name}": "${atom}" did not match within ${timeoutMs} ms. Last value: ${JSON.stringify(value)}.`
                     );
                 }
                 await delay(POLL_MS);
