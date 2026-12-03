@@ -7,7 +7,7 @@
 #
 # Each start generates the app again (fresh model and database). Everything it writes goes to $RT_DIR.
 # Images must exist locally as mxbuild:<version> and mxruntime:<version> (built by automation/run-e2e).
-# Harness MPKs: put them in $RUNTIME_TESTS_WIDGETS (default $RT_DIR/widgets) before `start`.
+# `start` builds the harness widgets (packages/test-harness/*) into $RUNTIME_TESTS_WIDGETS (default $RT_DIR/widgets).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -88,6 +88,12 @@ start() {
     restore_ownership
     rm -rf "$RT_DIR/tests" "$RT_DIR/results"
     mkdir -p "$RT_DIR/tests" "$RT_DIR/results" "$RUNTIME_TESTS_WIDGETS"
+
+    log "building the harness widgets"
+    rm -f "$RUNTIME_TESTS_WIDGETS"/*.mpk
+    (cd "$REPO" && pnpm turbo build --filter=@mendix/datasource-harness-web --filter=@mendix/value-harness-web) \
+        >"$RT_DIR/results/build-harness.log" 2>&1 || { tail -30 "$RT_DIR/results/build-harness.log" >&2; exit 1; }
+    cp "$REPO"/packages/test-harness/{datasource,value}-harness-web/dist/*/*.mpk "$RUNTIME_TESTS_WIDGETS/"
 
     log "generating the app in $PROJECT"
     "$HERE/../test-app/generate.sh" "$PROJECT" >"$RT_DIR/results/generate.log" 2>&1 ||
