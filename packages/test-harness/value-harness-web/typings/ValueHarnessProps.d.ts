@@ -13,6 +13,7 @@ export interface ValueHarnessContainerProps {
     style?: CSSProperties;
     tabIndex?: number;
     harnessName: string;
+    showValues: boolean;
     filterSavesToAttributes: boolean;
     stringAttr: EditableValue<string>;
     decimalAttr: EditableValue<Big>;
@@ -41,6 +42,7 @@ export interface ValueHarnessPreviewProps {
     renderMode: "design" | "xray" | "structure";
     translate: (text: string) => string;
     harnessName: string;
+    showValues: boolean;
     filterSavesToAttributes: boolean;
     stringAttr: string;
     decimalAttr: string;

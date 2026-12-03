@@ -11,6 +11,10 @@
                     <caption>Harness name</caption>
                     <description>Key of this harness in window.__harness</description>
                 </property>
+                <property key="showValues" type="boolean" defaultValue="true">
+                    <caption>Show values</caption>
+                    <description>Shows the recorded values and their last changes on the page</description>
+                </property>
             </propertyGroup>
             <propertyGroup caption="Data source">
                 <property key="datasource" type="datasource" isList="true">

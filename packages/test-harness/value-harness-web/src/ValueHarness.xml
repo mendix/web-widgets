@@ -11,6 +11,10 @@
                     <caption>Harness name</caption>
                     <description>Key in window.__harness</description>
                 </property>
+                <property key="showValues" type="boolean" defaultValue="true">
+                    <caption>Show values</caption>
+                    <description>Shows the recorded values and their last changes on the page</description>
+                </property>
                 <property key="filterSavesToAttributes" type="boolean" defaultValue="false">
                     <caption>Save filter values to attributes</caption>
                     <description>Write the text filter value to the string attribute and the number filter value to the decimal attribute, and run the action, as the filter widgets do with their "Saved attribute" and "On change" settings.</description>

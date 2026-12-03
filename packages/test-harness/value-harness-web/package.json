@@ -33,7 +33,8 @@
         "@mendix/widget-plugin-mobx-kit": "workspace:*",
         "@mendix/widget-plugin-platform": "workspace:*",
         "@mendix/widget-plugin-sorting": "workspace:*",
-        "mobx": "6.12.3"
+        "mobx": "6.12.3",
+        "mobx-react-lite": "4.0.7"
     },
     "devDependencies": {
         "@mendix/component-tests": "workspace:*",
