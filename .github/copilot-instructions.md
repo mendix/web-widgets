@@ -199,6 +199,7 @@ This repository uses a comprehensive three-tier testing strategy:
     const mockValue = new EditableValueBuilder().withValue("test").build();
     ```
 
+- **Models over Mendix values**: Stores, atoms, gates and services that read or write a Mendix value are tested on a real runtime in `automation/runtime-tests/specs/`, not with builders in unit tests. Flag new builder-based unit tests of a model. See `docs/requirements/runtime-test-guidelines.md`
 - **Mendix data states and mutations**: Loading, empty, error and available values; `EditableValue.setValue()` and `ActionValue.execute()` calls; validation messages
 - **Widget lifecycle**: Mount/unmount, prop updates, re-renders
 - **Error boundaries**: Test error states and graceful fallbacks
