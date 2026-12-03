@@ -2,7 +2,7 @@ import { expect, Page, test as base } from "@playwright/test";
 
 export type PageName = "home" | "multi-selection" | "single-selection";
 
-/** Everything a spec can do in the page; identical on the harness and in a real Mendix app. */
+/** Everything a spec can do in the page of the running Mendix app. */
 function installHelpers(): void {
     const w = window as any;
     const probe = (name: string): any => {
@@ -12,7 +12,6 @@ function installHelpers(): void {
         }
         return p;
     };
-    const isRuntime = (): boolean => typeof w.mx === "object" && typeof w.mx.data?.commit === "function";
     const mxCall = (fn: string, args: Record<string, unknown>): Promise<any> =>
         new Promise((resolve, reject) => w.mx.data[fn]({ ...args, callback: resolve, error: reject }));
 
@@ -40,35 +39,23 @@ function installHelpers(): void {
             return new Function("ctx", "arg", `return (${src})(ctx, arg);`)(ctx, arg);
         },
         update: async (id: string, attr: string, value: string) => {
-            if (isRuntime()) {
-                const obj = await mxCall("get", { guid: id });
-                obj.set(attr, value);
-                await mxCall("commit", { mxobj: obj });
-            } else {
-                w.harness.harness.store.update(id, { [attr]: value });
-            }
+            const obj = await mxCall("get", { guid: id });
+            obj.set(attr, value);
+            await mxCall("commit", { mxobj: obj });
         },
         create: async (entity: string, values: Record<string, string>) => {
-            if (isRuntime()) {
-                const obj = await mxCall("create", { entity });
-                Object.entries(values).forEach(([k, v]) => obj.set(k, v));
-                await mxCall("commit", { mxobj: obj });
-                return obj.getGuid();
-            }
-            return w.harness.harness.store.insert(entity, values);
+            const obj = await mxCall("create", { entity });
+            Object.entries(values).forEach(([k, v]) => obj.set(k, v));
+            await mxCall("commit", { mxobj: obj });
+            return obj.getGuid();
         },
         remove: async (id: string) => {
-            if (isRuntime()) {
-                await mxCall("remove", { guid: id });
-            } else {
-                w.harness.harness.store.remove(id);
-            }
+            await mxCall("remove", { guid: id });
         }
     };
 }
 
 export interface Target {
-    readonly name: "harness" | "runtime";
     open(page: PageName): Promise<void>;
     /** Delays every data request by `ms` (0 restores normal speed). */
     slowNetwork(ms: number): Promise<void>;
@@ -90,17 +77,10 @@ export const test = base.extend<{}, { target: Target; shared: Page }>({
     ],
     target: [
         async ({ shared }, use, workerInfo) => {
-            const name = workerInfo.project.name === "runtime" ? "runtime" : "harness";
             const baseURL = workerInfo.project.use.baseURL!;
             const target: Target = {
-                name,
                 async open(pageName) {
-                    const path =
-                        name === "runtime"
-                            ? pageName === "home"
-                                ? "/"
-                                : `/p/${pageName}`
-                            : `/?scenario=test-project&page=${pageName}`;
+                    const path = pageName === "home" ? "/" : `/p/${pageName}`;
                     await shared.unrouteAll();
                     await shared.goto(new URL(path, baseURL).toString());
                     await shared.waitForFunction(() => {
@@ -109,18 +89,12 @@ export const test = base.extend<{}, { target: Target; shared: Page }>({
                     });
                 },
                 async slowNetwork(ms) {
-                    if (name === "runtime") {
-                        await shared.unrouteAll();
-                        if (ms > 0) {
-                            await shared.route("**/xas/**", async route => {
-                                await new Promise(resolve => setTimeout(resolve, ms));
-                                await route.continue();
-                            });
-                        }
-                    } else {
-                        await shared.evaluate(delay => {
-                            Object.values((window as any).harness.lists).forEach((list: any) => list.setDelay(delay));
-                        }, ms || 20);
+                    await shared.unrouteAll();
+                    if (ms > 0) {
+                        await shared.route("**/xas/**", async route => {
+                            await new Promise(resolve => setTimeout(resolve, ms));
+                            await route.continue();
+                        });
                     }
                 }
             };

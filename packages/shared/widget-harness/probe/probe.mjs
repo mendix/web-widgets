@@ -1,7 +1,6 @@
 /* global window */
 // Records every props object a widget receives on `window.__probes[props.name]`, so a test can drive
-// the props and observe the next ones. The same file is used in the harness host and, injected into
-// a widget bundle by `runtime/make-probe-mpk.mjs`, in a real Mendix app.
+// the props and observe the next ones. `runtime/make-probe-mpk.mjs` injects it into a widget bundle.
 
 function ids(items) {
     return items ? items.map(item => item.id) : undefined;

@@ -1,18 +1,8 @@
-import { defineConfig, devices, Project } from "@playwright/test";
+import { defineConfig, devices } from "@playwright/test";
 
-const port = 5199;
 const runtimeUrl = process.env.MX_RUNTIME_URL;
-
-const projects: Project[] = [
-    { name: "harness", use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${port}` } }
-];
-if (runtimeUrl) {
-    // Behavior specs against a real Mendix app; see runtime/README.md.
-    projects.push({
-        name: "runtime",
-        testMatch: "behavior/**/*.spec.ts",
-        use: { ...devices["Desktop Chrome"], baseURL: runtimeUrl }
-    });
+if (!runtimeUrl) {
+    throw new Error("Set MX_RUNTIME_URL to a running app, e.g. http://localhost:8280 (see README.md).");
 }
 
 export default defineConfig({
@@ -20,12 +10,5 @@ export default defineConfig({
     fullyParallel: true,
     reporter: process.env.CI ? "github" : "list",
     use: { trace: "retain-on-failure" },
-    projects,
-    webServer: {
-        // A bundled build: the dev server serves hundreds of modules per navigation and Chrome runs out of resources.
-        command: "pnpm run build:host && pnpm run preview",
-        url: `http://localhost:${port}`,
-        reuseExistingServer: !process.env.CI,
-        timeout: 120_000
-    }
+    projects: [{ name: "runtime", use: { ...devices["Desktop Chrome"], baseURL: runtimeUrl } }]
 });

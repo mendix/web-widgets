@@ -1,6 +1,5 @@
-// Each test states one behavior of the pluggable widget API props. The `harness` project checks the
-// harness; the `runtime` project checks the same expectations against a real Mendix app with the
-// datagrid-web test project (see runtime/README.md). Data: Persons test/test2/test3, ages 10/11/12.
+// Each test states one behavior of the pluggable widget API props, observed in a real Mendix app running
+// the datagrid-web test project (see README.md). Data: Persons test/test2/test3, ages 10/11/12.
 import { act, count, expect, expectValues, itemId, last, quiet, since, test, values } from "./target";
 
 const Person = "MyFirstModule.Person";
