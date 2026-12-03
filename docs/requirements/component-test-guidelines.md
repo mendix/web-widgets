@@ -6,12 +6,11 @@ Setup and commands: `automation/component-tests/README.md`.
 
 ## Pick the layer
 
-| The bug or behavior is about                                                                                                        | Layer                     | Where                             |
-| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | --------------------------------- |
-| Code that reads or writes a Mendix value: a store, atom or gate over `ListValue`, `EditableValue`, `ActionValue`                    | Runtime (Vitest + Mendix) | `automation/runtime-tests/specs/` |
-| Small pure logic, rendered text: plain inputs and outputs, no Mendix value to set up                                                | Unit (Jest + RTL)         | `src/**/__tests__/*.spec.tsx`     |
-| What the browser does: size, position, overflow, scrolling, focus, keyboard, canvas or SVG output, pointer and drag, real observers | Component (Vitest)        | `component-tests/*.spec.tsx`      |
-| The finished widget on a real page: data from the server, actions and nanoflows, validation from the runtime                        | E2E (Playwright)          | `e2e/*.spec.js`                   |
+| The bug or behavior is about                                                                                                        | Layer              | Where                         |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------- |
+| Logic or state: values passed to `setValue`, executed actions, a store's state, rendered text                                       | Unit (Jest + RTL)  | `src/**/__tests__/*.spec.tsx` |
+| What the browser does: size, position, overflow, scrolling, focus, keyboard, canvas or SVG output, pointer and drag, real observers | Component (Vitest) | `component-tests/*.spec.tsx`  |
+| Data from the server, actions and nanoflows, validation from the runtime, the widget on a real page                                 | E2E (Playwright)   | `e2e/*.spec.js`               |
 
 A sign you are in the wrong layer: a unit test that stubs `clientWidth`, `getBoundingClientRect`, `ResizeObserver`, `IntersectionObserver`, `scrollIntoView`, or canvas. In jsdom those return what the test put there, so the test checks its own stub. Write a component test instead.
 
@@ -72,6 +71,6 @@ When a spec reproduces a bug that is not fixed yet, keep it as `test.fails(...)`
 
 ## What it can't check
 
-- Runtime behavior: data sources loading and paging, actions and nanoflows, security, validation messages from the server. Test the models behind them with runtime tests (`runtime-test-guidelines.md`).
+- Runtime behavior: data sources loading and paging, actions and nanoflows, security, validation messages from the server
 - The Studio Pro preview and the widget's XML configuration
 - Atlas fonts and icon fonts. Text renders in a system font, so check positions, not glyph widths.

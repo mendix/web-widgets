@@ -36,7 +36,7 @@ Then look for these specific gaps:
 | Spec exists but only covers the happy path of a multi-branch function                                                 | Medium   |
 | Test uses real timers/`setTimeout` sleeps instead of fake timers                                                      | Low      |
 
-Prefer `@mendix/widget-plugin-test-utils` builders and helpers (`EditableValueBuilder`, `ListValueBuilder`, `actionValue`, `dynamic`, `list`, `obj`) when proposing new unit tests of components — check how sibling specs in the package do it and match. For a store, atom or gate that reads or writes a Mendix value, propose a runtime spec instead (`docs/requirements/runtime-test-guidelines.md`).
+Prefer `@mendix/widget-plugin-test-utils` builders and helpers (`EditableValueBuilder`, `ListValueBuilder`, `actionValue`, `dynamic`, `list`, `obj`) when proposing new tests — check how sibling specs in the package do it and match.
 
 ---
 
