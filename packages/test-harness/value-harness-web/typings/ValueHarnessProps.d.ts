@@ -19,13 +19,13 @@ export interface ValueHarnessContainerProps {
     enumAttr: EditableValue<string>;
     expression: DynamicValue<string>;
     action?: ActionValue;
-    datasource: ListValue;
+    items: ListValue;
     nameAttr: ListAttributeValue<string>;
     amountAttr: ListAttributeValue<Big>;
     dateAttr: ListAttributeValue<Date>;
     statusAttr: ListAttributeValue<string>;
-    categoryRef: ListReferenceValue;
     categoryOptions: ListValue;
+    categoryRef: ListReferenceValue;
     categoryCaption: ListAttributeValue<string>;
 }
 
@@ -47,12 +47,12 @@ export interface ValueHarnessPreviewProps {
     enumAttr: string;
     expression: string;
     action: {} | null;
-    datasource: {} | { caption: string } | { type: string } | null;
+    items: {} | { caption: string } | { type: string } | null;
     nameAttr: string;
     amountAttr: string;
     dateAttr: string;
     statusAttr: string;
-    categoryRef: string;
     categoryOptions: {} | { caption: string } | { type: string } | null;
+    categoryRef: string;
     categoryCaption: string;
 }
