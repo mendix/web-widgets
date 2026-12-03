@@ -52,6 +52,10 @@ describe("findIssueKeys", () => {
         assert.deepEqual(findIssueKeys(messages, "WC"), ["WC-3612", "WC-3671"]);
     });
 
+    it("finds keys in branch names", () => {
+        assert.deepEqual(findIssueKeys(["fix/WC-3552_combobox-boolean-hide-placeholder"], "WC"), ["WC-3552"]);
+    });
+
     it("ignores keys of other projects and longer prefixes", () => {
         assert.deepEqual(findIssueKeys(["[MOO-12] fix", "AWC-15 refactor", "WC-7 fix"], "WC"), ["WC-7"]);
     });
