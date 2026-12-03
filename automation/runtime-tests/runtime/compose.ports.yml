@@ -1,0 +1,5 @@
+# Added to automation/run-e2e/docker/docker-compose.yml: also publish the runtime's admin port.
+services:
+    mxruntime:
+        ports:
+            - "${ADMIN_PORT:?ADMIN_PORT is required}:8090"

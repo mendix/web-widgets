@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+# Runs the runtime-tests Mendix app (test-project/) on automation/run-e2e's Docker setup.
+#
+#   runtime/runtime.sh start    # generate a fresh app, mxbuild, start mxruntime, wait until it serves pages
+#   runtime/runtime.sh stop
+#   runtime/runtime.sh status
+#
+# Each start generates the app again (fresh model and database). Everything it writes goes to $RT_DIR.
+# Images must exist locally as mxbuild:<version> and mxruntime:<version> (built by automation/run-e2e).
+# Harness MPKs: put them in $RUNTIME_TESTS_WIDGETS (default $RT_DIR/widgets) before `start`.
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(cd "$HERE/../../.." && pwd)"
+COMPOSE_FILE="$REPO/automation/run-e2e/docker/docker-compose.yml"
+MENDIX_VERSION="${MENDIX_VERSION:-11.15.0}"
+RT_DIR="${RT_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/tim-runtime-tests}"
+APP_PORT="${APP_PORT:-8171}"
+ADMIN_PORT="${ADMIN_PORT:-8271}"
+PROJECT_NAME=tim-runtime-tests
+export RUNTIME_TESTS_WIDGETS="${RUNTIME_TESTS_WIDGETS:-$RT_DIR/widgets}"
+# docker-compose.yml and m2ee.yml expect the project at <workspace>/tests/testProject.
+PROJECT="$RT_DIR/tests/testProject"
+MPR="tests/testProject/RuntimeTests.mpr"
+URL="http://localhost:$APP_PORT"
+
+log() { echo "[runtime-tests] $*"; }
+
+docker_cmd() {
+    if docker info >/dev/null 2>&1; then
+        docker "$@"
+    else
+        # Some sessions get "permission denied" on the socket; the docker group still works through sg.
+        sg docker -c "$(printf '%q ' docker "$@")"
+    fi
+}
+
+compose() {
+    MENDIX_VERSION="$MENDIX_VERSION" WORKSPACE="$RT_DIR" MPR_PATH="$MPR" RUNTIME_PORT="$APP_PORT" \
+        ADMIN_PORT="$ADMIN_PORT" MODERN_CLIENT=--modern-web-client \
+        docker_cmd compose -p "$PROJECT_NAME" -f "$COMPOSE_FILE" -f "$HERE/compose.ports.yml" "$@"
+}
+
+running() {
+    [[ -n "$(compose ps --quiet mxruntime 2>/dev/null)" ]]
+}
+
+port_in_use() {
+    (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
+}
+
+# The containers run as root; hand their files back so the next start can replace them.
+restore_ownership() {
+    if [[ -d "$RT_DIR/tests" || -d "$RT_DIR/results" ]]; then
+        docker_cmd run --rm -v "$RT_DIR:/source" --entrypoint chown "mxbuild:$MENDIX_VERSION" \
+            -R "$(id -u):$(id -g)" /source/tests /source/results 2>/dev/null || true
+    fi
+}
+
+wait_for_app() {
+    local deadline=$((SECONDS + 300))
+    until [[ "$(curl -s -o /dev/null -w '%{http_code}' "$URL/")" == 200 ]]; do
+        if ((SECONDS > deadline)); then
+            echo "The app did not serve $URL/ within 300 s; see $RT_DIR/results/runtime.log" >&2
+            return 1
+        fi
+        sleep 2
+    done
+}
+
+start() {
+    for image in mxbuild mxruntime; do
+        docker_cmd image inspect "$image:$MENDIX_VERSION" >/dev/null 2>&1 ||
+            { echo "Missing image $image:$MENDIX_VERSION (build it with automation/run-e2e)." >&2; exit 1; }
+    done
+    if running; then
+        echo "Already running (compose project $PROJECT_NAME); run '$0 stop' first." >&2
+        exit 1
+    fi
+    for port in "$APP_PORT" "$ADMIN_PORT"; do
+        if port_in_use "$port"; then
+            echo "Port $port is in use; refusing to start (set APP_PORT / ADMIN_PORT to free ports)." >&2
+            exit 1
+        fi
+    done
+    # Clear what an earlier run left behind (stopped containers, root-owned files).
+    compose down --volumes --remove-orphans >/dev/null 2>&1 || true
+    restore_ownership
+    rm -rf "$RT_DIR/tests" "$RT_DIR/results"
+    mkdir -p "$RT_DIR/tests" "$RT_DIR/results" "$RUNTIME_TESTS_WIDGETS"
+
+    log "generating the app in $PROJECT"
+    "$HERE/../test-project/generate.sh" "$PROJECT" >"$RT_DIR/results/generate.log" 2>&1 ||
+        { tail -30 "$RT_DIR/results/generate.log" >&2; exit 1; }
+
+    log "mxbuild + mxruntime $MENDIX_VERSION (compose project $PROJECT_NAME, app $APP_PORT, admin $ADMIN_PORT)"
+    if ! compose up --wait mxruntime >"$RT_DIR/results/compose-up.log" 2>&1; then
+        tail -30 "$RT_DIR/results/compose-up.log" >&2
+        compose logs --no-color >"$RT_DIR/results/compose.log" 2>&1 || true
+        stop
+        exit 1
+    fi
+    if ! wait_for_app; then
+        compose logs --no-color >"$RT_DIR/results/compose.log" 2>&1 || true
+        stop
+        exit 1
+    fi
+    log "ready: RUNTIME_TESTS_URL=$URL pnpm run test:runtime"
+}
+
+stop() {
+    compose down --volumes --remove-orphans >/dev/null 2>&1 || true
+    restore_ownership
+}
+
+status() {
+    if running; then
+        log "running (compose project $PROJECT_NAME): $URL, admin port $ADMIN_PORT"
+        log "GET $URL/ -> $(curl -s -o /dev/null -w "%{http_code}" "$URL/")"
+    else
+        log "not running"
+        return 3
+    fi
+}
+
+case "${1:-}" in
+    start) start ;;
+    stop) stop && log "stopped" ;;
+    status) status ;;
+    *)
+        echo "Usage: $0 start|stop|status" >&2
+        exit 1
+        ;;
+esac
