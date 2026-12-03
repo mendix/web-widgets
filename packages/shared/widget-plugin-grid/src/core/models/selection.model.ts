@@ -14,13 +14,16 @@ export function selectedCountMultiAtom(
         itemSelection?: Selection;
     }>
 ): ComputedAtom<number> {
-    return computed(() => {
-        const { itemSelection } = gate.props;
-        if (itemSelection?.type === "Multi") {
-            return itemSelection.selection.length;
-        }
-        return -1;
-    });
+    return computed(
+        () => {
+            const { itemSelection } = gate.props;
+            if (itemSelection?.type === "Multi") {
+                return itemSelection.selection.length;
+            }
+            return -1;
+        },
+        { name: "[plugin] [@computed] selectedCountMultiAtom" }
+    );
 }
 
 /** Returns true if all available items selected. */
@@ -66,15 +69,18 @@ export function isCurrentPageSelectedAtom(
         datasource: { items?: Item[] };
     }>
 ): ComputedAtom<boolean> {
-    return computed(() => {
-        // Read props first to track changes
-        const selection = gate.props.itemSelection;
-        const items = gate.props.datasource.items ?? [];
+    return computed(
+        () => {
+            // Read props first to track changes
+            const selection = gate.props.itemSelection;
+            const items = gate.props.datasource.items ?? [];
 
-        if (!selection || selection.type === "Single") return false;
+            if (!selection || selection.type === "Single") return false;
 
-        return isCurrentPageSelected(selection.selection, items);
-    });
+            return isCurrentPageSelected(selection.selection, items);
+        },
+        { name: "[plugin] [@computed] isCurrentPageSelectedAtom" }
+    );
 }
 
 interface ObservableSelectorTexts {
