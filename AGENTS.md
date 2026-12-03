@@ -15,7 +15,6 @@ Monorepo of official Mendix pluggable web widgets. pnpm workspaces + Turbo.
 - Changelogs added during development, version bumps only at release time
 - Jest + RTL for unit tests (src/\*_/**tests**/_.spec.ts)
 - Vitest browser mode for component tests (component-tests/\*.spec.tsx), in widgets that have a `test:browser` script
-- Vitest + Playwright against a real Mendix runtime for the model layer (automation/runtime-tests/specs/)
 - Playwright for E2E (e2e/\*.spec.js)
 - MobX widgets and shared packages: follow docs/requirements/mobx-mvvm-guidelines.md (layers, view-models, effects, observer rules)
 
@@ -42,17 +41,12 @@ Drive components through RTL queries and user events. Derive expected values fro
 
 Mock Mendix values the way the client delivers them: after `setValue` or any other change, re-render with a new object from the builder (`builder.build()`) and assert the value passed to `setValue`, not `.value` on the old object.
 
-Pick the layer from what the behavior depends on. Code that reads or writes a Mendix value (a store, atom, gate or service over `ListValue`, `EditableValue`, `ActionValue` and the like): a runtime test, because a builder only checks our guess of what the runtime does. Small pure logic with plain inputs and outputs: a unit test. What the browser does (size, position, scrolling, focus, keyboard, canvas, pointer input, observers): a component test, because jsdom has no layout and a stubbed `getBoundingClientRect` or `ResizeObserver` only checks the stub. The finished widget on a real page: an e2e test. Details: docs/requirements/runtime-test-guidelines.md and docs/requirements/component-test-guidelines.md.
+Pick the layer from what the behavior depends on. Logic and state: a unit test. What the browser does (size, position, scrolling, focus, keyboard, canvas, pointer input, observers): a component test, because jsdom has no layout and a stubbed `getBoundingClientRect` or `ResizeObserver` only checks the stub. Runtime data and actions: an e2e test. Details: docs/requirements/component-test-guidelines.md.
 
 ## Component Test Rules (Vitest browser mode)
 
 - docs/requirements/component-test-guidelines.md — When to use them, how to write and check a spec
 - automation/component-tests/README.md — Running them, adding them to a widget
-
-## Runtime Test Rules (Vitest + Mendix runtime)
-
-- docs/requirements/runtime-test-guidelines.md — When a model is tested on the runtime, how to write and check a spec
-- automation/runtime-tests/README.md — Running them, the test app, the harness helpers
 
 ## E2E Test Rules (Playwright)
 
@@ -97,7 +91,6 @@ Reference (consult on demand for specific tasks):
 - docs/requirements/widget-to-module.md — Widget-to-module conversion guide
 - docs/requirements/e2e-test-guidelines.md — E2E test reliability rules + template
 - docs/requirements/component-test-guidelines.md — Component tests in headless Chromium
-- docs/requirements/runtime-test-guidelines.md — Runtime tests of stores, atoms and gates against a real Mendix app
 
 ## Agent-Specific Instructions
 
