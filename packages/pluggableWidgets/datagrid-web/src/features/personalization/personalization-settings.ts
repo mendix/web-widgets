@@ -1,23 +1,11 @@
 import { FilterData } from "@mendix/filter-commons/typings/settings";
-import { ColumnId } from "../../typings/GridColumn";
-import { SortDirection, SortRule } from "../../typings/sorting";
-
-export interface ColumnPersonalizationSettings {
-    columnId: ColumnId;
-    size: number | undefined;
-    hidden: boolean;
-    orderWeight: number;
-    sortDir: SortDirection | undefined;
-    sortWeight: number | undefined;
-}
+import type { ColumnFilterSettings, ColumnId, SortRule } from "../columns/tokens";
 
 interface ColumnPersonalizationStorageSettings {
     columnId: ColumnId;
     size: number | undefined;
     hidden: boolean;
 }
-
-export type ColumnFilterSettings = Array<[key: ColumnId, data: FilterData]>;
 
 export type CustomFilterSettings = Array<[key: string, data: FilterData]>;
 

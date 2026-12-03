@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-11-30
+
+### Fixed
+
+- We fixed an issue where the content of an accordion group could be cut off or jump when its height changed.
+
+### Changed
+
+- We changed the method for expanding and collapsing accordion from using calculated height to grid-template-rows for a smoother animation.
+
 ## [2.3.6] - 2026-09-15
 
 ### Fixed

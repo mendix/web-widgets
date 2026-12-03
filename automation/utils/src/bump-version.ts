@@ -1,7 +1,7 @@
-import { spawnSync } from "child_process";
-import { existsSync, promises as fs, readFileSync } from "fs";
+import { existsSync, promises as fs, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 import { nextTick } from "process";
+import { isDeepStrictEqual } from "util";
 import chalk from "chalk";
 import enquirer from "enquirer";
 import type { PackageListing } from "./monorepo.ts";
@@ -34,21 +34,29 @@ export function hasPackageXml(path: string): boolean {
 }
 
 /**
- * `pnpm version` reports failures (invalid or unchanged version) on stderr and
- * leaves the file alone, so the result is read back rather than trusted.
+ * Returns the package.json text with only the top-level `version` value changed,
+ * so formatting and key order stay as they are. Written in-house instead of with
+ * `pnpm version`, which since pnpm 12 commits, tags, runs lifecycle scripts and
+ * refuses a dirty working tree.
  */
+export function setPackageJsonVersion(content: string, version: string, file = "package.json"): string {
+    const original = JSON.parse(content);
+    if (typeof original.version !== "string") {
+        throw new Error(`${file} has no version field`);
+    }
+
+    const updated = content.replace(/^(\s*"version"\s*:\s*)"[^"]*"/m, `$1${JSON.stringify(version)}`);
+
+    if (!isDeepStrictEqual(JSON.parse(updated), { ...original, version })) {
+        throw new Error(`Could not set the version in ${file} without changing other fields`);
+    }
+    return updated;
+}
+
 export function bumpPackageJson(path: string, version: string): void {
     const packageJsonFile = join(path, "package.json");
-    const result = spawnSync("pnpm", ["version", version], { cwd: path, encoding: "utf8" });
-    const written = JSON.parse(readFileSync(packageJsonFile, "utf8")).version as string | undefined;
-
-    if (written !== version) {
-        throw new Error(
-            `Failed to set version '${version}' in ${packageJsonFile}, it is still '${written}'. ${(
-                result.stderr ?? ""
-            ).trim()}`
-        );
-    }
+    const content = readFileSync(packageJsonFile, "utf8");
+    writeFileSync(packageJsonFile, setPackageJsonVersion(content, version, packageJsonFile));
 }
 
 export async function bumpXml(path: string, version: string): Promise<boolean> {

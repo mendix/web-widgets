@@ -9,7 +9,7 @@ description: Use when releasing a standalone Mendix widget or module from the we
 
 Releases a widget (or the module wrapping it): version bump → GitHub draft release → OSS clearance → Marketplace publish.
 
-**Autonomy carve-out (this skill only):** pre-authorized to run `git push`, `gh workflow run`, and `gh release edit --draft=false` (publish) directly without per-step confirmation. Does **not** extend to rollback (deleting releases/tags/branches) or merging PRs (branch protection needs team approvals — user's job).
+**Autonomy carve-out (this skill only):** pre-authorized to run `gh workflow run`, and `gh release edit --draft=false` (publish) directly without per-step confirmation. Does **not** extend to rollback (deleting releases/tags/branches) or merging PRs (branch protection needs team approvals — user's job).
 
 **No persisted release-state file** — each invocation re-checks git/GitHub/Jira/Marketplace from scratch. Safe to stop and resume across sessions.
 
@@ -48,7 +48,7 @@ Prints `{"name", "version", "appNumber", "appName"}`. Reads `process.cwd()` — 
 
 Placeholders used below, derived from the release target's `info`:
 
-- `<npm-package-name>` — `info.name` (e.g. `@mendix/data-widgets`). Pass to `rui-changelog`, `rui-bump-version`, `CreateGitHubRelease.yml`'s `package` input.
+- `<npm-package-name>` — `info.name` (e.g. `@mendix/data-widgets`). Pass to `rui-changelog` and `CreateGitHubRelease.yml`'s `package` input.
 - `<widget-or-module>` — `<npm-package-name>` minus `@mendix/` prefix, not a folder name. Used in commit messages, branch names, tags.
 - `<release-tag>` — `<widget-or-module>-v<version>`, assembled once Phase 2 confirms `<version>`. Used as GitHub release tag, `tmp/<release-tag>` branch, and Jira version.
 
@@ -89,67 +89,47 @@ Summarize unreleased entries by type (Fixed/Added/Changed/Breaking changes), acr
 
 Show the concrete `<version>`, not just the bump-type word — e.g. "propose **minor**: 2.9.0 → 2.10.0". Always ask the user to confirm or override it. If their choice contradicts the changelog (patch despite breaking changes), flag it once, then respect it.
 
-### Phase 3 — Version bump + release branch (autonomous)
+### Phase 3 — Draft release (autonomous)
 
-Bump to the `<version>` confirmed in Phase 2:
+Dispatch the release workflow from `main` with the `<version>` confirmed in Phase 2:
 
 ```bash
-pnpm exec rui-bump-version <npm-package-name> <version>
+gh workflow run "CreateGitHubRelease.yml" --ref main -f package=<npm-package-name> -f version=<version>
 ```
 
-Prints `{"previousVersion", "version", "bumpedPackages", "changedPaths"}`.
+The workflow does the rest:
 
-Refuses to run, exits non-zero when:
+1. Bumps the version with `rui-bump-version`. **If the target wraps other packages (module, or widget like `charts-web` with sub-widgets), every wrapped package gets the same version**, since they ship inside the same MPK.
+2. Commits the bump to `tmp/<release-tag>`, builds the MPK, and creates the draft release and the changelog PR.
+3. Merges the changelog PR into `main` right away (`Merge changelogs PR`), without waiting for PR checks, after verifying it only touches `CHANGELOG.md`/`package.json`/`package.xml`.
+4. Creates the Jira version `<release-tag>` and adds it to the fix versions of the issues whose keys appear in commits that changed the package's changelogs since its previous release. Both report `skipped` and pass when the `JIRA_API_TOKEN` secret isn't set.
+5. Posts to Slack when `SLACK_WEBHOOK_URL` is set, and writes the release URL and the Jira results to the run's job summary.
+
+The run fails, before anything is pushed, when:
 
 - `<npm-package-name>` isn't independently releasable (no positive `marketplace.appNumber`) — go back to Phase 0.
-- argument isn't a valid `x.y.z` version.
-- resulting version isn't greater than `previousVersion`.
+- the version isn't valid or isn't greater than the current one.
+- `tmp/<release-tag>` already exists on the remote — stop and ask.
 
-**If target wraps other packages (module, or widget like `charts-web` with sub-widgets), this bumps every wrapped dependency to the same version** — all of them, since they ship inside the same MPK. Use `changedPaths` verbatim in the `git add` below.
-
-Then:
+Poll for completion. Runs of all packages share `main`, so match on the run title:
 
 ```bash
-git checkout -b tmp/<release-tag>
-git add <changedPaths from the rui-bump-version output above>
-git commit -m "chore(<widget-or-module>): bump version to <version>"
-git push -u origin tmp/<release-tag>
-```
-
-If the branch already exists locally or on remote, stop and ask.
-
-**Jira version** — safe to re-run, always exits 0:
-
-```bash
-pnpm exec rui-create-jira-version "<release-tag>"
-```
-
-Prints `{"status": "created"|"exists"|"skipped", ...}`. `skipped` covers missing `JIRA_API_TOKEN` or a failed API call — not a blocker either way.
-
-Trigger the GitHub release workflow:
-
-```bash
-gh workflow run "CreateGitHubRelease.yml" --ref "tmp/<release-tag>" -f package=<npm-package-name>
-```
-
-Poll for completion:
-
-```bash
-gh run list --workflow="CreateGitHubRelease.yml" --branch "tmp/<release-tag>" -L 1 --json databaseId,status,conclusion
+gh run list --workflow="CreateGitHubRelease.yml" --branch main -L 10 --json databaseId,displayTitle,status,conclusion,createdAt \
+  --jq '[.[] | select(.displayTitle == "Draft release for <npm-package-name>")][0]'
 gh run view <databaseId> --json status,conclusion,url
 ```
 
-Keep `--branch`: without it, `-L 1` returns the newest run on _any_ branch.
+Wait (re-poll, don't ask the user to check) until `status == completed`. Report the conclusion, the draft release URL and the Jira results from the job summary. On failure, read the failed step (`gh run view <databaseId> --log-failed`) and report it.
 
-Wait (re-poll, don't ask the user to check) until `status == completed`. Report the conclusion and the draft release URL.
-
-The workflow's last step (`Merge changelogs PR`) merges the changelog/version-bump PR into `main` right away — without waiting for PR checks, after verifying it only touches `CHANGELOG.md`/`package.json`/`package.xml`. Confirm before moving on to OSS clearance:
+Confirm the changelog PR was merged before moving on to OSS clearance:
 
 ```bash
 gh pr list --head "tmp/<release-tag>" --state all --json number,state,url
 ```
 
 Expect `MERGED`. Still `OPEN` → read that step's log (`gh run view <databaseId> --log | grep -A20 "Merge changelogs PR"`): unexpected files or a merge conflict with `main`. Report it — merging by hand is the user's job (branch protection).
+
+The workflow still accepts the old flow: dispatched on a pushed `tmp/<release-tag>` branch that already carries the bump, without `version`.
 
 **Abandoned draft:** `main` already carries `<version>` and its changelog section, so the same version can't be re-cut (`rui-bump-version` requires a greater version, and the changelog has no unreleased entries left). Release the next patch instead.
 

@@ -7,18 +7,37 @@ on:
             package:
                 description: "Package name to release (name in package.json)"
                 required: true
+            version:
+                description: "Version to release: x.y.z, patch, minor or major. Run from main. Leave empty only when running on a tmp/<package>-v<version> branch that already bumps the version."
+                required: false
+                default: ""
+
+concurrency:
+    group: create-release-${{ inputs.package }}
+
 jobs:
     create-release:
         name: "Create widget/module release on GitHub"
         runs-on: ubuntu-latest
         env:
             PACKAGE: ${{ github.event.inputs.package }}
+            VERSION: ${{ github.event.inputs.version }}
+            SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
 
         steps:
+            - name: Check branch
+              if: env.VERSION != ''
+              run: |
+                  if [[ "$GITHUB_REF_NAME" != "main" ]]; then
+                    echo "::error::Run the workflow from main when a version is given (it was run from $GITHUB_REF_NAME).";
+                    exit 1;
+                  fi
             - name: Checkout
               uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
               with:
-                  fetch-depth: 1
+                  # Full history and tags, so Jira issues can be collected since the previous release.
+                  fetch-depth: 0
+                  filter: blob:none
             - name: Setup pnpm
               uses: pnpm/action-setup@a3252b78c470c02df07e9d59298aecedc3ccdd6d # v3.0.0
             - name: Setup node
@@ -34,6 +53,29 @@ jobs:
                   fi
             - name: Install dependencies
               run: pnpm install
+            - name: Bump version and create release branch
+              if: env.VERSION != ''
+              run: |
+                  bump=$(pnpm --silent exec rui-bump-version "$PACKAGE" "$VERSION")
+                  version=$(jq -r .version <<<"$bump")
+                  branch="tmp/${PACKAGE#@mendix/}-v${version}"
+                  if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+                    echo "::error::Branch $branch already exists. Delete it or release another version.";
+                    exit 1;
+                  fi
+                  git config user.name "$GH_NAME"
+                  git config user.email "$GH_EMAIL"
+                  git checkout -b "$branch"
+                  jq -r '.changedPaths[]' <<<"$bump" | xargs git add
+                  git commit -m "chore(${PACKAGE#@mendix/}): bump version to ${version}" -m "Released by ${GITHUB_ACTOR}."
+                  echo "Bumped $(jq -r '.bumpedPackages | join(", ")' <<<"$bump") from $(jq -r .previousVersion <<<"$bump") to ${version} on ${branch}."
+              env:
+                  GH_EMAIL: ${{ secrets.GH_EMAIL }}
+                  GH_NAME: ${{ secrets.GH_NAME }}
+            - name: Resolve release tag
+              run: |
+                  version=$(pnpm --silent --filter=$PACKAGE exec node -p 'require("./package.json").version')
+                  echo "RELEASE_TAG=${PACKAGE#@mendix/}-v${version}" >> "$GITHUB_ENV"
             - name: Create ${{ github.event.inputs.package }} widget release
               run: pnpm run create-gh-release --filter=$PACKAGE
               env:
@@ -42,8 +84,50 @@ jobs:
                   GH_NAME: ${{ secrets.GH_NAME }}
                   GH_PAT: ${{ secrets.GH_PAT }}
             - name: Merge changelogs PR
-              run: |
-                  VERSION=$(pnpm --silent --filter=$PACKAGE exec node -p 'require("./package.json").version')
-                  pnpm run merge-changelogs-pr "${PACKAGE#@mendix/}-v${VERSION}"
+              run: pnpm run merge-changelogs-pr "$RELEASE_TAG"
               env:
                   GH_PAT: ${{ secrets.GH_PAT }} # needs to act as uicontent user
+            # Both Jira steps report "skipped" and pass when JIRA_API_TOKEN (email:api-token) is not set.
+            - name: Create Jira version
+              id: jira-version
+              run: |
+                  result=$(pnpm --silent exec rui-create-jira-version "$RELEASE_TAG")
+                  echo "$result"
+                  echo "result=$result" >> "$GITHUB_OUTPUT"
+              env:
+                  JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+            - name: Assign Jira issues
+              id: jira-issues
+              run: |
+                  result=$(pnpm --silent exec rui-assign-jira-issues "$RELEASE_TAG")
+                  echo "$result"
+                  echo "result=$result" >> "$GITHUB_OUTPUT"
+              env:
+                  JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} # to read the titles and branches of the PRs
+            - name: Summary
+              run: |
+                  release=$(gh release view "$RELEASE_TAG" --json name,url)
+                  name=$(jq -r .name <<<"$release")
+                  url=$(jq -r .url <<<"$release")
+                  issues=$(jq -r 'if .status == "assigned" then (.assigned | join(", ")) elif (.issues // []) != [] then "\(.issues | join(", ")) (not assigned: \(.reason))" else "skipped (\(.reason))" end' <<<"$JIRA_ISSUES")
+                  {
+                    echo "### Draft release [$name]($url)"
+                    echo "- Jira version: $(jq -r '.status' <<<"$JIRA_VERSION")"
+                    echo "- Jira issues: ${issues:-none found}"
+                    echo "- Next: generate the OSS clearance SBOM (\`rui-generate-oss-sbom $RELEASE_TAG\`) and submit it."
+                  } >> "$GITHUB_STEP_SUMMARY"
+                  pnpm --silent exec rui-notify-slack ":package: Draft release ${name} is ready
+                  Started by: ${GITHUB_ACTOR}
+                  Jira issues: ${issues:-none found}
+                  Next: OSS clearance
+                  ${url}"
+              env:
+                  GH_TOKEN: ${{ secrets.GH_PAT }}
+                  JIRA_VERSION: ${{ steps.jira-version.outputs.result }}
+                  JIRA_ISSUES: ${{ steps.jira-issues.outputs.result }}
+            - name: Notify failure
+              if: failure()
+              run: |
+                  pnpm --silent exec rui-notify-slack ":x: Creating the release of ${PACKAGE} failed
+                  ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"

@@ -17,12 +17,25 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 import BaseViewer from "./BaseViewer";
 import { DocRendererElement, DocumentRendererProps, DocumentStatus } from "./documentRenderer";
 import { downloadFile } from "../utils/helpers";
+import { useElementWidth } from "../utils/useElementWidth";
 import { usePDFHighlightPositions } from "../utils/usePDFHighlightPositions";
 import { usePDFSearch } from "../utils/usePDFSearch";
 import { useZoomScale } from "../utils/useZoomScale";
 
+// Below this, a fitted page is unreadable; the viewer scrolls horizontally instead.
+const MIN_FIT_WIDTH = 200;
+
 const PDFViewer: DocRendererElement = (props: DocumentRendererProps) => {
-    const { file, setDocumentStatus, pdfjsWorkerUrl } = props;
+    const { file, setDocumentStatus, pdfjsWorkerUrl, widthUnit } = props;
+    // With "fit content" the widget is as wide as the page, so there is no external width to fit to.
+    const fitsToWidth = widthUnit !== "contentFit";
+    const [contentRef, availableWidth] = useElementWidth<HTMLDivElement>(fitsToWidth);
+    const fitWidth = availableWidth === undefined ? undefined : Math.max(availableWidth, MIN_FIT_WIDTH);
+    const [naturalPageWidth, setNaturalPageWidth] = useState<number | undefined>(undefined);
+    const onPageLoadSuccess = useCallback(
+        (page: { originalWidth: number }) => setNaturalPageWidth(page.originalWidth),
+        []
+    );
     const options = useMemo(() => {
         const origin = (window.mx?.appUrl ?? window.location.origin).replace(/\/$/, "");
         return {
@@ -182,7 +195,7 @@ const PDFViewer: DocRendererElement = (props: DocumentRendererProps) => {
         setCurrentPage
     );
 
-    const highlightRects = usePDFHighlightPositions(pdfDoc, currentPage, zoomLevel, matches);
+    const highlightRects = usePDFHighlightPositions(pdfDoc, currentPage, zoomLevel, fitWidth, matches);
 
     const searchMatchLabel = debouncedQuery.trim()
         ? isSearching
@@ -200,6 +213,7 @@ const PDFViewer: DocRendererElement = (props: DocumentRendererProps) => {
         <BaseViewer
             {...props}
             fileName={file.value?.name || ""}
+            contentClassName={fitsToWidth ? "widget-document-viewer-pdf-container" : undefined}
             SecondaryControl={
                 showSearch ? (
                     <div className="widget-document-viewer-search-bar">
@@ -299,7 +313,6 @@ const PDFViewer: DocRendererElement = (props: DocumentRendererProps) => {
                         ></button>
                         <button
                             onClick={reset}
-                            disabled={zoomLevel >= 10}
                             className="icons icon-FitToWidth btn btn-icon-only"
                             aria-label={"Fit to width"}
                             title={"Fit to width"}
@@ -308,37 +321,54 @@ const PDFViewer: DocRendererElement = (props: DocumentRendererProps) => {
                 </Fragment>
             }
         >
-            <If condition={!!pdfUrl && pdfjsWorkerUrl?.status === "available"}>
-                <Document
-                    file={pdfUrl}
-                    options={options}
-                    onLoadSuccess={onDocumentLoadSuccess}
-                    onLoadError={() =>
-                        setDocumentStatus({
-                            status: DocumentStatus.error,
-                            message: "Failed to load PDF document"
-                        })
-                    }
-                >
-                    <div className="widget-document-viewer-highlight-layer">
-                        <Page pageNumber={currentPage} scale={zoomLevel} />
-                        {highlightRects.map(rect => (
-                            <div
-                                key={rect.globalMatchIndex}
-                                className={`widget-document-viewer-highlight${
-                                    rect.globalMatchIndex === currentMatchIndex ? " current" : ""
-                                }`}
-                                style={{
-                                    left: rect.x,
-                                    top: rect.y,
-                                    width: rect.width,
-                                    height: rect.height
-                                }}
+            {fitsToWidth && naturalPageWidth !== undefined && (
+                // Counts toward the max-content width but not the min-content width, so a content-sized
+                // parent gets the natural page width while every ancestor can still shrink.
+                <canvas
+                    className="widget-document-viewer-pdf-width-reserve"
+                    width={Math.ceil(naturalPageWidth)}
+                    height={0}
+                    aria-hidden
+                />
+            )}
+            <div ref={contentRef} className={fitsToWidth ? "widget-document-viewer-pdf-fit-area" : undefined}>
+                <If condition={!!pdfUrl && pdfjsWorkerUrl?.status === "available"}>
+                    <Document
+                        file={pdfUrl}
+                        options={options}
+                        onLoadSuccess={onDocumentLoadSuccess}
+                        onLoadError={() =>
+                            setDocumentStatus({
+                                status: DocumentStatus.error,
+                                message: "Failed to load PDF document"
+                            })
+                        }
+                    >
+                        <div className="widget-document-viewer-highlight-layer">
+                            <Page
+                                pageNumber={currentPage}
+                                width={fitWidth}
+                                scale={zoomLevel}
+                                onLoadSuccess={onPageLoadSuccess}
                             />
-                        ))}
-                    </div>
-                </Document>
-            </If>
+                            {highlightRects.map(rect => (
+                                <div
+                                    key={rect.globalMatchIndex}
+                                    className={`widget-document-viewer-highlight${
+                                        rect.globalMatchIndex === currentMatchIndex ? " current" : ""
+                                    }`}
+                                    style={{
+                                        left: rect.x,
+                                        top: rect.y,
+                                        width: rect.width,
+                                        height: rect.height
+                                    }}
+                                />
+                            ))}
+                        </div>
+                    </Document>
+                </If>
+            </div>
         </BaseViewer>
     );
 };

@@ -19,6 +19,9 @@ CHECKLIST:
 - Does your change touch XML, or is it a new feature or behavior?
     - If yes, if necessary, please create a PR with updates in the documentation (https://github.com/mendix/docs).
     - If no, ignore.
+- Does your PR implement an OpenSpec change?
+    - If yes, tick the tasks this PR finished in `tasks.md`, then archive it before merge: run `openspec archive <change> -y` in the package and ask for re-approval. If you skip archiving, the weekly OpenSpec archive PR picks it up.
+    - If no, ignore.
  - Is your change a bug fix or a new feature?
     - If yes, please describe in the Verification section what should be tested and what steps are needed to test it.
     - If no, ignore.

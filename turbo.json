@@ -11,7 +11,7 @@
         "TAG",
         "PACKAGE"
     ],
-    "globalDependencies": ["automation/**", ".npmrc", ".nvmrc", ".github/**", "package.json"],
+    "globalDependencies": ["automation/**", "pnpm-workspace.yaml", ".nvmrc", ".github/**", "package.json"],
     "tasks": {
         "update-changelog": {
             "cache": false
@@ -42,6 +42,11 @@
         "test": {
             "outputs": [],
             "inputs": ["src/**", "typings/**", "package.json", "tsconfig.json"],
+            "dependsOn": ["^build"]
+        },
+        "test:browser": {
+            "outputs": [],
+            "inputs": ["component-tests/**", "src/**", "typings/**", "package.json", "tsconfig.json"],
             "dependsOn": ["^build"]
         },
         "lint": {

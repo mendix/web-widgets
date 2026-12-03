@@ -9,13 +9,18 @@ description: Use when debugging a Mendix pluggable widget bug — visual glitch,
 
 Evidence-first debugging for Mendix pluggable widgets. You MUST reproduce the bug with Playwright before reading source code, and MUST verify the fix with Playwright before declaring success.
 
+There are two ways to reproduce it:
+
+- **In the running app** (the workflow below): for anything that depends on the Mendix runtime, such as data, actions, or a stale value after a change on the server.
+- **In a component test** ([component-test-path.md](component-test-path.md)): for Layout/CSS and Interaction bugs that a widget shows with props alone, such as a wrong size, a menu in the wrong place, broken scrolling, or focus and keyboard. It runs headless in a real browser with Atlas and needs no Mendix project. Use it when no app is running, or when the widget has a `test:browser` script. The spec you reproduce with becomes the regression test.
+
 **REQUIRED BACKGROUND:** `superpowers:systematic-debugging` for general root-cause methodology.
 
 ## Prerequisites
 
 Before starting, confirm with the user:
 
-1. **Test project running?** The Mendix app must be live at `http://localhost:8080`. Ask: "Is the Studio Pro project running?"
+1. **Test project running?** The Mendix app must be live at `http://localhost:8080`. Ask: "Is the Studio Pro project running?" If it isn't and the bug is Layout/CSS or Interaction, take the component test path instead.
 2. **MX_PROJECT_PATH set?** Needed for deploying the built widget. Ask if not provided.
 3. **JIRA/bug description?** Extract: widget package, symptom, reproduction steps.
 
@@ -125,14 +130,14 @@ Phase 2 (fix) → Phase 3 (build + deploy) → Phase 4 (verify)
 
 ## Bug Categories
 
-| Category    | Symptom Signals                               | Diagnostic Pattern                              |
-| ----------- | --------------------------------------------- | ----------------------------------------------- |
-| Layout/CSS  | Wrong size, overflow broken, misaligned       | Dimensions, CSS custom properties, `max-height` |
-| Data        | Missing rows, wrong values, stale content     | Row count, datasource status, item text         |
-| Stale State | Value not updating, external change ignored   | Read display → trigger change → read again      |
-| Interaction | Click/keyboard unresponsive, wrong selection  | Event handling, `aria-selected`, MobX actions   |
-| Performance | Janky scroll, slow render, high rerender rate | Frame timing, render count, DOM node count      |
-| Lifecycle   | Flash of old content, double render           | Gate prop timing, MobX reaction order           |
+| Category    | Symptom Signals                               | Diagnostic Pattern                              | Component test?                      |
+| ----------- | --------------------------------------------- | ----------------------------------------------- | ------------------------------------ |
+| Layout/CSS  | Wrong size, overflow broken, misaligned       | Dimensions, CSS custom properties, `max-height` | Yes                                  |
+| Data        | Missing rows, wrong values, stale content     | Row count, datasource status, item text         | No: needs the runtime                |
+| Stale State | Value not updating, external change ignored   | Read display → trigger change → read again      | No: needs the runtime                |
+| Interaction | Click/keyboard unresponsive, wrong selection  | Event handling, `aria-selected`, MobX actions   | Yes, unless it depends on an action  |
+| Performance | Janky scroll, slow render, high rerender rate | Frame timing, render count, DOM node count      | Render counts yes, real timing no    |
+| Lifecycle   | Flash of old content, double render           | Gate prop timing, MobX reaction order           | No: needs the runtime's prop updates |
 
 ## Common Mistakes
 
@@ -159,8 +164,9 @@ This skill applies to **all** pluggable widgets and grows with each debugging se
 
 ## Reference Files
 
-| File                                             | Contents                                         |
-| ------------------------------------------------ | ------------------------------------------------ |
-| [page-discovery.md](page-discovery.md)           | Tier 0/1/2/3 page discovery procedures with code |
-| [reactive-chain.md](reactive-chain.md)           | Architecture tiers, tracing procedure, key files |
-| [diagnostic-patterns.md](diagnostic-patterns.md) | Playwright script templates by bug category      |
+| File                                             | Contents                                          |
+| ------------------------------------------------ | ------------------------------------------------- |
+| [page-discovery.md](page-discovery.md)           | Tier 0/1/2/3 page discovery procedures with code  |
+| [reactive-chain.md](reactive-chain.md)           | Architecture tiers, tracing procedure, key files  |
+| [diagnostic-patterns.md](diagnostic-patterns.md) | Playwright script templates by bug category       |
+| [component-test-path.md](component-test-path.md) | Reproduce and verify in a headless component test |

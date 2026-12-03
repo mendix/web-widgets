@@ -122,6 +122,15 @@ export class Jira {
         });
     }
 
+    /** Adds the version to the issue's fix versions and keeps the ones it already has. */
+    async addFixVersionToIssue(versionId: string, issueKey: string): Promise<void> {
+        await this.apiRequest("PUT", `/issue/${issueKey}`, {
+            update: {
+                fixVersions: [{ add: { id: versionId } }]
+            }
+        });
+    }
+
     async deleteVersion(versionId: string): Promise<void> {
         await this.apiRequest("DELETE", `/version/${versionId}`);
 

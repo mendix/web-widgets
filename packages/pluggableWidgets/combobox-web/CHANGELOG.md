@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-01
+
 ### Added
 
 - We added the "No options available" accessibility status message. Screen readers announce it when no options match and "No options text" is empty.

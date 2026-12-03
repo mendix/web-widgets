@@ -5,14 +5,12 @@ import { ObservableFilterHost } from "@mendix/widget-plugin-filtering/typings/Ob
 import { disposeBatch } from "@mendix/widget-plugin-mobx-kit/disposeBatch";
 import { DerivedPropsGate, SetupComponent, SetupComponentHost } from "@mendix/widget-plugin-mobx-kit/main";
 import { getHash } from "./columns-hash";
-import { ColumnPersonalizationSettings, GridPersonalizationStorageSettings } from "./personalization-settings";
+import { GridPersonalizationStorageSettings } from "./personalization-settings";
 import { AttributePersonalizationStorage } from "./storage/AttributePersonalizationStorage";
 import { LocalStoragePersonalizationStorage } from "./storage/LocalStoragePersonalizationStorage";
 import { PersonalizationStorage } from "./storage/PersonalizationStorage";
 import { DatagridContainerProps } from "../../../typings/DatagridProps";
-import { ColumnGroupStore } from "../../helpers/state/ColumnGroupStore";
-import { ColumnId } from "../../typings/GridColumn";
-import { SortRule } from "../../typings/sorting";
+import type { ColumnGroupStore, ColumnId, ColumnPersonalizationSettings, SortRule } from "../columns/tokens";
 
 const SCHEMA_VERSION: GridPersonalizationStorageSettings["schemaVersion"] = 3;
 

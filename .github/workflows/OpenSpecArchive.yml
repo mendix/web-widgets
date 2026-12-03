@@ -1,0 +1,152 @@
+name: OpenSpec Archive
+
+on:
+    pull_request:
+        types: [opened, synchronize, reopened, ready_for_review]
+        paths:
+            - "packages/**/openspec/changes/**"
+    schedule:
+        # Monday 08:00 Europe/Amsterdam: 07:00 UTC in winter, 06:00 UTC in summer. The batch job skips the other one.
+        - cron: "0 6 * * 1"
+        - cron: "0 7 * * 1"
+    workflow_dispatch:
+        inputs:
+            dry_run:
+                description: "Preview only: show what would be archived in the job summary, open no PR"
+                type: boolean
+                default: false
+
+env:
+    OPENSPEC_VERSION: 1.4.1
+    BATCH_BRANCH: openspec/archive-batch
+
+jobs:
+    remind:
+        name: Remind to archive OpenSpec changes
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+            pull-requests: write
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - name: Setup node
+              uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+              with:
+                  node-version-file: ".nvmrc"
+            - name: Install OpenSpec CLI
+              working-directory: ${{ runner.temp }}
+              run: npm install --global "@fission-ai/openspec@$OPENSPEC_VERSION"
+            - name: Build reminder
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+                  OPENSPEC_BIN: openspec
+              run: node automation/scripts/openspec-archive.mjs remind --base "origin/$BASE_REF" --out "$RUNNER_TEMP/reminder.md"
+            - name: Post or update reminder comment
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
+              run: |
+                  COMMENT_ID=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+                    --jq '.[] | select(.body | startswith("<!-- openspec-archive-reminder -->")) | .id' | head -n 1)
+                  if [ -f "$RUNNER_TEMP/reminder.md" ]; then
+                    if [ -n "$COMMENT_ID" ]; then
+                      gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT_ID" -F "body=@$RUNNER_TEMP/reminder.md" > /dev/null
+                    else
+                      gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/reminder.md"
+                    fi
+                  elif [ -n "$COMMENT_ID" ]; then
+                    gh api --method DELETE "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT_ID"
+                  fi
+
+    batch:
+        name: Weekly OpenSpec archive PR
+        if: github.event_name != 'pull_request'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        concurrency:
+            group: openspec-archive-batch
+            cancel-in-progress: false
+        permissions:
+            contents: read
+            pull-requests: read
+        steps:
+            - name: Check Amsterdam time
+              id: when
+              run: |
+                  if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$(TZ=Europe/Amsterdam date +%H)" != "08" ]; then
+                    echo "run=false" >> "$GITHUB_OUTPUT"
+                  else
+                    echo "run=true" >> "$GITHUB_OUTPUT"
+                  fi
+            - name: Checkout main
+              if: steps.when.outputs.run == 'true'
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: ${{ github.event.repository.default_branch }}
+                  fetch-depth: 0
+                  persist-credentials: false
+            - name: Setup node
+              if: steps.when.outputs.run == 'true'
+              uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+              with:
+                  node-version-file: ".nvmrc"
+            - name: Install OpenSpec CLI
+              if: steps.when.outputs.run == 'true'
+              working-directory: ${{ runner.temp }}
+              run: npm install --global "@fission-ai/openspec@$OPENSPEC_VERSION"
+            - name: Archive merged changes
+              id: archive
+              if: steps.when.outputs.run == 'true'
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  GH_NAME: ${{ secrets.GH_NAME }}
+                  GH_EMAIL: ${{ secrets.GH_EMAIL }}
+                  OPENSPEC_BIN: openspec
+                  DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+              run: |
+                  git config user.name "$GH_NAME"
+                  git config user.email "$GH_EMAIL"
+                  git switch --create "$BATCH_BRANCH"
+                  node automation/scripts/openspec-archive.mjs batch --out "$RUNNER_TEMP/batch.md" $DRY_RUN
+            # A PAT (acts as uicontent) so the PR runs CI; pushes and PRs made with GITHUB_TOKEN do not.
+            - name: Open or update archive PR
+              if: steps.when.outputs.run == 'true' && !inputs.dry_run
+              env:
+                  GH_TOKEN: ${{ secrets.GH_PAT }}
+                  GH_PAT: ${{ secrets.GH_PAT }}
+                  ARCHIVED: ${{ steps.archive.outputs.archived }}
+                  FAILED: ${{ steps.archive.outputs.failed }}
+                  BASE: ${{ github.event.repository.default_branch }}
+                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+              run: |
+                  OPEN_PR=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BATCH_BRANCH" --state open --json number --jq '.[0].number // empty')
+                  if [ "$ARCHIVED" = "0" ]; then
+                    if [ "$FAILED" = "0" ]; then
+                      MESSAGE="Nothing left to archive: these changes were archived on main in the meantime."
+                    else
+                      MESSAGE="Nothing could be archived this week: $FAILED change(s) failed validation or archiving. See $RUN_URL"
+                    fi
+                    if [ -n "$OPEN_PR" ]; then
+                      gh pr close "$OPEN_PR" --repo "$GITHUB_REPOSITORY" --delete-branch --comment "$MESSAGE"
+                    fi
+                    if [ "$FAILED" != "0" ]; then
+                      echo "::error::$FAILED OpenSpec change(s) failed validation or archiving; see the job summary"
+                      exit 1
+                    fi
+                    exit 0
+                  fi
+                  AUTH=$(printf 'x-access-token:%s' "$GH_PAT" | base64 -w0)
+                  echo "::add-mask::$AUTH"
+                  git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push --force origin "HEAD:refs/heads/$BATCH_BRANCH"
+                  if [ -n "$OPEN_PR" ]; then
+                    gh pr edit "$OPEN_PR" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/batch.md"
+                  else
+                    gh pr create --repo "$GITHUB_REPOSITORY" --base "$BASE" --head "$BATCH_BRANCH" \
+                      --title "chore: archive merged OpenSpec changes" --body-file "$RUNNER_TEMP/batch.md"
+                  fi

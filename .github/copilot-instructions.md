@@ -176,7 +176,7 @@ Use this guide to review both code and workflow. Focus on Mendix pluggable widge
 This repository uses a comprehensive three-tier testing strategy:
 
 1. **Unit tests** (Jest + React Testing Library) - Test individual components and functions in isolation
-2. **Component tests** - Test React components with Mendix data integration and user interactions
+2. **Component tests** (Vitest browser mode, headless Chromium) - Test what the browser does: layout, positioning, scrolling, focus, canvas, pointer input
 3. **E2E tests** (Playwright) - Test complete user workflows in real Mendix applications
 
 ### Unit testing (Jest + RTL)
@@ -199,6 +199,8 @@ This repository uses a comprehensive three-tier testing strategy:
     const mockValue = new EditableValueBuilder().withValue("test").build();
     ```
 
+- **Mendix data states and mutations**: Loading, empty, error and available values; `EditableValue.setValue()` and `ActionValue.execute()` calls; validation messages
+- **Widget lifecycle**: Mount/unmount, prop updates, re-renders
 - **Error boundaries**: Test error states and graceful fallbacks
 - **Accessibility**: Include basic a11y assertions (roles, labels, ARIA attributes)
 - **Snapshot tests**: Use sparingly, only for complex DOM structures that are unlikely to change
@@ -211,19 +213,21 @@ This repository uses a comprehensive three-tier testing strategy:
 - **Async testing**: Proper use of `waitFor`, `findBy*` queries for async operations
 - **Cleanup**: Ensure tests don't leak state between runs
 
-### Component testing
+### Component testing (Vitest browser mode)
 
-- **Scope**: Test React components integrated with Mendix data layer
-- **Focus**: User interactions, data binding, prop changes, widget lifecycle
-- **Tools**: Same as unit tests but with full Mendix context and data sources
+- **Location**: `component-tests/*.spec.tsx` in widgets with a `test:browser` script
+- **Tools**: Vitest browser mode with Playwright (headless Chromium), `vitest-browser-react`, the widget's SCSS plus Atlas Core, `@mendix/widget-plugin-test-utils`
+- **Command**: `pnpm run test:browser` (package-level) or `pnpm -w run test:browser`
+- **Rules**: `docs/requirements/component-test-guidelines.md`
 
 #### Component test requirements
 
-- **Mendix data integration**: Test with various Mendix data states (loading, empty, error, success)
-- **User interactions**: Test clicks, form submissions, keyboard navigation
-- **Widget lifecycle**: Test component mount/unmount, prop updates, re-renders
-- **Data mutations**: Test `EditableValue.setValue()`, `ActionValue.execute()` calls
-- **Validation**: Test form validation, error messages, required field handling
+- **Bug fixes in layout, scrolling, focus, or positioning**: Add a component test that fails without the fix, in widgets that have them
+- **Real browser, no stubs**: Don't stub `ResizeObserver`, `getBoundingClientRect`, `IntersectionObserver`, or canvas; that is what this layer exists for
+- **Real input**: `locator.click()` and `userEvent` from `vitest/browser`, never `fireEvent`
+- **Retrying assertions**: `expect.element(...)` and `expect.poll(...)`, never `setTimeout` waits
+- **Geometry**: Expected sizes and positions come from the requirement, with a tolerance that still fails when the behavior breaks
+- **Known bugs**: `test.fails` with a comment naming the bug; the fix turns it into `test`
 
 ### E2E testing (Playwright)
 
