@@ -21,6 +21,13 @@ class HarnessSetupHost extends SetupHost {}
 
 type EditableKey = "string" | "decimal" | "enum";
 
+/** The XML key is `items` (mxcli cannot address a datasource property keyed `datasource` next to a second one); DatasourceService reads `datasource`. */
+export type GateProps = ValueHarnessContainerProps & { datasource: ListValue };
+
+function toGateProps(props: ValueHarnessContainerProps): GateProps {
+    return { ...props, datasource: props.items };
+}
+
 /**
  * Builds the shared query, filter and sort models from the widget props the way Gallery's container does
  * (DatasourceService, CustomFilterHost + CombinedFilter, SortStoreHost, a query params service), and records them.
@@ -29,7 +36,7 @@ type EditableKey = "string" | "decimal" | "enum";
 export class HarnessRoot implements SetupComponent {
     readonly host = new HarnessSetupHost();
     readonly recorder: Recorder;
-    readonly gate: DerivedPropsGate<ValueHarnessContainerProps>;
+    readonly gate: DerivedPropsGate<GateProps>;
     readonly query: DatasourceService;
     readonly filterHost = new CustomFilterHost();
     readonly combinedFilter: CombinedFilter;
@@ -38,13 +45,13 @@ export class HarnessRoot implements SetupComponent {
     readonly sortAPI: SortAPI;
 
     private readonly clearers = new Set<() => void>();
-    private readonly gateProvider: GateProvider<ValueHarnessContainerProps>;
+    private readonly gateProvider: GateProvider<GateProps>;
     private lastProps: ValueHarnessContainerProps;
 
     constructor(props: ValueHarnessContainerProps) {
         this.lastProps = props;
         this.recorder = new Recorder(props.harnessName);
-        this.gateProvider = new GateProvider(props);
+        this.gateProvider = new GateProvider(toGateProps(props));
         this.gate = this.gateProvider.gate;
 
         this.query = new DatasourceService(this.host, this.gate);
@@ -53,10 +60,10 @@ export class HarnessRoot implements SetupComponent {
             inputs: [this.filterHost]
         });
         this.filterAPI = new WidgetFilterAPI(`ValueHarness:${props.harnessName}`, this.filterHost);
-        this.sortHost = new SortStoreHost({ initSort: props.datasource.sortOrder });
+        this.sortHost = new SortStoreHost({ initSort: props.items.sortOrder });
         this.sortAPI = { version: 1, host: this.sortHost };
         new QueryParamsService(this.host, this.query, this.combinedFilter, this.sortHost);
-        this.combinedFilter.hydrate(props.datasource.filter);
+        this.combinedFilter.hydrate(props.items.filter);
 
         this.host.add(this);
 
@@ -68,8 +75,8 @@ export class HarnessRoot implements SetupComponent {
         if (props !== this.lastProps || this.recorder.handle.props === 0) {
             this.lastProps = props;
             this.recorder.countPropsUpdate();
+            this.gateProvider.setProps(toGateProps(props));
         }
-        this.gateProvider.setProps(props);
     }
 
     get names(): Map<string, string> {
@@ -139,8 +146,8 @@ export class HarnessRoot implements SetupComponent {
                 return action ? { canExecute: action.canExecute, isExecuting: action.isExecuting } : null;
             })
         );
-        add(recorder.track("datasource", () => this.listJson(props().datasource)));
-        add(recorder.track("datasource.items", () => this.itemNames(props().datasource.items)));
+        add(recorder.track("datasource", () => this.listJson(props().items)));
+        add(recorder.track("datasource.items", () => this.itemNames(props().items.items)));
         add(recorder.track("categoryOptions", () => this.listJson(props().categoryOptions)));
         add(
             recorder.track("query", () => ({
