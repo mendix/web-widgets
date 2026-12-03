@@ -10,5 +10,12 @@ export const datagridTextDefaults: SystemTextDefaults<Translations> = {
     selectAllRowsLabel: "Select all rows",
     singleSelectionColumnLabel: "Select single row",
     selectingAllLabel: "Selecting all items...",
-    cancelSelectionLabel: "Cancel selection"
+    cancelSelectionLabel: "Cancel selection",
+    selectedCountTemplateSingular: "{1} row selected",
+    selectedCountTemplatePlural: "{1} rows selected",
+    selectAllText: "Select all rows in the data source",
+    selectAllTemplate: "Select all {1} rows in the data source",
+    allSelectedText: "All {1} rows selected.",
+    clearSelectionButtonLabel: "Clear selection",
+    loadMoreButtonCaption: "Load More"
 };

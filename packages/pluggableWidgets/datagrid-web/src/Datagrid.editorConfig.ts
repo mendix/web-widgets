@@ -92,9 +92,6 @@ export function getProperties(values: DatagridPreviewProps, defaultProperties: P
         hidePropertiesIn(defaultProperties, values, ["useCustomPagination", "customPagination"]);
     }
 
-    if (values.pagination !== "loadMore") {
-        hidePropertyIn(defaultProperties, values, "loadMoreButtonCaption");
-    }
     if (values.showEmptyPlaceholder === "none") {
         hidePropertyIn(defaultProperties, values, "emptyPlaceholder");
     }
@@ -163,11 +160,7 @@ function hideSelectionProperties(defaultProperties: Properties, values: Datagrid
     }
 
     if (itemSelection !== "Multi") {
-        hidePropertiesIn(defaultProperties, values, [
-            "selectionCounterPosition",
-            "clearSelectionButtonLabel",
-            "enableSelectAll"
-        ]);
+        hidePropertiesIn(defaultProperties, values, ["selectionCounterPosition", "enableSelectAll"]);
     }
 }
 

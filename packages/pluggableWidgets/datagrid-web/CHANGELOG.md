@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - The filter section now has the accessible name "Filters" by default.
 
+- The captions in the "Texts" tab ("Row count singular", "Row count plural", "Select all text", "Select all template", "Select status template" and "Clear selection label") and the "Load more caption" property are now system texts. Texts that show a number now use `{1}` instead of `%d` to mark its position.
+
 ### Fixed
 
 - We fixed an issue where the "Selecting all label" property was ignored and the progress dialog used the "Select all label" text instead.

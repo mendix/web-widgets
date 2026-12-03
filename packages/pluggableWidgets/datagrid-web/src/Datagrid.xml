@@ -340,14 +340,6 @@
                         <enumerationValue key="both">Both</enumerationValue>
                     </enumerationValues>
                 </property>
-                <property key="loadMoreButtonCaption" type="textTemplate" required="false">
-                    <caption>Load more caption</caption>
-                    <description />
-                    <translations>
-                        <translation lang="en_US">Load More</translation>
-                        <translation lang="nl_NL">Laad meer</translation>
-                    </translations>
-                </property>
                 <property key="dynamicPageSize" type="attribute" required="false">
                     <caption>Page size attribute</caption>
                     <description>Attribute to set the page size dynamically.</description>
@@ -450,7 +442,7 @@
             </propertyGroup>
         </propertyGroup>
         <propertyGroup caption="Texts">
-            <propertyGroup caption="Aria labels">
+            <propertyGroup caption="System texts">
                 <systemProperty key="Text">
                     <text key="filterSectionTitle">
                         <caption>Filter section</caption>
@@ -508,57 +500,68 @@
                             <translation lang="nl_NL">Selectie annuleren</translation>
                         </translations>
                     </text>
+                    <text key="selectedCountTemplateSingular">
+                        <caption>Row count singular</caption>
+                        <translations>
+                            <translation lang="en_US">{1} row selected</translation>
+                            <translation lang="nl_NL">{1} rij geselecteerd</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Count" />
+                        </parameters>
+                    </text>
+                    <text key="selectedCountTemplatePlural">
+                        <caption>Row count plural</caption>
+                        <translations>
+                            <translation lang="en_US">{1} rows selected</translation>
+                            <translation lang="nl_NL">{1} rijen geselecteerd</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Count" />
+                        </parameters>
+                    </text>
+                    <text key="selectAllText">
+                        <caption>Select all text</caption>
+                        <translations>
+                            <translation lang="en_US">Select all rows in the data source</translation>
+                            <translation lang="nl_NL">Selecteer alle rijen in de gegevensbron</translation>
+                        </translations>
+                    </text>
+                    <text key="selectAllTemplate">
+                        <caption>Select all template</caption>
+                        <translations>
+                            <translation lang="en_US">Select all {1} rows in the data source</translation>
+                            <translation lang="nl_NL">Selecteer alle {1} rijen in de gegevensbron</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Count" />
+                        </parameters>
+                    </text>
+                    <text key="allSelectedText">
+                        <caption>Select status template</caption>
+                        <translations>
+                            <translation lang="en_US">All {1} rows selected.</translation>
+                            <translation lang="nl_NL">Alle {1} rijen geselecteerd.</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Count" />
+                        </parameters>
+                    </text>
+                    <text key="clearSelectionButtonLabel">
+                        <caption>Clear selection label</caption>
+                        <translations>
+                            <translation lang="en_US">Clear selection</translation>
+                            <translation lang="nl_NL">Selectie wissen</translation>
+                        </translations>
+                    </text>
+                    <text key="loadMoreButtonCaption">
+                        <caption>Load more caption</caption>
+                        <translations>
+                            <translation lang="en_US">Load More</translation>
+                            <translation lang="nl_NL">Laad meer</translation>
+                        </translations>
+                    </text>
                 </systemProperty>
-            </propertyGroup>
-            <propertyGroup caption="Captions">
-                <property key="selectedCountTemplateSingular" type="textTemplate" required="false">
-                    <caption>Row count singular</caption>
-                    <description>Must include '%d' to denote number position</description>
-                    <translations>
-                        <translation lang="en_US">%d row selected</translation>
-                        <translation lang="nl_NL">%d rij geselecteerd</translation>
-                    </translations>
-                </property>
-                <property key="selectedCountTemplatePlural" type="textTemplate" required="false">
-                    <caption>Row count plural</caption>
-                    <description>Must include '%d' to denote number position</description>
-                    <translations>
-                        <translation lang="en_US">%d rows selected</translation>
-                        <translation lang="nl_NL">%d rijen geselecteerd</translation>
-                    </translations>
-                </property>
-                <property key="selectAllText" type="textTemplate">
-                    <caption>Select all text</caption>
-                    <description />
-                    <translations>
-                        <translation lang="en_US">Select all rows in the data source</translation>
-                        <translation lang="nl_NL">Selecteer alle rijen in de gegevensbron</translation>
-                    </translations>
-                </property>
-                <property key="selectAllTemplate" type="textTemplate">
-                    <caption>Select all template</caption>
-                    <description>This caption used when total count is available.</description>
-                    <translations>
-                        <translation lang="en_US">Select all %d rows in the data source</translation>
-                        <translation lang="nl_NL">Selecteer alle %d rijen in de gegevensbron</translation>
-                    </translations>
-                </property>
-                <property key="allSelectedText" type="textTemplate">
-                    <caption>Select status template</caption>
-                    <description />
-                    <translations>
-                        <translation lang="en_US">All %d rows selected.</translation>
-                        <translation lang="nl_NL">Alle %d rijen geselecteerd.</translation>
-                    </translations>
-                </property>
-                <property key="clearSelectionButtonLabel" type="textTemplate" required="false">
-                    <caption>Clear selection label</caption>
-                    <description>Customize the label of the 'Clear section' button</description>
-                    <translations>
-                        <translation lang="en_US">Clear selection</translation>
-                        <translation lang="nl_NL">Selectie wissen</translation>
-                    </translations>
-                </property>
             </propertyGroup>
         </propertyGroup>
     </properties>

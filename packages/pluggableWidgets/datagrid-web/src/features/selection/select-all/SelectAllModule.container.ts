@@ -17,7 +17,7 @@ import { DATASOURCE_TOKENS as DATASOURCE } from "../../datasource/tokens";
 
 injected(
     selectAllTextsStore,
-    SA_TOKENS.gate,
+    CORE.texts,
     CORE.selection.selectedCount,
     CORE.selection.selectedCounterTextsStore,
     CORE.atoms.totalCount,
