@@ -49,18 +49,18 @@
                 </property>
             </propertyGroup>
             <propertyGroup caption="Data source">
-                <property key="datasource" type="datasource" isList="true">
+                <property key="items" type="datasource" isList="true">
                     <caption>Data source</caption>
                     <description />
                 </property>
-                <property key="nameAttr" type="attribute" dataSource="datasource" required="true">
+                <property key="nameAttr" type="attribute" dataSource="items" required="true">
                     <caption>Name</caption>
                     <description>Text filter and sort</description>
                     <attributeTypes>
                         <attributeType name="String" />
                     </attributeTypes>
                 </property>
-                <property key="amountAttr" type="attribute" dataSource="datasource" required="true">
+                <property key="amountAttr" type="attribute" dataSource="items" required="true">
                     <caption>Amount</caption>
                     <description>Number filter and sort</description>
                     <attributeTypes>
@@ -69,30 +69,30 @@
                         <attributeType name="Long" />
                     </attributeTypes>
                 </property>
-                <property key="dateAttr" type="attribute" dataSource="datasource" required="true">
+                <property key="dateAttr" type="attribute" dataSource="items" required="true">
                     <caption>Date</caption>
                     <description>Date filter and sort</description>
                     <attributeTypes>
                         <attributeType name="DateTime" />
                     </attributeTypes>
                 </property>
-                <property key="statusAttr" type="attribute" dataSource="datasource" required="true">
+                <property key="statusAttr" type="attribute" dataSource="items" required="true">
                     <caption>Status</caption>
                     <description>Enumeration filter and sort</description>
                     <attributeTypes>
                         <attributeType name="Enum" />
                     </attributeTypes>
                 </property>
-                <property key="categoryRef" type="association" dataSource="datasource" selectableObjects="categoryOptions" required="true">
+                <property key="categoryOptions" type="datasource" isList="true">
+                    <caption>Category options</caption>
+                    <description />
+                </property>
+                <property key="categoryRef" type="association" dataSource="items" selectableObjects="categoryOptions" required="true">
                     <caption>Category</caption>
                     <description>Reference filter</description>
                     <associationTypes>
                         <associationType name="Reference" />
                     </associationTypes>
-                </property>
-                <property key="categoryOptions" type="datasource" isList="true">
-                    <caption>Category options</caption>
-                    <description />
                 </property>
                 <property key="categoryCaption" type="attribute" dataSource="categoryOptions" required="true">
                     <caption>Category caption</caption>

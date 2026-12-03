@@ -114,7 +114,7 @@ export class FakeRuntime {
                 isExecuting: false,
                 execute: () => this.update({ executed: this.executed + 1 })
             } as unknown as ActionValue,
-            datasource: this.listValue("list", rows),
+            items: this.listValue("list", rows),
             nameAttr: listAttr("attr_name", "String", (r: Row) => r.name),
             amountAttr: listAttr("attr_amount", "Decimal", (r: Row) => r.amount),
             dateAttr: listAttr("attr_date", "DateTime", (r: Row) => r.date),

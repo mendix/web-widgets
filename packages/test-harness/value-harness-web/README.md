@@ -13,23 +13,23 @@ pnpm run test:browser                                   # component tests of the
 
 ## Props
 
-| Prop                                               | Type                               | Used for                                                                                                                                                    |
-| -------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `harnessName`                                      | string                             | key in `window.__harness`                                                                                                                                   |
-| `filterSavesToAttributes`                          | boolean                            | the text and number filters write their value to `stringAttr` / `decimalAttr` and run `action`, as the filter widgets' "Saved attribute" and "On change" do |
-| `stringAttr`, `decimalAttr`, `enumAttr`            | EditableValue                      | `setValue`, `setTextValue`                                                                                                                                  |
-| `expression`                                       | DynamicValue&lt;string&gt;         | recorded                                                                                                                                                    |
-| `action`                                           | ActionValue                        | `executeAction`                                                                                                                                             |
-| `datasource`                                       | ListValue                          | filtered and sorted by the stores                                                                                                                           |
-| `nameAttr`, `amountAttr`, `dateAttr`, `statusAttr` | ListAttributeValue on `datasource` | text, number, date and enumeration filters; sort                                                                                                            |
-| `categoryRef`                                      | ListReferenceValue on `datasource` | reference filter                                                                                                                                            |
-| `categoryOptions`, `categoryCaption`               | ListValue, ListAttributeValue      | reference filter options and captions                                                                                                                       |
+| Prop                                               | Type                          | Used for                                                                                                                                                    |
+| -------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `harnessName`                                      | string                        | key in `window.__harness`                                                                                                                                   |
+| `filterSavesToAttributes`                          | boolean                       | the text and number filters write their value to `stringAttr` / `decimalAttr` and run `action`, as the filter widgets' "Saved attribute" and "On change" do |
+| `stringAttr`, `decimalAttr`, `enumAttr`            | EditableValue                 | `setValue`, `setTextValue`                                                                                                                                  |
+| `expression`                                       | DynamicValue&lt;string&gt;    | recorded                                                                                                                                                    |
+| `action`                                           | ActionValue                   | `executeAction`                                                                                                                                             |
+| `items`                                            | ListValue                     | filtered and sorted by the stores                                                                                                                           |
+| `nameAttr`, `amountAttr`, `dateAttr`, `statusAttr` | ListAttributeValue on `items` | text, number, date and enumeration filters; sort                                                                                                            |
+| `categoryRef`                                      | ListReferenceValue on `items` | reference filter                                                                                                                                            |
+| `categoryOptions`, `categoryCaption`               | ListValue, ListAttributeValue | reference filter options and captions                                                                                                                       |
 
 ## Wiring
 
 The same as Gallery's container and the filter and sort widgets, without their UI:
 
-- Root (`src/model/HarnessRoot.ts`): `GateProvider` → `DatasourceService`; `CustomFilterHost` → `CombinedFilter` (hydrated from `datasource.filter`); `SortStoreHost` (initial sort from `datasource.sortOrder`); a copy of Gallery's `QueryParamsService` that sends `CombinedFilter.filter` to `setFilter` and the host's sort order to `setSortOrder`. Props reach the gate in an effect after each render, as in `useGalleryContainer`.
+- Root (`src/model/HarnessRoot.ts`): `GateProvider` → `DatasourceService` (the gate gets `items` as `datasource`: mxcli cannot address a property keyed `datasource` on a widget with a second datasource); `CustomFilterHost` → `CombinedFilter` (hydrated from `datasource.filter`); `SortStoreHost` (initial sort from `datasource.sortOrder`); a copy of Gallery's `QueryParamsService` that sends `CombinedFilter.filter` to `setFilter` and the host's sort order to `setSortOrder`. Props reach the gate in an effect after each render, as in `useGalleryContainer`.
 - Children (`src/components`), mounted inside the global filter and sort contexts, so their effects run before the root's setup, as with filter widgets in a header:
     - text: `StringStoreProvider` + `StringFilterController` (delay 500 ms) + `useBasicSync`
     - number: `NumberStoreProvider` + `NumberFilterController` + `useBasicSync`
