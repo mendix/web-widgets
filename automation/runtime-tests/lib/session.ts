@@ -1,0 +1,30 @@
+import { chromium, type BrowserContext, type Page } from "playwright";
+import { inject } from "vitest";
+
+let context: Promise<BrowserContext> | undefined;
+const openPages = new Set<Page>();
+
+/**
+ * The run's one browser context. Every page shares its cookies, so the whole run uses one Mendix session:
+ * the trial runtime allows only about 5.
+ */
+export function sharedContext(): Promise<BrowserContext> {
+    context ??= chromium
+        .connect(inject("wsEndpoint"))
+        .then(browser => browser.newContext({ baseURL: inject("baseURL"), locale: "en-US", timezoneId: "UTC" }));
+    return context;
+}
+
+/** Opens `path` (relative to the app URL) in a new page of the shared context. The page closes after the test. */
+export async function openPage(path: string, { timeoutMs = 60_000 }: { timeoutMs?: number } = {}): Promise<Page> {
+    const page = await (await sharedContext()).newPage();
+    openPages.add(page);
+    await page.goto(path, { timeout: timeoutMs });
+    return page;
+}
+
+export async function closeOpenPages(): Promise<void> {
+    const pages = [...openPages];
+    openPages.clear();
+    await Promise.all(pages.map(page => page.close()));
+}
