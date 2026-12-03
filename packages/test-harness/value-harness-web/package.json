@@ -21,9 +21,8 @@
         "build": "pluggable-widgets-tools build:web",
         "dev": "pluggable-widgets-tools start:web",
         "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
-        "lint": "eslint src/ component-tests/ package.json",
-        "start": "pluggable-widgets-tools start:server",
-        "test:browser": "run-component-tests"
+        "lint": "eslint src/ package.json",
+        "start": "pluggable-widgets-tools start:server"
     },
     "dependencies": {
         "@mendix/filter-commons": "workspace:*",
@@ -37,11 +36,9 @@
         "mobx-react-lite": "4.0.7"
     },
     "devDependencies": {
-        "@mendix/component-tests": "workspace:*",
         "@mendix/eslint-config-web-widgets": "workspace:*",
         "@mendix/pluggable-widgets-tools": "*",
         "@mendix/prettier-config-web-widgets": "workspace:*",
-        "@mendix/rollup-web-widgets": "workspace:*",
-        "@mendix/widget-plugin-test-utils": "workspace:*"
+        "@mendix/rollup-web-widgets": "workspace:*"
     }
 }
