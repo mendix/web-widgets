@@ -24,7 +24,7 @@ This is not `e2e`: the script is `test:runtime`, so `pnpm -r run e2e` does not r
 
 ```sh
 cd automation/runtime-tests
-runtime/runtime.sh start                               # about 1 min: generate the app, mxbuild, start
+runtime/runtime.sh start                               # about 1 min: build the harnesses, generate the app, mxbuild, start
 RUNTIME_TESTS_URL=http://localhost:8171 pnpm run test:runtime
 runtime/runtime.sh stop
 ```
@@ -75,6 +75,7 @@ test("limit is applied", async () => {
 | `latest(atom)`                              | The atom's last logged value, or its `snapshot()` value when the log has none (after `reset`) |
 | `history(atom)`                             | The atom's logged values, oldest first                                                        |
 | `next(atom, predicate?, timeoutMs?)`        | The first value logged after the call that matches; earlier values never count                |
+| `waitFor(atom, predicate, timeoutMs?)`      | The current value once it matches: at once if `latest` matches, else when a match is logged   |
 | `waitForSettled(quietMs?, timeoutMs?)`      | Resolves once neither the log nor the props count changed for `quietMs` (default 300 ms)      |
 | `reset()`, `snapshot()`, `log()`, `props()` | The contract's own members                                                                    |
 
@@ -82,13 +83,23 @@ Atom and action names are checked against the harness's `atoms` and `actions`; t
 autocompletion.
 
 Start `next` before the action that causes the change, as above: it only counts values logged after it was called.
+To wait for a state that may already be there (the first load), use `waitFor`: `latest` followed by `next` misses a
+value logged between the two.
+
+`lib/xas.ts` counts the page's `/xas/` requests. A spec that shows that an action does nothing pairs it with a positive
+control (an action that does something, seen within the same wait) rather than resting on a fixed wait.
 
 ### One browser, one session
 
 The global setup starts one Chromium (`chromium.launchServer`) for the run. All spec files run in one worker that keeps
 its modules (`isolate: false`), so `lib/session.ts` keeps one browser context for the whole run and every page shares
-its cookies: the run uses one Mendix session. The trial runtime allows about 5 concurrent sessions, and sessions survive
-runtime restarts. Pages opened with `openPage` close after each test.
+its cookies: the run uses one Mendix session. Pages opened with `openPage` close after each test.
+
+The trial runtime refuses a 6th concurrent session ("Maximum number of sessions exceeded" in `runtime.log`; pages then
+open but their data never loads). A session outlives its browser, so the global teardown logs the run's session out
+(`endMendixSession`, with the cookies `openPage` saves). Measured on 11.15: without the logout each of three runs added one session; with it, a fresh app had one session after
+the first run (where it comes from is not known) and still only that one after three more runs. `runtime/sessions.sh` prints the runtime's sessions (admin API, asked inside the
+container). `runtime.sh stop && runtime.sh start` clears them.
 
 The context uses `locale: "en-US"` and `timezoneId: "UTC"`.
 
@@ -105,8 +116,16 @@ Module `RuntimeTests`:
 - 25 items, `Item 01` to `Item 25`, seeded by the after-startup microflow when the app has no items (so a restart does
   not add more). Item N: `Amount` N × 10.5, `Date` 2026-01-01 + N days, `Status` and `Category` by N mod 3
   (0: `Open`, `Category A`; 1: `Active`, `Category B`; 2: `Closed`, `Category C`).
-- Pages `DatasourceHarness` (`/p/datasource-harness`) and `ValueHarness` (`/p/value-harness`). Each has a placeholder
-  text where its harness widget goes, and buttons:
+- Page `DatasourceHarness` (`/p/datasource-harness`): a data view over a new non-persistent `PagingState` (Integer
+  `Page`, `TotalCount`, `ItemCount`, `SelectionChanges`) holding the datasource harness `datasource`: Items sorted by
+  Name, page size 10, paging buttons, multi selection with select all, `itemName`/`itemAmount`, `onClick`
+  `ACT_Item_IncreaseAmount`, `onSelectionChange` counting into `SelectionChanges`, `dynamicPage` = `Page`,
+  `totalCountValue` = `TotalCount`, `dynamicItemCount` = `ItemCount`. A text (`stateText`) shows the four values.
+- Page `ValueHarness` (`/p/value-harness`): a data view over a new non-persistent `ValueState` (`Text` "hello",
+  `Number` 1.5, `Status` Open, `ActionRuns`) holding the value harness `value`: the three attributes, expression
+  `Text + ' / ' + toString(Number)`, action counting into `ActionRuns`, `items` = Items sorted by Name with
+  Name/Amount/Date/Status, reference `Item_Category`, options = Categories with caption Name.
+- Both pages have these buttons:
 
     | Button (widget name)                             | Microflow                                                    |
     | ------------------------------------------------ | ------------------------------------------------------------ |
@@ -124,17 +143,18 @@ Module `RuntimeTests`:
   (`specs/app/test-app.spec.ts` does).
 - Java version 21: the Docker images run JDK 21; a new 11.15 project targets 25 and fails to compile.
 
-### Adding a harness widget
+### Harness widgets
 
-The harness widgets (`packages/test-harness/*-web`) do not exist yet; the pages show a placeholder. To add one:
+`runtime.sh start` builds `@mendix/datasource-harness-web` and `@mendix/value-harness-web` and copies their MPKs to
+`$RUNTIME_TESTS_WIDGETS` (default `${XDG_CACHE_HOME:-~/.cache}/tim-runtime-tests/widgets/`); `generate.sh` refuses to
+run without them, copies them into the project's `widgets/` before it applies `model.mdl`, and mxbuild runs
+`mx update-widgets`. To change a harness's props, edit its page in `model.mdl` (`mxcli widget describe
+datasourceharness -p <project>` lists the properties) and restart.
 
-1. Build its MPK and copy it to `${XDG_CACHE_HOME:-~/.cache}/tim-runtime-tests/widgets/` (or point
-   `RUNTIME_TESTS_WIDGETS` at a folder of MPKs). `generate.sh` copies every `*.mpk` there into the project's
-   `widgets/` folder before it applies `model.mdl`, and mxbuild runs `mx update-widgets` before building.
-2. In `model.mdl`, replace the page's `harnessPlaceholder` text with the widget, e.g.
-   `pluggablewidget '<widget id>' datasourceHarness (name: 'datasource', ...)`; see mxcli's `custom-widgets` skill
-   for the property syntax.
-3. `runtime/runtime.sh stop && runtime/runtime.sh start`.
+`test-app/fix-association-ref.py` works around an mxcli bug: for the value harness's `categoryRef` (an association
+property linked to the `items` data source), `mxcli exec` stores the path step's destination as `Item`, not `Category`,
+and `mx check` reports CE8812. The script rewrites that one value in the project's units and their hashes;
+`generate.sh` runs it after `model.mdl` and fails if there is nothing to fix (then mxcli is fixed and the script can go).
 
 ## Runtime
 

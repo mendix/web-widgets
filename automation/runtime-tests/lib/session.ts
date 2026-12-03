@@ -17,9 +17,11 @@ export function sharedContext(): Promise<BrowserContext> {
 
 /** Opens `path` (relative to the app URL) in a new page of the shared context. The page closes after the test. */
 export async function openPage(path: string, { timeoutMs = 60_000 }: { timeoutMs?: number } = {}): Promise<Page> {
-    const page = await (await sharedContext()).newPage();
+    const context = await sharedContext();
+    const page = await context.newPage();
     openPages.add(page);
     await page.goto(path, { timeout: timeoutMs });
+    await context.storageState({ path: inject("storageStatePath") });
     return page;
 }
 

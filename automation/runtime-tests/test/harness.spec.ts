@@ -112,6 +112,28 @@ describe("next", () => {
     });
 });
 
+describe("waitFor", () => {
+    test("resolves at once when the current value already matches", async () => {
+        const harness = await open();
+        await harness.call("increment", 3);
+        await harness.reset();
+        expect(await harness.waitFor("count", value => value === 3, 100)).toBe(3);
+    });
+
+    test("waits for a later matching value", async () => {
+        const harness = await open();
+        await harness.call("setCountLater", 7, 200);
+        expect(await harness.waitFor("count", value => value === 7, 2_000)).toBe(7);
+    });
+
+    test("times out with the last value", async () => {
+        const harness = await open();
+        await expect(harness.waitFor("count", value => value === 9, 300)).rejects.toThrow(
+            'Harness "fake": "count" did not match within 300 ms. Last value: 0.'
+        );
+    });
+});
+
 describe("waitForSettled", () => {
     test("waits until a burst of changes has ended", async () => {
         const harness = await open();

@@ -1,5 +1,6 @@
 import type { Page } from "playwright";
 import { describe, expect, test } from "vitest";
+import { openHarness } from "../../lib/harness.ts";
 import { openPage } from "../../lib/session.ts";
 
 interface ItemRow {
@@ -71,11 +72,9 @@ describe("test app", () => {
     test.each([
         ["/p/datasource-harness", "datasource"],
         ["/p/value-harness", "value"]
-    ])("serves %s with its harness placeholder", async (path, harness) => {
+    ])("serves %s with its harness", async (path, harness) => {
         const page = await openHarnessPage(path);
-        await expect(page.locator(".mx-name-harnessPlaceholder").textContent()).resolves.toContain(
-            `put the ${harness} harness widget here`
-        );
+        await expect(openHarness(page, harness)).resolves.toMatchObject({ name: harness });
     });
 
     test("seeds 25 items over 3 categories", async () => {
