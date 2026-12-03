@@ -3783,9 +3783,6 @@ importers:
         specifier: 4.0.7
         version: 4.0.7(patch_hash=47fd2d1b5c35554ddd4fa32fcaa928a16fda9f82dca0ff68bcdc1f7c3e5f9d1a)(mobx@6.12.3(patch_hash=39c55279e8f75c9a322eba64dd22e1a398f621c64bbfc3632e55a97f46edfeb9))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
     devDependencies:
-      '@mendix/component-tests':
-        specifier: workspace:*
-        version: link:../../../automation/component-tests
       '@mendix/eslint-config-web-widgets':
         specifier: workspace:*
         version: link:../../shared/eslint-config-web-widgets
@@ -3798,9 +3795,6 @@ importers:
       '@mendix/rollup-web-widgets':
         specifier: workspace:*
         version: link:../../shared/rollup-web-widgets
-      '@mendix/widget-plugin-test-utils':
-        specifier: workspace:*
-        version: link:../../shared/widget-plugin-test-utils
 
   packages/test-harness/value-harness-web:
     dependencies:
@@ -3832,9 +3826,6 @@ importers:
         specifier: 4.0.7
         version: 4.0.7(patch_hash=47fd2d1b5c35554ddd4fa32fcaa928a16fda9f82dca0ff68bcdc1f7c3e5f9d1a)(mobx@6.12.3(patch_hash=39c55279e8f75c9a322eba64dd22e1a398f621c64bbfc3632e55a97f46edfeb9))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
     devDependencies:
-      '@mendix/component-tests':
-        specifier: workspace:*
-        version: link:../../../automation/component-tests
       '@mendix/eslint-config-web-widgets':
         specifier: workspace:*
         version: link:../../shared/eslint-config-web-widgets
@@ -3847,9 +3838,6 @@ importers:
       '@mendix/rollup-web-widgets':
         specifier: workspace:*
         version: link:../../shared/rollup-web-widgets
-      '@mendix/widget-plugin-test-utils':
-        specifier: workspace:*
-        version: link:../../shared/widget-plugin-test-utils
 
 packages:
 
