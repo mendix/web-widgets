@@ -1,9 +1,9 @@
 import {
     changePropertyIn,
-    hideNestedPropertiesIn,
     hidePropertiesIn,
     hidePropertyIn,
-    Properties
+    Properties,
+    PropertyGroup
 } from "@mendix/pluggable-widgets-tools";
 import {
     container,
@@ -19,59 +19,19 @@ import {
 import { ColumnsPreviewType, DatagridPreviewProps } from "../typings/DatagridProps";
 
 export function getProperties(values: DatagridPreviewProps, defaultProperties: Properties): Properties {
-    values.columns.forEach((column, index) => {
-        if (column.showContentAs !== "attribute" && !column.sortable && !values.columnsFilterable) {
-            hidePropertyIn(defaultProperties, values, "columns", index, "attribute");
-        }
-        if (column.showContentAs !== "dynamicText") {
-            hidePropertyIn(defaultProperties, values, "columns", index, "dynamicText");
-        }
-        if (column.showContentAs !== "customContent") {
-            hideNestedPropertiesIn(defaultProperties, values, "columns", index, [
-                "content",
-                "allowEventPropagation",
-                "exportValue"
-            ]);
-        }
-        if (column.showContentAs === "customContent") {
-            hidePropertyIn(defaultProperties, values, "columns", index, "tooltip");
-        }
-        if (!values.columnsSortable) {
-            hidePropertyIn(defaultProperties, values, "columns", index, "sortable");
-        }
-        if (!values.columnsFilterable) {
-            hidePropertyIn(defaultProperties, values, "columns", index, "filter");
-        }
-        if (!values.columnsResizable) {
-            hidePropertyIn(defaultProperties, values, "columns", index, "resizable");
-        }
-        if (!values.columnsDraggable) {
-            hidePropertyIn(defaultProperties, values, "columns", index, "draggable");
-        }
-        if (!values.columnsHidable) {
-            hidePropertyIn(defaultProperties, values, "columns", index, "hidable");
-        }
-        if (column.width !== "manual") {
-            hidePropertyIn(defaultProperties, values, "columns", index, "size");
-        }
-        if (column.minWidth !== "manual") {
-            hidePropertyIn(defaultProperties, values, "columns", index, "minWidthLimit");
-        }
-        if (column.showContentAs === "dynamicText") {
-            hideNestedPropertiesIn(defaultProperties, values, "columns", index, [
-                "exportType",
-                "exportNumberFormat",
-                "exportDateFormat"
-            ] as any);
-        } else {
-            if (column.exportType !== "number") {
-                hidePropertyIn(defaultProperties, values, "columns", index, "exportNumberFormat" as any);
-            }
-            if (column.exportType !== "date") {
-                hidePropertyIn(defaultProperties, values, "columns", index, "exportDateFormat" as any);
-            }
-        }
-    });
+    changePropertyIn(
+        defaultProperties,
+        values,
+        prop => {
+            values.columns.forEach((column, index) => {
+                const object = prop.objects?.[index];
+                if (object) {
+                    removePropertiesFrom(object.properties, hiddenColumnProperties(column, values));
+                }
+            });
+        },
+        "columns"
+    );
 
     if (values.pagination === "buttons") {
         hidePropertyIn(defaultProperties, values, "showNumberOfRows");
@@ -136,6 +96,68 @@ export function getProperties(values: DatagridPreviewProps, defaultProperties: P
     }
 
     return defaultProperties;
+}
+
+function hiddenColumnProperties(column: ColumnsPreviewType, values: DatagridPreviewProps): Set<string> {
+    const hidden = new Set<keyof ColumnsPreviewType>();
+    const hide = (...keys: Array<keyof ColumnsPreviewType>): void => keys.forEach(key => hidden.add(key));
+
+    if (column.showContentAs !== "attribute" && !column.sortable && !values.columnsFilterable) {
+        hide("attribute");
+    }
+    if (column.showContentAs !== "dynamicText") {
+        hide("dynamicText");
+    }
+    if (column.showContentAs !== "customContent") {
+        hide("content", "allowEventPropagation", "exportValue");
+    }
+    if (column.showContentAs === "customContent") {
+        hide("tooltip");
+    }
+    if (!values.columnsSortable) {
+        hide("sortable");
+    }
+    if (!values.columnsFilterable) {
+        hide("filter");
+    }
+    if (!values.columnsResizable) {
+        hide("resizable");
+    }
+    if (!values.columnsDraggable) {
+        hide("draggable");
+    }
+    if (!values.columnsHidable) {
+        hide("hidable");
+    }
+    if (column.width !== "manual") {
+        hide("size");
+    }
+    if (column.minWidth !== "manual") {
+        hide("minWidthLimit");
+    }
+    if (column.showContentAs === "dynamicText") {
+        hide("exportType", "exportNumberFormat", "exportDateFormat");
+    } else {
+        if (column.exportType !== "number") {
+            hide("exportNumberFormat");
+        }
+        if (column.exportType !== "date") {
+            hide("exportDateFormat");
+        }
+    }
+
+    return hidden;
+}
+
+function removePropertiesFrom(groups: PropertyGroup[], keys: Set<string>): void {
+    for (const group of groups) {
+        if (group.propertyGroups) {
+            removePropertiesFrom(group.propertyGroups, keys);
+        }
+        if (group.properties) {
+            group.properties = group.properties.filter(prop => !keys.has(prop.key));
+        }
+    }
 }
 
 function hideSelectionProperties(defaultProperties: Properties, values: DatagridPreviewProps): void {
