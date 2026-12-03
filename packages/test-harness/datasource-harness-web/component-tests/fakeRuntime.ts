@@ -115,6 +115,7 @@ export class FakeRuntime {
             name: "harness1",
             class: "",
             harnessName: this.harnessName,
+            showValues: true,
             datasource,
             refreshInterval: 0,
             itemName: listAttribute(item => `Name ${item.id}`),

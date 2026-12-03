@@ -1,4 +1,5 @@
 import { comparer, reaction } from "mobx";
+import { ValuesView } from "./values-view";
 
 export interface LogEntry {
     seq: number;
@@ -31,6 +32,7 @@ export class Recorder {
     private latest = new Map<string, unknown>();
     private actionFns = new Map<string, ActionFn>();
     readonly handle: HarnessHandle;
+    readonly view = new ValuesView();
 
     constructor(public readonly name: string) {
         this.handle = {
@@ -90,6 +92,7 @@ export class Recorder {
     private push(atom: string, value: unknown): void {
         this.latest.set(atom, value);
         this.handle.log.push({ seq: ++this.seq, t: Date.now(), atom, value });
+        this.view.record(this.seq, atom, value);
     }
 
     private call(action: string, ...args: unknown[]): unknown {

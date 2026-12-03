@@ -11,7 +11,20 @@ import {
     TextFilterProbe
 } from "./components/FilterProbes";
 import { SortProbe } from "./components/SortProbe";
+import { ValuesPanel, ValuesSection } from "./components/ValuesPanel";
 import { HarnessRoot } from "./model/HarnessRoot";
+import "./ui/HarnessValues.scss";
+
+const sections: ValuesSection[] = [
+    { title: "values", match: atom => ["stringAttr", "decimalAttr", "enumAttr", "expression"].includes(atom) },
+    { title: "actions", match: atom => atom === "action" },
+    {
+        title: "datasource",
+        match: atom => atom === "query" || atom === "categoryOptions" || atom.startsWith("datasource")
+    },
+    { title: "filters", match: atom => atom.startsWith("filter.") },
+    { title: "sort", match: atom => atom.startsWith("sort.") }
+];
 
 export function ValueHarness(props: ValueHarnessContainerProps): ReactElement {
     const root = useConst(() => new HarnessRoot(props));
@@ -43,6 +56,7 @@ export function ValueHarness(props: ValueHarnessContainerProps): ReactElement {
                     <SortProbe root={root} props={props} />
                 </SortContext.Provider>
             </FilterContext.Provider>
+            {props.showValues && <ValuesPanel view={root.recorder.view} sections={sections} />}
         </div>
     );
 }

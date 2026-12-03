@@ -104,6 +104,7 @@ export class FakeRuntime {
             name: "valueHarness1",
             class: "",
             harnessName: "value",
+            showValues: true,
             filterSavesToAttributes: false,
             stringAttr: this.editable("string", textFormatter),
             decimalAttr: this.editable("decimal", decimalFormatter),
