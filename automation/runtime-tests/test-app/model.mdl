@@ -141,6 +141,62 @@ end;
 alter settings runtime ( JavaVersion: '21' );
 alter settings runtime ( AfterStartupMicroflow: 'RuntimeTests.ASu_Startup' );
 
+
+create non-persistent entity RuntimeTests.PagingState (
+  Page: integer,
+  PageSize: integer,
+  TotalCount: integer,
+  ItemCount: integer,
+  SelectionChanges: integer default 0
+);
+
+create non-persistent entity RuntimeTests.ValueState (
+  Text: string(200),
+  Number: decimal,
+  Status: RuntimeTests.ItemStatus,
+  ActionRuns: integer default 0
+);
+
+/**
+ * Context object of the datasource harness page; its attributes back the dynamic pagination props.
+ * @returns a new PagingState
+ */
+create microflow RuntimeTests.DS_PagingState ()
+returns RuntimeTests.PagingState
+begin
+  $State = create RuntimeTests.PagingState (SelectionChanges = 0);
+  return $State;
+end;
+
+/**
+ * Counts selection changes of the datasource harness.
+ * @param $PagingState the page's state
+ */
+create microflow RuntimeTests.ACT_PagingState_SelectionChanged ($PagingState: RuntimeTests.PagingState)
+begin
+  change $PagingState (SelectionChanges = $PagingState/SelectionChanges + 1);
+end;
+
+/**
+ * Context object of the value harness page.
+ * @returns a new ValueState
+ */
+create microflow RuntimeTests.DS_ValueState ()
+returns RuntimeTests.ValueState
+begin
+  $State = create RuntimeTests.ValueState (Text = 'hello', Number = 1.5, Status = RuntimeTests.ItemStatus.Open, ActionRuns = 0);
+  return $State;
+end;
+
+/**
+ * The value harness's action: counts its runs.
+ * @param $ValueState the page's state
+ */
+create microflow RuntimeTests.ACT_ValueState_Run ($ValueState: RuntimeTests.ValueState)
+begin
+  change $ValueState (ActionRuns = $ValueState/ActionRuns + 1);
+end;
+
 create page RuntimeTests.DatasourceHarness
 (
   title: 'Datasource harness',
@@ -148,8 +204,27 @@ create page RuntimeTests.DatasourceHarness
   url: 'datasource-harness'
 )
 {
-  container harnessSlot (class: 'runtime-tests-harness-slot') {
-    dynamictext harnessPlaceholder (content: 'HARNESS PLACEHOLDER: put the datasource harness widget here')
+  dataview pagingState (datasource: microflow RuntimeTests.DS_PagingState) {
+    datasourceharness harness (
+      harnessName: 'datasource',
+      datasource: database RuntimeTests.Item sort by Name asc,
+      itemName: Name,
+      itemAmount: Amount,
+      itemSelection: Multi,
+      onClick: call microflow RuntimeTests.ACT_Item_IncreaseAmount(Item = $currentObject),
+      onSelectionChange: call microflow RuntimeTests.ACT_PagingState_SelectionChanged(PagingState = $currentObject),
+      selectAllText: 'Select all rows in the data source',
+      selectAllTemplate: 'Select all %d rows in the data source',
+      allSelectedText: 'All %d rows selected.',
+      pageSize: 10,
+      pagination: 'buttons',
+      showPagingButtons: 'always',
+      showNumberOfRows: true,
+      dynamicPage: Page,
+      totalCountValue: TotalCount,
+      dynamicItemCount: ItemCount
+    )
+    dynamictext stateText (content: 'Page {1}, total {2}, loaded {3}, selection changes {4}', contentparams: ({1} = Page, {2} = TotalCount, {3} = ItemCount, {4} = SelectionChanges))
   }
   container dataControls (class: 'runtime-tests-data-controls') {
     actionbutton btnAddItem (caption: 'Add item', action: call microflow RuntimeTests.ACT_AddItem)
@@ -166,8 +241,25 @@ create page RuntimeTests.ValueHarness
   url: 'value-harness'
 )
 {
-  container harnessSlot (class: 'runtime-tests-harness-slot') {
-    dynamictext harnessPlaceholder (content: 'HARNESS PLACEHOLDER: put the value harness widget here')
+  dataview valueState (datasource: microflow RuntimeTests.DS_ValueState) {
+    valueharness harness (
+      harnessName: 'value',
+      filterSavesToAttributes: false,
+      stringAttr: Text,
+      decimalAttr: Number,
+      enumAttr: Status,
+      expression: '$currentObject/Text + '' / '' + toString($currentObject/Number)',
+      action: call microflow RuntimeTests.ACT_ValueState_Run(ValueState = $currentObject),
+      items: database RuntimeTests.Item sort by Name asc,
+      nameAttr: Name,
+      amountAttr: Amount,
+      dateAttr: Date,
+      statusAttr: Status,
+      Association: Item_Category,
+      categoryOptions: database RuntimeTests.Category sort by Name asc,
+      categoryCaption: Name
+    )
+    dynamictext stateText (content: 'Text {1}, number {2}, status {3}, action runs {4}', contentparams: ({1} = Text, {2} = Number, {3} = Status, {4} = ActionRuns))
   }
   container dataControls (class: 'runtime-tests-data-controls') {
     actionbutton btnAddItem (caption: 'Add item', action: call microflow RuntimeTests.ACT_AddItem)
@@ -193,5 +285,11 @@ grant execute on microflow RuntimeTests.ACT_Item_Delete to RuntimeTests.User;
 grant execute on microflow RuntimeTests.ACT_IncreaseFirstAmount to RuntimeTests.User;
 grant execute on microflow RuntimeTests.ACT_DeleteLastItem to RuntimeTests.User;
 grant execute on microflow RuntimeTests.ACT_ResetData to RuntimeTests.User;
+grant read *, write * on entity RuntimeTests.PagingState to RuntimeTests.User;
+grant read *, write * on entity RuntimeTests.ValueState to RuntimeTests.User;
+grant execute on microflow RuntimeTests.DS_PagingState to RuntimeTests.User;
+grant execute on microflow RuntimeTests.DS_ValueState to RuntimeTests.User;
+grant execute on microflow RuntimeTests.ACT_PagingState_SelectionChanged to RuntimeTests.User;
+grant execute on microflow RuntimeTests.ACT_ValueState_Run to RuntimeTests.User;
 grant view on page RuntimeTests.DatasourceHarness to RuntimeTests.User;
 grant view on page RuntimeTests.ValueHarness to RuntimeTests.User;
