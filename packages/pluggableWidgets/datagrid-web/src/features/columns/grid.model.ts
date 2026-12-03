@@ -19,7 +19,8 @@ export function gridStyleAtom(
                     selectorColumn: config.selectorColumnEnabled
                 }),
                 "--widgets-grid-table-height": asPx(gridSizeStore.gridContainerHeight)
-            }) as CSSProperties
+            }) as CSSProperties,
+        { name: "[datagrid] [@computed] gridStyleAtom" }
     );
 }
 

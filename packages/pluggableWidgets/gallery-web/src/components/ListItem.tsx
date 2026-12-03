@@ -25,7 +25,7 @@ export const ListItem = observer(function ListItem(props: ListItemProps): ReactE
         () => {
             return selectActions.isSelected(item);
         },
-        { name: "[gallery]:@computed:ListItem:isSelected" }
+        { name: "[gallery] [@computed] ListItem.isSelected" }
     ).get();
     const clickable = itemVM.hasOnClick(item) || selectActions.selectionType !== "None";
     const ariaProps = getAriaProps(selectActions.selectionType, isSelected, itemVM.label(item));
