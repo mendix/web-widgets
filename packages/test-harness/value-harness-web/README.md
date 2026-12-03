@@ -8,7 +8,6 @@ It is kept out of releases the same way as every package outside `packages/plugg
 
 ```sh
 pnpm turbo build --filter=@mendix/value-harness-web   # dist/0.1.0/com.mendix.widget.harness.ValueHarness.mpk
-pnpm run test:browser                                   # component tests of the contract
 ```
 
 ## Props

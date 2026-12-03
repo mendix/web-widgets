@@ -6,7 +6,6 @@ A pluggable widget that is never released. It takes real Pluggable Widgets API p
 
 ```sh
 pnpm turbo build --filter=@mendix/datasource-harness-web   # dist/0.1.0/com.mendix.widget.harness.DatasourceHarness.mpk
-pnpm run test:browser                                      # component tests of the contract
 ```
 
 ## Values panel
