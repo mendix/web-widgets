@@ -23,9 +23,9 @@ export default async function setup(project: TestProject): Promise<() => Promise
     });
     await new Promise<void>(resolve => http.listen(0, "127.0.0.1", resolve));
     const { port } = http.address() as AddressInfo;
-    const server = await provideBrowser(project, `http://127.0.0.1:${port}`);
+    const browser = await provideBrowser(project, `http://127.0.0.1:${port}`);
     return async () => {
-        await server.close();
+        await browser.close();
         await new Promise(resolve => http.close(resolve));
     };
 }
