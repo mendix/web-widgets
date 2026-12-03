@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<widget id="com.mendix.widget.harness.datasourceharness.DatasourceHarness" pluginWidget="true" offlineCapable="true" xmlns="http://www.mendix.com/widget/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mendix.com/widget/1.0/ ../../../../node_modules/mendix/custom_widget.xsd">
+    <name>Datasource harness</name>
+    <description>Test only. Builds the data grid models from this widget's props and records their values in window.__harness.</description>
+    <studioProCategory>Test harness</studioProCategory>
+    <studioCategory>Test harness</studioCategory>
+    <properties>
+        <propertyGroup caption="General">
+            <propertyGroup caption="Harness">
+                <property key="harnessName" type="string" required="true">
+                    <caption>Harness name</caption>
+                    <description>Key of this harness in window.__harness</description>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Data source">
+                <property key="datasource" type="datasource" isList="true">
+                    <caption>Data source</caption>
+                    <description />
+                </property>
+                <property key="refreshInterval" type="integer" defaultValue="0">
+                    <caption>Refresh time (in seconds)</caption>
+                    <description />
+                </property>
+                <property key="itemName" type="attribute" dataSource="datasource" required="false">
+                    <caption>Name</caption>
+                    <description />
+                    <attributeTypes>
+                        <attributeType name="String" />
+                    </attributeTypes>
+                </property>
+                <property key="itemAmount" type="attribute" dataSource="datasource" required="false">
+                    <caption>Amount</caption>
+                    <description />
+                    <attributeTypes>
+                        <attributeType name="Integer" />
+                        <attributeType name="Long" />
+                        <attributeType name="Decimal" />
+                    </attributeTypes>
+                </property>
+                <property key="emptyPlaceholder" type="widgets" required="false">
+                    <caption>Empty list message</caption>
+                    <description />
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Events">
+                <property key="onClickTrigger" type="enumeration" defaultValue="single">
+                    <caption>On click trigger</caption>
+                    <description />
+                    <enumerationValues>
+                        <enumerationValue key="single">Single click</enumerationValue>
+                        <enumerationValue key="double">Double click</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="onClick" type="action" required="false" dataSource="datasource">
+                    <caption>On click action</caption>
+                    <description />
+                </property>
+                <property key="onSelectionChange" type="action" required="false">
+                    <caption>On selection change</caption>
+                    <description />
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Selection">
+            <propertyGroup caption="Selection">
+                <property key="itemSelection" type="selection" dataSource="datasource">
+                    <caption>Selection</caption>
+                    <description />
+                    <selectionTypes>
+                        <selectionType name="None" />
+                        <selectionType name="Single" />
+                        <selectionType name="Multi" />
+                    </selectionTypes>
+                </property>
+                <property key="autoSelect" type="boolean" defaultValue="false">
+                    <caption>Auto select</caption>
+                    <description>Automatically select the first row</description>
+                </property>
+                <property key="keepSelection" type="boolean" defaultValue="false">
+                    <caption>Keep selection</caption>
+                    <description>If enabled, selected items will stay selected unless cleared by the user or a Nanoflow.</description>
+                </property>
+                <property key="enableSelectAll" type="boolean" defaultValue="true">
+                    <caption>Enable select all</caption>
+                    <description>Builds the select all feature (Datagrid's default is off)</description>
+                </property>
+                <property key="selectionCounterPosition" type="enumeration" defaultValue="top">
+                    <caption>Show selection count</caption>
+                    <description />
+                    <enumerationValues>
+                        <enumerationValue key="top">Top</enumerationValue>
+                        <enumerationValue key="bottom">Bottom</enumerationValue>
+                        <enumerationValue key="off">Off</enumerationValue>
+                    </enumerationValues>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Captions">
+                <property key="selectedCountTemplateSingular" type="textTemplate" required="false">
+                    <caption>Row count singular</caption>
+                    <description>Must include '%d' to denote number position</description>
+                    <translations>
+                        <translation lang="en_US">%d row selected</translation>
+                    </translations>
+                </property>
+                <property key="selectedCountTemplatePlural" type="textTemplate" required="false">
+                    <caption>Row count plural</caption>
+                    <description>Must include '%d' to denote number position</description>
+                    <translations>
+                        <translation lang="en_US">%d rows selected</translation>
+                    </translations>
+                </property>
+                <property key="selectAllText" type="textTemplate">
+                    <caption>Select all text</caption>
+                    <description />
+                    <translations>
+                        <translation lang="en_US">Select all rows in the data source</translation>
+                    </translations>
+                </property>
+                <property key="selectAllTemplate" type="textTemplate">
+                    <caption>Select all template</caption>
+                    <description>This caption used when total count is available.</description>
+                    <translations>
+                        <translation lang="en_US">Select all %d rows in the data source</translation>
+                    </translations>
+                </property>
+                <property key="allSelectedText" type="textTemplate">
+                    <caption>Select status template</caption>
+                    <description />
+                    <translations>
+                        <translation lang="en_US">All %d rows selected.</translation>
+                    </translations>
+                </property>
+                <property key="clearSelectionButtonLabel" type="textTemplate" required="false">
+                    <caption>Clear selection label</caption>
+                    <description />
+                    <translations>
+                        <translation lang="en_US">Clear selection</translation>
+                    </translations>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Pagination">
+            <propertyGroup caption="Pagination">
+                <property key="pageSize" type="integer" defaultValue="10">
+                    <caption>Page size</caption>
+                    <description />
+                </property>
+                <property key="pagination" type="enumeration" defaultValue="buttons">
+                    <caption>Pagination</caption>
+                    <description />
+                    <enumerationValues>
+                        <enumerationValue key="buttons">Paging buttons</enumerationValue>
+                        <enumerationValue key="virtualScrolling">Virtual scrolling</enumerationValue>
+                        <enumerationValue key="loadMore">Load more</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="showPagingButtons" type="enumeration" defaultValue="always">
+                    <caption>Show paging buttons</caption>
+                    <description />
+                    <enumerationValues>
+                        <enumerationValue key="always">Always</enumerationValue>
+                        <enumerationValue key="auto">Auto</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="showNumberOfRows" type="boolean" defaultValue="false">
+                    <caption>Show number of rows</caption>
+                    <description />
+                </property>
+                <property key="dynamicPageSize" type="attribute" required="false">
+                    <caption>Page size attribute</caption>
+                    <description>Attribute to set the page size dynamically.</description>
+                    <attributeTypes>
+                        <attributeType name="Integer" />
+                    </attributeTypes>
+                </property>
+                <property key="dynamicPage" type="attribute" required="false">
+                    <caption>Page attribute</caption>
+                    <description>Attribute to set the page dynamically.</description>
+                    <attributeTypes>
+                        <attributeType name="Integer" />
+                    </attributeTypes>
+                </property>
+                <property key="totalCountValue" type="attribute" required="false">
+                    <caption>Total count</caption>
+                    <description>Attribute to store current total count</description>
+                    <attributeTypes>
+                        <attributeType name="Integer" />
+                    </attributeTypes>
+                </property>
+                <property key="dynamicItemCount" type="attribute" required="false">
+                    <caption>Loaded rows</caption>
+                    <description>Read-only attribute reflecting the number of rows currently loaded.</description>
+                    <attributeTypes>
+                        <attributeType name="Integer" />
+                    </attributeTypes>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+    </properties>
+</widget>
