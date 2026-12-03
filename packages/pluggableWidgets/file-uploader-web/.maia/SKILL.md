@@ -11,7 +11,6 @@ Drop zone and file list that uploads files or images and links them to the conte
 
 - Use File uploader when users upload one or more files or images that belong to an object: attachments of a request, photos of an item.
 - Use it with `readOnlyMode` = `true` to only show and download the files of an object.
-- Prefer the native File manager or Image uploader when the context object itself is the System.FileDocument or System.Image to fill.
 - Place it in a data view, or on a page with a page parameter. It needs a context object.
 
 ## Choosing the upload mode
