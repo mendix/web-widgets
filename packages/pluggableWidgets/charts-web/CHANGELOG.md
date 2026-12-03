@@ -6,9 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [7.0.1] Charts - 2026-12-03
+
 ### Fixed
 
 - We fixed an issue where X-axis and Y-axis labels were not rendered correctly on charts.
+
+### BarChart
+
+#### Fixed
+
+- We fixed an issue where an aggregation function did not combine the bars of the same category.
 
 ## [7.0.0] Charts - 2026-11-23
 
