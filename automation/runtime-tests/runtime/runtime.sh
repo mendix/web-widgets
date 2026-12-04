@@ -4,6 +4,7 @@
 #   runtime/runtime.sh start    # generate a fresh app, mxbuild, start mxruntime, wait until it serves pages
 #   runtime/runtime.sh stop
 #   runtime/runtime.sh status
+#   runtime/runtime.sh test [vitest args]   # start (unless running), run the specs, stop (only if it started the app)
 #
 # Each start generates the app again (fresh model and database). Everything it writes goes to $RT_DIR.
 # A second instance takes its own APP_PORT, ADMIN_PORT, RT_DIR and RUNTIME_TESTS_PROJECT (compose project name).
@@ -130,12 +131,37 @@ status() {
     fi
 }
 
+# One command for a full run. An app that is already running is used and left running.
+run_tests() {
+    local started=0
+    if running; then
+        log "using the running app at $URL"
+    else
+        start
+        started=1
+        # Stop the app this run started, also when the specs fail or the run is interrupted.
+        trap 'log "stopping the app"; stop' EXIT
+    fi
+    local rc=0
+    (cd "$HERE/.." && RUNTIME_TESTS_URL="$URL" pnpm run test:runtime "$@") || rc=$?
+    if [[ $started -eq 1 ]]; then
+        trap - EXIT
+        log "stopping the app"
+        stop
+    fi
+    return "$rc"
+}
+
 case "${1:-}" in
     start) start ;;
+    test)
+        shift
+        run_tests "$@"
+        ;;
     stop) stop && log "stopped" ;;
     status) status ;;
     *)
-        echo "Usage: $0 start|stop|status" >&2
+        echo "Usage: $0 start|stop|status|test [vitest args]" >&2
         exit 1
         ;;
 esac
