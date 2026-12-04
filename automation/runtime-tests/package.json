@@ -1,0 +1,39 @@
+{
+    "name": "@mendix/runtime-tests",
+    "version": "0.1.0",
+    "description": "Runs tests of our MobX model layer against a real Mendix runtime, through test-only harness widgets",
+    "copyright": "© Mendix Technology BV 2026. All rights reserved.",
+    "license": "Apache-2.0",
+    "private": true,
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/mendix/web-widgets.git"
+    },
+    "type": "module",
+    "exports": {
+        "./harness": "./lib/harness.ts",
+        "./session": "./lib/session.ts"
+    },
+    "scripts": {
+        "build:images": "runtime/runtime.sh images",
+        "check:mxcli": "test-app/mxcli.sh check",
+        "coverage": "node coverage-page/serve.mjs",
+        "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
+        "lint": "eslint .",
+        "mxcli:install": "test-app/mxcli.sh install",
+        "test": "runtime/runtime.sh test",
+        "test:helper": "tsc -p tsconfig.json && vitest run --config vitest.helper.config.ts",
+        "test:runtime": "tsc -p tsconfig.json && vitest run --config vitest.config.ts",
+        "test:ui": "runtime/runtime.sh ui"
+    },
+    "devDependencies": {
+        "@mendix/eslint-config-web-widgets": "workspace:*",
+        "@mendix/prettier-config-web-widgets": "workspace:*",
+        "@types/node": "^26.0.0",
+        "@vitest/ui": "^5.1.2",
+        "globals": "^17.4.0",
+        "playwright": "^1.62.0",
+        "typescript": "^5.9.3",
+        "vitest": "^5.1.2"
+    }
+}

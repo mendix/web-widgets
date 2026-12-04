@@ -1,0 +1,357 @@
+mdl 1;
+
+create module RuntimeTests;
+
+create enumeration RuntimeTests.ItemStatus (
+  Open 'Open',
+  Active 'Active',
+  Closed 'Closed'
+);
+
+create persistent entity RuntimeTests.Category (
+  Name: string(100) not null
+);
+
+create persistent entity RuntimeTests.Item (
+  Name: string(100) not null,
+  Amount: decimal,
+  Date: datetime,
+  Status: RuntimeTests.ItemStatus default Open
+);
+
+create association RuntimeTests.Item_Category
+from RuntimeTests.Item to RuntimeTests.Category
+type reference;
+
+/**
+ * Creates categories A, B, C and items "Item 01" to "Item 25" when the app has no items.
+ * Item N: Amount N * 10.5, Date 2026-01-01 plus N days, Status by N mod 3 (Open, Active, Closed),
+ * Category by N mod 3 (A, B, C). Runs at startup; an app that already has items is left alone.
+ * @returns true
+ */
+create microflow RuntimeTests.SUB_SeedData ()
+returns boolean
+begin
+  retrieve $Existing from RuntimeTests.Item;
+  $ExistingCount = count $Existing;
+  if $ExistingCount > 0 then
+    return true;
+  end if;
+  $CategoryA = create RuntimeTests.Category (Name = 'Category A');
+  commit $CategoryA;
+  $CategoryB = create RuntimeTests.Category (Name = 'Category B');
+  commit $CategoryB;
+  $CategoryC = create RuntimeTests.Category (Name = 'Category C');
+  commit $CategoryC;
+  declare $N integer = 1;
+  while $N <= 25
+  begin
+    $NewItem = create RuntimeTests.Item (
+      Name = 'Item ' + (if $N < 10 then '0' else '') + toString($N),
+      Amount = $N * 10.5,
+      Date = addDays(dateTimeUTC(2026, 1, 1), $N),
+      Status = if $N mod 3 = 0 then RuntimeTests.ItemStatus.Open else if $N mod 3 = 1 then RuntimeTests.ItemStatus.Active else RuntimeTests.ItemStatus.Closed,
+      RuntimeTests.Item_Category = if $N mod 3 = 0 then $CategoryA else if $N mod 3 = 1 then $CategoryB else $CategoryC);
+    commit $NewItem;
+    set $N = $N + 1;
+  end while;
+  return true;
+end;
+
+/**
+ * After-startup microflow: seeds the test data once.
+ * @returns true
+ */
+create microflow RuntimeTests.ASu_Startup ()
+returns boolean
+begin
+  $Seeded = call microflow RuntimeTests.SUB_SeedData();
+  return $Seeded;
+end;
+
+/**
+ * Adds "Added item" (Amount 1, Category A, Status Open).
+ */
+create microflow RuntimeTests.ACT_AddItem ()
+begin
+  retrieve $Category from RuntimeTests.Category where Name = 'Category A' first;
+  $NewItem = create RuntimeTests.Item (
+    Name = 'Added item',
+    Amount = 1,
+    Date = dateTimeUTC(2026, 6, 1),
+    Status = RuntimeTests.ItemStatus.Open,
+    RuntimeTests.Item_Category = $Category);
+  commit $NewItem refresh;
+end;
+
+/**
+ * Adds 1 to the given item's Amount.
+ * @param $Item the item to change
+ */
+create microflow RuntimeTests.ACT_Item_IncreaseAmount ($Item: RuntimeTests.Item)
+begin
+  change $Item (Amount = $Item/Amount + 1);
+  commit $Item refresh;
+end;
+
+/**
+ * Deletes the given item.
+ * @param $Item the item to delete
+ */
+create microflow RuntimeTests.ACT_Item_Delete ($Item: RuntimeTests.Item)
+begin
+  delete $Item refresh;
+end;
+
+/**
+ * Adds 1 to the Amount of "Item 01".
+ */
+create microflow RuntimeTests.ACT_IncreaseFirstAmount ()
+begin
+  retrieve $Item from RuntimeTests.Item where Name = 'Item 01' first;
+  if $Item != empty then
+    call microflow RuntimeTests.ACT_Item_IncreaseAmount(Item = $Item);
+  end if;
+end;
+
+/**
+ * Deletes the item whose Name sorts last.
+ */
+create microflow RuntimeTests.ACT_DeleteLastItem ()
+begin
+  retrieve $Item from RuntimeTests.Item sort by RuntimeTests.Item.Name desc first;
+  if $Item != empty then
+    call microflow RuntimeTests.ACT_Item_Delete(Item = $Item);
+  end if;
+end;
+
+/**
+ * Deletes all items and categories and seeds them again.
+ */
+create microflow RuntimeTests.ACT_ResetData ()
+begin
+  retrieve $Items from RuntimeTests.Item;
+  delete $Items refresh;
+  retrieve $Categories from RuntimeTests.Category;
+  delete $Categories refresh;
+  $Seeded = call microflow RuntimeTests.SUB_SeedData();
+end;
+
+-- The mxbuild and mxruntime images of automation/run-e2e run JDK 21; a new 11.15 project targets 25.
+alter settings runtime ( JavaVersion: '21' );
+alter settings runtime ( AfterStartupMicroflow: 'RuntimeTests.ASu_Startup' );
+
+
+create non-persistent entity RuntimeTests.PagingState (
+  Page: integer,
+  PageSize: integer,
+  TotalCount: integer,
+  ItemCount: integer,
+  SelectionChanges: integer default 0
+);
+
+create non-persistent entity RuntimeTests.ValueState (
+  Text: string(200),
+  Number: decimal,
+  Status: RuntimeTests.ItemStatus,
+  ActionRuns: integer default 0
+);
+
+/**
+ * Context object of the datasource harness page; its attributes back the dynamic pagination props.
+ * @returns a new PagingState
+ */
+create microflow RuntimeTests.DS_PagingState ()
+returns RuntimeTests.PagingState
+begin
+  $State = create RuntimeTests.PagingState (SelectionChanges = 0);
+  return $State;
+end;
+
+/**
+ * Context object of the page-3 datasource harness page: Page is already 3 when the page opens.
+ * @returns a new PagingState with Page 3
+ */
+create microflow RuntimeTests.DS_PagingStatePage3 ()
+returns RuntimeTests.PagingState
+begin
+  $State = create RuntimeTests.PagingState (Page = 3, SelectionChanges = 0);
+  return $State;
+end;
+
+/**
+ * Sets the page attribute to 3, the way app logic outside the grid would.
+ * @param $PagingState the page's state
+ */
+create microflow RuntimeTests.ACT_PagingState_SetPage3 ($PagingState: RuntimeTests.PagingState)
+begin
+  change $PagingState (Page = 3);
+end;
+
+/**
+ * Counts selection changes of the datasource harness.
+ * @param $PagingState the page's state
+ */
+create microflow RuntimeTests.ACT_PagingState_SelectionChanged ($PagingState: RuntimeTests.PagingState)
+begin
+  change $PagingState (SelectionChanges = $PagingState/SelectionChanges + 1);
+end;
+
+/**
+ * Context object of the value harness page.
+ * @returns a new ValueState
+ */
+create microflow RuntimeTests.DS_ValueState ()
+returns RuntimeTests.ValueState
+begin
+  $State = create RuntimeTests.ValueState (Text = 'hello', Number = 1.5, Status = RuntimeTests.ItemStatus.Open, ActionRuns = 0);
+  return $State;
+end;
+
+/**
+ * The value harness's action: counts its runs.
+ * @param $ValueState the page's state
+ */
+create microflow RuntimeTests.ACT_ValueState_Run ($ValueState: RuntimeTests.ValueState)
+begin
+  change $ValueState (ActionRuns = $ValueState/ActionRuns + 1);
+end;
+
+create page RuntimeTests.DatasourceHarness
+(
+  title: 'Datasource harness',
+  layout: Atlas_Core.Atlas_Default,
+  url: 'datasource-harness'
+)
+{
+  dataview pagingState (datasource: microflow RuntimeTests.DS_PagingState) {
+    datasourceharness harness (
+      harnessName: 'datasource',
+      datasource: database RuntimeTests.Item sort by Name asc,
+      itemName: Name,
+      itemAmount: Amount,
+      itemSelection: Multi,
+      onClick: call microflow RuntimeTests.ACT_Item_IncreaseAmount(Item = $currentObject),
+      onSelectionChange: call microflow RuntimeTests.ACT_PagingState_SelectionChanged(PagingState = $currentObject),
+      selectAllText: 'Select all rows in the data source',
+      selectAllTemplate: 'Select all %d rows in the data source',
+      allSelectedText: 'All %d rows selected.',
+      pageSize: 10,
+      pagination: 'buttons',
+      showPagingButtons: 'always',
+      showNumberOfRows: true,
+      dynamicPage: Page,
+      totalCountValue: TotalCount,
+      dynamicItemCount: ItemCount
+    )
+    actionbutton btnSetPage3 (caption: 'Set page attribute to 3', action: call microflow RuntimeTests.ACT_PagingState_SetPage3(PagingState = $currentObject))
+    dynamictext stateText (content: 'Page {1}, total {2}, loaded {3}, selection changes {4}', contentparams: ({1} = Page, {2} = TotalCount, {3} = ItemCount, {4} = SelectionChanges))
+  }
+  container dataControls (class: 'runtime-tests-data-controls') {
+    actionbutton btnAddItem (caption: 'Add item', action: call microflow RuntimeTests.ACT_AddItem)
+    actionbutton btnIncreaseAmount (caption: 'Increase amount of Item 01', action: call microflow RuntimeTests.ACT_IncreaseFirstAmount)
+    actionbutton btnDeleteLast (caption: 'Delete last item', action: call microflow RuntimeTests.ACT_DeleteLastItem)
+    actionbutton btnReset (caption: 'Reset data', action: call microflow RuntimeTests.ACT_ResetData)
+  }
+};
+
+create page RuntimeTests.DatasourceHarnessPage3
+(
+  title: 'Datasource harness, page 3',
+  layout: Atlas_Core.Atlas_Default,
+  url: 'datasource-harness-page3'
+)
+{
+  dataview pagingState (datasource: microflow RuntimeTests.DS_PagingStatePage3) {
+    datasourceharness harness (
+      harnessName: 'datasource',
+      datasource: database RuntimeTests.Item sort by Name asc,
+      itemName: Name,
+      itemAmount: Amount,
+      itemSelection: Multi,
+      onClick: call microflow RuntimeTests.ACT_Item_IncreaseAmount(Item = $currentObject),
+      onSelectionChange: call microflow RuntimeTests.ACT_PagingState_SelectionChanged(PagingState = $currentObject),
+      selectAllText: 'Select all rows in the data source',
+      selectAllTemplate: 'Select all %d rows in the data source',
+      allSelectedText: 'All %d rows selected.',
+      pageSize: 10,
+      pagination: 'buttons',
+      showPagingButtons: 'always',
+      showNumberOfRows: true,
+      dynamicPage: Page,
+      totalCountValue: TotalCount,
+      dynamicItemCount: ItemCount
+    )
+    actionbutton btnSetPage3 (caption: 'Set page attribute to 3', action: call microflow RuntimeTests.ACT_PagingState_SetPage3(PagingState = $currentObject))
+    dynamictext stateText (content: 'Page {1}, total {2}, loaded {3}, selection changes {4}', contentparams: ({1} = Page, {2} = TotalCount, {3} = ItemCount, {4} = SelectionChanges))
+  }
+  container dataControls (class: 'runtime-tests-data-controls') {
+    actionbutton btnAddItem (caption: 'Add item', action: call microflow RuntimeTests.ACT_AddItem)
+    actionbutton btnIncreaseAmount (caption: 'Increase amount of Item 01', action: call microflow RuntimeTests.ACT_IncreaseFirstAmount)
+    actionbutton btnDeleteLast (caption: 'Delete last item', action: call microflow RuntimeTests.ACT_DeleteLastItem)
+    actionbutton btnReset (caption: 'Reset data', action: call microflow RuntimeTests.ACT_ResetData)
+  }
+};
+
+create page RuntimeTests.ValueHarness
+(
+  title: 'Value harness',
+  layout: Atlas_Core.Atlas_Default,
+  url: 'value-harness'
+)
+{
+  dataview valueState (datasource: microflow RuntimeTests.DS_ValueState) {
+    valueharness harness (
+      harnessName: 'value',
+      filterSavesToAttributes: false,
+      stringAttr: Text,
+      decimalAttr: Number,
+      enumAttr: Status,
+      expression: '$currentObject/Text + '' / '' + toString($currentObject/Number)',
+      action: call microflow RuntimeTests.ACT_ValueState_Run(ValueState = $currentObject),
+      items: database RuntimeTests.Item sort by Name asc,
+      nameAttr: Name,
+      amountAttr: Amount,
+      dateAttr: Date,
+      statusAttr: Status,
+      Association: Item_Category,
+      categoryOptions: database RuntimeTests.Category sort by Name asc,
+      categoryCaption: Name
+    )
+    dynamictext stateText (content: 'Text {1}, number {2}, status {3}, action runs {4}', contentparams: ({1} = Text, {2} = Number, {3} = Status, {4} = ActionRuns))
+  }
+  container dataControls (class: 'runtime-tests-data-controls') {
+    actionbutton btnAddItem (caption: 'Add item', action: call microflow RuntimeTests.ACT_AddItem)
+    actionbutton btnIncreaseAmount (caption: 'Increase amount of Item 01', action: call microflow RuntimeTests.ACT_IncreaseFirstAmount)
+    actionbutton btnDeleteLast (caption: 'Delete last item', action: call microflow RuntimeTests.ACT_DeleteLastItem)
+    actionbutton btnReset (caption: 'Reset data', action: call microflow RuntimeTests.ACT_ResetData)
+  }
+};
+
+-- The runtime refuses security level Off outside development (DTAPMode T in m2ee.yml), so the app
+-- uses production security with guest access: every visitor is an anonymous user with full rights
+-- on the test data. Strict mode is off so specs can read and change data from the page with mx.data
+-- (strict mode answers mx.data.get with "mx.data.get is disabled").
+create module role RuntimeTests.User;
+create user role Anonymous ( ModuleRoles: (RuntimeTests.User, System.User) );
+alter app security ( SecurityLevel: production );
+alter app security ( EnableGuestAccess: true, GuestUserRole: Anonymous, StrictMode: false );
+grant create, delete, read *, write * on entity RuntimeTests.Item to RuntimeTests.User;
+grant create, delete, read *, write * on entity RuntimeTests.Category to RuntimeTests.User;
+grant execute on microflow RuntimeTests.ACT_AddItem to RuntimeTests.User;
+grant execute on microflow RuntimeTests.ACT_Item_IncreaseAmount to RuntimeTests.User;
+grant execute on microflow RuntimeTests.ACT_Item_Delete to RuntimeTests.User;
+grant execute on microflow RuntimeTests.ACT_IncreaseFirstAmount to RuntimeTests.User;
+grant execute on microflow RuntimeTests.ACT_DeleteLastItem to RuntimeTests.User;
+grant execute on microflow RuntimeTests.ACT_ResetData to RuntimeTests.User;
+grant read *, write * on entity RuntimeTests.PagingState to RuntimeTests.User;
+grant read *, write * on entity RuntimeTests.ValueState to RuntimeTests.User;
+grant execute on microflow RuntimeTests.DS_PagingState to RuntimeTests.User;
+grant execute on microflow RuntimeTests.DS_ValueState to RuntimeTests.User;
+grant execute on microflow RuntimeTests.ACT_PagingState_SelectionChanged to RuntimeTests.User;
+grant execute on microflow RuntimeTests.ACT_ValueState_Run to RuntimeTests.User;
+grant execute on microflow RuntimeTests.DS_PagingStatePage3 to RuntimeTests.User;
+grant execute on microflow RuntimeTests.ACT_PagingState_SetPage3 to RuntimeTests.User;
+grant view on page RuntimeTests.DatasourceHarness to RuntimeTests.User;
+grant view on page RuntimeTests.ValueHarness to RuntimeTests.User;
+grant view on page RuntimeTests.DatasourceHarnessPage3 to RuntimeTests.User;

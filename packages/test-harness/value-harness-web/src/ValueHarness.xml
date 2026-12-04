@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<widget id="com.mendix.widget.harness.valueharness.ValueHarness" pluginWidget="true" offlineCapable="false" xmlns="http://www.mendix.com/widget/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mendix.com/widget/1.0/ ../../../../node_modules/mendix/custom_widget.xsd">
+    <name>Value harness</name>
+    <description>Test-only widget. Builds the filter and sort stores from its props and records their values in window.__harness.</description>
+    <studioProCategory>Test harness</studioProCategory>
+    <studioCategory>Test harness</studioCategory>
+    <properties>
+        <propertyGroup caption="General">
+            <propertyGroup caption="Harness">
+                <property key="harnessName" type="string" required="true" defaultValue="value">
+                    <caption>Harness name</caption>
+                    <description>Key in window.__harness</description>
+                </property>
+                <property key="showValues" type="boolean" defaultValue="true">
+                    <caption>Show values</caption>
+                    <description>Shows the recorded values and their last changes on the page</description>
+                </property>
+                <property key="filterSavesToAttributes" type="boolean" defaultValue="false">
+                    <caption>Save filter values to attributes</caption>
+                    <description>Write the text filter value to the string attribute and the number filter value to the decimal attribute, and run the action, as the filter widgets do with their "Saved attribute" and "On change" settings.</description>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Values">
+                <property key="stringAttr" type="attribute" required="true">
+                    <caption>String attribute</caption>
+                    <description />
+                    <attributeTypes>
+                        <attributeType name="String" />
+                    </attributeTypes>
+                </property>
+                <property key="decimalAttr" type="attribute" required="true">
+                    <caption>Decimal attribute</caption>
+                    <description />
+                    <attributeTypes>
+                        <attributeType name="Decimal" />
+                    </attributeTypes>
+                </property>
+                <property key="enumAttr" type="attribute" required="true">
+                    <caption>Enumeration attribute</caption>
+                    <description />
+                    <attributeTypes>
+                        <attributeType name="Enum" />
+                    </attributeTypes>
+                </property>
+                <property key="expression" type="expression" required="true">
+                    <caption>Expression</caption>
+                    <description />
+                    <returnType type="String" />
+                </property>
+                <property key="action" type="action" required="false">
+                    <caption>Action</caption>
+                    <description />
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Data source">
+                <property key="items" type="datasource" isList="true">
+                    <caption>Data source</caption>
+                    <description />
+                </property>
+                <property key="nameAttr" type="attribute" dataSource="items" required="true">
+                    <caption>Name</caption>
+                    <description>Text filter and sort</description>
+                    <attributeTypes>
+                        <attributeType name="String" />
+                    </attributeTypes>
+                </property>
+                <property key="amountAttr" type="attribute" dataSource="items" required="true">
+                    <caption>Amount</caption>
+                    <description>Number filter and sort</description>
+                    <attributeTypes>
+                        <attributeType name="Decimal" />
+                        <attributeType name="Integer" />
+                        <attributeType name="Long" />
+                    </attributeTypes>
+                </property>
+                <property key="dateAttr" type="attribute" dataSource="items" required="true">
+                    <caption>Date</caption>
+                    <description>Date filter and sort</description>
+                    <attributeTypes>
+                        <attributeType name="DateTime" />
+                    </attributeTypes>
+                </property>
+                <property key="statusAttr" type="attribute" dataSource="items" required="true">
+                    <caption>Status</caption>
+                    <description>Enumeration filter and sort</description>
+                    <attributeTypes>
+                        <attributeType name="Enum" />
+                    </attributeTypes>
+                </property>
+                <property key="categoryOptions" type="datasource" isList="true">
+                    <caption>Category options</caption>
+                    <description />
+                </property>
+                <property key="categoryRef" type="association" dataSource="items" selectableObjects="categoryOptions" required="true">
+                    <caption>Category</caption>
+                    <description>Reference filter</description>
+                    <associationTypes>
+                        <associationType name="Reference" />
+                    </associationTypes>
+                </property>
+                <property key="categoryCaption" type="attribute" dataSource="categoryOptions" required="true">
+                    <caption>Category caption</caption>
+                    <description />
+                    <attributeTypes>
+                        <attributeType name="String" />
+                    </attributeTypes>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+    </properties>
+</widget>

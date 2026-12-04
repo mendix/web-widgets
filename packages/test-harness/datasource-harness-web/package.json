@@ -1,0 +1,40 @@
+{
+    "name": "@mendix/datasource-harness-web",
+    "widgetName": "DatasourceHarness",
+    "version": "0.1.0",
+    "description": "Test-only widget: builds the data grid models from real Pluggable Widgets API props and records their values. Never released.",
+    "copyright": "© Mendix Technology BV 2026. All rights reserved.",
+    "license": "Apache-2.0",
+    "private": true,
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/mendix/web-widgets.git"
+    },
+    "config": {},
+    "mxpackage": {
+        "name": "DatasourceHarness",
+        "type": "widget",
+        "mpkName": "com.mendix.widget.harness.DatasourceHarness.mpk"
+    },
+    "packagePath": "com.mendix.widget.harness",
+    "scripts": {
+        "build": "pluggable-widgets-tools build:web",
+        "dev": "pluggable-widgets-tools start:web",
+        "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
+        "lint": "eslint src/ package.json",
+        "start": "pluggable-widgets-tools start:server"
+    },
+    "dependencies": {
+        "@mendix/widget-plugin-grid": "workspace:*",
+        "@mendix/widget-plugin-mobx-kit": "workspace:*",
+        "@mendix/widget-plugin-platform": "workspace:*",
+        "mobx": "6.12.3",
+        "mobx-react-lite": "4.0.7"
+    },
+    "devDependencies": {
+        "@mendix/eslint-config-web-widgets": "workspace:*",
+        "@mendix/pluggable-widgets-tools": "*",
+        "@mendix/prettier-config-web-widgets": "workspace:*",
+        "@mendix/rollup-web-widgets": "workspace:*"
+    }
+}

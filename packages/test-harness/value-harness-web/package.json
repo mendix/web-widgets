@@ -1,0 +1,44 @@
+{
+    "name": "@mendix/value-harness-web",
+    "widgetName": "ValueHarness",
+    "version": "0.1.0",
+    "description": "Test-only widget: builds the filter and sort stores and value models from real Pluggable Widgets API props and records their values. Never released.",
+    "copyright": "© Mendix Technology BV 2026. All rights reserved.",
+    "license": "Apache-2.0",
+    "private": true,
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/mendix/web-widgets.git"
+    },
+    "config": {},
+    "mxpackage": {
+        "name": "ValueHarness",
+        "type": "widget",
+        "mpkName": "com.mendix.widget.harness.ValueHarness.mpk"
+    },
+    "packagePath": "com.mendix.widget.harness",
+    "scripts": {
+        "build": "pluggable-widgets-tools build:web",
+        "dev": "pluggable-widgets-tools start:web",
+        "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
+        "lint": "eslint src/ package.json",
+        "start": "pluggable-widgets-tools start:server"
+    },
+    "dependencies": {
+        "@mendix/filter-commons": "workspace:*",
+        "@mendix/widget-plugin-dropdown-filter": "workspace:*",
+        "@mendix/widget-plugin-filtering": "workspace:*",
+        "@mendix/widget-plugin-grid": "workspace:*",
+        "@mendix/widget-plugin-mobx-kit": "workspace:*",
+        "@mendix/widget-plugin-platform": "workspace:*",
+        "@mendix/widget-plugin-sorting": "workspace:*",
+        "mobx": "6.12.3",
+        "mobx-react-lite": "4.0.7"
+    },
+    "devDependencies": {
+        "@mendix/eslint-config-web-widgets": "workspace:*",
+        "@mendix/pluggable-widgets-tools": "*",
+        "@mendix/prettier-config-web-widgets": "workspace:*",
+        "@mendix/rollup-web-widgets": "workspace:*"
+    }
+}

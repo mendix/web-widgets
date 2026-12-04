@@ -247,7 +247,7 @@ importers:
         version: 6.3.0(vite@8.4.0(sass@1.102.0))
       '@vitest/browser-playwright':
         specifier: ^5.1.2
-        version: 5.1.2(playwright@1.62.0)(vite@8.4.0(sass@1.102.0))(vitest@5.1.2)
+        version: 5.1.2(@vitest/ui@5.1.2)(playwright@1.62.0)(vite@8.4.0(sass@1.102.0))(vitest@5.1.2)
       axe-core:
         specifier: ^4.12.1
         version: 4.12.1
@@ -274,7 +274,7 @@ importers:
         version: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(sass@1.102.0))
       vitest-browser-react:
         specifier: ^2.3.0
-        version: 2.3.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vitest@5.1.2)
+        version: 2.3.0(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vite@8.4.0(sass@1.102.0))(vitest@5.1.2)
 
   automation/e2e-mcp:
     dependencies:
@@ -353,6 +353,33 @@ importers:
       playwright-ctrf-json-reporter:
         specifier: ^0.0.27
         version: 0.0.27
+
+  automation/runtime-tests:
+    devDependencies:
+      '@mendix/eslint-config-web-widgets':
+        specifier: workspace:*
+        version: link:../../packages/shared/eslint-config-web-widgets
+      '@mendix/prettier-config-web-widgets':
+        specifier: workspace:*
+        version: link:../../packages/shared/prettier-config-web-widgets
+      '@types/node':
+        specifier: ~26.6.0
+        version: 26.6.6
+      '@vitest/ui':
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.6)(vite@8.4.0(@types/node@26.6.6))(vitest@5.1.2)
+      globals:
+        specifier: ^17.4.0
+        version: 17.13.0
+      playwright:
+        specifier: ^1.62.0
+        version: 1.62.0
+      typescript:
+        specifier: '>5.8.0 <6.0.0'
+        version: 5.9.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.6)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@26.6.6))
 
   automation/scripts:
     dependencies:
@@ -3740,6 +3767,80 @@ importers:
       big.js:
         specifier: ^6.2.2
         version: 6.2.2
+
+  packages/test-harness/datasource-harness-web:
+    dependencies:
+      '@mendix/widget-plugin-grid':
+        specifier: workspace:*
+        version: link:../../shared/widget-plugin-grid
+      '@mendix/widget-plugin-mobx-kit':
+        specifier: workspace:*
+        version: link:../../shared/widget-plugin-mobx-kit
+      '@mendix/widget-plugin-platform':
+        specifier: workspace:*
+        version: link:../../shared/widget-plugin-platform
+      mobx:
+        specifier: 6.12.3
+        version: 6.12.3(patch_hash=39c55279e8f75c9a322eba64dd22e1a398f621c64bbfc3632e55a97f46edfeb9)
+      mobx-react-lite:
+        specifier: 4.0.7
+        version: 4.0.7(patch_hash=47fd2d1b5c35554ddd4fa32fcaa928a16fda9f82dca0ff68bcdc1f7c3e5f9d1a)(mobx@6.12.3(patch_hash=39c55279e8f75c9a322eba64dd22e1a398f621c64bbfc3632e55a97f46edfeb9))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+    devDependencies:
+      '@mendix/eslint-config-web-widgets':
+        specifier: workspace:*
+        version: link:../../shared/eslint-config-web-widgets
+      '@mendix/pluggable-widgets-tools':
+        specifier: 11.13.0
+        version: 11.13.0(patch_hash=1879adf9f5f058d67d2e08e79916d5adce82416899758529f812f4207c064fed)(@jest/transform@30.3.0(supports-color@8.1.1))(@jest/types@30.4.1)(@types/babel__core@7.20.5)(@types/node@26.6.6)(eslint@10.13.0(supports-color@8.1.1))(jest-util@30.4.1)(picomatch@4.0.7)(prettier@3.9.10)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1)(tslib@2.8.1)
+      '@mendix/prettier-config-web-widgets':
+        specifier: workspace:*
+        version: link:../../shared/prettier-config-web-widgets
+      '@mendix/rollup-web-widgets':
+        specifier: workspace:*
+        version: link:../../shared/rollup-web-widgets
+
+  packages/test-harness/value-harness-web:
+    dependencies:
+      '@mendix/filter-commons':
+        specifier: workspace:*
+        version: link:../../shared/filter-commons
+      '@mendix/widget-plugin-dropdown-filter':
+        specifier: workspace:*
+        version: link:../../shared/widget-plugin-dropdown-filter
+      '@mendix/widget-plugin-filtering':
+        specifier: workspace:*
+        version: link:../../shared/widget-plugin-filtering
+      '@mendix/widget-plugin-grid':
+        specifier: workspace:*
+        version: link:../../shared/widget-plugin-grid
+      '@mendix/widget-plugin-mobx-kit':
+        specifier: workspace:*
+        version: link:../../shared/widget-plugin-mobx-kit
+      '@mendix/widget-plugin-platform':
+        specifier: workspace:*
+        version: link:../../shared/widget-plugin-platform
+      '@mendix/widget-plugin-sorting':
+        specifier: workspace:*
+        version: link:../../shared/widget-plugin-sorting
+      mobx:
+        specifier: 6.12.3
+        version: 6.12.3(patch_hash=39c55279e8f75c9a322eba64dd22e1a398f621c64bbfc3632e55a97f46edfeb9)
+      mobx-react-lite:
+        specifier: 4.0.7
+        version: 4.0.7(patch_hash=47fd2d1b5c35554ddd4fa32fcaa928a16fda9f82dca0ff68bcdc1f7c3e5f9d1a)(mobx@6.12.3(patch_hash=39c55279e8f75c9a322eba64dd22e1a398f621c64bbfc3632e55a97f46edfeb9))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+    devDependencies:
+      '@mendix/eslint-config-web-widgets':
+        specifier: workspace:*
+        version: link:../../shared/eslint-config-web-widgets
+      '@mendix/pluggable-widgets-tools':
+        specifier: 11.13.0
+        version: 11.13.0(patch_hash=1879adf9f5f058d67d2e08e79916d5adce82416899758529f812f4207c064fed)(@jest/transform@30.3.0(supports-color@8.1.1))(@jest/types@30.4.1)(@types/babel__core@7.20.5)(@types/node@26.6.6)(eslint@10.13.0(supports-color@8.1.1))(jest-util@30.4.1)(picomatch@4.0.7)(prettier@3.9.10)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1)(tslib@2.8.1)
+      '@mendix/prettier-config-web-widgets':
+        specifier: workspace:*
+        version: link:../../shared/prettier-config-web-widgets
+      '@mendix/rollup-web-widgets':
+        specifier: workspace:*
+        version: link:../../shared/rollup-web-widgets
 
 packages:
 
@@ -13634,6 +13735,99 @@ snapshots:
       - tslib
       - utf-8-validate
 
+  '@mendix/pluggable-widgets-tools@11.13.0(patch_hash=1879adf9f5f058d67d2e08e79916d5adce82416899758529f812f4207c064fed)(@jest/transform@30.3.0(supports-color@8.1.1))(@jest/types@30.4.1)(@types/babel__core@7.20.5)(@types/node@26.6.6)(eslint@10.13.0(supports-color@8.1.1))(jest-util@30.4.1)(picomatch@4.0.7)(prettier@3.9.10)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1)(tslib@2.8.1)':
+    dependencies:
+      '@babel/core': 7.29.7(supports-color@8.1.1)
+      '@babel/plugin-transform-class-properties': 7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
+      '@babel/plugin-transform-private-methods': 7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
+      '@babel/plugin-transform-react-jsx': 7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
+      '@babel/preset-env': 7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
+      '@babel/preset-react': 7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
+      '@prettier/plugin-xml': 3.4.2(prettier@3.9.10)
+      '@react-native/babel-preset': 0.77.3(@babel/core@7.29.7(supports-color@8.1.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1)
+      '@rollup/plugin-alias': 5.1.1(rollup@4.62.3)
+      '@rollup/plugin-babel': 6.1.0(@babel/core@7.29.7(supports-color@8.1.1))(@types/babel__core@7.20.5)(rollup@4.62.3)(supports-color@8.1.1)
+      '@rollup/plugin-commonjs': 29.0.3(rollup@4.62.3)
+      '@rollup/plugin-image': 3.0.3(rollup@4.62.3)
+      '@rollup/plugin-json': 6.1.0(rollup@4.62.3)
+      '@rollup/plugin-node-resolve': 15.3.1(rollup@4.62.3)
+      '@rollup/plugin-terser': 1.0.0(rollup@4.62.3)
+      '@rollup/plugin-typescript': 12.3.0(rollup@4.62.3)(tslib@2.8.1)(typescript@5.9.3)
+      '@rollup/plugin-url': 8.0.2(rollup@4.62.3)
+      '@rollup/pluginutils': 5.4.0(rollup@4.62.3)
+      '@swc/core': 1.15.46
+      '@swc/jest': 0.2.39(@swc/core@1.15.46)
+      '@testing-library/dom': 10.4.1
+      '@testing-library/jest-dom': 6.9.1
+      '@testing-library/react': 16.3.2(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@testing-library/user-event': 14.6.1(@testing-library/dom@10.4.1)
+      '@types/react': 19.2.17
+      '@types/react-dom': 19.2.3(@types/react@19.2.17)
+      '@types/semver': 7.7.1
+      '@types/testing-library__jest-dom': 5.14.9
+      '@typescript-eslint/eslint-plugin': 8.65.0(@typescript-eslint/parser@8.65.0(eslint@10.13.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3))(eslint@10.13.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)
+      '@typescript-eslint/parser': 8.65.0(eslint@10.13.0(supports-color@8.1.1))(supports-color@8.1.1)(typescript@5.9.3)
+      ansi-colors: 4.1.3
+      babel-jest: 30.3.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
+      big.js: 6.2.2
+      core-js: 3.49.0
+      dotenv: 17.4.2
+      fast-glob: 3.3.3
+      fs-extra: 11.4.0
+      identity-obj-proxy: 3.0.0
+      jasmine: 3.99.0
+      jasmine-core: 3.99.1
+      jest: 30.3.0(@types/node@26.6.6)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.15.46)(@types/node@26.6.6)(typescript@5.9.3))
+      jest-environment-jsdom: 30.3.0(supports-color@8.1.1)
+      jest-jasmine2: 30.3.0(supports-color@8.1.1)
+      jest-junit: 17.0.0
+      make-dir: 5.1.0
+      mendix: 11.12.0
+      mime: 4.1.0
+      postcss: 8.5.26
+      postcss-import: 14.1.0(postcss@8.5.26)
+      postcss-url: 10.1.4(postcss@8.5.26)
+      react-test-renderer: 19.2.8(react@18.3.1)
+      recursive-copy: 2.0.14
+      resolve: 1.22.12
+      rollup: 4.62.3
+      rollup-plugin-clear: 2.0.7
+      rollup-plugin-command: 1.1.3
+      rollup-plugin-license: 3.7.1(patch_hash=304eac2b4c0a5185f163132714dd6abd1c8ce70689d38ed0822b850a621956c4)(picomatch@4.0.7)(rollup@4.62.3)
+      rollup-plugin-livereload: 2.0.5
+      rollup-plugin-postcss: 4.0.2(postcss@8.5.26)(ts-node@10.9.2(@swc/core@1.15.46)(@types/node@26.6.6)(typescript@5.9.3))
+      rollup-plugin-re: 1.0.7
+      sass: 1.102.0
+      semver: 7.8.5
+      shelljs: 0.10.0
+      ts-jest: 29.4.11(@babel/core@7.29.7(supports-color@8.1.1))(@jest/transform@30.3.0(supports-color@8.1.1))(@jest/types@30.4.1)(babel-jest@30.3.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(jest-util@30.4.1)(jest@30.3.0(@types/node@26.6.6)(supports-color@8.1.1)(ts-node@10.9.2(@swc/core@1.15.46)(@types/node@26.6.6)(typescript@5.9.3)))(typescript@5.9.3)
+      ts-node: 10.9.2(@swc/core@1.15.46)(@types/node@26.6.6)(typescript@5.9.3)
+      typescript: 5.9.3
+      xml2js: 0.6.2
+      zip-a-folder: 6.1.3
+    transitivePeerDependencies:
+      - '@jest/transform'
+      - '@jest/types'
+      - '@swc/helpers'
+      - '@swc/wasm'
+      - '@types/babel__core'
+      - '@types/node'
+      - babel-plugin-macros
+      - bufferutil
+      - canvas
+      - esbuild
+      - esbuild-register
+      - eslint
+      - jest-util
+      - node-notifier
+      - picomatch
+      - prettier
+      - react
+      - react-dom
+      - supports-color
+      - tslib
+      - utf-8-validate
+
   '@modelcontextprotocol/sdk@1.32.2(zod@4.6.7)':
     dependencies:
       '@hono/node-server': 2.1.6(hono@4.13.17)
@@ -15392,24 +15586,25 @@ snapshots:
       '@rolldown/pluginutils': 1.1.1
       vite: 8.4.0(sass@1.102.0)
 
-  '@vitest/browser-playwright@5.1.2(playwright@1.62.0)(vite@8.4.0(sass@1.102.0))(vitest@5.1.2)':
+  '@vitest/browser-playwright@5.1.2(@vitest/ui@5.1.2)(playwright@1.62.0)(vite@8.4.0(sass@1.102.0))(vitest@5.1.2)':
     dependencies:
-      '@vitest/browser': 5.1.2(vite@8.4.0(sass@1.102.0))(vitest@5.1.2)
+      '@vitest/browser': 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(sass@1.102.0))(vitest@5.1.2)
       '@vitest/mocker': 5.1.2(vite@8.4.0(sass@1.102.0))
       playwright: 1.62.0
       tinyrainbow: 3.2.0
       vitest: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(sass@1.102.0))
     transitivePeerDependencies:
+      - '@vitest/ui'
       - bufferutil
       - msw
       - utf-8-validate
       - vite
 
-  '@vitest/browser@5.1.2(vite@8.4.0(sass@1.102.0))(vitest@5.1.2)':
+  '@vitest/browser@5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(sass@1.102.0))(vitest@5.1.2)':
     dependencies:
       '@blazediff/core': 1.10.0
       '@vitest/mocker': 5.1.2(vite@8.4.0(sass@1.102.0))
-      '@vitest/ui': 5.1.2(vitest@5.1.2)
+      '@vitest/ui': 5.1.2(@vitest/browser-playwright@5.1.2)(vite@8.4.0(sass@1.102.0))(vitest@5.1.2)
       '@vitest/utils': 5.1.2
       magic-string: 1.4.5
       pngjs: 7.0.0
@@ -15418,10 +15613,21 @@ snapshots:
       vitest: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(sass@1.102.0))
       ws: 8.23.0
     transitivePeerDependencies:
+      - '@vitest/browser-playwright'
+      - '@vitest/ui'
       - bufferutil
       - msw
       - utf-8-validate
       - vite
+
+  '@vitest/mocker@5.1.2(vite@8.4.0(@types/node@26.6.6))':
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.31
+      '@vitest/spy': 5.1.2
+      estree-walker: 3.0.3
+      magic-string: 1.4.5
+    optionalDependencies:
+      vite: 8.4.0(@types/node@26.6.6)
 
   '@vitest/mocker@5.1.2(vite@8.4.0(sass@1.102.0))':
     dependencies:
@@ -15438,7 +15644,20 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@vitest/ui@5.1.2(vitest@5.1.2)':
+  '@vitest/ui@5.1.2(@types/node@26.6.6)(vite@8.4.0(@types/node@26.6.6))(vitest@5.1.2)':
+    dependencies:
+      '@vitest/utils': 5.1.2
+      fflate: 0.8.3
+      flatted: 3.4.4
+      pathe: 2.0.3
+      sirv: 3.0.2
+      tinyrainbow: 3.2.0
+      vitest: 5.1.2(@types/node@26.6.6)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@26.6.6))
+    transitivePeerDependencies:
+      - '@types/node'
+      - vite
+
+  '@vitest/ui@5.1.2(@vitest/browser-playwright@5.1.2)(vite@8.4.0(sass@1.102.0))(vitest@5.1.2)':
     dependencies:
       '@vitest/utils': 5.1.2
       fflate: 0.8.3
@@ -15447,6 +15666,9 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.2.0
       vitest: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(sass@1.102.0))
+    transitivePeerDependencies:
+      - '@vitest/browser-playwright'
+      - vite
 
   '@vitest/utils@5.1.2':
     dependencies:
@@ -20169,6 +20391,20 @@ snapshots:
     transitivePeerDependencies:
       - picomatch
 
+  rollup-plugin-license@3.7.1(patch_hash=304eac2b4c0a5185f163132714dd6abd1c8ce70689d38ed0822b850a621956c4)(picomatch@4.0.7)(rollup@4.62.3):
+    dependencies:
+      commenting: 1.1.0
+      fdir: 6.5.0(picomatch@4.0.7)
+      lodash: 4.18.1
+      magic-string: 0.30.21
+      moment: 2.31.0
+      package-name-regex: 2.0.6
+      rollup: 4.62.3
+      spdx-expression-validate: 2.0.0
+      spdx-satisfies: 5.0.1
+    transitivePeerDependencies:
+      - picomatch
+
   rollup-plugin-livereload@2.0.5:
     dependencies:
       livereload: 0.9.3
@@ -20973,6 +21209,18 @@ snapshots:
 
   vary@1.1.2: {}
 
+  vite@8.4.0(@types/node@26.6.6):
+    dependencies:
+      lightningcss: 1.33.0
+      picomatch: 4.0.7
+      postcss: 8.5.33
+      rolldown: 1.3.3
+      tinyglobby: 0.2.17
+    optionalDependencies:
+      '@types/node': 26.6.6
+      fsevents: 2.3.3
+      napi-windows-process-start-time: 0.1.0
+
   vite@8.4.0(sass@1.102.0):
     dependencies:
       lightningcss: 1.33.0
@@ -20985,11 +21233,37 @@ snapshots:
       napi-windows-process-start-time: 0.1.0
       sass: 1.102.0
 
-  vitest-browser-react@2.3.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vitest@5.1.2):
+  vitest-browser-react@2.3.0(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(vite@8.4.0(sass@1.102.0))(vitest@5.1.2):
     dependencies:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
       vitest: 5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(sass@1.102.0))
+    transitivePeerDependencies:
+      - '@vitest/browser-playwright'
+      - '@vitest/ui'
+      - vite
+
+  vitest@5.1.2(@types/node@26.6.6)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@26.6.6)):
+    dependencies:
+      '@types/chai': 5.2.3
+      '@vitest/mocker': 5.1.2(vite@8.4.0(@types/node@26.6.6))
+      chai: 6.3.0
+      es-module-lexer: 2.3.2
+      expect-type: 1.4.0
+      magic-string: 1.4.5
+      obug: 3.0.0
+      picomatch: 4.0.7
+      std-env: 4.3.0
+      tinybench: 6.2.5
+      tinyexec: 1.4.0
+      tinyglobby: 0.2.17
+      vite: 8.4.0(@types/node@26.6.6)
+      why-is-node-running: 3.2.1
+    optionalDependencies:
+      '@types/node': 26.6.6
+      '@vitest/ui': 5.1.2(@types/node@26.6.6)(vite@8.4.0(@types/node@26.6.6))(vitest@5.1.2)
+    transitivePeerDependencies:
+      - msw
 
   vitest@5.1.2(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.0(sass@1.102.0)):
     dependencies:
@@ -21008,8 +21282,8 @@ snapshots:
       vite: 8.4.0(sass@1.102.0)
       why-is-node-running: 3.2.1
     optionalDependencies:
-      '@vitest/browser-playwright': 5.1.2(playwright@1.62.0)(vite@8.4.0(sass@1.102.0))(vitest@5.1.2)
-      '@vitest/ui': 5.1.2(vitest@5.1.2)
+      '@vitest/browser-playwright': 5.1.2(@vitest/ui@5.1.2)(playwright@1.62.0)(vite@8.4.0(sass@1.102.0))(vitest@5.1.2)
+      '@vitest/ui': 5.1.2(@vitest/browser-playwright@5.1.2)(vite@8.4.0(sass@1.102.0))(vitest@5.1.2)
     transitivePeerDependencies:
       - msw
 
