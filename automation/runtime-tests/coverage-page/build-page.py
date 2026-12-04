@@ -5,7 +5,7 @@ import json, sys, os, html, collections
 here = os.path.dirname(os.path.abspath(__file__))
 d = json.load(open(os.path.join(here, "coverage.json")))
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "coverage.html")
-LAYERS = ["jest", "component", "runtime"]
+LAYERS = ["runtime"]
 CODE = {"covered": "c", "touched": "t", "none": "n", "unknown": "u"}
 
 
@@ -21,9 +21,11 @@ for a in d["api"]:
         "u": items[:12], "un": len(items),
         "l": [CODE[a["layers"][l]["state"]] for l in LAYERS],
         "c": [[short(c) for c in a["layers"][l]["cites"][:2]] for l in LAYERS],
-        "n": [a["layers"][l].get("note", "") if l == "runtime" or a["layers"][l]["state"] == "unknown" else "" for l in LAYERS],
+        "n": [a["layers"][l].get("note", "") for l in LAYERS],
     }
     api.append(row)
+
+api.sort(key=lambda r: (r["t"], r["m"]))  # one group per type
 
 items = []
 for i in d["items"]:
@@ -41,7 +43,7 @@ for a in d["assumptions"]:
                   "c": [short(c) for c in a["cites"][:2]], "n": a.get("note", "")})
 
 used = [a for a in api if a["un"]]
-real = sum(1 for a in used if a["l"][2] == "c")
+real = sum(1 for a in used if a["l"][0] == "c")
 cnt = lambda rows, key: collections.Counter(key(r) for r in rows)
 ic = cnt([i for i in items if not i["h"]], lambda r: r["s"])
 hc = cnt([i for i in items if i["h"]], lambda r: r["s"])
@@ -122,13 +124,12 @@ code{font-family:var(--font-mono,ui-monospace,monospace);font-size:12px}
   <span><span class="s c">covered</span> a test asserts on it</span>
   <span><span class="s t">touched</span> a test calls it, asserts nothing about it</span>
   <span><span class="s n">none</span> no test</span>
-  <span><span class="s u">unknown</span> not determined</span>
 </div>
-<p class="note">Click a row for the tests behind it. "Covered" means a test asserts it, not that the test passes today: no test was run for this page. Jest and component columns come from a text scan and are rough; the Runtime column was read by hand.</p>
+<p class="note">Click a row for the tests behind it. "Covered" means a test asserts it, not that the test passes today: no test was run for this page. The runtime column was read from the specs by hand.</p>
 <script>
 const D=__DATA__;
 const L={c:"covered",t:"touched",n:"none",u:"unknown"};
-const LN=["Jest (mocks)","Component (mocks)","Runtime specs (real runtime)"];
+const LN=["Runtime specs (real runtime)"];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const chip=s=>`<span class="s ${s}">${L[s]}</span>`;
@@ -152,12 +153,12 @@ function render(){
   h="<thead><tr><th>Member</th><th>Used by</th>"+LN.map(x=>`<th>${x}</th>`).join("")+"</tr></thead><tbody>";
   let g="";
   D.api.forEach((a,i)=>{tot++;
-   if(used&&!a.un)return; if(gap&&a.l[2]==="c")return;
+   if(used&&!a.un)return; if(gap&&a.l[0]==="c")return;
    if(q&&!(a.t+"."+a.m+" "+a.u.join(" ")).toLowerCase().includes(q))return;
-   n++; if(a.t!==g){g=a.t;h+=`<tr class="grp"><td colspan="6">${esc(g)}</td></tr>`}
+   n++; if(a.t!==g){g=a.t;h+=`<tr class="grp"><td colspan="3">${esc(g)}</td></tr>`}
    const id="a"+i;
    h+=`<tr class="row" tabindex="0" data-id="${id}"><td class="m">${esc(a.m)}</td><td class="num">${a.un||"—"}</td>${a.l.map(s=>`<td>${chip(s)}</td>`).join("")}</tr>`;
-   if(open.has(id))h+=`<tr class="det"><td colspan="5"><dl><dt>Used by</dt><dd>${a.un?esc(a.u.join(", "))+(a.un>a.u.length?` and ${a.un-a.u.length} more`:""):"no model item"}</dd>${LN.map((x,j)=>`<dt>${x}</dt><dd>${cites(a.c[j],a.n[j])}</dd>`).join("")}</dl></td></tr>`;
+   if(open.has(id))h+=`<tr class="det"><td colspan="3"><dl><dt>Used by</dt><dd>${a.un?esc(a.u.join(", "))+(a.un>a.u.length?` and ${a.un-a.u.length} more`:""):"no model item"}</dd>${LN.map((x,j)=>`<dt>${x}</dt><dd>${cites(a.c[j],a.n[j])}</dd>`).join("")}</dl></td></tr>`;
   });
  }else if(view==="items"){
   h="<thead><tr><th>Item</th><th>Package</th><th>API members used</th><th>Runtime specs</th></tr></thead><tbody>";

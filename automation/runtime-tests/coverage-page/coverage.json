@@ -3,23 +3,20 @@
     "mendixVersion": "10.24.75382",
     "mendixVersionNote": "typings our shared packages compile against (root node_modules/mendix). mendix@11.12.0 is also installed (dependency of @mendix/pluggable-widgets-tools 11.13.0). Runtime specs run on Mendix 11.15.0.",
     "sources": {
-        "main (model code, Jest, component tests, mendix typings)": "iobuhov/test-coverage-pluggable-widgets 3b102d4c206bd3ca061f1609ca75bade4d1097f7",
         "runtime specs + harness widgets (Tim)": "iobuhov/runtime-tests-round2 0c89004a31f01a29260d0071d32c2aa5501e3e2b (local, unpushed)",
         "datasource harness (worker B)": "iobuhov/datasource-harness 5127d9e1e3f856b4e1d2f4221ee3b1383250fcbf",
         "value harness (worker C)": "iobuhov/value-harness cdda508265dd1a3599bedbc83a08191d3e492d29",
         "assumption list B": "/tmp/claude-1000/-home-parallels-orca-workspaces-web-widgets-datasource-harness/5e747260-5831-4ce5-9b72-43f547f963c2/scratchpad/worker-b-report.md",
         "assumption list C": "/tmp/claude-1000/-home-parallels-orca-workspaces-web-widgets-value-harness/aed55691-298d-4714-a2ff-241cdd36d3a2/scratchpad/value-harness-report.md",
-        "round2 report": "/home/parallels/.cache/tim-runtime-tests/round2-report.md"
+        "round2 report": "/home/parallels/.cache/tim-runtime-tests/round2-report.md",
+        "main (model code, mendix typings)": "iobuhov/test-coverage-pluggable-widgets 3b102d4c206bd3ca061f1609ca75bade4d1097f7"
     },
     "states": {
         "covered": "a test asserts on it; cited",
         "touched": "a test calls/reads it but asserts nothing about it",
-        "none": "no test",
-        "unknown": "could not be determined; reason in note"
+        "none": "no test"
     },
     "layers": {
-        "jest": "Jest against mocks: test files in the 6 model packages + 7 consumer widgets (scripted scan)",
-        "component": "Vitest browser component tests (mocked runtime): component-tests/ of the 7 consumer widgets on main + both harness packages on round2 (scripted scan)",
         "runtime": "Tim's automation/runtime-tests specs on a real 11.15 runtime (read by hand)"
     },
     "api": [
@@ -44,23 +41,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "touched",
-                    "cites": [
-                        "packages/pluggableWidgets/datagrid-web/src/features/core/configs/__tests__/config.spec.ts:99",
-                        "packages/pluggableWidgets/datagrid-web/src/features/core/configs/__tests__/config.spec.ts:111",
-                        "packages/pluggableWidgets/datagrid-web/src/features/core/configs/__tests__/config.spec.ts:412"
-                    ],
-                    "note": "scripted: '.canExecute' or 'canExecute:' (builders: bare 'canExecute('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; only in setup or calls, never inside an expect (3 mentions)"
-                },
-                "component": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/test-harness/datasource-harness-web/component-tests/DatasourceHarness.spec.tsx:271 [iobuhov/runtime-tests-round2@0c89004a3]",
-                        "packages/test-harness/datasource-harness-web/component-tests/DatasourceHarness.spec.tsx:288 [iobuhov/runtime-tests-round2@0c89004a3]"
-                    ],
-                    "note": "scripted: '.canExecute' or 'canExecute:' (builders: bare 'canExecute('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (2 such lines, 2 other mentions)"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -77,16 +57,6 @@
             "signature": "readonly isExecuting: boolean;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -117,22 +87,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/pluggableWidgets/datagrid-web/src/features/data-export/__tests__/useDataExport.spec.ts:89",
-                        "packages/pluggableWidgets/datagrid-web/src/features/data-export/__tests__/useDataExport.spec.ts:90",
-                        "packages/pluggableWidgets/datagrid-web/src/features/data-export/__tests__/useDataExport.spec.ts:109",
-                        "packages/pluggableWidgets/datagrid-web/src/features/data-export/__tests__/useDataExport.spec.ts:121",
-                        "packages/pluggableWidgets/datagrid-web/src/features/data-export/__tests__/useDataExport.spec.ts:122"
-                    ],
-                    "note": "scripted: '.execute' or 'execute:' (builders: bare 'execute('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (12 such lines, 3 other mentions)"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.execute' or 'execute:' (builders: bare 'execute('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -206,16 +160,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'type' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'type' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -231,16 +175,6 @@
             "signature": "readonly associationId: ListAssociationId;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -269,16 +203,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'id' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'id' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -296,16 +220,6 @@
             "signature": "filterable: boolean;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -376,16 +290,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'type' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'type' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -408,16 +312,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'attributeId' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'attributeId' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -506,16 +400,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'id' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'id' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -533,16 +417,6 @@
             "signature": "sortable: boolean;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -571,25 +445,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "touched",
-                    "cites": [
-                        "packages/pluggableWidgets/datagrid-text-filter-web/src/components/__tests__/DatagridTextFilter.spec.tsx:55",
-                        "packages/pluggableWidgets/datagrid-text-filter-web/src/components/__tests__/DatagridTextFilter.spec.tsx:254",
-                        "packages/pluggableWidgets/datagrid-text-filter-web/src/components/__tests__/DatagridTextFilter.spec.tsx:291",
-                        "packages/pluggableWidgets/datagrid-text-filter-web/src/components/__tests__/DatagridTextFilter.spec.tsx:297",
-                        "packages/pluggableWidgets/datagrid-text-filter-web/src/components/__tests__/DatagridTextFilter.spec.tsx:333"
-                    ],
-                    "note": "scripted: '.filterable' or 'filterable:' (builders: bare 'filterable('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; only in setup or calls, never inside an expect (22 mentions)"
-                },
-                "component": {
-                    "state": "touched",
-                    "cites": [
-                        "packages/pluggableWidgets/datagrid-dropdown-filter-web/component-tests/DatagridDropdownFilter.spec.tsx:49",
-                        "packages/pluggableWidgets/datagrid-dropdown-filter-web/component-tests/DatagridDropdownFilter.spec.tsx:170"
-                    ],
-                    "note": "scripted: '.filterable' or 'filterable:' (builders: bare 'filterable('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; only in setup or calls, never inside an expect (2 mentions)"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -630,16 +485,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'formatter' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'formatter' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -680,16 +525,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'type' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'type' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -718,16 +553,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'universe' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'universe' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -743,16 +568,6 @@
             "signature": "isList: boolean;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -768,16 +583,6 @@
             "signature": "readonly type: FormatterType.DateTime;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -793,16 +598,6 @@
             "signature": "readonly config: DateTimeFormatterConfig;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -825,16 +620,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'parse' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'parse' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -850,16 +635,6 @@
             "signature": "withConfig: (config: DateTimeFormatterConfig) => DateTimeFormatter;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -875,16 +650,6 @@
             "signature": "getFormatPlaceholder: () => Option_2<string>;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -900,16 +665,6 @@
             "signature": "readonly status: ValueStatus.Available;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -987,16 +742,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'value' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'value' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -1013,16 +758,6 @@
             "signature": "readonly value: T[];",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1038,16 +773,6 @@
             "signature": "readonly isList: true;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1094,16 +819,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'value' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'value' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -1122,16 +837,6 @@
             "signature": "readonly isList: false;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1147,16 +852,6 @@
             "signature": "readonly status: ValueStatus;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -1174,16 +869,6 @@
             "signature": "readonly displayValue: string;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -1200,16 +885,6 @@
             "signature": "readonly validation: Option_2<string>;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1225,16 +900,6 @@
             "signature": "readonly formatter: ValueFormatter<T>;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1250,16 +915,6 @@
             "signature": "readonly setFormatter: (formatter: Option_2<ValueFormatter<T>>) => void;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1294,16 +949,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'readOnly' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'readOnly' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -1321,16 +966,6 @@
             "signature": "readonly setValidator: (validator?: (value: Option_2<T>) => Option_2<string>) => void;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1395,24 +1030,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-plugin-grid/src/pagination/__tests__/DynamicPagination.feature.spec.ts:171",
-                        "packages/shared/widget-plugin-grid/src/pagination/__tests__/DynamicPagination.feature.spec.ts:246",
-                        "packages/shared/widget-plugin-grid/src/pagination/__tests__/DynamicPagination.feature.spec.ts:247",
-                        "packages/shared/widget-plugin-grid/src/pagination/__tests__/DynamicPagination.feature.spec.ts:290",
-                        "packages/shared/widget-plugin-grid/src/pagination/__tests__/DynamicPagination.feature.spec.ts:413"
-                    ],
-                    "note": "scripted: '.setValue' or 'setValue:' (builders: bare 'setValue('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (35 such lines, 2 other mentions)"
-                },
-                "component": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/pluggableWidgets/datagrid-date-filter-web/component-tests/DatagridDateFilter.spec.tsx:157"
-                    ],
-                    "note": "scripted: '.setValue' or 'setValue:' (builders: bare 'setValue('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (1 such lines, 4 other mentions)"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -1432,16 +1049,6 @@
             "signature": "readonly setTextValue: (value: string) => void;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1457,16 +1064,6 @@
             "signature": "readonly universe?: T[];",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1482,16 +1079,6 @@
             "signature": "readonly uri: string;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1507,16 +1094,6 @@
             "signature": "readonly name?: string;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1539,16 +1116,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'get' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'get' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1564,16 +1131,6 @@
             "signature": "get: (item: ObjectItem) => DynamicValue<T>;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1589,16 +1146,6 @@
             "signature": "id: ListAssociationId;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1614,16 +1161,6 @@
             "signature": "filterable: boolean;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1639,16 +1176,6 @@
             "signature": "id: ListAttributeId;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -1666,16 +1193,6 @@
             "signature": "sortable: boolean;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1698,25 +1215,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "touched",
-                    "cites": [
-                        "packages/pluggableWidgets/datagrid-text-filter-web/src/components/__tests__/DatagridTextFilter.spec.tsx:55",
-                        "packages/pluggableWidgets/datagrid-text-filter-web/src/components/__tests__/DatagridTextFilter.spec.tsx:254",
-                        "packages/pluggableWidgets/datagrid-text-filter-web/src/components/__tests__/DatagridTextFilter.spec.tsx:291",
-                        "packages/pluggableWidgets/datagrid-text-filter-web/src/components/__tests__/DatagridTextFilter.spec.tsx:297",
-                        "packages/pluggableWidgets/datagrid-text-filter-web/src/components/__tests__/DatagridTextFilter.spec.tsx:333"
-                    ],
-                    "note": "scripted: '.filterable' or 'filterable:' (builders: bare 'filterable('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; only in setup or calls, never inside an expect (22 mentions)"
-                },
-                "component": {
-                    "state": "touched",
-                    "cites": [
-                        "packages/pluggableWidgets/datagrid-dropdown-filter-web/component-tests/DatagridDropdownFilter.spec.tsx:49",
-                        "packages/pluggableWidgets/datagrid-dropdown-filter-web/component-tests/DatagridDropdownFilter.spec.tsx:170"
-                    ],
-                    "note": "scripted: '.filterable' or 'filterable:' (builders: bare 'filterable('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; only in setup or calls, never inside an expect (2 mentions)"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -1732,16 +1230,6 @@
             "signature": "type: AttributeType_2;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -1782,16 +1270,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'formatter' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'formatter' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -1807,16 +1285,6 @@
             "signature": "universe: Option_2<T[]>;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -1832,16 +1300,6 @@
             "signature": "isList: boolean;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1857,16 +1315,6 @@
             "signature": "get: (item: ObjectItem) => EditableListValue<T>;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1882,16 +1330,6 @@
             "signature": "isList: true;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1914,16 +1352,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'get' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'get' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -1941,16 +1369,6 @@
             "signature": "get: (item: ObjectItem) => DynamicValue<T>;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1966,16 +1384,6 @@
             "signature": "type: \"ReferenceSet\";",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -2016,16 +1424,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'status' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'status' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -2074,28 +1472,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "touched",
-                    "cites": [
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/offsetAtom.spec.ts:7",
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/offsetAtom.spec.ts:15",
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/offsetAtom.spec.ts:16",
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/offsetAtom.spec.ts:17",
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/offsetAtom.spec.ts:18"
-                    ],
-                    "note": "scripted: '.offset' or 'offset:' (builders: bare 'offset('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; only in setup or calls, never inside an expect (7 mentions)"
-                },
-                "component": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/test-harness/datasource-harness-web/component-tests/DatasourceHarness.spec.tsx:140 [iobuhov/runtime-tests-round2@0c89004a3]",
-                        "packages/test-harness/datasource-harness-web/component-tests/DatasourceHarness.spec.tsx:158 [iobuhov/runtime-tests-round2@0c89004a3]",
-                        "packages/test-harness/datasource-harness-web/component-tests/DatasourceHarness.spec.tsx:170 [iobuhov/runtime-tests-round2@0c89004a3]",
-                        "packages/test-harness/datasource-harness-web/component-tests/DatasourceHarness.spec.tsx:197 [iobuhov/runtime-tests-round2@0c89004a3]",
-                        "packages/test-harness/datasource-harness-web/component-tests/DatasourceHarness.spec.tsx:255 [iobuhov/runtime-tests-round2@0c89004a3]"
-                    ],
-                    "note": "scripted: '.offset' or 'offset:' (builders: bare 'offset('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (5 such lines, 5 other mentions)"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -2163,25 +1539,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "touched",
-                    "cites": [
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/limitAtom.spec.ts:7",
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/limitAtom.spec.ts:15",
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/limitAtom.spec.ts:16",
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/limitAtom.spec.ts:17",
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/limitAtom.spec.ts:18"
-                    ],
-                    "note": "scripted: '.limit' or 'limit:' (builders: bare 'limit('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; only in setup or calls, never inside an expect (9 mentions)"
-                },
-                "component": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/test-harness/datasource-harness-web/component-tests/DatasourceHarness.spec.tsx:141 [iobuhov/runtime-tests-round2@0c89004a3]",
-                        "packages/test-harness/datasource-harness-web/component-tests/DatasourceHarness.spec.tsx:256 [iobuhov/runtime-tests-round2@0c89004a3]"
-                    ],
-                    "note": "scripted: '.limit' or 'limit:' (builders: bare 'limit('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (2 such lines, 4 other mentions)"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -2200,16 +1557,6 @@
             "signature": "readonly sortOrder: SortInstruction[];",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -2225,16 +1572,6 @@
             "signature": "readonly filter: Option_2<FilterCondition>;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -2273,16 +1610,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.setOffset' or 'setOffset:' (builders: bare 'setOffset('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.setOffset' or 'setOffset:' (builders: bare 'setOffset('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -2349,25 +1676,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-plugin-dropdown-filter/src/__tests__/RefFilterStore.spec.ts:282",
-                        "packages/shared/widget-plugin-dropdown-filter/src/__tests__/RefFilterStore.spec.ts:288",
-                        "packages/shared/widget-plugin-dropdown-filter/src/__tests__/RefFilterStore.spec.ts:289",
-                        "packages/shared/widget-plugin-dropdown-filter/src/__tests__/RefFilterStore.spec.ts:305",
-                        "packages/shared/widget-plugin-dropdown-filter/src/__tests__/RefFilterStore.spec.ts:310"
-                    ],
-                    "note": "scripted: '.setLimit' or 'setLimit:' (builders: bare 'setLimit('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (6 such lines, 3 other mentions)"
-                },
-                "component": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/pluggableWidgets/datagrid-web/component-tests/Datagrid.spec.tsx:115",
-                        "packages/pluggableWidgets/gallery-web/component-tests/Gallery.spec.tsx:135"
-                    ],
-                    "note": "scripted: '.setLimit' or 'setLimit:' (builders: bare 'setLimit('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (2 such lines, 3 other mentions)"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -2392,16 +1700,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.requestTotalCount' or 'requestTotalCount:' (builders: bare 'requestTotalCount('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.requestTotalCount' or 'requestTotalCount:' (builders: bare 'requestTotalCount('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -2426,16 +1724,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.setSortOrder' or 'setSortOrder:' (builders: bare 'setSortOrder('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.setSortOrder' or 'setSortOrder:' (builders: bare 'setSortOrder('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -2466,20 +1754,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-plugin-dropdown-filter/src/__tests__/RefFilterStore.spec.ts:298",
-                        "packages/shared/widget-plugin-dropdown-filter/src/__tests__/RefFilterStore.spec.ts:302",
-                        "packages/shared/widget-plugin-dropdown-filter/src/__tests__/RefFilterStore.spec.ts:303"
-                    ],
-                    "note": "scripted: '.setFilter' or 'setFilter:' (builders: bare 'setFilter('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (3 such lines, 0 other mentions)"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.setFilter' or 'setFilter:' (builders: bare 'setFilter('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -2514,20 +1788,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/pluggableWidgets/gallery-web/src/model/containers/__tests__/createGalleryContainer.spec.ts:83",
-                        "packages/pluggableWidgets/gallery-web/src/model/containers/__tests__/createGalleryContainer.spec.ts:85",
-                        "packages/pluggableWidgets/gallery-web/src/model/containers/__tests__/createGalleryContainer.spec.ts:96"
-                    ],
-                    "note": "scripted: '.reload' or 'reload:' (builders: bare 'reload('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (3 such lines, 0 other mentions)"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.reload' or 'reload:' (builders: bare 'reload('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -2616,16 +1876,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'items' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'items' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -2663,25 +1913,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "touched",
-                    "cites": [
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/hasMoreItemsAtom.spec.ts:8",
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/hasMoreItemsAtom.spec.ts:17",
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/hasMoreItemsAtom.spec.ts:18",
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/hasMoreItemsAtom.spec.ts:19",
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/hasMoreItemsAtom.spec.ts:20"
-                    ],
-                    "note": "scripted: '.hasMoreItems' or 'hasMoreItems:' (builders: bare 'hasMoreItems('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; only in setup or calls, never inside an expect (8 mentions)"
-                },
-                "component": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/test-harness/datasource-harness-web/component-tests/DatasourceHarness.spec.tsx:142 [iobuhov/runtime-tests-round2@0c89004a3]",
-                        "packages/test-harness/datasource-harness-web/component-tests/DatasourceHarness.spec.tsx:158 [iobuhov/runtime-tests-round2@0c89004a3]"
-                    ],
-                    "note": "scripted: '.hasMoreItems' or 'hasMoreItems:' (builders: bare 'hasMoreItems('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (2 such lines, 0 other mentions)"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -2737,24 +1968,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "touched",
-                    "cites": [
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/totalCountAtom.spec.ts:7",
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/totalCountAtom.spec.ts:13",
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/totalCountAtom.spec.ts:19",
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/totalCountAtom.spec.ts:26",
-                        "packages/shared/widget-plugin-grid/src/core/__tests__/totalCountAtom.spec.ts:35"
-                    ],
-                    "note": "scripted: '.totalCount' or 'totalCount:' (builders: bare 'totalCount('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; only in setup or calls, never inside an expect (21 mentions)"
-                },
-                "component": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/test-harness/datasource-harness-web/component-tests/DatasourceHarness.spec.tsx:139 [iobuhov/runtime-tests-round2@0c89004a3]"
-                    ],
-                    "note": "scripted: '.totalCount' or 'totalCount:' (builders: bare 'totalCount('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (1 such lines, 1 other mentions)"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -2773,16 +1986,6 @@
             "signature": "get: (item: ObjectItem) => ReactNode;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -2798,16 +2001,6 @@
             "signature": "readonly status: ValueStatus;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -2823,16 +2016,6 @@
             "signature": "readonly readOnly: boolean;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -2848,16 +2031,6 @@
             "signature": "readonly value: Option_2<T>;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -2873,16 +2046,6 @@
             "signature": "readonly setValue: (value: Option_2<T>) => void;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -2898,16 +2061,6 @@
             "signature": "readonly validation: Option_2<string>;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -2923,16 +2076,6 @@
             "signature": "readonly setValidator: (validator?: (value: Option_2<T>) => Option_2<string>) => void;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -2948,16 +2091,6 @@
             "signature": "readonly type: FormatterType.Number;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -2973,16 +2106,6 @@
             "signature": "readonly config: NumberFormatterConfig;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -2998,16 +2121,6 @@
             "signature": "withConfig: (config: NumberFormatterConfig) => NumberFormatter;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -3120,16 +2233,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'id' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'id' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -3147,16 +2250,6 @@
             "signature": "type: \"ReferenceSet\";",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -3203,16 +2296,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'type' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'type' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -3265,16 +2348,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'type' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'type' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -3375,16 +2448,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'selection' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'selection' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -3482,16 +2545,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.setSelection' or 'setSelection:' (builders: bare 'setSelection('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.setSelection' or 'setSelection:' (builders: bare 'setSelection('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -3517,16 +2570,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.setKeepSelection' or 'setKeepSelection:' (builders: bare 'setKeepSelection('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.setKeepSelection' or 'setKeepSelection:' (builders: bare 'setKeepSelection('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -3555,16 +2598,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'format' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'format' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -3593,16 +2626,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'parse' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'parse' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -3618,16 +2641,6 @@
             "signature": "readonly type: FormatterType;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -3643,16 +2656,6 @@
             "signature": "readonly uri: string;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -3668,16 +2671,6 @@
             "signature": "readonly name?: string;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -3693,16 +2686,6 @@
             "signature": "readonly altText?: string;",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -3737,16 +2720,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'type' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'type' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -3841,16 +2814,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'name' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'name' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -3903,16 +2866,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'arg1' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'arg1' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4013,16 +2966,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'arg2' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'arg2' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4111,16 +3054,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'args' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'args' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4136,16 +3069,6 @@
             "signature": "",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4216,16 +3139,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'type' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'type' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4320,16 +3233,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'value' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'value' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4418,16 +3321,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'valueType' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'valueType' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4480,16 +3373,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'valid' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'valid' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4518,16 +3401,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'value' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'value' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4543,16 +3416,6 @@
             "signature": "",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4568,16 +3431,6 @@
             "signature": "",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4593,16 +3446,6 @@
             "signature": "",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4618,16 +3461,6 @@
             "signature": "",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4643,16 +3476,6 @@
             "signature": "",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4668,16 +3491,6 @@
             "signature": "",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4724,16 +3537,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'and' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'and' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4762,16 +3565,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.association' or 'association:' (builders: bare 'association('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.association' or 'association:' (builders: bare 'association('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -4862,25 +3655,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:43",
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:49",
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:58",
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:68",
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:78"
-                    ],
-                    "note": "scripted: '.attribute' or 'attribute:' (builders: bare 'attribute('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (12 such lines, 44 other mentions)"
-                },
-                "component": {
-                    "state": "touched",
-                    "cites": [
-                        "packages/pluggableWidgets/dropdown-sort-web/component-tests/DropdownSort.spec.tsx:14",
-                        "packages/pluggableWidgets/dropdown-sort-web/component-tests/DropdownSort.spec.tsx:25"
-                    ],
-                    "note": "scripted: '.attribute' or 'attribute:' (builders: bare 'attribute('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; only in setup or calls, never inside an expect (2 mentions)"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -4916,22 +3690,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.contains' or 'contains:' (builders: bare 'contains('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "component": {
-                    "state": "touched",
-                    "cites": [
-                        "packages/test-harness/value-harness-web/component-tests/ValueHarness.spec.tsx:174 [iobuhov/runtime-tests-round2@0c89004a3]",
-                        "packages/test-harness/value-harness-web/component-tests/ValueHarness.spec.tsx:186 [iobuhov/runtime-tests-round2@0c89004a3]",
-                        "packages/test-harness/value-harness-web/component-tests/ValueHarness.spec.tsx:220 [iobuhov/runtime-tests-round2@0c89004a3]",
-                        "packages/test-harness/value-harness-web/component-tests/ValueHarness.spec.tsx:232 [iobuhov/runtime-tests-round2@0c89004a3]",
-                        "packages/test-harness/value-harness-web/component-tests/ValueHarness.spec.tsx:254 [iobuhov/runtime-tests-round2@0c89004a3]"
-                    ],
-                    "note": "scripted: '.contains' or 'contains:' (builders: bare 'contains('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; only in setup or calls, never inside an expect (5 mentions)"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -4956,20 +3714,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:58",
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:137",
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:138"
-                    ],
-                    "note": "scripted: '.dayEquals' or 'dayEquals:' (builders: bare 'dayEquals('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (3 such lines, 0 other mentions)"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.dayEquals' or 'dayEquals:' (builders: bare 'dayEquals('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4992,16 +3736,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "covered",
-                    "cites": ["packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:78"],
-                    "note": "scripted: '.dayGreaterThan' or 'dayGreaterThan:' (builders: bare 'dayGreaterThan('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (1 such lines, 0 other mentions)"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.dayGreaterThan' or 'dayGreaterThan:' (builders: bare 'dayGreaterThan('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5030,19 +3764,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:88",
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:120"
-                    ],
-                    "note": "scripted: '.dayGreaterThanOrEqual' or 'dayGreaterThanOrEqual:' (builders: bare 'dayGreaterThanOrEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (2 such lines, 3 other mentions)"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.dayGreaterThanOrEqual' or 'dayGreaterThanOrEqual:' (builders: bare 'dayGreaterThanOrEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5071,19 +3792,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:98",
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:121"
-                    ],
-                    "note": "scripted: '.dayLessThan' or 'dayLessThan:' (builders: bare 'dayLessThan('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (2 such lines, 3 other mentions)"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.dayLessThan' or 'dayLessThan:' (builders: bare 'dayLessThan('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5106,16 +3814,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "covered",
-                    "cites": ["packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:108"],
-                    "note": "scripted: '.dayLessThanOrEqual' or 'dayLessThanOrEqual:' (builders: bare 'dayLessThanOrEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (1 such lines, 2 other mentions)"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.dayLessThanOrEqual' or 'dayLessThanOrEqual:' (builders: bare 'dayLessThanOrEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5138,16 +3836,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "covered",
-                    "cites": ["packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:68"],
-                    "note": "scripted: '.dayNotEqual' or 'dayNotEqual:' (builders: bare 'dayNotEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (1 such lines, 0 other mentions)"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.dayNotEqual' or 'dayNotEqual:' (builders: bare 'dayNotEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5188,16 +3876,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'empty' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'empty' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5220,16 +3898,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.endsWith' or 'endsWith:' (builders: bare 'endsWith('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.endsWith' or 'endsWith:' (builders: bare 'endsWith('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5288,19 +3956,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:43",
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:122"
-                    ],
-                    "note": "scripted: '.equals' or 'equals:' (builders: bare 'equals('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (2 such lines, 26 other mentions)"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.equals' or 'equals:' (builders: bare 'equals('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -5331,16 +3986,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.greaterThan' or 'greaterThan:' (builders: bare 'greaterThan('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.greaterThan' or 'greaterThan:' (builders: bare 'greaterThan('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -5365,16 +4010,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.greaterThanOrEqual' or 'greaterThanOrEqual:' (builders: bare 'greaterThanOrEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.greaterThanOrEqual' or 'greaterThanOrEqual:' (builders: bare 'greaterThanOrEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5403,16 +4038,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.lessThan' or 'lessThan:' (builders: bare 'lessThan('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.lessThan' or 'lessThan:' (builders: bare 'lessThan('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5435,16 +4060,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.lessThanOrEqual' or 'lessThanOrEqual:' (builders: bare 'lessThanOrEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.lessThanOrEqual' or 'lessThanOrEqual:' (builders: bare 'lessThanOrEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5557,22 +4172,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:43",
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:49",
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:58",
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:68",
-                        "packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:78"
-                    ],
-                    "note": "scripted: '.literal' or 'literal:' (builders: bare 'literal('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (13 such lines, 52 other mentions)"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.literal' or 'literal:' (builders: bare 'literal('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -5590,16 +4189,6 @@
             "signature": "export declare function not(...)",
             "usedBy": [],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5652,16 +4241,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "covered",
-                    "cites": ["packages/shared/widget-plugin-filtering/src/__tests__/DateInputFilterStore.spec.ts:49"],
-                    "note": "scripted: '.notEqual' or 'notEqual:' (builders: bare 'notEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (1 such lines, 18 other mentions)"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.notEqual' or 'notEqual:' (builders: bare 'notEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5714,16 +4293,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'or' too generic for the text scan; not determined"
-                },
-                "component": {
-                    "state": "unknown",
-                    "cites": [],
-                    "note": "member name 'or' too generic for the text scan; not determined"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5746,16 +4315,6 @@
                 }
             ],
             "layers": {
-                "jest": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.startsWith' or 'startsWith:' (builders: bare 'startsWith('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "component": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "scripted: '.startsWith' or 'startsWith:' (builders: bare 'startsWith('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
