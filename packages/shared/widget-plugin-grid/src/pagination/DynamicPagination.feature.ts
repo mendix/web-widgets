@@ -104,12 +104,19 @@ export class DynamicPaginationFeature implements SetupComponent {
     /**
      * Syncs internal currentPage state to the dynamicPage attribute.
      * Converts 0-based internal page to 1-based attribute value for offset pagination.
-     * Also runs when the attribute becomes writable, so the page is written after the first load.
+     * Also runs when the attribute becomes writable or empty, so an empty attribute gets the current page.
      * Unless the page changed, it doesn't overwrite a value that syncPageFromAttribute applies.
      */
     private syncCurrentPageToAttribute(): () => void {
         return reaction(
-            () => ({ page: this.currentPage.get(), writable: this.gate.props.dynamicPage?.readOnly === false }),
+            () => {
+                const dynamicPage = this.gate.props.dynamicPage;
+                return {
+                    page: this.currentPage.get(),
+                    writable: dynamicPage?.readOnly === false,
+                    empty: dynamicPage?.value === undefined
+                };
+            },
             ({ page, writable }, prev) => {
                 const dynamicPage = this.gate.props.dynamicPage;
                 if (!writable || !dynamicPage) return;
