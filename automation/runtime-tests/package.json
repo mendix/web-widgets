@@ -17,7 +17,7 @@
     "scripts": {
         "build:images": "runtime/runtime.sh images",
         "check:mxcli": "test-app/mxcli.sh check",
-        "coverage": "node coverage/serve.mjs",
+        "coverage": "node coverage-page/serve.mjs",
         "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
         "lint": "eslint .",
         "mxcli:install": "test-app/mxcli.sh install",

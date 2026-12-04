@@ -71,8 +71,8 @@ pnpm run coverage                 # builds the page and opens http://localhost:4
 ```
 
 It shows, per Pluggable Widgets API member, per model item (atom, store, service) and per runtime assumption, which
-test layer covers it, with the specs that do. The data is `coverage/coverage.json`, a snapshot from 2026-12-03 made by
-reading the specs by hand (runtime column) and scanning Jest and component tests; `coverage/build-page.py` turns it
+test layer covers it, with the specs that do. The data is `coverage-page/coverage.json`, a snapshot from 2026-12-03 made by
+reading the specs by hand (runtime column) and scanning Jest and component tests; `coverage-page/build-page.py` turns it
 into the page. It does not update itself yet: edit `coverage.json` when specs change, and the page shows the change on
 reload.
 
