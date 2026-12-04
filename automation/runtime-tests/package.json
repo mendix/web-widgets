@@ -23,12 +23,14 @@
         "mxcli:install": "test-app/mxcli.sh install",
         "test": "runtime/runtime.sh test",
         "test:helper": "tsc -p tsconfig.json && vitest run --config vitest.helper.config.ts",
-        "test:runtime": "tsc -p tsconfig.json && vitest run --config vitest.config.ts"
+        "test:runtime": "tsc -p tsconfig.json && vitest run --config vitest.config.ts",
+        "test:ui": "runtime/runtime.sh ui"
     },
     "devDependencies": {
         "@mendix/eslint-config-web-widgets": "workspace:*",
         "@mendix/prettier-config-web-widgets": "workspace:*",
         "@types/node": "^26.0.0",
+        "@vitest/ui": "^5.1.2",
         "globals": "^17.4.0",
         "playwright": "^1.62.0",
         "typescript": "^5.9.3",

@@ -45,6 +45,12 @@ builds included). The host needs `python3` for one fix-up step after generation,
 - `pnpm run check:mxcli` checks the `mxcli` on `PATH`; `pnpm run mxcli:install` downloads the tested release for this
   machine ahead of time (`-- --force` downloads it again).
 
+To see each test separately, rerun single tests or files, and read their errors in a browser:
+
+```sh
+pnpm run test:ui        # starts the app if needed, opens the Vitest UI, reruns on file changes; Ctrl+C stops both
+```
+
 Step by step, keeping the app up between runs:
 
 ```sh
