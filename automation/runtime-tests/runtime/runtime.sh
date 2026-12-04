@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Runs the runtime-tests Mendix app (test-app/) on automation/run-e2e's Docker setup.
 #
-#   runtime/runtime.sh start    # generate a fresh app, mxbuild, start mxruntime, wait until it serves pages
+#   runtime/runtime.sh start [--fresh]   # generate the app (or reuse the cached one), mxbuild, start mxruntime, wait
+#                                        # until it serves pages; --fresh always generates it
 #   runtime/runtime.sh stop
 #   runtime/runtime.sh status
 #   runtime/runtime.sh images [--force]     # build mxbuild/mxruntime:<MENDIX_VERSION> from automation/run-e2e's Dockerfiles
 #   runtime/runtime.sh test [vitest args]
 #   runtime/runtime.sh ui [vitest args]     # same, but in the Vitest UI (each test separately, rerun one); Ctrl+C ends   # start (unless running), run the specs, stop (only if it started the app)
 #
-# Each start generates the app again (fresh model and database). Everything it writes goes to $RT_DIR.
+# Each start has a fresh database; the generated app is reused while its inputs are unchanged (see prepare_project).
+# Everything it writes goes to $RT_DIR.
 # A second instance takes its own APP_PORT, ADMIN_PORT, RT_DIR and RUNTIME_TESTS_PROJECT (compose project name).
 # Images mxbuild:<version> and mxruntime:<version> are built from automation/run-e2e's Dockerfiles when missing.
 # `start` builds the harness widgets (packages/test-harness/*) into $RUNTIME_TESTS_WIDGETS (default $RT_DIR/widgets).
@@ -112,7 +114,53 @@ generate_app() {
         RuntimeTests.Item_Category RuntimeTests.Item RuntimeTests.Category
 }
 
+# A hash of everything the generated project depends on: the model and the scripts that apply it, the mxcli and
+# Mendix versions, and the harness widgets' XML (their properties decide what the pages can bind). Widget code is
+# not part of it: the fresh MPKs are copied into the project on every start.
+project_key() {
+    local mxcli_version
+    mxcli_version="$("$MXCLI_LINUX" --version 2>/dev/null | head -1 || echo unknown)"
+    python3 -I - "$MENDIX_VERSION" "$mxcli_version $MXCLI_LINUX" \
+        "$HERE/../test-app/model.mdl" "$HERE/../test-app/generate.sh" "$HERE/../test-app/fix-association-ref.py" \
+        "$REPO"/packages/test-harness/*-harness-web/src/*.xml <<'PY'
+import hashlib, sys
+h = hashlib.sha256()
+for value in sys.argv[1:3]:
+    h.update(value.encode() + b"\0")
+for path in sys.argv[3:]:
+    h.update(path.rsplit("/", 1)[-1].encode() + b"\0")
+    with open(path, "rb") as f:
+        h.update(f.read() + b"\0")
+print(h.hexdigest()[:16])
+PY
+}
+
+# Puts the test app in $PROJECT: a copy of the cached project when nothing it depends on changed, else a newly
+# generated one, which then replaces the cache. RUNTIME_TESTS_REGENERATE=1 (or `start --fresh`) skips the cache.
+# The database is new on every start either way.
+prepare_project() {
+    local key cache_root cached
+    key="$(project_key)"
+    cache_root="$RT_DIR/project-cache"
+    cached="$cache_root/$key/testProject"
+    if [[ -z "${RUNTIME_TESTS_REGENERATE:-}" && -f "$cached/RuntimeTests.mpr" ]]; then
+        log "reusing the generated app (cache $key; RUNTIME_TESTS_REGENERATE=1 rebuilds it)"
+        cp -R "$cached" "$PROJECT"
+        cp "$RUNTIME_TESTS_WIDGETS"/*.mpk "$PROJECT/widgets/"
+        return
+    fi
+    log "generating the app in $PROJECT (in mxbuild:$MENDIX_VERSION)"
+    generate_app "$MXCLI_LINUX" >"$RT_DIR/results/generate.log" 2>&1 ||
+        { tail -30 "$RT_DIR/results/generate.log" >&2; exit 1; }
+    rm -rf "$cache_root"
+    mkdir -p "$cache_root/$key"
+    cp -R "$PROJECT" "$cached"
+}
+
 start() {
+    if [[ "${1:-}" == "--fresh" ]]; then
+        export RUNTIME_TESTS_REGENERATE=1
+    fi
     if ! has_image mxbuild || ! has_image mxruntime; then
         build_images
     fi
@@ -140,9 +188,7 @@ start() {
         >"$RT_DIR/results/build-harness.log" 2>&1 || { tail -30 "$RT_DIR/results/build-harness.log" >&2; exit 1; }
     cp "$REPO"/packages/test-harness/{datasource,value}-harness-web/dist/*/*.mpk "$RUNTIME_TESTS_WIDGETS/"
 
-    log "generating the app in $PROJECT (in mxbuild:$MENDIX_VERSION)"
-    generate_app "$MXCLI_LINUX" >"$RT_DIR/results/generate.log" 2>&1 ||
-        { tail -30 "$RT_DIR/results/generate.log" >&2; exit 1; }
+    prepare_project
 
     log "mxbuild + mxruntime $MENDIX_VERSION (compose project $PROJECT_NAME, app $APP_PORT, admin $ADMIN_PORT)"
     if ! compose up --wait mxruntime >"$RT_DIR/results/compose-up.log" 2>&1; then
@@ -203,7 +249,10 @@ run_tests() {
 }
 
 case "${1:-}" in
-    start) start ;;
+    start)
+        shift
+        start "$@"
+        ;;
     images)
         shift
         build_images "$@"

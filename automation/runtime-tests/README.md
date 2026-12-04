@@ -45,6 +45,11 @@ builds included). The host needs `python3` for one fix-up step after generation,
 - `pnpm run check:mxcli` checks the `mxcli` on `PATH`; `pnpm run mxcli:install` downloads the tested release for this
   machine ahead of time (`-- --force` downloads it again).
 
+Every start has a fresh database, but the generated app is reused: it is cached under a hash of what it is made from
+(`test-app/model.mdl` and the scripts that apply it, the `mxcli` and Mendix versions, the harness widgets' XML), and
+only regenerated when one of those changes. The newly built widget MPKs are copied into it on every start. To force
+a new one: `runtime/runtime.sh start --fresh` or `RUNTIME_TESTS_REGENERATE=1 pnpm test`.
+
 To see each test separately, rerun single tests or files, and read their errors in a browser:
 
 ```sh
