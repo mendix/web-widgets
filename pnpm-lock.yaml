@@ -365,6 +365,9 @@ importers:
       '@types/node':
         specifier: ~26.6.0
         version: 26.6.6
+      '@vitest/ui':
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.6)(vite@8.4.0(@types/node@26.6.6))(vitest@5.1.2)
       globals:
         specifier: ^17.4.0
         version: 17.13.0
@@ -376,7 +379,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@26.6.6)(vite@8.4.0(@types/node@26.6.6))
+        version: 5.1.2(@types/node@26.6.6)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@26.6.6))
 
   automation/scripts:
     dependencies:
@@ -15641,6 +15644,19 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
+  '@vitest/ui@5.1.2(@types/node@26.6.6)(vite@8.4.0(@types/node@26.6.6))(vitest@5.1.2)':
+    dependencies:
+      '@vitest/utils': 5.1.2
+      fflate: 0.8.3
+      flatted: 3.4.4
+      pathe: 2.0.3
+      sirv: 3.0.2
+      tinyrainbow: 3.2.0
+      vitest: 5.1.2(@types/node@26.6.6)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@26.6.6))
+    transitivePeerDependencies:
+      - '@types/node'
+      - vite
+
   '@vitest/ui@5.1.2(@vitest/browser-playwright@5.1.2)(vite@8.4.0(sass@1.102.0))(vitest@5.1.2)':
     dependencies:
       '@vitest/utils': 5.1.2
@@ -21227,7 +21243,7 @@ snapshots:
       - '@vitest/ui'
       - vite
 
-  vitest@5.1.2(@types/node@26.6.6)(vite@8.4.0(@types/node@26.6.6)):
+  vitest@5.1.2(@types/node@26.6.6)(@vitest/ui@5.1.2)(vite@8.4.0(@types/node@26.6.6)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.2(vite@8.4.0(@types/node@26.6.6))
@@ -21245,6 +21261,7 @@ snapshots:
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 26.6.6
+      '@vitest/ui': 5.1.2(@types/node@26.6.6)(vite@8.4.0(@types/node@26.6.6))(vitest@5.1.2)
     transitivePeerDependencies:
       - msw
 
