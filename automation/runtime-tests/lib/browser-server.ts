@@ -39,7 +39,8 @@ export async function provideBrowser(project: TestProject, baseURL: string): Pro
 
 /**
  * Logs the run's session out. The trial runtime allows about 6 sessions and keeps a session after its browser is
- * gone, so without this every run would leave one behind.
+ * gone, so without this every run would leave one behind. It is best effort: when the logout fails (for example a
+ * long watch or UI session whose Mendix session has already expired), it says so instead of failing the run.
  */
 export async function endMendixSession(
     server: BrowserServer,
@@ -63,6 +64,12 @@ export async function endMendixSession(
         );
         await page.evaluate(() => (window as unknown as { mx: { logout(): void } }).mx.logout());
         await page.waitForLoadState("load");
+    } catch (error) {
+        const reason = error instanceof Error ? error.message.split("\n")[0] : String(error);
+        console.warn(
+            `[runtime-tests] could not log the Mendix session out (${reason}); ` +
+                "the runtime drops it by itself after about 10 minutes."
+        );
     } finally {
         await browser.close();
     }
