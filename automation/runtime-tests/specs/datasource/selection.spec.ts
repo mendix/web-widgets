@@ -16,7 +16,7 @@ describe("datasource harness: selection (selection.model, createSelectionHelper,
     });
 
     // Flagged likely to fail by the harness author: SelectAllService selects the objects of every page with
-    // setSelection, and #2580 saw the runtime refuse objects that are not in the list.
+    // setSelection, and the runtime might refuse objects that are not in the list.
     test("select all selects all 25 rows, also those outside the current page", async () => {
         const { harness } = await openDatasourceHarness();
         const ids = harness.next("selection.ids", value => (value as string[]).length === 25, 30_000);
