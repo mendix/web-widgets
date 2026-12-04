@@ -55,9 +55,15 @@ summary = {
 data = json.dumps({"api": api, "items": items, "assum": assum, "sum": summary}, separators=(",", ":")).replace("</", "<\\/")
 
 page = r"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><script>try{var t=localStorage.getItem("coverage-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>API coverage</title>
 <style>
+/* Theme: follows the system, or the toggle (saved in localStorage). */
+:root{color-scheme:light;--background:#fff;--foreground:#171717;--card:#fff;--card-foreground:#171717;--muted:#f5f5f5;--muted-foreground:#666;--border:#e5e5e5;--input:#ccc;--secondary:#f3f3f3;--secondary-foreground:#171717;--primary:#171717;--primary-foreground:#fff;--accent:#f0f0f0;--accent-foreground:#171717;--ring:#2563eb;--ok:#15803d;--part:#b45309}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--background:#0f1115;--foreground:#e6e6e6;--card:#15181d;--card-foreground:#e6e6e6;--muted:#1b1e24;--muted-foreground:#9aa0a6;--border:#2c3038;--input:#3a3f48;--secondary:#20242b;--secondary-foreground:#e6e6e6;--primary:#e6e6e6;--primary-foreground:#111;--accent:#232831;--accent-foreground:#fff;--ring:#60a5fa;--ok:#4ade80;--part:#fbbf24}}
+:root[data-theme=dark]{color-scheme:dark;--background:#0f1115;--foreground:#e6e6e6;--card:#15181d;--card-foreground:#e6e6e6;--muted:#1b1e24;--muted-foreground:#9aa0a6;--border:#2c3038;--input:#3a3f48;--secondary:#20242b;--secondary-foreground:#e6e6e6;--primary:#e6e6e6;--primary-foreground:#111;--accent:#232831;--accent-foreground:#fff;--ring:#60a5fa;--ok:#4ade80;--part:#fbbf24}
+button.theme{position:absolute;top:14px;right:16px;font:inherit;font-size:12.5px;padding:4px 10px;border:1px solid var(--border);border-radius:var(--radius,8px);background:var(--secondary);color:var(--secondary-foreground);cursor:pointer}
+body{position:relative}
 *{box-sizing:border-box}
 body{margin:0;padding:16px;font:14px/1.45 var(--font-sans,system-ui,sans-serif);background:var(--background,#fff);color:var(--foreground,#171717)}
 h1{font-size:18px;margin:0 0 4px}
@@ -84,11 +90,10 @@ tr.row:hover td{background:var(--accent,#f0f0f0);color:var(--accent-foreground,#
 td.m{font-family:var(--font-mono,ui-monospace,monospace);font-size:12.5px;word-break:break-word}
 td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .s{display:inline-block;padding:1px 7px;border-radius:999px;font-size:12px;white-space:nowrap;border:1px solid}
-.s.c{--k:#15803d;color:var(--k);border-color:var(--k);background:color-mix(in srgb,var(--k) 14%,transparent);font-weight:600}
-.s.t{--k:#b45309;color:var(--k);border-color:var(--k);background:color-mix(in srgb,var(--k) 12%,transparent)}
+.s.c{--k:var(--ok);color:var(--k);border-color:var(--k);background:color-mix(in srgb,var(--k) 14%,transparent);font-weight:600}
+.s.t{--k:var(--part);color:var(--k);border-color:var(--k);background:color-mix(in srgb,var(--k) 12%,transparent)}
 .s.n{color:var(--muted-foreground,#666);border-color:var(--border,#ccc)}
 .s.u{color:var(--muted-foreground,#666);border-color:var(--border,#ccc);border-style:dashed}
-@media (prefers-color-scheme:dark){.s.c{--k:#4ade80}.s.t{--k:#fbbf24}}
 tr.det td{background:var(--card,#fafafa);color:var(--card-foreground,#171717);font-size:12.5px}
 tr.det dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:3px 12px}
 tr.det dt{color:var(--muted-foreground,#666)}
@@ -97,6 +102,7 @@ code{font-family:var(--font-mono,ui-monospace,monospace);font-size:12px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;color:var(--muted-foreground,#666);font-size:12.5px}
 .note{color:var(--muted-foreground,#666);font-size:12.5px;margin:10px 0 0}
 </style></head><body>
+<button type="button" class="theme" id="theme" aria-label="Color theme">Theme: auto</button>
 <h1>Pluggable Widgets API and our model layer: test coverage</h1>
 <p class="sub" id="sub"></p>
 <div class="facts" id="facts"></div>
@@ -180,6 +186,12 @@ function tog(e){const r=e.target.closest("tr.row");if(!r)return;const id=r.datas
 $("#tb").onclick=tog;
 $("#tb").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tog(e)}};
 render();
+(function(){var b=document.getElementById("theme"),order=["auto","light","dark"];
+function cur(){return document.documentElement.dataset.theme||"auto"}
+function show(){b.textContent="Theme: "+cur()}
+b.addEventListener("click",function(){var n=order[(order.indexOf(cur())+1)%3];
+if(n==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=n;
+try{n==="auto"?localStorage.removeItem("coverage-theme"):localStorage.setItem("coverage-theme",n)}catch(e){}show()});show()})();
 </script></body></html>
 """
 open(out, "w").write(page.replace("__DATA__", data))
