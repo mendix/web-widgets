@@ -4,11 +4,12 @@
 #   runtime/runtime.sh start    # generate a fresh app, mxbuild, start mxruntime, wait until it serves pages
 #   runtime/runtime.sh stop
 #   runtime/runtime.sh status
+#   runtime/runtime.sh images [--force]     # build mxbuild/mxruntime:<MENDIX_VERSION> from automation/run-e2e's Dockerfiles
 #   runtime/runtime.sh test [vitest args]   # start (unless running), run the specs, stop (only if it started the app)
 #
 # Each start generates the app again (fresh model and database). Everything it writes goes to $RT_DIR.
 # A second instance takes its own APP_PORT, ADMIN_PORT, RT_DIR and RUNTIME_TESTS_PROJECT (compose project name).
-# Images must exist locally as mxbuild:<version> and mxruntime:<version> (built by automation/run-e2e).
+# Images mxbuild:<version> and mxruntime:<version> are built from automation/run-e2e's Dockerfiles when missing.
 # `start` builds the harness widgets (packages/test-harness/*) into $RUNTIME_TESTS_WIDGETS (default $RT_DIR/widgets).
 set -euo pipefail
 
@@ -70,11 +71,31 @@ wait_for_app() {
     done
 }
 
-start() {
+has_image() {
+    docker_cmd image inspect "$1:$MENDIX_VERSION" >/dev/null 2>&1
+}
+
+# Builds the images the way automation/run-e2e does (lib/docker-utils.mjs): same Dockerfiles, tags and build arg.
+# Without --force an image that already exists is kept.
+build_images() {
+    local force=0
+    [[ "${1:-}" == "--force" ]] && force=1
+    local docker_dir="$REPO/automation/run-e2e/docker"
     for image in mxbuild mxruntime; do
-        docker_cmd image inspect "$image:$MENDIX_VERSION" >/dev/null 2>&1 ||
-            { echo "Missing image $image:$MENDIX_VERSION (build it with automation/run-e2e)." >&2; exit 1; }
+        if [[ $force -eq 0 ]] && has_image "$image"; then
+            log "image $image:$MENDIX_VERSION exists"
+            continue
+        fi
+        log "building image $image:$MENDIX_VERSION (downloads Mendix; takes a while the first time)"
+        docker_cmd build --file "$docker_dir/$image.Dockerfile" --build-arg "MENDIX_VERSION=$MENDIX_VERSION" \
+            --tag "$image:$MENDIX_VERSION" "$docker_dir"
     done
+}
+
+start() {
+    if ! has_image mxbuild || ! has_image mxruntime; then
+        build_images
+    fi
     if running; then
         echo "Already running (compose project $PROJECT_NAME); run '$0 stop' first." >&2
         exit 1
@@ -154,6 +175,10 @@ run_tests() {
 
 case "${1:-}" in
     start) start ;;
+    images)
+        shift
+        build_images "$@"
+        ;;
     test)
         shift
         run_tests "$@"
@@ -161,7 +186,7 @@ case "${1:-}" in
     stop) stop && log "stopped" ;;
     status) status ;;
     *)
-        echo "Usage: $0 start|stop|status|test [vitest args]" >&2
+        echo "Usage: $0 start|stop|status|images [--force]|test [vitest args]" >&2
         exit 1
         ;;
 esac
