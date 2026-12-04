@@ -93,6 +93,7 @@ build_images() {
 }
 
 start() {
+    "$HERE/../test-app/generate.sh" --check
     if ! has_image mxbuild || ! has_image mxruntime; then
         build_images
     fi

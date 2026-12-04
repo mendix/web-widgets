@@ -16,6 +16,7 @@
     },
     "scripts": {
         "build:images": "runtime/runtime.sh images",
+        "check:mxcli": "test-app/generate.sh --check",
         "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
         "lint": "eslint .",
         "test": "runtime/runtime.sh test",
