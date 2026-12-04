@@ -64,10 +64,11 @@ function gridState({ columns }: Grid): GridState {
 }
 
 function storedJson(attr: EditableValue<string> | undefined): string {
-    if (!attr?.value) {
+    const written = attr && jest.mocked(attr.setValue).mock.lastCall?.[0];
+    if (!written) {
         throw new Error("Expected settings to be written to the attribute");
     }
-    return attr.value;
+    return written;
 }
 
 const sortedList = (sortOrder: ListValue["sortOrder"]): ListValue =>

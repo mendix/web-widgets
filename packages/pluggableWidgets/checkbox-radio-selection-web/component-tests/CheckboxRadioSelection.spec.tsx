@@ -1,4 +1,4 @@
-import { ReactElement, useEffect, useReducer } from "react";
+import { ReactElement, useEffect, useState } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render, RenderResult } from "vitest-browser-react";
@@ -17,11 +17,12 @@ import type { CheckboxRadioSelectionContainerProps } from "../typings/CheckboxRa
 type Props = CheckboxRadioSelectionContainerProps;
 
 const COLORS: Record<string, string> = { red: "Red", green: "Green", blue: "Blue" };
+const ID = "selection1";
 
 function baseProps(patch: Partial<Props>): Props {
     return {
-        name: "selection1",
-        id: "selection1",
+        name: ID,
+        id: ID,
         source: "context",
         optionsSourceType: "enumeration",
         attributeEnumeration: new EditableValueBuilder<string>().build(),
@@ -41,61 +42,72 @@ function baseProps(patch: Partial<Props>): Props {
     };
 }
 
-function radios(build: (b: EditableValueBuilder<string>) => EditableValueBuilder<string> = b => b): Props {
-    const attribute = build(new EditableValueBuilder<string>().withUniverse("red", "green", "blue")).build();
-    vi.mocked(attribute.formatter.format).mockImplementation(value => COLORS[value as string]);
-    return baseProps({ attributeEnumeration: attribute });
+// `props()` builds the props of the next render from the attribute's builder; `setValue` is the attribute's mock.
+interface Selection {
+    props: () => Props;
+    setValue: (value: any) => void;
 }
 
-function singleCheckbox(build: (b: EditableValueBuilder<boolean>) => EditableValueBuilder<boolean> = b => b): Props {
-    const attribute = build(new EditableValueBuilder<boolean>().withUniverse(true, false).withValue(false)).build();
-    vi.mocked(attribute.formatter.format).mockImplementation(value => (value ? "Yes" : "No"));
-    return baseProps({ optionsSourceType: "boolean", controlType: "checkbox", attributeBoolean: attribute });
+function radios(build: (b: EditableValueBuilder<string>) => EditableValueBuilder<string> = b => b): Selection {
+    const attribute = build(new EditableValueBuilder<string>().withUniverse("red", "green", "blue"));
+    vi.mocked(attribute.build().formatter.format).mockImplementation(value => COLORS[value as string]);
+    return {
+        props: () => baseProps({ attributeEnumeration: attribute.build() }),
+        setValue: attribute.build().setValue
+    };
 }
 
-function checkboxes(build: (b: ReferenceSetValueBuilder) => ReferenceSetValueBuilder = b => b): Props {
+function singleCheckbox(
+    build: (b: EditableValueBuilder<boolean>) => EditableValueBuilder<boolean> = b => b
+): Selection {
+    const attribute = build(new EditableValueBuilder<boolean>().withUniverse(true, false).withValue(false));
+    vi.mocked(attribute.build().formatter.format).mockImplementation(value => (value ? "Yes" : "No"));
+    return {
+        props: () =>
+            baseProps({ optionsSourceType: "boolean", controlType: "checkbox", attributeBoolean: attribute.build() }),
+        setValue: attribute.build().setValue
+    };
+}
+
+function checkboxes(build: (b: ReferenceSetValueBuilder) => ReferenceSetValueBuilder = b => b): Selection {
     const items = ["red", "green", "blue"].map(id => obj(id));
-    return baseProps({
-        optionsSourceType: "association",
-        attributeAssociation: build(new ReferenceSetValueBuilder()).build(),
-        optionsSourceAssociationDataSource: list(items),
-        optionsSourceAssociationCaptionExpression: listExpression(item => COLORS[item.id.slice(4)])
-    });
+    const attribute = build(new ReferenceSetValueBuilder());
+    const datasource = list(items);
+    const caption = listExpression(item => COLORS[item.id.slice(4)]);
+    return {
+        props: () =>
+            baseProps({
+                optionsSourceType: "association",
+                attributeAssociation: attribute.build(),
+                optionsSourceAssociationDataSource: datasource,
+                optionsSourceAssociationCaptionExpression: caption
+            }),
+        setValue: attribute.build().setValue
+    };
 }
 
-function attributeOf(props: Props): { setValue: (value: any) => void } {
-    switch (props.optionsSourceType) {
-        case "enumeration":
-            return props.attributeEnumeration;
-        case "boolean":
-            return props.attributeBoolean;
-        case "association":
-            return props.attributeAssociation;
-    }
-}
-
-// The runtime renders the widget again after setValue; the builder's mock only stores the value.
-function LiveSelection(props: Props): ReactElement {
-    const [, rerender] = useReducer((n: number) => n + 1, 0);
+// After setValue the runtime renders the widget again with a new attribute object that holds the new value.
+function LiveSelection({ selection }: { selection: Selection }): ReactElement {
+    const [props, setProps] = useState(selection.props);
     useEffect(() => {
-        const setValue = vi.mocked(attributeOf(props).setValue);
+        const setValue = vi.mocked(selection.setValue);
         const store = setValue.getMockImplementation()!;
         setValue.mockImplementation(value => {
             store(value);
-            rerender();
+            setProps(selection.props());
         });
-    }, [props]);
+    }, [selection]);
     return <CheckboxRadioSelection {...props} />;
 }
 
 // A Mendix page labels the widget with `<label id="{id}-label" for="{id}">`.
-async function renderSelection(props: Props): Promise<RenderResult> {
+async function renderSelection(selection: Selection): Promise<RenderResult> {
     const screen = await render(
         <div>
-            <label id={`${props.id}-label`} htmlFor={props.id}>
+            <label id={`${ID}-label`} htmlFor={ID}>
                 Color
             </label>
-            <LiveSelection {...props} />
+            <LiveSelection selection={selection} />
             <button>After</button>
         </div>
     );
@@ -112,8 +124,8 @@ describe("CheckboxRadioSelection", () => {
         ["a single checkbox with a validation message", () => singleCheckbox(b => b.withValidation("Accept to go on"))],
         ["checkboxes", () => checkboxes(b => b.withValue([obj("red")]))],
         ["read-only checkboxes", () => checkboxes(b => b.withValue([obj("red")]).isReadOnly())]
-    ])("%s have no accessibility violations", async (_, props) => {
-        const screen = await renderSelection(props());
+    ])("%s have no accessibility violations", async (_, selection) => {
+        const screen = await renderSelection(selection());
 
         await expectAccessible(screen.container);
     });
@@ -123,15 +135,15 @@ describe("CheckboxRadioSelection", () => {
     test.fails.each([
         ["radiogroup", () => radios(b => b.withValue("green"))],
         ["group", () => checkboxes(b => b.withValue([]))]
-    ] as const)("the %s is named by the page's label", async (role, props) => {
-        const screen = await renderSelection(props());
+    ] as const)("the %s is named by the page's label", async (role, selection) => {
+        const screen = await renderSelection(selection());
 
         expect(screen.getByRole(role, { name: "Color" }).query()).not.toBeNull();
     });
 
     test("the arrow keys move the selection within the radio group, with a visible focus ring", async () => {
-        const props = radios(b => b.withValue("red"));
-        const screen = await renderSelection(props);
+        const selection = radios(b => b.withValue("red"));
+        const screen = await renderSelection(selection);
         const red = screen.getByRole("radio", { name: "Red" });
         const green = screen.getByRole("radio", { name: "Green" });
 
@@ -144,22 +156,22 @@ describe("CheckboxRadioSelection", () => {
         await userEvent.keyboard("{ArrowDown}");
         await expect.element(green).toHaveFocus();
         await expect.element(green).toBeChecked();
-        expect(props.attributeEnumeration.setValue).toHaveBeenLastCalledWith("green");
+        expect(selection.setValue).toHaveBeenLastCalledWith("green");
 
         await userEvent.tab();
         await expect.element(screen.getByRole("button", { name: "After" })).toHaveFocus();
     });
 
     test("Space toggles the focused checkbox and Tab moves to the next one", async () => {
-        const props = checkboxes(b => b.withValue([]));
-        const screen = await renderSelection(props);
+        const selection = checkboxes(b => b.withValue([]));
+        const screen = await renderSelection(selection);
         const red = screen.getByRole("checkbox", { name: "Red" });
 
         await userEvent.tab();
         await expect.element(red).toHaveFocus();
         await userEvent.keyboard(" ");
         await expect.element(red).toBeChecked();
-        expect(props.attributeAssociation.setValue).toHaveBeenLastCalledWith([obj("red")]);
+        expect(selection.setValue).toHaveBeenLastCalledWith([obj("red")]);
 
         await userEvent.tab();
         await expect.element(screen.getByRole("checkbox", { name: "Green" })).toHaveFocus();
