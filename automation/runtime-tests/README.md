@@ -22,6 +22,16 @@ This is not `e2e`: the script is `test:runtime`, so `pnpm -r run e2e` does not r
 
 ## Run
 
+One command: starts the app (unless it is already running), runs the specs, and stops the app it started, also when
+specs fail. Arguments go to Vitest, for example a spec file or `-t "<test name>"`.
+
+```sh
+cd automation/runtime-tests
+pnpm test
+```
+
+Step by step, keeping the app up between runs:
+
 ```sh
 cd automation/runtime-tests
 runtime/runtime.sh start                               # about 1 min: build the harnesses, generate the app, mxbuild, start

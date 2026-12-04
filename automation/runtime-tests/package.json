@@ -17,6 +17,7 @@
     "scripts": {
         "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
         "lint": "eslint .",
+        "test": "runtime/runtime.sh test",
         "test:helper": "tsc -p tsconfig.json && vitest run --config vitest.helper.config.ts",
         "test:runtime": "tsc -p tsconfig.json && vitest run --config vitest.config.ts"
     },
