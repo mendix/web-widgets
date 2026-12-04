@@ -33,14 +33,17 @@ pnpm test
 It needs Docker images `mxbuild:<version>` and `mxruntime:<version>` (default 11.15.0, `MENDIX_VERSION` overrides).
 `pnpm test` and `runtime/runtime.sh start` build a missing one from `automation/run-e2e/docker`'s Dockerfiles, the
 same way `automation/run-e2e` does. To build them ahead of time: `pnpm run build:images` (`-- --force` rebuilds).
-The first build downloads Mendix and takes a while; the images are about 2–3 GB each. Generating the test app also
-needs `python3` and an `mxcli` that can read `test-app/model.mdl`:
+The first build downloads Mendix and takes a while; the images are about 2–3 GB each. The test app is generated inside the `mxbuild:<version>` image, so its MxBuild stamps the project with exactly
+`MENDIX_VERSION` on any host (on macOS, `mxcli new` would otherwise use whatever Studio Pro is installed, alpha
+builds included). The host needs `python3` for one fix-up step after generation, and the container needs a Linux
+`mxcli` that can read `test-app/model.mdl`:
 
-- `start` uses `$MXCLI` if set, else `mxcli` on `PATH`. When that is missing or too old to read `model.mdl`, it
-  downloads the tested release (`MXCLI_TAG` in `test-app/mxcli.sh`) from GitHub into
-  `~/.cache/tim-runtime-tests-tools/mxcli/<tag>/` and uses that copy. Your own `mxcli` is never replaced.
-- `pnpm run check:mxcli` only checks, `pnpm run mxcli:install` downloads the tested release ahead of time
-  (`-- --force` downloads it again).
+- On Linux: `$MXCLI` if set, else `mxcli` on `PATH`; when that is missing or too old, the tested release
+  (`MXCLI_TAG` in `test-app/mxcli.sh`) is downloaded from GitHub into `~/.cache/tim-runtime-tests-tools/mxcli/<tag>/`.
+- On macOS: the Linux build of the tested release is downloaded into that cache. Your own `mxcli` is not used or
+  replaced.
+- `pnpm run check:mxcli` checks the `mxcli` on `PATH`; `pnpm run mxcli:install` downloads the tested release for this
+  machine ahead of time (`-- --force` downloads it again).
 
 Step by step, keeping the app up between runs:
 

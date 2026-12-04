@@ -33,7 +33,10 @@ for mpk in com.mendix.widget.harness.DatasourceHarness.mpk com.mendix.widget.har
 done
 cp "$RUNTIME_TESTS_WIDGETS"/*.mpk "$OUT/widgets/"
 "$MX" exec -q "$HERE/model.mdl" -p "$OUT/$APP_NAME.mpr"
-python3 -I "$HERE/fix-association-ref.py" "$OUT/$APP_NAME.mpr" \
-    RuntimeTests.Item_Category RuntimeTests.Item RuntimeTests.Category
+# The mxbuild image has no python3: runtime.sh start sets GENERATE_SKIP_FIX there and runs this step on the host.
+if [[ -z "${GENERATE_SKIP_FIX:-}" ]]; then
+    python3 -I "$HERE/fix-association-ref.py" "$OUT/$APP_NAME.mpr" \
+        RuntimeTests.Item_Category RuntimeTests.Item RuntimeTests.Category
+fi
 
 echo "generated $OUT/$APP_NAME.mpr"
