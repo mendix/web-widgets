@@ -45,6 +45,19 @@ export async function openDatasourceHarness(): Promise<{ page: Page; harness: Ha
     return { page, harness };
 }
 
+/**
+ * Opens the datasource harness page whose data view object already has Page = 3 when it opens, once the grid shows
+ * the last 5 items (offset 20) and the harness went quiet.
+ */
+export async function openDatasourceHarnessOnPage3(): Promise<{ page: Page; harness: Harness<DsAtom, DsAction> }> {
+    const page = await openPage("/p/datasource-harness-page3");
+    const harness = await openHarness<DsAtom, DsAction>(page, "datasource", { timeoutMs: 40_000 });
+    await harness.waitFor("offset", offset => offset === 20, 30_000);
+    await harness.waitFor("itemCount", count => count === 5, 30_000);
+    await harness.waitForSettled(1_000);
+    return { page, harness };
+}
+
 export function names(rows: unknown): string[] {
     return (rows as Row[]).map(row => row.name);
 }
