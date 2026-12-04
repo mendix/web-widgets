@@ -1,6 +1,6 @@
 import { Big } from "big.js";
 import { EditableValue } from "mendix";
-import { reaction } from "mobx";
+import { comparer, reaction } from "mobx";
 import {
     ComputedAtom,
     DerivedPropsGate,
@@ -104,16 +104,20 @@ export class DynamicPaginationFeature implements SetupComponent {
     /**
      * Syncs internal currentPage state to the dynamicPage attribute.
      * Converts 0-based internal page to 1-based attribute value for offset pagination.
+     * Also runs when the attribute becomes writable, so the page is written after the first load.
      */
     private syncCurrentPageToAttribute(): () => void {
         return reaction(
-            () => this.currentPage.get(),
-            page => {
+            () => ({ page: this.currentPage.get(), writable: this.gate.props.dynamicPage?.readOnly === false }),
+            ({ page, writable }, prev) => {
                 const dynamicPage = this.gate.props.dynamicPage;
-                if (!dynamicPage || dynamicPage.readOnly) return;
+                if (!writable || !dynamicPage) return;
+                // A value the attribute already holds when it becomes writable is applied by syncPageFromAttribute.
+                const onlyBecameWritable = prev?.page === page;
+                if (onlyBecameWritable && dynamicPage.value !== undefined) return;
                 dynamicPage.setValue(new Big(this.config.isLimitBased ? page : page + 1));
             },
-            { name: "[@reaction] syncCurrentPageToAttribute", fireImmediately: true }
+            { name: "[@reaction] syncCurrentPageToAttribute", fireImmediately: true, equals: comparer.structural }
         );
     }
 
