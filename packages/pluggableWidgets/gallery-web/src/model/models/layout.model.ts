@@ -14,11 +14,11 @@ export function layoutAtom(
         () => {
             return new VirtualGridLayout(layoutStore.numberOfRows, layoutStore.numberOfColumns, pageSize.get());
         },
-        { name: "[gallery]:@computed:layoutAtom" }
+        { name: "[gallery] [@computed] layoutAtom" }
     );
 }
 
 /** @injectable */
 export function numberOfColumnsAtom(layoutStore: { numberOfColumns: number }): ComputedAtom<number> {
-    return computed(() => layoutStore.numberOfColumns);
+    return computed(() => layoutStore.numberOfColumns, { name: "[gallery] [@computed] numberOfColumnsAtom" });
 }

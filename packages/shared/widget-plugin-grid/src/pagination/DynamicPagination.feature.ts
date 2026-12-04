@@ -62,7 +62,7 @@ export class DynamicPaginationFeature implements SetupComponent {
                 if (pageSize <= 0) return;
                 this.service.setPageSize(pageSize);
             },
-            { name: "[@reaction] syncPageSizeFromAttribute", delay: 250, fireImmediately: true }
+            { name: "[plugin] [@reaction] syncPageSizeFromAttribute", delay: 250, fireImmediately: true }
         );
     }
 
@@ -79,7 +79,7 @@ export class DynamicPaginationFeature implements SetupComponent {
                 this.service.setPage(page);
             },
             {
-                name: "[@reaction] syncPageFromAttribute",
+                name: "[plugin] [@reaction] syncPageFromAttribute",
                 delay: 250,
                 fireImmediately: !this.config.isLimitBased
             }
@@ -97,7 +97,7 @@ export class DynamicPaginationFeature implements SetupComponent {
                 if (count < 0) return;
                 this.service.setTotalCount(count);
             },
-            { name: "[@reaction] syncTotalCountToAttribute", fireImmediately: true }
+            { name: "[plugin] [@reaction] syncTotalCountToAttribute", fireImmediately: true }
         );
     }
 
@@ -113,7 +113,7 @@ export class DynamicPaginationFeature implements SetupComponent {
                 if (!dynamicPage || dynamicPage.readOnly) return;
                 dynamicPage.setValue(new Big(this.config.isLimitBased ? page : page + 1));
             },
-            { name: "[@reaction] syncCurrentPageToAttribute", fireImmediately: true }
+            { name: "[plugin] [@reaction] syncCurrentPageToAttribute", fireImmediately: true }
         );
     }
 
@@ -128,7 +128,7 @@ export class DynamicPaginationFeature implements SetupComponent {
                 if (count < 0) return;
                 this.service.setItemCount?.(count);
             },
-            { name: "[@reaction] syncItemCountToAttribute", fireImmediately: true }
+            { name: "[plugin] [@reaction] syncItemCountToAttribute", fireImmediately: true }
         );
     }
 }
