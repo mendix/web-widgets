@@ -30,6 +30,12 @@ cd automation/runtime-tests
 pnpm test
 ```
 
+It needs Docker images `mxbuild:<version>` and `mxruntime:<version>` (default 11.15.0, `MENDIX_VERSION` overrides).
+`pnpm test` and `runtime/runtime.sh start` build a missing one from `automation/run-e2e/docker`'s Dockerfiles, the
+same way `automation/run-e2e` does. To build them ahead of time: `pnpm run build:images` (`-- --force` rebuilds).
+The first build downloads Mendix and takes a while; the images are about 2–3 GB each. Generating the test app also
+needs `mxcli` on `PATH` and `python3`.
+
 Step by step, keeping the app up between runs:
 
 ```sh
