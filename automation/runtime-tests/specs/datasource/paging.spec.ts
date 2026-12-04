@@ -68,7 +68,7 @@ describe("datasource harness: paging atoms (core/models/datasource.model, pagina
         expect(await harness.props()).toBe(propsBefore);
 
         // Positive control: the same wait sees a request and new props when the limit asks for more rows than were
-        // fetched (a smaller limit is served from the rows already there, without a request, as #2580 observed).
+        // fetched (a smaller limit can be served from the rows already there, without a request).
         const limit = harness.next("limit", value => value === 20, 15_000);
         await harness.call("setLimit", 20);
         expect(await limit).toBe(20);
