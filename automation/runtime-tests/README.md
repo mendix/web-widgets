@@ -173,6 +173,11 @@ Module `RuntimeTests`:
   Name, page size 10, paging buttons, multi selection with select all, `itemName`/`itemAmount`, `onClick`
   `ACT_Item_IncreaseAmount`, `onSelectionChange` counting into `SelectionChanges`, `dynamicPage` = `Page`,
   `totalCountValue` = `TotalCount`, `dynamicItemCount` = `ItemCount`. A text (`stateText`) shows the four values.
+  Its button Set page attribute to 3 (`btnSetPage3`) runs `ACT_PagingState_SetPage3`, which sets `Page` to 3 the way
+  app logic outside the grid would. `dynamicPageSize` is not bound: with it set, the initial page size is 0 until the
+  attribute holds a size (`paginationConfig`), which would change every paging spec.
+- Page `DatasourceHarnessPage3` (`/p/datasource-harness-page3`): the same page, but its data view object comes from
+  `DS_PagingStatePage3` and already has `Page` = 3 when the page opens.
 - Page `ValueHarness` (`/p/value-harness`): a data view over a new non-persistent `ValueState` (`Text` "hello",
   `Number` 1.5, `Status` Open, `ActionRuns`) holding the value harness `value`: the three attributes, expression
   `Text + ' / ' + toString(Number)`, action counting into `ActionRuns`, `items` = Items sorted by Name with

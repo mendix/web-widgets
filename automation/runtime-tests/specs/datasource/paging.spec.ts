@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { names, openDatasourceHarness, type AttrValue } from "./open.ts";
+import { names, openDatasourceHarness, openDatasourceHarnessOnPage3, type AttrValue } from "./open.ts";
 import { countXasRequests } from "../../lib/xas.ts";
 
 describe("datasource harness: paging atoms (core/models/datasource.model, pagination.model)", () => {
@@ -79,11 +79,12 @@ describe("datasource harness: paging atoms (core/models/datasource.model, pagina
 });
 
 describe("datasource harness: dynamic page attribute (DynamicPagination.feature)", () => {
-    // Observed on 11.15: the attribute is first recorded loading and read-only, then available and empty, and it
-    // stays empty (null) after the first load. syncCurrentPageToAttribute writes the current page once at setup
-    // (fireImmediately) and returns without writing while the attribute is read-only; the page does not change
-    // afterwards, so nothing writes it. The skip is inferred from the code and the recorded values, not traced.
-    test.fails("the page attribute holds page 1 after the first load", async () => {
+    // Bug: the grid never writes the first page to the attribute. Traced on 11.15 with the harness and with the real
+    // Data Grid: syncCurrentPageToAttribute reacts only to currentPage, and its one run (fireImmediately at setup)
+    // happens while the attribute is still loading and read-only, so it returns without writing. The page does not
+    // change afterwards, so nothing writes it. Unit tests miss it because their attributes start available and
+    // writable.
+    test.fails("bug: the page attribute holds page 1 after the first load", async () => {
         const { harness } = await openDatasourceHarness();
         expect(await harness.latest("attr.dynamicPage")).toMatchObject({ value: 1 });
     });
@@ -96,10 +97,52 @@ describe("datasource harness: dynamic page attribute (DynamicPagination.feature)
         ]);
     });
 
-    test("the page attribute follows a page change (1-based)", async () => {
+    test("the page attribute follows a page change (1-based) and keeps it", async () => {
         const { harness } = await openDatasourceHarness();
+        const before = (await harness.history("attr.dynamicPage")).length;
         const attr = harness.next("attr.dynamicPage", value => (value as AttrValue).value === 2, 15_000);
         await harness.call("setPage", 1);
         expect(await attr).toMatchObject({ value: 2, readOnly: false });
+        await harness.waitForSettled(1_000);
+        expect((await harness.history("attr.dynamicPage")).slice(before)).toEqual([
+            { status: "available", readOnly: false, value: 2 }
+        ]);
+    });
+
+    // Assumption (PR #2116): the grid writes the page attribute only when its own page changes, never because the
+    // props changed, so a page set elsewhere (a microflow) is not overwritten.
+    test("a microflow that sets the page attribute to 3 moves the grid to page 3, and the grid never writes another page over it", async () => {
+        const { page, harness } = await openDatasourceHarness();
+        const before = (await harness.history("attr.dynamicPage")).length;
+        const offset = harness.next("offset", value => value === 20, 15_000);
+        await page.locator(".mx-name-btnSetPage3").click();
+        expect(await offset).toBe(20);
+        await harness.waitForSettled(1_000);
+        expect(await harness.snapshot()).toMatchObject({ currentPage: 2, offset: 20, itemCount: 5 });
+        expect((await harness.history("attr.dynamicPage")).slice(before)).toEqual([
+            { status: "available", readOnly: false, value: 3 }
+        ]);
+
+        // Control: a page change of the grid's own is recorded on this page, so a write of 1 or 2 would have shown.
+        const attr = harness.next("attr.dynamicPage", value => (value as AttrValue).value === 1, 15_000);
+        await harness.call("setPage", 0);
+        expect(await attr).toMatchObject({ value: 1 });
+    });
+
+    // Assumption: a page attribute that already holds a value when the page opens is read, not overwritten with the
+    // grid's first page once it becomes writable. Guards a fix of the first-write bug above.
+    test("a page attribute that holds 3 when the page opens opens the grid on page 3 and keeps 3 through the first load", async () => {
+        const { harness } = await openDatasourceHarnessOnPage3();
+        expect(await harness.snapshot()).toMatchObject({ currentPage: 2, offset: 20, itemCount: 5, totalCount: 25 });
+        expect(names(await harness.latest("ds.rows"))).toEqual(["Item 21", "Item 22", "Item 23", "Item 24", "Item 25"]);
+        const history = (await harness.history("attr.dynamicPage")) as AttrValue[];
+        expect(history.at(-1)).toMatchObject({ status: "available", value: 3 });
+        expect(history.filter(entry => entry.value !== null && entry.value !== 3)).toEqual([]);
+
+        // Control: a page change of the grid's own is recorded on this page, so a write of another page would have
+        // shown.
+        const attr = harness.next("attr.dynamicPage", value => (value as AttrValue).value === 1, 15_000);
+        await harness.call("setPage", 0);
+        expect(await attr).toMatchObject({ value: 1 });
     });
 });
