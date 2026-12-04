@@ -16,6 +16,7 @@ Monorepo of official Mendix pluggable web widgets. pnpm workspaces + Turbo.
 - Jest + RTL for unit tests (src/\*_/**tests**/_.spec.ts)
 - Vitest browser mode for component tests (component-tests/\*.spec.tsx), in widgets that have a `test:browser` script
 - Playwright for E2E (e2e/\*.spec.js)
+- MobX widgets and shared packages: follow docs/requirements/mobx-mvvm-guidelines.md (layers, view-models, effects, observer rules)
 
 ## Code Comments
 
