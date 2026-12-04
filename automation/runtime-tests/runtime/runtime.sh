@@ -5,7 +5,8 @@
 #   runtime/runtime.sh stop
 #   runtime/runtime.sh status
 #   runtime/runtime.sh images [--force]     # build mxbuild/mxruntime:<MENDIX_VERSION> from automation/run-e2e's Dockerfiles
-#   runtime/runtime.sh test [vitest args]   # start (unless running), run the specs, stop (only if it started the app)
+#   runtime/runtime.sh test [vitest args]
+#   runtime/runtime.sh ui [vitest args]     # same, but in the Vitest UI (each test separately, rerun one); Ctrl+C ends   # start (unless running), run the specs, stop (only if it started the app)
 #
 # Each start generates the app again (fresh model and database). Everything it writes goes to $RT_DIR.
 # A second instance takes its own APP_PORT, ADMIN_PORT, RT_DIR and RUNTIME_TESTS_PROJECT (compose project name).
@@ -174,8 +175,10 @@ status() {
 }
 
 # One command for a full run. An app that is already running is used and left running.
+# $1: "run" (pnpm test) or "ui" (Vitest UI, stays open until Ctrl+C); the rest goes to Vitest.
 run_tests() {
-    local started=0
+    local mode="$1" started=0
+    shift
     if running; then
         log "using the running app at $URL"
     else
@@ -185,7 +188,12 @@ run_tests() {
         trap 'log "stopping the app"; stop' EXIT
     fi
     local rc=0
-    (cd "$HERE/.." && RUNTIME_TESTS_URL="$URL" pnpm run test:runtime "$@") || rc=$?
+    if [[ "$mode" == "ui" ]]; then
+        (cd "$HERE/.." && pnpm exec tsc -p tsconfig.json &&
+            RUNTIME_TESTS_URL="$URL" pnpm exec vitest --watch --ui --open --config vitest.config.ts "$@") || rc=$?
+    else
+        (cd "$HERE/.." && RUNTIME_TESTS_URL="$URL" pnpm run test:runtime "$@") || rc=$?
+    fi
     if [[ $started -eq 1 ]]; then
         trap - EXIT
         log "stopping the app"
@@ -202,12 +210,16 @@ case "${1:-}" in
         ;;
     test)
         shift
-        run_tests "$@"
+        run_tests run "$@"
+        ;;
+    ui)
+        shift
+        run_tests ui "$@"
         ;;
     stop) stop && log "stopped" ;;
     status) status ;;
     *)
-        echo "Usage: $0 start|stop|status|images [--force]|test [vitest args]" >&2
+        echo "Usage: $0 start|stop|status|images [--force]|test|ui [vitest args]" >&2
         exit 1
         ;;
 esac
