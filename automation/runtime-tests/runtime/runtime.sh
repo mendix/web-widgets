@@ -92,11 +92,31 @@ build_images() {
     done
 }
 
+# Generates the app inside the mxbuild image: its Linux MxBuild makes the project exactly $MENDIX_VERSION on any
+# host. On macOS, mxcli would otherwise use the Studio Pro installed there, whose build may differ (an alpha, say).
+generate_app() {
+    local mxcli="$1"
+    docker_cmd run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp/home \
+        -e MXCLI=/opt/mxcli/mxcli -e RUNTIME_TESTS_WIDGETS=/widgets -e MENDIX_VERSION="$MENDIX_VERSION" \
+        -e GENERATE_SKIP_FIX=1 \
+        -v "$HERE/../test-app:/test-app:ro" -v "$RUNTIME_TESTS_WIDGETS:/widgets:ro" \
+        -v "$mxcli:/opt/mxcli/mxcli:ro" -v "$RT_DIR/tests:/out" \
+        --entrypoint bash "mxbuild:$MENDIX_VERSION" -c '
+            set -euo pipefail
+            # mxcli looks for MxBuild in ~/.mxcli/mxbuild/<version>; the image has it unpacked in /tmp/mxbuild.
+            mkdir -p "$HOME/.mxcli/mxbuild"
+            ln -s /tmp/mxbuild "$HOME/.mxcli/mxbuild/$MENDIX_VERSION"
+            /test-app/generate.sh /out/testProject'
+    python3 -I "$HERE/../test-app/fix-association-ref.py" "$PROJECT/RuntimeTests.mpr" \
+        RuntimeTests.Item_Category RuntimeTests.Item RuntimeTests.Category
+}
+
 start() {
-    "$HERE/../test-app/generate.sh" --check
     if ! has_image mxbuild || ! has_image mxruntime; then
         build_images
     fi
+    MXCLI_LINUX="$("$HERE/../test-app/mxcli.sh" linux)"
+    MXCLI_LINUX="$(python3 -I -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$MXCLI_LINUX")"
     if running; then
         echo "Already running (compose project $PROJECT_NAME); run '$0 stop' first." >&2
         exit 1
@@ -119,8 +139,8 @@ start() {
         >"$RT_DIR/results/build-harness.log" 2>&1 || { tail -30 "$RT_DIR/results/build-harness.log" >&2; exit 1; }
     cp "$REPO"/packages/test-harness/{datasource,value}-harness-web/dist/*/*.mpk "$RUNTIME_TESTS_WIDGETS/"
 
-    log "generating the app in $PROJECT"
-    "$HERE/../test-app/generate.sh" "$PROJECT" >"$RT_DIR/results/generate.log" 2>&1 ||
+    log "generating the app in $PROJECT (in mxbuild:$MENDIX_VERSION)"
+    generate_app "$MXCLI_LINUX" >"$RT_DIR/results/generate.log" 2>&1 ||
         { tail -30 "$RT_DIR/results/generate.log" >&2; exit 1; }
 
     log "mxbuild + mxruntime $MENDIX_VERSION (compose project $PROJECT_NAME, app $APP_PORT, admin $ADMIN_PORT)"
