@@ -14,7 +14,16 @@ APP_NAME=RuntimeTests
 
 command -v mxcli >/dev/null || { echo "mxcli is not on PATH" >&2; exit 1; }
 
-mxcli new "$APP_NAME" --version "$MENDIX_VERSION" --theme none --layout none --skip-init --output-dir "$OUT"
+echo "using $(mxcli --version 2>/dev/null | head -1)"
+
+# Newer mxcli releases apply a theme and an app layout by default; keep plain Atlas there. Older releases have no
+# --theme/--layout flags and keep plain Atlas anyway, so the flags are passed only when `mxcli new` knows them.
+NEW_FLAGS=()
+NEW_HELP="$(mxcli new --help 2>&1 || true)"
+grep -q -- "--theme" <<<"$NEW_HELP" && NEW_FLAGS+=(--theme none)
+grep -q -- "--layout" <<<"$NEW_HELP" && NEW_FLAGS+=(--layout none)
+
+mxcli new "$APP_NAME" --version "$MENDIX_VERSION" ${NEW_FLAGS[@]+"${NEW_FLAGS[@]}"} --skip-init --output-dir "$OUT"
 # `mxcli new` links the mxcli binary into the project; the app does not need it.
 rm -f "$OUT/mxcli"
 # Before the model, so model.mdl can place the harness widgets on their pages.
