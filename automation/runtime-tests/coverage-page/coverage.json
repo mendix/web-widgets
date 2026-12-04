@@ -7,7 +7,6 @@
         "runtime specs + harness widgets (Tim)": "iobuhov/runtime-tests-round2 0c89004a31f01a29260d0071d32c2aa5501e3e2b (local, unpushed)",
         "datasource harness (worker B)": "iobuhov/datasource-harness 5127d9e1e3f856b4e1d2f4221ee3b1383250fcbf",
         "value harness (worker C)": "iobuhov/value-harness cdda508265dd1a3599bedbc83a08191d3e492d29",
-        "Runx widget-harness (PR #2580)": "widget-harness 4f22414b93d2913705ce569413acd5f4e28fdfc5 (= PR head, draft, open)",
         "assumption list B": "/tmp/claude-1000/-home-parallels-orca-workspaces-web-widgets-datasource-harness/5e747260-5831-4ce5-9b72-43f547f963c2/scratchpad/worker-b-report.md",
         "assumption list C": "/tmp/claude-1000/-home-parallels-orca-workspaces-web-widgets-value-harness/aed55691-298d-4714-a2ff-241cdd36d3a2/scratchpad/value-harness-report.md",
         "round2 report": "/home/parallels/.cache/tim-runtime-tests/round2-report.md"
@@ -21,7 +20,6 @@
     "layers": {
         "jest": "Jest against mocks: test files in the 6 model packages + 7 consumer widgets (scripted scan)",
         "component": "Vitest browser component tests (mocked runtime): component-tests/ of the 7 consumer widgets on main + both harness packages on round2 (scripted scan)",
-        "runx": "Runx widget-harness behaviour specs observed on the real 11.15 runtime (README alignment table + e2e/behavior spec; read by hand)",
         "runtime": "Tim's automation/runtime-tests specs on a real 11.15 runtime (read by hand)"
     },
     "api": [
@@ -63,13 +61,6 @@
                     ],
                     "note": "scripted: '.canExecute' or 'canExecute:' (builders: bare 'canExecute('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (2 such lines, 2 other mentions)"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:99 row \"`ListActionValue` initial\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:284 \"an action can execute and is not executing initially\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -95,13 +86,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:100 row \"`execute()`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:292 \"execute makes the next props report isExecuting, then clears it\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
                 },
                 "runtime": {
                     "state": "covered",
@@ -148,13 +132,6 @@
                     "state": "none",
                     "cites": [],
                     "note": "scripted: '.execute' or 'execute:' (builders: bare 'execute('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:100 row \"`execute()`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:292 \"execute makes the next props report isExecuting, then clears it\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
                 },
                 "runtime": {
                     "state": "covered",
@@ -239,11 +216,6 @@
                     "cites": [],
                     "note": "member name 'type' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -268,11 +240,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -312,11 +279,6 @@
                     "cites": [],
                     "note": "member name 'id' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -343,11 +305,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -429,11 +386,6 @@
                     "cites": [],
                     "note": "member name 'type' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -465,11 +417,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "member name 'attributeId' too generic for the text scan; not determined"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -569,11 +516,6 @@
                     "cites": [],
                     "note": "member name 'id' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -600,11 +542,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -652,11 +589,6 @@
                         "packages/pluggableWidgets/datagrid-dropdown-filter-web/component-tests/DatagridDropdownFilter.spec.tsx:170"
                     ],
                     "note": "scripted: '.filterable' or 'filterable:' (builders: bare 'filterable('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; only in setup or calls, never inside an expect (2 mentions)"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "touched",
@@ -708,11 +640,6 @@
                     "cites": [],
                     "note": "member name 'formatter' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -763,11 +690,6 @@
                     "cites": [],
                     "note": "member name 'type' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -806,11 +728,6 @@
                     "cites": [],
                     "note": "member name 'universe' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -835,11 +752,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -866,11 +778,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -895,13 +802,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:92 row \"`ListAttributeValue.formatter`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:205 \"describes the attribute type and its formatter\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
                 },
                 "runtime": {
                     "state": "none",
@@ -935,11 +835,6 @@
                     "cites": [],
                     "note": "member name 'parse' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -964,11 +859,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -995,11 +885,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1024,13 +909,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:107 row \"`DynamicValue` change, `ListExpressionValue`, `ListWidgetValue`, Datagrid `onSelectionChange`\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ],
-                    "note": "as above"
                 },
                 "runtime": {
                     "state": "covered",
@@ -1119,13 +997,6 @@
                     "cites": [],
                     "note": "member name 'value' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:107 row \"`DynamicValue` change, `ListExpressionValue`, `ListWidgetValue`, Datagrid `onSelectionChange`\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ],
-                    "note": "README: not verified on the runtime; e2e/harness-props.spec.ts checks only the fake harness"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -1152,11 +1023,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1181,11 +1047,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -1243,14 +1104,6 @@
                     "cites": [],
                     "note": "member name 'value' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:96 row \"`EditableValue.setValue`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:241 \"setValue publishes the new value and displayValue\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:195 \"get(item) gives each item's value and formatted displayValue\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -1279,11 +1132,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1308,13 +1156,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:241 \"setValue publishes the new value and displayValue\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ],
-                    "note": "asserted 'available' only; the README row 'EditableValue initial value' (loading, read-only) has no spec"
                 },
                 "runtime": {
                     "state": "covered",
@@ -1343,13 +1184,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:96 row \"`EditableValue.setValue`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:241 \"setValue publishes the new value and displayValue\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -1376,13 +1210,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:97 row \"`EditableValue.setValidator`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:253 \"a validator's message shows on an invalid value and clears on a valid one\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1408,13 +1235,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:98 row \"`EditableValue.setTextValue`, string formatter\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:266 \"setTextValue parses text with the formatter\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1439,11 +1259,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -1489,14 +1304,6 @@
                     "cites": [],
                     "note": "member name 'readOnly' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:93 row \"`ListAttributeValue.get(item).readOnly`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:219 \"values of a list attribute are read-only\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:241 \"setValue publishes the new value and displayValue\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -1523,13 +1330,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:97 row \"`EditableValue.setValidator`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:253 \"a validator's message shows on an invalid value and clears on a valid one\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
                 },
                 "runtime": {
                     "state": "none",
@@ -1613,13 +1413,6 @@
                     ],
                     "note": "scripted: '.setValue' or 'setValue:' (builders: bare 'setValue('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (1 such lines, 4 other mentions)"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:96 row \"`EditableValue.setValue`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:241 \"setValue publishes the new value and displayValue\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -1649,13 +1442,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:98 row \"`EditableValue.setTextValue`, string formatter\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:266 \"setTextValue parses text with the formatter\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1680,11 +1466,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -1711,11 +1492,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1740,11 +1516,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -1778,13 +1549,6 @@
                     "cites": [],
                     "note": "member name 'get' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:99 row \"`ListActionValue` initial\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:284 \"an action can execute and is not executing initially\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1809,11 +1573,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -1840,11 +1599,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1870,11 +1624,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -1899,13 +1648,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "touched",
-                    "cites": [
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:25 \"setFilter applies a contains condition, ignoring case\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ],
-                    "note": "used to build conditions; README row 'Attribute ids' says observed but no spec asserts the id"
                 },
                 "runtime": {
                     "state": "covered",
@@ -1933,13 +1675,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:92 row \"`ListAttributeValue.formatter`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:205 \"describes the attribute type and its formatter\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
                 },
                 "runtime": {
                     "state": "none",
@@ -1982,11 +1717,6 @@
                     ],
                     "note": "scripted: '.filterable' or 'filterable:' (builders: bare 'filterable('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; only in setup or calls, never inside an expect (2 mentions)"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -2011,13 +1741,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:92 row \"`ListAttributeValue.formatter`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:205 \"describes the attribute type and its formatter\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
                 },
                 "runtime": {
                     "state": "touched",
@@ -2069,13 +1792,6 @@
                     "cites": [],
                     "note": "member name 'formatter' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:92 row \"`ListAttributeValue.formatter`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:205 \"describes the attribute type and its formatter\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -2100,11 +1816,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "touched",
@@ -2131,11 +1842,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -2161,11 +1867,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -2190,11 +1891,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -2228,13 +1924,6 @@
                     "cites": [],
                     "note": "member name 'get' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:91 row \"`ListAttributeValue.get(item).displayValue`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:195 \"get(item) gives each item's value and formatted displayValue\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -2262,13 +1951,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:107 row \"`DynamicValue` change, `ListExpressionValue`, `ListWidgetValue`, Datagrid `onSelectionChange`\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ],
-                    "note": "as above"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -2293,11 +1975,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -2348,17 +2025,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "member name 'status' too generic for the text scan; not determined"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:73 row \"Initial value\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/README.md:83 row \"Fast request\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/README.md:84 row \"Slow request\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:17 \"initial load goes from loading without items to available\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:117 \"a fast request skips the loading value\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:125 \"a slow request is loading with the previous items and parameters\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
                 },
                 "runtime": {
                     "state": "covered",
@@ -2429,14 +2095,6 @@
                         "packages/test-harness/datasource-harness-web/component-tests/DatasourceHarness.spec.tsx:255 [iobuhov/runtime-tests-round2@0c89004a3]"
                     ],
                     "note": "scripted: '.offset' or 'offset:' (builders: bare 'offset('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (5 such lines, 5 other mentions)"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:73 row \"Initial value\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/README.md:78 row \"`setLimit` / `setOffset`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:84 \"setLimit and setOffset page through the rows and set hasMoreItems\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
                 },
                 "runtime": {
                     "state": "covered",
@@ -2524,17 +2182,6 @@
                     ],
                     "note": "scripted: '.limit' or 'limit:' (builders: bare 'limit('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (2 such lines, 4 other mentions)"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:73 row \"Initial value\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/README.md:80 row \"`setLimit(undefined)`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/README.md:85 row \"Limit change over rows already fetched\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:17 \"initial load goes from loading without items to available\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:84 \"setLimit and setOffset page through the rows and set hasMoreItems\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:137 \"a limit change over rows already fetched does not load\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -2563,13 +2210,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "touched",
-                    "cites": [
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:108 \"reload publishes a new value with the same parameters\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ],
-                    "note": "part of the recorded datasource object compared before/after reload; never asserted on its own"
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -2594,14 +2234,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:75 row \"`setFilter(undefined)`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:40 \"setFilter(undefined) clears the filter\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ],
-                    "note": "presence only: the probe records hasFilter = filter !== undefined"
                 },
                 "runtime": {
                     "state": "covered",
@@ -2650,13 +2282,6 @@
                     "state": "none",
                     "cites": [],
                     "note": "scripted: '.setOffset' or 'setOffset:' (builders: bare 'setOffset('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:78 row \"`setLimit` / `setOffset`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:84 \"setLimit and setOffset page through the rows and set hasMoreItems\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
                 },
                 "runtime": {
                     "state": "covered",
@@ -2743,17 +2368,6 @@
                     ],
                     "note": "scripted: '.setLimit' or 'setLimit:' (builders: bare 'setLimit('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (2 such lines, 3 other mentions)"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:78 row \"`setLimit` / `setOffset`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/README.md:79 row \"`setLimit(0)`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/README.md:85 row \"Limit change over rows already fetched\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:84 \"setLimit and setOffset page through the rows and set hasMoreItems\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:94 \"setLimit(0) returns an empty list without a total count\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:137 \"a limit change over rows already fetched does not load\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -2788,13 +2402,6 @@
                     "cites": [],
                     "note": "scripted: '.requestTotalCount' or 'requestTotalCount:' (builders: bare 'requestTotalCount('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:81 row \"`requestTotalCount`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:101 \"requestTotalCount toggles totalCount\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -2828,16 +2435,6 @@
                     "state": "none",
                     "cites": [],
                     "note": "scripted: '.setSortOrder' or 'setSortOrder:' (builders: bare 'setSortOrder('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:77 row \"`setSortOrder(undefined)`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/README.md:76 row \"An equal filter, sort order, offset or limit set again\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:61 \"setSortOrder sorts ascending and descending\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:68 \"setting an equal sort order again does not reload\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:77 \"setSortOrder(undefined) restores the data source's own sort order\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
                 },
                 "runtime": {
                     "state": "covered",
@@ -2882,17 +2479,6 @@
                     "state": "none",
                     "cites": [],
                     "note": "scripted: '.setFilter' or 'setFilter:' (builders: bare 'setFilter('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:74 row \"`contains` / `equals` on strings\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/README.md:75 row \"`setFilter(undefined)`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/README.md:76 row \"An equal filter, sort order, offset or limit set again\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:25 \"setFilter applies a contains condition, ignoring case\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:40 \"setFilter(undefined) clears the filter\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:50 \"setting an equal filter again does not reload\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
                 },
                 "runtime": {
                     "state": "covered",
@@ -2941,13 +2527,6 @@
                     "state": "none",
                     "cites": [],
                     "note": "scripted: '.reload' or 'reload:' (builders: bare 'reload('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:82 row \"`reload()`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:108 \"reload publishes a new value with the same parameters\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
                 },
                 "runtime": {
                     "state": "none",
@@ -3047,14 +2626,6 @@
                     "cites": [],
                     "note": "member name 'items' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:73 row \"Initial value\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:17 \"initial load goes from loading without items to available\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:94 \"setLimit(0) returns an empty list without a total count\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -3110,13 +2681,6 @@
                         "packages/test-harness/datasource-harness-web/component-tests/DatasourceHarness.spec.tsx:158 [iobuhov/runtime-tests-round2@0c89004a3]"
                     ],
                     "note": "scripted: '.hasMoreItems' or 'hasMoreItems:' (builders: bare 'hasMoreItems('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (2 such lines, 0 other mentions)"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:78 row \"`setLimit` / `setOffset`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:84 \"setLimit and setOffset page through the rows and set hasMoreItems\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
                 },
                 "runtime": {
                     "state": "covered",
@@ -3191,15 +2755,6 @@
                     ],
                     "note": "scripted: '.totalCount' or 'totalCount:' (builders: bare 'totalCount('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; inside an expect(...) (1 such lines, 1 other mentions)"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:81 row \"`requestTotalCount`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/README.md:79 row \"`setLimit(0)`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:101 \"requestTotalCount toggles totalCount\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:94 \"setLimit(0) returns an empty list without a total count\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -3228,13 +2783,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:107 row \"`DynamicValue` change, `ListExpressionValue`, `ListWidgetValue`, Datagrid `onSelectionChange`\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ],
-                    "note": "as above"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -3259,11 +2807,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -3290,11 +2833,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -3319,11 +2857,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -3350,11 +2883,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -3379,11 +2907,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -3410,11 +2933,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -3439,11 +2957,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -3470,13 +2983,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:92 row \"`ListAttributeValue.formatter`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:205 \"describes the attribute type and its formatter\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -3501,11 +3007,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -3629,13 +3130,6 @@
                     "cites": [],
                     "note": "member name 'id' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:102 row \"`setSelection`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:322 \"setSelection selects and deselects objects\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -3662,11 +3156,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -3723,11 +3212,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "member name 'type' too generic for the text scan; not determined"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "touched",
@@ -3790,11 +3274,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "member name 'type' too generic for the text scan; not determined"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -3906,17 +3385,6 @@
                     "cites": [],
                     "note": "member name 'selection' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:102 row \"`setSelection`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/README.md:104 row \"Selection across `reload()`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/README.md:106 row \"Single selection: select, deselect, reload\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:322 \"setSelection selects and deselects objects\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:353 \"the selection survives a reload\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:402 \"setSelection selects one object, undefined deselects, and a reload keeps it\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -4024,18 +3492,6 @@
                     "cites": [],
                     "note": "scripted: '.setSelection' or 'setSelection:' (builders: bare 'setSelection('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:102 row \"`setSelection`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/README.md:103 row \"Selecting an object that is not in the list\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/README.md:106 row \"Single selection: select, deselect, reload\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:322 \"setSelection selects and deselects objects\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:332 \"an equal selection is ignored\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:341 \"selecting an object that is not in the list throws\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:402 \"setSelection selects one object, undefined deselects, and a reload keeps it\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -4070,14 +3526,6 @@
                     "state": "none",
                     "cites": [],
                     "note": "scripted: '.setKeepSelection' or 'setKeepSelection:' (builders: bare 'setKeepSelection('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:105 row \"Selected objects the list no longer holds (filter, paging)\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:384 \"setKeepSelection keeps objects the predicate accepts\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:362 \"a load drops selected objects the list no longer holds\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
                 },
                 "runtime": {
                     "state": "touched",
@@ -4117,11 +3565,6 @@
                     "cites": [],
                     "note": "member name 'format' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4160,13 +3603,6 @@
                     "cites": [],
                     "note": "member name 'parse' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:98 row \"`EditableValue.setTextValue`, string formatter\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:266 \"setTextValue parses text with the formatter\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "touched",
                     "cites": [],
@@ -4191,13 +3627,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:92 row \"`ListAttributeValue.formatter`\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:205 \"describes the attribute type and its formatter\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
                 },
                 "runtime": {
                     "state": "none",
@@ -4224,11 +3653,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4254,11 +3678,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4283,11 +3702,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -4332,11 +3746,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "member name 'type' too generic for the text scan; not determined"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -4442,11 +3851,6 @@
                     "cites": [],
                     "note": "member name 'name' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4508,11 +3912,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "member name 'arg1' too generic for the text scan; not determined"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -4624,11 +4023,6 @@
                     "cites": [],
                     "note": "member name 'arg2' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4727,11 +4121,6 @@
                     "cites": [],
                     "note": "member name 'args' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -4756,11 +4145,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -4841,11 +4225,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "member name 'type' too generic for the text scan; not determined"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -4951,11 +4330,6 @@
                     "cites": [],
                     "note": "member name 'value' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5054,11 +4428,6 @@
                     "cites": [],
                     "note": "member name 'valueType' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5121,12 +4490,6 @@
                     "cites": [],
                     "note": "member name 'valid' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:266 \"setTextValue parses text with the formatter\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5165,12 +4528,6 @@
                     "cites": [],
                     "note": "member name 'value' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:266 \"setTextValue parses text with the formatter\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5196,11 +4553,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5226,11 +4578,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5255,11 +4602,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -5286,11 +4628,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5316,11 +4653,6 @@
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5345,11 +4677,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -5407,11 +4734,6 @@
                     "cites": [],
                     "note": "member name 'and' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5449,11 +4771,6 @@
                     "state": "none",
                     "cites": [],
                     "note": "scripted: '.association' or 'association:' (builders: bare 'association('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "covered",
@@ -5564,12 +4881,6 @@
                     ],
                     "note": "scripted: '.attribute' or 'attribute:' (builders: bare 'attribute('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; only in setup or calls, never inside an expect (2 mentions)"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:25 \"setFilter applies a contains condition, ignoring case\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -5621,13 +4932,6 @@
                     ],
                     "note": "scripted: '.contains' or 'contains:' (builders: bare 'contains('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; only in setup or calls, never inside an expect (5 mentions)"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:74 row \"`contains` / `equals` on strings\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:25 \"setFilter applies a contains condition, ignoring case\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -5666,11 +4970,6 @@
                     "cites": [],
                     "note": "scripted: '.dayEquals' or 'dayEquals:' (builders: bare 'dayEquals('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5702,11 +5001,6 @@
                     "state": "none",
                     "cites": [],
                     "note": "scripted: '.dayGreaterThan' or 'dayGreaterThan:' (builders: bare 'dayGreaterThan('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -5749,11 +5043,6 @@
                     "cites": [],
                     "note": "scripted: '.dayGreaterThanOrEqual' or 'dayGreaterThanOrEqual:' (builders: bare 'dayGreaterThanOrEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5795,11 +5084,6 @@
                     "cites": [],
                     "note": "scripted: '.dayLessThan' or 'dayLessThan:' (builders: bare 'dayLessThan('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5832,11 +5116,6 @@
                     "cites": [],
                     "note": "scripted: '.dayLessThanOrEqual' or 'dayLessThanOrEqual:' (builders: bare 'dayLessThanOrEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5868,11 +5147,6 @@
                     "state": "none",
                     "cites": [],
                     "note": "scripted: '.dayNotEqual' or 'dayNotEqual:' (builders: bare 'dayNotEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -5924,11 +5198,6 @@
                     "cites": [],
                     "note": "member name 'empty' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -5960,11 +5229,6 @@
                     "state": "none",
                     "cites": [],
                     "note": "scripted: '.endsWith' or 'endsWith:' (builders: bare 'endsWith('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -6037,13 +5301,6 @@
                     "cites": [],
                     "note": "scripted: '.equals' or 'equals:' (builders: bare 'equals('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/README.md:74 row \"`contains` / `equals` on strings\" [widget-harness@4f22414b9 (PR #2580 head)]",
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:33 \"equals on a string ignores case\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -6084,11 +5341,6 @@
                     "cites": [],
                     "note": "scripted: '.greaterThan' or 'greaterThan:' (builders: bare 'greaterThan('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -6122,11 +5374,6 @@
                     "state": "none",
                     "cites": [],
                     "note": "scripted: '.greaterThanOrEqual' or 'greaterThanOrEqual:' (builders: bare 'greaterThanOrEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -6166,11 +5413,6 @@
                     "cites": [],
                     "note": "scripted: '.lessThan' or 'lessThan:' (builders: bare 'lessThan('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -6202,11 +5444,6 @@
                     "state": "none",
                     "cites": [],
                     "note": "scripted: '.lessThanOrEqual' or 'lessThanOrEqual:' (builders: bare 'lessThanOrEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -6336,12 +5573,6 @@
                     "cites": [],
                     "note": "scripted: '.literal' or 'literal:' (builders: bare 'literal('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
                 },
-                "runx": {
-                    "state": "covered",
-                    "cites": [
-                        "packages/shared/widget-harness/e2e/behavior/store-behavior.spec.ts:25 \"setFilter applies a contains condition, ignoring case\" [widget-harness@4f22414b9 (PR #2580 head)]"
-                    ]
-                },
                 "runtime": {
                     "state": "covered",
                     "cites": [
@@ -6368,11 +5599,6 @@
                     "state": "unknown",
                     "cites": [],
                     "note": "no model item uses this member; widget-level tests outside the scope were not searched"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -6436,11 +5662,6 @@
                     "cites": [],
                     "note": "scripted: '.notEqual' or 'notEqual:' (builders: bare 'notEqual('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -6503,11 +5724,6 @@
                     "cites": [],
                     "note": "member name 'or' too generic for the text scan; not determined"
                 },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
-                },
                 "runtime": {
                     "state": "none",
                     "cites": [],
@@ -6539,11 +5755,6 @@
                     "state": "none",
                     "cites": [],
                     "note": "scripted: '.startsWith' or 'startsWith:' (builders: bare 'startsWith('; ListValue methods: receiver named datasource/ds/options/list) outside test titles/comments; not found in the scoped test files"
-                },
-                "runx": {
-                    "state": "none",
-                    "cites": [],
-                    "note": "no README row or behaviour spec for this member"
                 },
                 "runtime": {
                     "state": "none",
@@ -9475,7 +8686,7 @@
         {
             "list": "B (datasource harness)",
             "number": 8,
-            "text": "DatasourceService.isFirstLoad/isRefreshing | ListValue.status | `loading` with items undefined on first load, `loading` with previous items on refresh (Runx: only for slow requests).",
+            "text": "DatasourceService.isFirstLoad/isRefreshing | ListValue.status | `loading` with items undefined on first load, `loading` with previous items on refresh (possibly only for slow requests).",
             "state": "none",
             "cites": []
         },
@@ -9523,7 +8734,7 @@
         {
             "list": "B (datasource harness)",
             "number": 14,
-            "text": "SelectAllService | setSelection(all rows of all pages) | the runtime accepts selecting objects outside the current page (Runx saw \"not assignable to selection\" for objects not in the list: likely failure).",
+            "text": "SelectAllService | setSelection(all rows of all pages) | the runtime accepts selecting objects outside the current page (flagged as a likely failure: the runtime might refuse objects not in the list).",
             "state": "covered",
             "cites": [
                 "automation/runtime-tests/specs/datasource/selection.spec.ts:20 \"select all selects all 25 rows, also those outside the current page\" [iobuhov/runtime-tests-round2@0c89004a3]"
@@ -9532,7 +8743,7 @@
         {
             "list": "B (datasource harness)",
             "number": 15,
-            "text": "SelectAllService.reloadSelection | setSelection | a different selection always gives a new selection object; an equal one gives none (Runx observed).",
+            "text": "SelectAllService.reloadSelection | setSelection | a different selection always gives a new selection object; an equal one gives none.",
             "state": "none",
             "cites": []
         },
@@ -9614,7 +8825,7 @@
         {
             "list": "B (datasource harness)",
             "number": 25,
-            "text": "DynamicPaginationFeature.syncCurrentPageToAttribute | EditableValue.setValue, readOnly | writes the 1-based page back; skipped while readOnly (Runx: EditableValue starts loading and read-only, so the first write may be lost).",
+            "text": "DynamicPaginationFeature.syncCurrentPageToAttribute | EditableValue.setValue, readOnly | writes the 1-based page back; skipped while readOnly (EditableValue may start loading and read-only, so the first write may be lost).",
             "state": "covered",
             "cites": [
                 "automation/runtime-tests/specs/datasource/paging.spec.ts:86 \"the page attribute holds page 1 after the first load\" [iobuhov/runtime-tests-round2@0c89004a3]",
@@ -9636,7 +8847,7 @@
         {
             "list": "B (datasource harness)",
             "number": 27,
-            "text": "syncPageSizeFromAttribute + initPageSize 0 | setLimit(0) then setLimit(n) | with dynamicPageSize the first fetch is limit 0 (Runx: empty, no request), then the attribute's size loads.",
+            "text": "syncPageSizeFromAttribute + initPageSize 0 | setLimit(0) then setLimit(n) | with dynamicPageSize the first fetch is limit 0 (possibly empty, without a request), then the attribute's size loads.",
             "state": "none",
             "cites": []
         },
@@ -9716,7 +8927,7 @@
         {
             "list": "C (value harness)",
             "number": 8,
-            "text": "StringInputFilterStore | contains/starts-with/ends-with/= on attribute(id) with a string literal | the runtime accepts and applies these on a String attribute (contains case-insensitive per #2580).",
+            "text": "StringInputFilterStore | contains/starts-with/ends-with/= on attribute(id) with a string literal | the runtime accepts and applies these on a String attribute (contains expected to be case-insensitive).",
             "state": "covered",
             "cites": [
                 "automation/runtime-tests/specs/value/filters.spec.ts:13 \"a text filter: the condition read back equals the one sent, and the runtime applies it\" [iobuhov/runtime-tests-round2@0c89004a3]"

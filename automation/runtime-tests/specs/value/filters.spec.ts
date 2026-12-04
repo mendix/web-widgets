@@ -12,7 +12,7 @@ describe("value harness: filter stores reach the data source (CombinedFilter, Qu
 
     test("a text filter: the condition read back equals the one sent, and the runtime applies it", async () => {
         const { harness } = await openValueHarness();
-        // Lower case on purpose: contains is case-insensitive on the runtime (#2580).
+        // Lower case on purpose: the test relies on contains being case-insensitive on the runtime.
         const items = nextItems(harness, list => list.length === 10);
         await harness.call("setTextFilter", "contains", "item 1");
         expect(await items).toEqual(numbers([10, 11, 12, 13, 14, 15, 16, 17, 18, 19]));

@@ -1,4 +1,4 @@
-.widget-harness-values {
+.harness-values {
     margin-top: 8px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 12px;
@@ -30,7 +30,7 @@
     }
 
     &__entry--changed {
-        animation: widget-harness-values-flash 2s ease-out;
+        animation: harness-values-flash 2s ease-out;
     }
 
     &__changes {
@@ -52,7 +52,7 @@
     }
 }
 
-@keyframes widget-harness-values-flash {
+@keyframes harness-values-flash {
     from {
         background-color: #fff3b0;
     }
