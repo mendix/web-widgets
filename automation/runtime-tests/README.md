@@ -34,7 +34,8 @@ It needs Docker images `mxbuild:<version>` and `mxruntime:<version>` (default 11
 `pnpm test` and `runtime/runtime.sh start` build a missing one from `automation/run-e2e/docker`'s Dockerfiles, the
 same way `automation/run-e2e` does. To build them ahead of time: `pnpm run build:images` (`-- --force` rebuilds).
 The first build downloads Mendix and takes a while; the images are about 2–3 GB each. Generating the test app also
-needs `mxcli` on `PATH` and `python3`.
+needs `mxcli` on `PATH` and `python3`. `start` first checks that this `mxcli` can read `test-app/model.mdl` and stops
+with the tested version if not; run that check alone with `pnpm run check:mxcli`.
 
 Step by step, keeping the app up between runs:
 
