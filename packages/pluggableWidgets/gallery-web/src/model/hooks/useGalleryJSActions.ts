@@ -1,5 +1,5 @@
 import { useOnClearSelectionEvent, useOnResetFiltersEvent } from "@mendix/widget-plugin-external-events/hooks";
-import { useGalleryConfig, useSelectActions } from "../model/hooks/injection-hooks";
+import { useGalleryConfig, useSelectActions } from "./injection-hooks";
 
 export function useGalleryJSActions(): void {
     const config = useGalleryConfig();
