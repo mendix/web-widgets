@@ -21,7 +21,8 @@ This directory contains all Claude Code skills for the web-widgets repository.
 ├── openspec-propose/         # Propose new change with all artifacts
 ├── openspec-sync-specs/      # Sync delta specs to main specs
 ├── openspec-verify-change/   # Verify implementation matches artifacts
-└── bump-transitive/          # Surgically bump a vulnerable transitive dependency
+├── bump-transitive/          # Surgically bump a vulnerable transitive dependency
+└── write-maia-skill/         # Write a widget's .maia/SKILL.md for Studio Pro's Maia agent
 ```
 
 ## Usage
@@ -33,6 +34,7 @@ Skills are automatically loaded by Claude Code. Users can invoke them via slash 
 - `/debug-widget` — Debug widget runtime issues
 - `/openspec-*` or `/opsx:*` — OpenSpec workflow commands
 - `/bump-transitive` — Bump a vulnerable transitive dep to its latest safe patch per major
+- `/write-maia-skill [widget]` — Write or update a widget's `.maia/SKILL.md`, checked by `pnpm check-maia`
 
 ## Skill Format
 
