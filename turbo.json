@@ -40,12 +40,12 @@
             "dependsOn": ["release:module"]
         },
         "test": {
-            "outputs": [],
+            "outputs": [".ctrf/unit.json"],
             "inputs": ["src/**", "typings/**", "package.json", "tsconfig.json"],
             "dependsOn": ["^build"]
         },
         "test:browser": {
-            "outputs": [],
+            "outputs": [".ctrf/component.json"],
             "inputs": ["component-tests/**", "src/**", "typings/**", "package.json", "tsconfig.json"],
             "dependsOn": ["^build"]
         },

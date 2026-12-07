@@ -26,6 +26,7 @@ tests
 .turbo
 *.tsbuildinfo
 automation/run-e2e/ctrf/*.json
+**/.ctrf
 .cursor
 .windsurf
 .claude/settings.local.json
