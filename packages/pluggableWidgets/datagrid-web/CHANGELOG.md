@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [3.11.11] - 2026-12-07
+
 ### Changed
 
 - We made the data grid properties in Studio Pro respond faster for grids with many columns.

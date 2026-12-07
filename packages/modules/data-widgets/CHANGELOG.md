@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [3.11.11] DataWidgets - 2026-12-07
+
+### Datagrid
+
+#### Changed
+
+- We made the data grid properties in Studio Pro respond faster for grids with many columns.
+
+### TreeNode
+
+#### Fixed
+
+- We fixed an issue where dropdowns, such as a combo box menu, inside a tree node could be hidden behind the content of the next tree node.
+
 ## [3.11.10] DataWidgets - 2026-11-17
 
 ### Fixed
