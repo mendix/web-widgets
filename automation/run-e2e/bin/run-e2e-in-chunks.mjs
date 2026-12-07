@@ -52,7 +52,11 @@ function main() {
         const needed = Math.min(Math.max(packages.length, 1), MAX_CHUNKS);
         const matrix = {
             index: Array.from({ length: needed }, (_, i) => i),
-            include: [{ chunks: needed }]
+            include: Array.from({ length: needed }, (_, i) => ({
+                index: i,
+                chunks: needed,
+                label: `${i + 1}/${needed}`
+            }))
         };
         process.stdout.write(JSON.stringify(matrix) + "\n");
         return;

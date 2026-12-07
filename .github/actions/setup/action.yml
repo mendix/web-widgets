@@ -1,0 +1,35 @@
+name: Set up the workspace
+description: Sets up pnpm and Node, restores the turbo cache of the job and installs dependencies. Run actions/checkout first.
+
+inputs:
+    turbo-cache:
+        description: >-
+            Name of the turbo cache to restore, e.g. "unit". Each job keeps its own cache: a new entry for every commit on main, falling back to the latest one. Needs the full git history (fetch-depth 0). Empty skips the cache.
+        required: false
+        default: ""
+
+runs:
+    using: composite
+    steps:
+        - name: Setup pnpm
+          uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        - name: Setup node
+          uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+          with:
+              node-version-file: ".nvmrc"
+              cache: "pnpm"
+        - name: Get sha of main
+          if: inputs.turbo-cache != ''
+          shell: bash
+          run: echo "main_sha=$(git rev-parse origin/main)" >> "$GITHUB_ENV"
+        - name: Restore turbo cache
+          if: inputs.turbo-cache != ''
+          uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+          with:
+              path: node_modules/.cache/turbo
+              key: turbo-cache-${{ runner.os }}-${{ inputs.turbo-cache }}-${{ env.main_sha }}
+              restore-keys: |
+                  turbo-cache-${{ runner.os }}-${{ inputs.turbo-cache }}-
+        - name: Install dependencies
+          shell: bash
+          run: pnpm install
