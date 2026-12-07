@@ -59,7 +59,7 @@ jobs:
                     > .issue-triage/issues.json
 
             - name: Configure AWS Credentials (OIDC)
-              uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+              uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
               with:
                   role-to-assume: ${{ secrets.AWS_BEDROCK_ROLE_ARN }}
                   aws-region: ${{ secrets.AWS_REGION }}
@@ -67,7 +67,7 @@ jobs:
 
             - name: Run Claude Issue Triage
               id: triage
-              uses: anthropics/claude-code-action@8041f1d17e0e7d2f2cfe35002962e9f26237c0bb # v1.0.263
+              uses: anthropics/claude-code-action@9f8ede8e419ef9c96137a6e6da7e943d25a08412 # v1.0.292
               with:
                   use_bedrock: "true"
                   # Public repo: keep the transcript out of logs (do not upload the execution file either)
