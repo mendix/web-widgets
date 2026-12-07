@@ -148,6 +148,9 @@ export class DatabaseSingleSelectionSelector<
         this.validation = targetAttribute?.validation;
         this.selection = props.optionsSourceDatabaseItemSelection as SelectionSingleValue;
         this.selection.setKeepSelection?.(() => true);
+        if (!targetAttribute) {
+            this.currentId = this.selection.selection?.id ?? null;
+        }
 
         this.clearable = clearable;
         this.customContentType = customContentType;

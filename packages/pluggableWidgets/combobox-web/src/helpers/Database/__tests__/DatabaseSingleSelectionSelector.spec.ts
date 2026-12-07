@@ -144,6 +144,33 @@ describe("DatabaseSingleSelectionSelector.updateProps — external target-attrib
     });
 });
 
+describe("DatabaseSingleSelectionSelector — without a target attribute", () => {
+    const optionA = obj("A");
+    const optionB = obj("B");
+    const items = [optionA, optionB];
+    const values = new Map<string, string>([
+        [optionA.id, "v1"],
+        [optionB.id, "v2"]
+    ]);
+
+    it("takes the datasource selection as the value, also when the widget is shown again", () => {
+        const selection = new SelectionSingleValueBuilder().withSelected(optionB).build();
+        const selector = new DatabaseSingleSelectionSelector({ filterInputDebounceInterval: 200 });
+
+        selector.updateProps({ ...buildProps({ items, values, selection }), databaseAttributeString: undefined });
+
+        expect(selector.currentId).toBe(optionB.id);
+    });
+
+    it("has no value while nothing is selected in the datasource", () => {
+        const selector = new DatabaseSingleSelectionSelector({ filterInputDebounceInterval: 200 });
+
+        selector.updateProps({ ...buildProps({ items, values }), databaseAttributeString: undefined });
+
+        expect(selector.currentId).toBeNull();
+    });
+});
+
 describe("DatabaseSingleSelectionSelector — writing and read-only", () => {
     const optionA = obj("A");
     const optionB = obj("B");
