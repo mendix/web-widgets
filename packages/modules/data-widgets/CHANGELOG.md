@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The Data Widgets module now requires Mendix 11.18 or newer.
+
+- We moved the texts of Data Grid 2, Gallery, the data grid filters and Drop-down sort to system texts. When you update the widgets, Studio Pro drops the values you set for the moved text properties, so set them again as system texts or as overrides on the widget.
+
 ## [3.11.10] DataWidgets - 2026-11-17
 
 ### Fixed

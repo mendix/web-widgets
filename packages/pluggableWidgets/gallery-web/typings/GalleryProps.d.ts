@@ -5,7 +5,6 @@
  */
 import {
     ActionValue,
-    DynamicValue,
     EditableValue,
     ListActionValue,
     ListExpressionValue,
@@ -35,11 +34,24 @@ export type ShowEmptyPlaceholderEnum = "none" | "custom";
 
 export type StateStorageTypeEnum = "attribute" | "localStorage";
 
+export interface Translations {
+    filterSectionTitle: [];
+    emptyMessageTitle: [];
+    ariaLabelListBox: [];
+    selectedCountTemplateSingular: [params: [count: string]];
+    selectedCountTemplatePlural: [params: [count: string]];
+    clearSelectionButtonLabel: [];
+    loadMoreButtonCaption: [];
+}
+
 export interface GalleryContainerProps {
     name: string;
     class: string;
     style?: CSSProperties;
     tabIndex?: number;
+    texts: {
+        translate: <K extends keyof Translations>(key: K, ...params: Translations[K]) => string;
+    };
     filtersPlaceholder?: ReactNode;
     content?: ListWidgetValue;
     datasource: ListValue;
@@ -64,7 +76,6 @@ export interface GalleryContainerProps {
     showPagingButtons: ShowPagingButtonsEnum;
     showTotalCount: boolean;
     pagingPosition: PagingPositionEnum;
-    loadMoreButtonCaption?: DynamicValue<string>;
     dynamicPageSize?: EditableValue<Big>;
     dynamicPage?: EditableValue<Big>;
     totalCountValue?: EditableValue<Big>;
@@ -77,13 +88,7 @@ export interface GalleryContainerProps {
     stateStorageAttr?: EditableValue<string>;
     storeFilters: boolean;
     storeSort: boolean;
-    filterSectionTitle?: DynamicValue<string>;
-    emptyMessageTitle?: DynamicValue<string>;
-    ariaLabelListBox?: DynamicValue<string>;
     ariaLabelItem?: ListExpressionValue<string>;
-    selectedCountTemplateSingular?: DynamicValue<string>;
-    selectedCountTemplatePlural?: DynamicValue<string>;
-    clearSelectionButtonLabel?: DynamicValue<string>;
 }
 
 export interface GalleryPreviewProps {
@@ -121,7 +126,6 @@ export interface GalleryPreviewProps {
     showPagingButtons: ShowPagingButtonsEnum;
     showTotalCount: boolean;
     pagingPosition: PagingPositionEnum;
-    loadMoreButtonCaption: string;
     dynamicPageSize: string;
     dynamicPage: string;
     totalCountValue: string;
@@ -135,11 +139,5 @@ export interface GalleryPreviewProps {
     onConfigurationChange: {} | null;
     storeFilters: boolean;
     storeSort: boolean;
-    filterSectionTitle: string;
-    emptyMessageTitle: string;
-    ariaLabelListBox: string;
     ariaLabelItem: string;
-    selectedCountTemplateSingular: string;
-    selectedCountTemplatePlural: string;
-    clearSelectionButtonLabel: string;
 }

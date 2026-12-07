@@ -28,7 +28,7 @@
     },
     "moduleFolderNameInModeler": "datawidgets",
     "marketplace": {
-        "minimumMXVersion": "10.24.0.73019",
+        "minimumMXVersion": "11.18.0",
         "appNumber": 116540,
         "appName": "Data Widgets"
     },

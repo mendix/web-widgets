@@ -1,7 +1,14 @@
 import { ObjectItem } from "mendix";
 import { DerivedPropsGate } from "@mendix/widget-plugin-mobx-kit/main";
 import { listAction, listExpression, listWidget } from "@mendix/widget-plugin-test-utils";
+import { TextsService } from "../../model/services/Texts.service";
+import { mockContainerProps } from "../../utils/mock-container-props";
 import { GalleryItemViewModel } from "../GalleryItem.viewModel";
+
+function createViewModel(gate: DerivedPropsGate<any>): GalleryItemViewModel {
+    const texts = new TextsService({ props: { ...mockContainerProps(), ...gate.props } });
+    return new GalleryItemViewModel(gate, texts);
+}
 
 describe("GalleryItemViewModel", () => {
     const mockItem: ObjectItem = { id: "test-id" } as ObjectItem;
@@ -16,7 +23,7 @@ describe("GalleryItemViewModel", () => {
             }
         } as unknown as DerivedPropsGate<any>;
 
-        const viewModel = new GalleryItemViewModel(mockGate);
+        const viewModel = createViewModel(mockGate);
         expect(viewModel.class(mockItem)).toBe("item-class");
     });
 
@@ -30,7 +37,7 @@ describe("GalleryItemViewModel", () => {
             }
         } as unknown as DerivedPropsGate<any>;
 
-        const viewModel = new GalleryItemViewModel(mockGate);
+        const viewModel = createViewModel(mockGate);
         expect(viewModel.class(mockItem)).toBeUndefined();
     });
 
@@ -47,7 +54,7 @@ describe("GalleryItemViewModel", () => {
             }
         } as unknown as DerivedPropsGate<any>;
 
-        const viewModel = new GalleryItemViewModel(mockGate);
+        const viewModel = createViewModel(mockGate);
         expect(viewModel.class(item1)).toBe("class-1");
         expect(viewModel.class(item2)).toBe("class-2");
     });
@@ -63,7 +70,7 @@ describe("GalleryItemViewModel", () => {
             }
         } as unknown as DerivedPropsGate<any>;
 
-        const viewModel = new GalleryItemViewModel(mockGate);
+        const viewModel = createViewModel(mockGate);
         expect(viewModel.content(mockItem)).toBe(mockContent);
     });
 
@@ -77,7 +84,7 @@ describe("GalleryItemViewModel", () => {
             }
         } as unknown as DerivedPropsGate<any>;
 
-        const viewModel = new GalleryItemViewModel(mockGate);
+        const viewModel = createViewModel(mockGate);
         expect(viewModel.content(mockItem)).toBeUndefined();
     });
 
@@ -91,7 +98,7 @@ describe("GalleryItemViewModel", () => {
             }
         } as unknown as DerivedPropsGate<any>;
 
-        const viewModel = new GalleryItemViewModel(mockGate);
+        const viewModel = createViewModel(mockGate);
         expect(viewModel.label(mockItem)).toBe("Item Label");
     });
 
@@ -105,7 +112,7 @@ describe("GalleryItemViewModel", () => {
             }
         } as unknown as DerivedPropsGate<any>;
 
-        const viewModel = new GalleryItemViewModel(mockGate);
+        const viewModel = createViewModel(mockGate);
         expect(viewModel.label(mockItem)).toBeUndefined();
     });
 
@@ -119,7 +126,7 @@ describe("GalleryItemViewModel", () => {
             }
         } as unknown as DerivedPropsGate<any>;
 
-        const viewModel = new GalleryItemViewModel(mockGate);
+        const viewModel = createViewModel(mockGate);
         expect(viewModel.hasOnClick(mockItem)).toBe(true);
     });
 
@@ -133,7 +140,7 @@ describe("GalleryItemViewModel", () => {
             }
         } as unknown as DerivedPropsGate<any>;
 
-        const viewModel = new GalleryItemViewModel(mockGate);
+        const viewModel = createViewModel(mockGate);
         expect(viewModel.hasOnClick(mockItem)).toBe(false);
     });
 
@@ -148,7 +155,7 @@ describe("GalleryItemViewModel", () => {
             }
         } as unknown as DerivedPropsGate<any>;
 
-        const viewModel = new GalleryItemViewModel(mockGate);
+        const viewModel = createViewModel(mockGate);
         expect(viewModel.class(mockItem)).toBe("gallery-item");
         expect(viewModel.content(mockItem)).toBe(mockContent);
         expect(viewModel.label(mockItem)).toBe("Gallery Item Label");
