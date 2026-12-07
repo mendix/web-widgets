@@ -10,13 +10,13 @@ import twoPagesLetterPdf from "./fixtures/two-pages-letter.pdf?url";
 const LETTER_WIDTH = 612;
 const VIEWER_WIDTH = 900;
 
-function viewerProps(): DocumentViewerContainerProps {
+function viewerProps(widthUnit: DocumentViewerContainerProps["widthUnit"]): DocumentViewerContainerProps {
     return {
         name: "documentViewer1",
         class: "",
         file: { status: "available", value: { uri: twoPagesLetterPdf, name: "two-pages-letter.pdf" } },
         pdfjsWorkerUrl: { status: "available", value: pdfjsWorkerUrl },
-        widthUnit: "percentage",
+        widthUnit,
         width: 100,
         heightUnit: "pixels",
         height: 700,
@@ -28,10 +28,12 @@ function viewerProps(): DocumentViewerContainerProps {
     } as DocumentViewerContainerProps;
 }
 
-async function renderViewer(): Promise<RenderResult> {
+async function renderViewer(
+    widthUnit: DocumentViewerContainerProps["widthUnit"] = "percentage"
+): Promise<RenderResult> {
     const screen = await render(
         <div style={{ width: VIEWER_WIDTH }}>
-            <DocumentViewer {...viewerProps()} />
+            <DocumentViewer {...viewerProps(widthUnit)} />
         </div>
     );
     await expect.element(screen.getByText("Hello component tests")).toBeInTheDocument();
@@ -49,6 +51,15 @@ function rect(screen: RenderResult, selector: string): DOMRect {
 
 function pageWidth(screen: RenderResult): number {
     return screen.container.querySelector(".react-pdf__Page__canvas")?.getBoundingClientRect().width ?? 0;
+}
+
+// The width a page fits to: the viewer's content box, without its padding and scrollbar gutter.
+function availableWidth(screen: RenderResult): number {
+    return Math.floor(rect(screen, ".widget-document-viewer-pdf-fit-area").width);
+}
+
+async function expectPageToFitTheViewer(screen: RenderResult): Promise<void> {
+    await expect.poll(() => pageWidth(screen)).toBeCloseTo(availableWidth(screen), 0);
 }
 
 // "component" in "Hello component tests": the highlight must sit inside the line, centred on it
@@ -70,11 +81,18 @@ async function searchFor(screen: RenderResult, query: string): Promise<void> {
 }
 
 describe("DocumentViewer with a PDF", () => {
-    test("draws the first page at the PDF's own size", async () => {
-        const screen = await renderViewer();
+    test("draws the first page at the PDF's own size when the widget fits its content", async () => {
+        const screen = await renderViewer("contentFit");
 
         expect(pageWidth(screen)).toBeCloseTo(LETTER_WIDTH, 0);
         await expect.element(screen.getByRole("textbox", { name: "Page number" })).toHaveValue("1");
+    });
+
+    test("fits the first page to the width of the viewer", async () => {
+        const screen = await renderViewer();
+
+        await expectPageToFitTheViewer(screen);
+        expect(availableWidth(screen)).toBeGreaterThan(LETTER_WIDTH);
     });
 
     test("goes to the next page", async () => {
@@ -89,10 +107,11 @@ describe("DocumentViewer with a PDF", () => {
 
     test("zooming in draws the page 1.2 times larger", async () => {
         const screen = await renderViewer();
+        await expectPageToFitTheViewer(screen);
 
         await screen.getByRole("button", { name: "Zoom in" }).click();
 
-        await expect.poll(() => pageWidth(screen)).toBeCloseTo(LETTER_WIDTH * 1.2, 0);
+        await expect.poll(() => pageWidth(screen)).toBeCloseTo(availableWidth(screen) * 1.2, 0);
     });
 
     test("places the search highlight on the matching words", async () => {
@@ -107,8 +126,9 @@ describe("DocumentViewer with a PDF", () => {
 
     test("keeps the search highlight on the words after zooming in", async () => {
         const screen = await renderViewer();
+        await expectPageToFitTheViewer(screen);
         await screen.getByRole("button", { name: "Zoom in" }).click();
-        await expect.poll(() => pageWidth(screen)).toBeCloseTo(LETTER_WIDTH * 1.2, 0);
+        await expect.poll(() => pageWidth(screen)).toBeCloseTo(availableWidth(screen) * 1.2, 0);
 
         await searchFor(screen, "component");
 
@@ -118,13 +138,14 @@ describe("DocumentViewer with a PDF", () => {
             .toBe(true);
     });
 
-    // Known bug: "Fit to width" only resets the zoom to 100%. Flip to `test` when it is fixed.
-    test.fails("fit to width draws the page at the width of the viewer", async () => {
+    test("fit to width draws a zoomed page at the width of the viewer again", async () => {
         const screen = await renderViewer();
-        const contentWidth = screen.container.querySelector(".widget-document-viewer-content")!.clientWidth;
+        await expectPageToFitTheViewer(screen);
+        await screen.getByRole("button", { name: "Zoom in" }).click();
+        await expect.poll(() => pageWidth(screen)).toBeGreaterThan(availableWidth(screen));
 
         await screen.getByRole("button", { name: "Fit to width" }).click();
 
-        await expect.poll(() => pageWidth(screen), { timeout: 2000 }).toBeCloseTo(contentWidth, -1);
+        await expectPageToFitTheViewer(screen);
     });
 });
