@@ -1,7 +1,7 @@
 import { cell } from "./markdown.mjs";
 
 const RESULT_ICON = { success: "✅", failure: "❌", cancelled: "🚫", skipped: "⏭️" };
-const FAILING_RESULTS = new Set(["failure", "cancelled"]);
+const FALLBACK_DETAIL = { skipped: "Not run", cancelled: "Cancelled" };
 
 /**
  * Parses `job=Label` or `job:detailsJob=Label`. The details job is the one whose `details` output describes the stage,
@@ -18,24 +18,33 @@ export function parseStage(spec) {
 
 /**
  * @param {{ needs: Record<string, { result: string, outputs?: Record<string, string> }>, stages: ReturnType<typeof parseStage>[], runUrl?: string, sha?: string }} input
- * @returns {{ markdown: string, failed: string[] }} `failed` lists every needed job that failed or was cancelled, listed as a stage or not.
+ * @returns {{ markdown: string, failed: string[], cancelled: string[] }} The needed jobs that failed, and that were
+ * cancelled, listed as a stage or not. Either fails the gate: a cancelled stage didn't pass.
  */
 export function renderCiSummary({ needs, stages, runUrl, sha }) {
-    const failed = Object.entries(needs)
-        .filter(([, need]) => FAILING_RESULTS.has(need.result))
-        .map(([job]) => job);
+    const jobsWith = result =>
+        Object.entries(needs)
+            .filter(([, need]) => need.result === result)
+            .map(([job]) => job);
+    const failed = jobsWith("failure");
+    const cancelled = jobsWith("cancelled");
     const listed = new Set(stages.map(stage => stage.job));
-    const unlisted = failed.filter(job => !listed.has(job)).map(job => ({ job, detailsJob: job, label: `\`${job}\`` }));
+    const unlisted = [...failed, ...cancelled]
+        .filter(job => !listed.has(job))
+        .map(job => ({ job, detailsJob: job, label: `\`${job}\`` }));
 
     const rows = [...stages, ...unlisted].map(stage => {
         const result = needs[stage.job]?.result ?? "skipped";
-        const detail = needs[stage.detailsJob]?.outputs?.details || (result === "skipped" ? "Not run" : "");
+        const detail = needs[stage.detailsJob]?.outputs?.details || FALLBACK_DETAIL[result] || "";
         return `| ${RESULT_ICON[result] ?? "❔"} | ${cell(stage.label)} | ${cell(detail)} |`;
     });
 
-    const headline = failed.length
-        ? `❌ **${failed.length === 1 ? "1 stage" : `${failed.length} stages`} failed**`
-        : "✅ **All stages passed**";
+    const stageCount = count => (count === 1 ? "1 stage" : `${count} stages`);
+    const problems = [
+        ...(failed.length ? [`❌ **${stageCount(failed.length)} failed**`] : []),
+        ...(cancelled.length ? [`🚫 **${stageCount(cancelled.length)} cancelled**`] : [])
+    ];
+    const headline = problems.length ? problems.join(" · ") : "✅ **All stages passed**";
     const commit = sha ? ` for ${sha.slice(0, 7)}` : "";
     const link = runUrl
         ? `\n\n📊 Test reports, failures and logs per package are in the [run summary](${runUrl}).`
@@ -53,6 +62,7 @@ export function renderCiSummary({ needs, stages, runUrl, sha }) {
         ]
             .join("\n")
             .concat(link),
-        failed
+        failed,
+        cancelled
     };
 }

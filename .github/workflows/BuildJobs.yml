@@ -329,10 +329,12 @@ jobs:
                   HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
               run: >-
                   node automation/ci-reports/bin/ci-summary.mjs --comment-file ci-summary.md --stage "static-checks=🧹 Static checks" --stage "unit-tests=🧪 Unit tests" --stage "component-tests=🧩 Component tests" --stage "build=📦 Build" --stage "e2e:e2e-report=🎭 E2E tests"
-            # Fork PRs get a read-only token, so they only get the job summary.
+            # Fork PRs get a read-only token, so they only get the job summary. A cancelled stage almost always means a
+            # newer push cancelled this run; the comment then keeps the last complete result, which names its commit.
             - name: Comment on the pull request
               if: >-
                   ${{ !cancelled() && hashFiles('ci-summary.md') != '' &&
+                      !contains(needs.*.result, 'cancelled') &&
                       github.event_name == 'pull_request' &&
                       github.event.pull_request.head.repo.full_name == github.repository }}
               uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5

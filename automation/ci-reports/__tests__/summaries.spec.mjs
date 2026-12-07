@@ -73,8 +73,8 @@ describe("turbo summary", () => {
 describe("CI summary", () => {
     const stages = ["static-checks=Static checks", "unit-tests=Unit tests", "e2e:e2e-report=E2E tests"].map(parseStage);
 
-    test("fails on any failed or cancelled job, listed as a stage or not", () => {
-        const { markdown, failed } = renderCiSummary({
+    test("reports failed and cancelled jobs apart, listed as a stage or not", () => {
+        const { markdown, failed, cancelled } = renderCiSummary({
             needs: {
                 "static-checks": { result: "success", outputs: { details: "34 packages" } },
                 "unit-tests": { result: "failure", outputs: { details: "10 tests · ❌ 1" } },
@@ -86,16 +86,17 @@ describe("CI summary", () => {
             sha: "0123456789abcdef"
         });
 
-        assert.deepEqual(failed, ["unit-tests", "e2e-plan"]);
+        assert.deepEqual(failed, ["unit-tests"]);
+        assert.deepEqual(cancelled, ["e2e-plan"]);
         assert.match(markdown, /## CI summary for 0123456/);
-        assert.match(markdown, /2 stages failed/);
+        assert.match(markdown, /❌ \*\*1 stage failed\*\* · 🚫 \*\*1 stage cancelled\*\*/);
         assert.match(markdown, /\| ❌ \| Unit tests \| 10 tests · ❌ 1 \|/);
         assert.match(markdown, /\| ✅ \| E2E tests \| 5 tests · ✅ 5 \|/);
-        assert.match(markdown, /\| 🚫 \| `e2e-plan` \|/);
+        assert.match(markdown, /\| 🚫 \| `e2e-plan` \| Cancelled \|/);
     });
 
     test("passes when stages succeeded or were skipped", () => {
-        const { markdown, failed } = renderCiSummary({
+        const { markdown, failed, cancelled } = renderCiSummary({
             needs: {
                 "static-checks": { result: "success", outputs: {} },
                 "unit-tests": { result: "success", outputs: {} },
@@ -106,6 +107,7 @@ describe("CI summary", () => {
         });
 
         assert.deepEqual(failed, []);
+        assert.deepEqual(cancelled, []);
         assert.match(markdown, /All stages passed/);
         assert.match(markdown, /\| ⏭️ \| E2E tests \| Not run \|/);
     });

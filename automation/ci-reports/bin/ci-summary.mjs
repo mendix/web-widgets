@@ -17,7 +17,7 @@ const { values } = parseArgs({
 const { GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_RUN_ID } = process.env;
 const runUrl = GITHUB_RUN_ID ? `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}` : undefined;
 
-const { markdown, failed } = renderCiSummary({
+const { markdown, failed, cancelled } = renderCiSummary({
     needs: JSON.parse(process.env.NEEDS ?? "{}"),
     stages: values.stage.map(parseStage),
     runUrl,
@@ -29,6 +29,12 @@ if (values["comment-file"]) {
     writeFileSync(values["comment-file"], markdown);
 }
 if (failed.length) {
-    console.error(`Failed or cancelled jobs: ${failed.join(", ")}`);
+    console.error(`Failed jobs: ${failed.join(", ")}`);
+}
+if (cancelled.length) {
+    // A newer push cancels this run (cancel-in-progress); its own CI summary has the result for that commit.
+    console.error(`Cancelled jobs: ${cancelled.join(", ")}`);
+}
+if (failed.length || cancelled.length) {
     process.exit(1);
 }
