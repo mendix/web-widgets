@@ -18,5 +18,13 @@ export function SkipLink(props: SkipLinkContainerProps): ReactElement {
             .map(item => ({ text: labelFor(textOf(item.LinkTextInList)), targetId: item.contentIdInList.value! }))
     ];
 
-    return <SkipLinkComponent class={props.class} style={props.style} tabIndex={props.tabIndex} links={links} />;
+    return (
+        <SkipLinkComponent
+            class={props.class}
+            style={props.style}
+            tabIndex={props.tabIndex}
+            rootElementId={props.rootElementId}
+            links={links}
+        />
+    );
 }

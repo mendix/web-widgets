@@ -49,5 +49,13 @@
                 </property>
             </propertyGroup>
         </propertyGroup>
+        <propertyGroup caption="Advanced">
+            <propertyGroup caption="Placement">
+                <property key="rootElementId" type="string" required="false" defaultValue="root">
+                    <caption>Root element ID</caption>
+                    <description>The ID of the element the skip links are added to as its first child, so they come first in the tab order. Change it only if your app does not render into the default 'root' element. If empty or not found, the skip links are added to the page body.</description>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
     </properties>
 </widget>

@@ -12,6 +12,7 @@ export interface SkipLinkComponentProps {
     class: string;
     style?: CSSProperties;
     tabIndex?: number;
+    rootElementId: string;
     links: SkipLinkTarget[];
 }
 
@@ -32,6 +33,16 @@ function findTarget(targetId: string): HTMLElement | undefined {
     return target ?? undefined;
 }
 
+function findRoot(rootElementId: string): HTMLElement {
+    const root = rootElementId ? document.getElementById(rootElementId) : null;
+    if (rootElementId && !root) {
+        console.warn(
+            `Root element ID '${rootElementId}' was not found on the page, the skip links are added to the body`
+        );
+    }
+    return root ?? document.body;
+}
+
 function moveFocusTo(target: HTMLElement): void {
     if (!target.hasAttribute("tabindex")) {
         target.setAttribute("tabindex", "-1");
@@ -41,20 +52,15 @@ function moveFocusTo(target: HTMLElement): void {
 }
 
 /**
- * Renders the skip links as the first child of #root, so they are the first stop in the tab order.
+ * Renders the skip links as the first child of the root element, so they are the first stop in the tab order.
  */
 export function SkipLinkComponent(props: SkipLinkComponentProps): ReactElement {
     const [linkRoot] = useState(() => document.createElement("div"));
 
     useEffect(() => {
-        const root = document.getElementById("root");
-        if (root) {
-            root.prepend(linkRoot);
-        } else {
-            console.error("No root element found on page");
-        }
+        findRoot(props.rootElementId).prepend(linkRoot);
         return () => linkRoot.remove();
-    }, [linkRoot]);
+    }, [linkRoot, props.rootElementId]);
 
     function handleClick(event: MouseEvent, targetId: string): void {
         event.preventDefault();

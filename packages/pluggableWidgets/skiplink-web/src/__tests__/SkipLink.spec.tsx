@@ -13,6 +13,7 @@ function props(overrides: Partial<SkipLinkContainerProps> = {}): SkipLinkContain
         mainContentId: "main-content",
         skipToPrefix: dynamic.available("Skip to"),
         listContentId: [],
+        rootElementId: "root",
         ...overrides
     };
 }
@@ -83,14 +84,31 @@ describe("SkipLink", () => {
             expect(document.getElementById("root")!.firstElementChild!.id).toBe("page");
         });
 
-        it("logs an error when the page has no #root element", () => {
-            document.body.innerHTML = "";
-            const error = jest.spyOn(console, "error").mockImplementation();
+        it("renders the links as the first element of a custom root element", () => {
+            document.body.innerHTML = '<div id="root"></div><div id="app"><div id="page"></div></div>';
+            render(<SkipLink {...props({ rootElementId: "app" })} />);
 
-            render(<SkipLink {...props()} />);
+            expect(document.getElementById("app")!.firstElementChild).toContainElement(screen.getByRole("link"));
+        });
 
-            expect(error).toHaveBeenCalledWith("No root element found on page");
-            error.mockRestore();
+        it("renders the links as the first element of the body when the root element ID is empty", () => {
+            const warn = jest.spyOn(console, "warn").mockImplementation();
+            render(<SkipLink {...props({ rootElementId: "" })} />);
+
+            expect(document.body.firstElementChild).toContainElement(screen.getByRole("link"));
+            expect(warn).not.toHaveBeenCalled();
+            warn.mockRestore();
+        });
+
+        it("falls back to the body and warns when the root element is not on the page", () => {
+            const warn = jest.spyOn(console, "warn").mockImplementation();
+            render(<SkipLink {...props({ rootElementId: "missing" })} />);
+
+            expect(document.body.firstElementChild).toContainElement(screen.getByRole("link"));
+            expect(warn).toHaveBeenCalledWith(
+                "Root element ID 'missing' was not found on the page, the skip links are added to the body"
+            );
+            warn.mockRestore();
         });
     });
 
@@ -181,6 +199,7 @@ describe("check", () => {
             mainContentId: "main-content",
             skipToPrefix: "Skip to",
             listContentId: [],
+            rootElementId: "root",
             ...overrides
         } as SkipLinkPreviewProps;
     }
@@ -188,6 +207,13 @@ describe("check", () => {
     it("accepts a valid configuration, also without a target ID", () => {
         expect(check(values())).toEqual([]);
         expect(check(values({ mainContentId: "" }))).toEqual([]);
+        expect(check(values({ rootElementId: "" }))).toEqual([]);
+    });
+
+    it("reports an invalid root element ID", () => {
+        expect(check(values({ rootElementId: "#root" }))).toEqual([
+            { property: "rootElementId", message: "Root element ID '#root' contains invalid characters" }
+        ]);
     });
 
     it.each(["", "   "])("reports empty link text %p", linkText => {

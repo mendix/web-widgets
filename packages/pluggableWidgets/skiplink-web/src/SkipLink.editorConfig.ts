@@ -29,6 +29,12 @@ export function check(values: SkipLinkPreviewProps): Problem[] {
             message: `Target element ID '${values.mainContentId}' contains invalid characters`
         });
     }
+    if (values.rootElementId && !VALID_ID.test(values.rootElementId)) {
+        errors.push({
+            property: "rootElementId",
+            message: `Root element ID '${values.rootElementId}' contains invalid characters`
+        });
+    }
     return errors;
 }
 

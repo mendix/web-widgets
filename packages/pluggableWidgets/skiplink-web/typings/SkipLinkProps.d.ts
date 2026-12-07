@@ -25,6 +25,7 @@ export interface SkipLinkContainerProps {
     mainContentId: string;
     listContentId: ListContentIdType[];
     skipToPrefix: DynamicValue<string>;
+    rootElementId: string;
 }
 
 export interface SkipLinkPreviewProps {
@@ -42,4 +43,5 @@ export interface SkipLinkPreviewProps {
     mainContentId: string;
     listContentId: ListContentIdPreviewType[];
     skipToPrefix: string;
+    rootElementId: string;
 }

@@ -19,7 +19,8 @@ function skipLinkProps(
         linkText: dynamic.available("main content"),
         skipToPrefix: dynamic.available("Skip to"),
         mainContentId,
-        listContentId
+        listContentId,
+        rootElementId: "root"
     };
 }
 
