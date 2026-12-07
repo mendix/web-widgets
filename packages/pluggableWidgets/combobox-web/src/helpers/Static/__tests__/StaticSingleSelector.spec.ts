@@ -60,15 +60,14 @@ describe("StaticSingleSelector", () => {
         expect(selector.currentId).toBeNull();
     });
 
-    it("keeps the previous currentId when the attribute value is cleared externally", () => {
-        // Quirk: only setValue clears currentId; an external clear leaves the old selection visible.
+    it("drops currentId when the attribute value is cleared externally", () => {
         const selector = new StaticSingleSelector();
         selector.updateProps(staticProps(attribute("two").build()));
         expect(selector.currentId).toBe("1");
 
         selector.updateProps(staticProps(attribute(undefined).build()));
 
-        expect(selector.currentId).toBe("1");
+        expect(selector.currentId).toBeNull();
     });
 
     it("uses the attribute display value as the empty caption when there is one", () => {

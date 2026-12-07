@@ -71,7 +71,9 @@ export class StaticSingleSelector implements SingleSelector {
             this.clearable = false;
             return;
         }
-        if (ds.length > 0 && ds[0].staticDataSourceValue.status === "available" && attr.value !== "") {
+        if (attr.value === undefined || attr.value === "") {
+            this.currentId = null;
+        } else if (ds.length > 0 && ds[0].staticDataSourceValue.status === "available") {
             const index = ds.findIndex(option => _valuesIsEqual(option.staticDataSourceValue.value, attr.value));
             if (index !== -1) {
                 this.currentId = index.toString();
