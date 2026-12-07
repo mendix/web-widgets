@@ -6,69 +6,64 @@ import {
     StructurePreviewProps,
     TextProps
 } from "@mendix/widget-plugin-platform/preview/structure-preview-api";
+import { SkipLinkPreviewProps } from "../typings/SkipLinkProps";
+
+// HTML allows any characters in an id except whitespace. A leading "#" is the usual mistake: "#main" never matches id="main".
+const VALID_ID = /^[^\s#]+$/;
 
 export function getProperties(defaultValues: Properties): Properties {
-    // No conditional properties for skiplink, but function provided for consistency
     return defaultValues;
 }
 
-export function check(values: any): Problem[] {
+export function check(values: SkipLinkPreviewProps): Problem[] {
     const errors: Problem[] = [];
-    if (!values.linkText) {
+    if (!values.linkText.trim()) {
         errors.push({
             property: "linkText",
-            message: "Link text is required"
+            message: "Skip link text cannot be empty"
+        });
+    }
+    if (values.mainContentId && !VALID_ID.test(values.mainContentId)) {
+        errors.push({
+            property: "mainContentId",
+            message: `Target element ID '${values.mainContentId}' contains invalid characters`
         });
     }
     return errors;
 }
 
-export function getPreview(values: any, isDarkMode: boolean): StructurePreviewProps | null {
+export function getPreview(values: SkipLinkPreviewProps, isDarkMode: boolean): StructurePreviewProps {
     const palette = structurePreviewPalette[isDarkMode ? "dark" : "light"];
-    const titleHeader: RowLayoutProps = {
+    const labelFor = (text: string): string => [values.skipToPrefix, text].filter(Boolean).join(" ");
+    const labels = [
+        labelFor(values.linkText),
+        ...values.listContentId.map(item => labelFor(item.LinkTextInList || item.contentIdInList))
+    ];
+
+    const row = (content: string, header = false): RowLayoutProps => ({
         type: "RowLayout",
         columnSize: "grow",
-        backgroundColor: palette.background.topbarStandard,
         borders: true,
-        borderWidth: 1,
+        backgroundColor: header ? palette.background.topbarStandard : undefined,
         children: [
             {
                 type: "Container",
-                padding: 4,
+                padding: header ? 4 : 6,
                 children: [
                     {
                         type: "Text",
-                        content: "SkipLink",
-                        fontColor: palette.text.secondary
+                        content,
+                        fontSize: header ? undefined : 14,
+                        fontColor: header ? palette.text.secondary : palette.text.primary
                     } as TextProps
                 ]
             }
         ]
-    };
-    const linkContent: RowLayoutProps = {
-        type: "RowLayout",
-        columnSize: "grow",
-        borders: true,
-        padding: 0,
-        children: [
-            {
-                type: "Container",
-                padding: 6,
-                children: [
-                    {
-                        type: "Text",
-                        content: values.linkText || "Skip to main content",
-                        fontSize: 14,
-                        fontColor: palette.text.primary,
-                        bold: true
-                    } as TextProps
-                ]
-            }
-        ]
-    };
+    });
+
     return {
         type: "Container",
         borders: true,
-        children: [titleHeader, linkContent]
+        children: [row("Skip link", true), ...labels.map(label => row(label))]
     } as ContainerProps;
 }

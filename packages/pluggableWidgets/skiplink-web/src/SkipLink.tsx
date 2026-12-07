@@ -1,19 +1,22 @@
+import { DynamicValue, ValueStatus } from "mendix";
 import { ReactElement } from "react";
-import { SkipLinkContainerProps } from "typings/SkipLinkProps";
-import { SkipLinkComponent } from "./components/SkipLinkComponent";
+import { SkipLinkContainerProps } from "../typings/SkipLinkProps";
+import { SkipLinkComponent, SkipLinkTarget } from "./components/SkipLinkComponent";
 
-export default function SkipLink(props: SkipLinkContainerProps): ReactElement {
-    const { linkText, mainContentId, listContentId, skipToPrefix, class: className, tabIndex, name } = props;
+function textOf(value: DynamicValue<string>): string {
+    return value.status === ValueStatus.Available ? value.value : "";
+}
 
-    return (
-        <SkipLinkComponent
-            linkText={linkText}
-            mainContentId={mainContentId}
-            listContentId={listContentId}
-            skipToPrefix={skipToPrefix}
-            class={className}
-            tabIndex={tabIndex}
-            name={name}
-        />
-    );
+export function SkipLink(props: SkipLinkContainerProps): ReactElement {
+    const prefix = textOf(props.skipToPrefix);
+    const labelFor = (text: string): string => [prefix, text].filter(Boolean).join(" ");
+
+    const links: SkipLinkTarget[] = [
+        { text: labelFor(textOf(props.linkText)), targetId: props.mainContentId },
+        ...props.listContentId
+            .filter(item => item.contentIdInList.status === ValueStatus.Available && item.contentIdInList.value)
+            .map(item => ({ text: labelFor(textOf(item.LinkTextInList)), targetId: item.contentIdInList.value! }))
+    ];
+
+    return <SkipLinkComponent class={props.class} style={props.style} tabIndex={props.tabIndex} links={links} />;
 }

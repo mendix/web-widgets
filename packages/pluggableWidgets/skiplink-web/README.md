@@ -1,22 +1,25 @@
 # Skip Link
 
-Adds a skip navigation link for keyboard accessibility. The link is hidden until focused and allows users to jump directly to the main content.
+Adds skip links for keyboard accessibility. The links are hidden until one of them is focused and let users jump directly to the main content, or to other parts of the page such as the navigation.
 
 ## Usage
 
-1. Add the Skip Link widget anywhere on your page, preferrably at the top or in a layout.
-2. Configure the **Link Text** and **Main Content ID** properties.
-3. Ensure your main content element has the specified ID, or there's a main tag on the page.
+1. Add the Skip Link widget to your page, preferably in a layout.
+2. Set **Link text** and **Target element ID** for the main skip link.
+3. Optionally, add more links under **Additional skip links**.
+4. Make sure each target element on the page has the ID you configured.
 
-The widget automatically inserts the skip link as the first child of the `#root` element.
+The widget inserts the skip links as the first child of the `#root` element, so they are the first stop when users press Tab.
 
 ## Properties
 
-- **Link Text**: Text displayed for the skip link (default: "Skip to main content").
-- **Main Content ID**: ID of the main content element to focus (optional).
+- **Link text**: Text of the main skip link, shown after the prefix (default: "main content").
+- **Target element ID**: ID of the element that receives focus. If empty, the widget focuses the first `<main>` element on the page.
+- **Skip links**: Additional skip links, each with its own link text and target element ID.
+- **Skip to prefix**: Text added before each link text (default: "Skip to", which gives "Skip to main content").
 
-If the target element is not found, the widget will focus the first `<main>` element instead.
+All texts are translatable. If a target element is not found on the page, focus stays on the skip link and an error is logged in the browser console.
 
-## Accessibility
+## Styling
 
-The skip link is positioned absolutely at the top-left of the page, hidden by default with `transform: translateY(-120%)`, and becomes visible when focused via keyboard navigation.
+The links sit in a box near the top of the page, 116px from the start edge. Set the `--widget-skip-link-offset` custom property to move it. The focus ring is drawn inside the white box, so it keeps its contrast on any page background.

@@ -3,13 +3,24 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render, RenderResult } from "vitest-browser-react";
 import { expectAccessible } from "@mendix/component-tests/a11y";
+import { dynamic } from "@mendix/widget-plugin-test-utils";
 import { SkipLink } from "../src/SkipLink";
 import type { SkipLinkContainerProps } from "../typings/SkipLinkProps";
 
 const LINK_TEXT = "Skip to main content";
 
-function skipLinkProps(mainContentId: string): SkipLinkContainerProps {
-    return { name: "skipLink1", class: "mx-skiplink", linkText: LINK_TEXT, mainContentId };
+function skipLinkProps(
+    mainContentId: string,
+    listContentId: SkipLinkContainerProps["listContentId"] = []
+): SkipLinkContainerProps {
+    return {
+        name: "skipLink1",
+        class: "mx-skiplink",
+        linkText: dynamic.available("main content"),
+        skipToPrefix: dynamic.available("Skip to"),
+        mainContentId,
+        listContentId
+    };
 }
 
 // A Mendix page: navigation on top and the main content below the fold.
@@ -119,5 +130,48 @@ describe("SkipLink", () => {
 
         await expect.element(page.getByRole("main")).toHaveFocus();
         await expect.element(page.getByRole("heading", { name: "Orders" })).toBeInViewport();
+    });
+
+    test("shows every link while any of them has focus, and an additional link moves focus to its target", async () => {
+        const listContentId = [
+            { LinkTextInList: dynamic.available("navigation"), contentIdInList: dynamic.available("menu") }
+        ];
+        await renderPage(
+            <Page main={<MainContent id="main-content" />}>
+                <SkipLink {...skipLinkProps("main-content", listContentId)} />
+            </Page>
+        );
+        document.querySelector("nav")!.id = "menu";
+        const navLink = page.getByRole("link", { name: "Skip to navigation" });
+
+        await userEvent.tab();
+        await userEvent.tab();
+
+        await expect.element(navLink).toHaveFocus();
+        await expect.element(navLink).toBeInViewport({ ratio: 1 });
+        await expect.element(link()).toBeInViewport({ ratio: 1 });
+
+        await userEvent.keyboard("{Enter}");
+        await expect.element(page.getByRole("navigation", { name: "Menu" })).toHaveFocus();
+        await expect.element(link()).not.toBeInViewport();
+    });
+
+    test("draws a dark focus ring of at least 2px that contrasts with the white link box", async () => {
+        await renderPage(
+            <Page main={<MainContent id="main-content" />}>
+                <SkipLink {...skipLinkProps("main-content")} />
+            </Page>
+        );
+        await userEvent.tab();
+        await expect.element(link()).toHaveFocus();
+
+        const style = getComputedStyle(link().element());
+        // Atlas transitions link colors, so the ring fades in from the link color.
+        await expect.poll(() => style.outlineColor).toBe("rgb(10, 10, 10)");
+        expect(style.outlineStyle).toBe("solid");
+        expect(parseFloat(style.outlineWidth)).toBeGreaterThanOrEqual(2);
+        expect(getComputedStyle(document.querySelector(".widget-skip-link-container")!).backgroundColor).toBe(
+            "rgb(255, 255, 255)"
+        );
     });
 });

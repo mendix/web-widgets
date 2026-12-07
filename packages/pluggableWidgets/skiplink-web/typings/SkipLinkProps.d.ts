@@ -3,11 +3,11 @@
  * WARNING: All changes made to this file will be overwritten
  * @author Mendix Widgets Framework Team
  */
-import { CSSProperties } from "react";
 import { DynamicValue } from "mendix";
+import { CSSProperties } from "react";
 
 export interface ListContentIdType {
-    LinkTextInList: string;
+    LinkTextInList: DynamicValue<string>;
     contentIdInList: DynamicValue<string>;
 }
 
@@ -21,10 +21,10 @@ export interface SkipLinkContainerProps {
     class: string;
     style?: CSSProperties;
     tabIndex?: number;
-    linkText: string;
+    linkText: DynamicValue<string>;
     mainContentId: string;
     listContentId: ListContentIdType[];
-    skipToPrefix: string;
+    skipToPrefix: DynamicValue<string>;
 }
 
 export interface SkipLinkPreviewProps {

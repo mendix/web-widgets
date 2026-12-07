@@ -8,38 +8,44 @@
     <properties>
         <propertyGroup caption="General">
             <propertyGroup caption="Main skip link">
-                <property key="linkText" type="string" defaultValue="main content">
+                <property key="linkText" type="textTemplate">
                     <caption>Link text</caption>
-                    <description>The text displayed in the main skip link (e.g., "main content" will result in "Skip to main content")</description>
+                    <description>The text displayed in the main skip link (e.g., "main content" results in "Skip to main content").</description>
+                    <translations>
+                        <translation lang="en_US">main content</translation>
+                    </translations>
                 </property>
                 <property key="mainContentId" type="string" required="false">
                     <caption>Target element ID</caption>
-                    <description>The ID of the element to move focus to (e.g, main). This should match the element's 'id' on the page. If empty, the widget will use the 'main' element if available.</description>
+                    <description>The ID of the element to move focus to (e.g., main). This should match the element's 'id' on the page. If empty, the widget will use the &lt;main&gt; element if available.</description>
                 </property>
             </propertyGroup>
             <propertyGroup caption="Additional skip links">
                 <property key="listContentId" type="object" isList="true" required="false">
                     <caption>Skip links</caption>
-                    <description>Additional skip link targets for navigation</description>
+                    <description>Add additional skip links (e.g., navigation, topbar, bottom bar, etc.)</description>
                     <properties>
-                        <property key="LinkTextInList" type="string" required="true">
+                        <property key="LinkTextInList" type="textTemplate" required="true">
                             <caption>Link text</caption>
                             <category>General</category>
-                            <description>The text displayed in the skip link (e.g., "navigation" will result in "Skip to navigation")</description>
+                            <description>The text displayed in the skip link (e.g., "navigation" results in "Skip to navigation").</description>
                         </property>
                         <property key="contentIdInList" type="expression" required="true">
                             <caption>Target element ID</caption>
                             <category>General</category>
-                            <description>The id of the content element to jump to</description>
+                            <description>The ID of the element to move focus to. This should match the element's 'id' on the page.</description>
                             <returnType type="String" />
                         </property>
                     </properties>
                 </property>
             </propertyGroup>
             <propertyGroup caption="Customization">
-                <property key="skipToPrefix" type="string" defaultValue="Skip to">
+                <property key="skipToPrefix" type="textTemplate">
                     <caption>Skip to prefix</caption>
-                    <description>The prefix text used for all skip links (e.g., "Skip to" results in "Skip to main content", "Skip to navigation")</description>
+                    <description>This is the text added before each link label (e.g., "Skip to" results in "Skip to main content").</description>
+                    <translations>
+                        <translation lang="en_US">Skip to</translation>
+                    </translations>
                 </property>
             </propertyGroup>
         </propertyGroup>

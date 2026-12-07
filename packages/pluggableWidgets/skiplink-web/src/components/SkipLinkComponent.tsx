@@ -1,94 +1,82 @@
-import { MouseEvent, useState, ReactElement, useEffect, useMemo } from "react";
+import classNames from "classnames";
+import { CSSProperties, MouseEvent, ReactElement, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { ValueStatus } from "mendix";
 import "../ui/SkipLink.scss";
-import { SkipLinkContainerProps } from "../../typings/SkipLinkProps";
+
+export interface SkipLinkTarget {
+    text: string;
+    targetId: string;
+}
+
+export interface SkipLinkComponentProps {
+    class: string;
+    style?: CSSProperties;
+    tabIndex?: number;
+    links: SkipLinkTarget[];
+}
+
+function findTarget(targetId: string): HTMLElement | undefined {
+    if (targetId === "") {
+        const main = document.getElementsByTagName("main")[0];
+        if (!main) {
+            console.error(
+                "Could not find a main element on page and no target element ID specified in widget properties."
+            );
+        }
+        return main;
+    }
+    const target = document.getElementById(targetId);
+    if (!target) {
+        console.error(`Target element ID '${targetId}' was not found on the page`);
+    }
+    return target ?? undefined;
+}
+
+function moveFocusTo(target: HTMLElement): void {
+    if (!target.hasAttribute("tabindex")) {
+        target.setAttribute("tabindex", "-1");
+        target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
+    }
+    target.focus();
+}
 
 /**
- * Inserts a skip link as the first child of the element with ID 'root'.
- * When activated, focus is programmatically set to the main content.
+ * Renders the skip links as the first child of #root, so they are the first stop in the tab order.
  */
-export function SkipLinkComponent(props: SkipLinkContainerProps): ReactElement {
-    const { skipToPrefix, linkText, mainContentId, tabIndex, listContentId, class: className } = props;
+export function SkipLinkComponent(props: SkipLinkComponentProps): ReactElement {
     const [linkRoot] = useState(() => document.createElement("div"));
-    const mainLinkText = useMemo(() => `${skipToPrefix} ${linkText}`, [skipToPrefix, linkText]);
 
     useEffect(() => {
         const root = document.getElementById("root");
-        // Insert as first child immediately
-        if (root && root.firstElementChild) {
-            root.insertBefore(linkRoot, root.firstElementChild);
-        } else if (root) {
-            root.appendChild(linkRoot);
+        if (root) {
+            root.prepend(linkRoot);
         } else {
             console.error("No root element found on page");
         }
-        return () => {
-            linkRoot.remove();
-        };
+        return () => linkRoot.remove();
     }, [linkRoot]);
 
-    function handleClick(event: MouseEvent, contentId?: string): void {
+    function handleClick(event: MouseEvent, targetId: string): void {
         event.preventDefault();
-        let main: HTMLElement;
-        const targetId = contentId || mainContentId;
-
-        if (targetId !== "") {
-            const mainByID = document.getElementById(targetId);
-            if (mainByID !== null) {
-                main = mainByID;
-            } else {
-                console.error(`Element with id: ${targetId} not found on page`);
-                return;
-            }
-        } else {
-            main = document.getElementsByTagName("main")[0];
-        }
-
-        if (main) {
-            // Store previous tabindex
-            const prevTabIndex = main.getAttribute("tabindex");
-            // Ensure main is focusable
-            if (!main.hasAttribute("tabindex")) {
-                main.setAttribute("tabindex", "-1");
-            }
-            main.focus();
-            // Clean up tabindex if it was not present before
-            if (prevTabIndex === null) {
-                main.addEventListener("blur", () => main.removeAttribute("tabindex"), { once: true });
-            }
-        } else {
-            console.error("Could not find a main element on page and no mainContentId specified in widget properties.");
+        const target = findTarget(targetId);
+        if (target) {
+            moveFocusTo(target);
         }
     }
 
     return createPortal(
-        <div className="widget-skip-link-container">
-            <a
-                className={`widget-skip-link ${className}`}
-                href={`#${mainContentId}`}
-                tabIndex={tabIndex}
-                onClick={e => handleClick(e)}
-            >
-                {mainLinkText}
-            </a>
-            {listContentId
-                .filter(item => item.contentIdInList.status === ValueStatus.Available && item.contentIdInList.value)
-                .map((item, index) => {
-                    const contentId = item.contentIdInList.value!;
-                    const linkText = `${skipToPrefix} ${item.LinkTextInList}`;
-                    return (
-                        <a
-                            key={`${contentId}_${index}`}
-                            className={`widget-skip-link ${props.class}`}
-                            href={`#${contentId}`}
-                            tabIndex={tabIndex}
-                            onClick={e => handleClick(e, contentId)}
-                        >
-                            {linkText}
-                        </a>
-                    );
-                })}
+        <div className={classNames("widget-skip-link-container", props.class)} style={props.style}>
+            {props.links.map(link => (
+                <a
+                    key={`${link.targetId}:${link.text}`}
+                    className="widget-skip-link"
+                    href={`#${link.targetId}`}
+                    tabIndex={props.tabIndex}
+                    onClick={e => handleClick(e, link.targetId)}
+                >
+                    {link.text}
+                </a>
+            ))}
         </div>,
         linkRoot
     );
