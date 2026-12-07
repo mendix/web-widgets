@@ -16,6 +16,10 @@ export function formatCount(count, noun) {
     return `${count.toLocaleString("en-US")} ${noun}${count === 1 ? "" : "s"}`;
 }
 
+export function escapeHtml(text) {
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
 /** Escapes text for a markdown table cell. */
 export function cell(text) {
     return String(text).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");

@@ -37,6 +37,7 @@ export function toCtrfTests(testModules, unhandledErrors, { packageName, repoRoo
         status: "failed",
         duration: 0,
         suite: packageName,
+        extra: { package: packageName },
         ...(filePath ? { filePath } : {}),
         type: "component",
         ...errorFields(errors)
@@ -57,6 +58,8 @@ export function toCtrfTests(testModules, unhandledErrors, { packageName, repoRoo
                 status: STATUS[result.state] ?? "other",
                 duration: Math.round(diagnostic?.duration ?? 0),
                 suite: packageName,
+                // `test.fails` marks a known bug: it passes while the bug is there.
+                extra: { package: packageName, ...(test.options?.fails ? { knownBug: true } : {}) },
                 filePath,
                 ...(test.location ? { line: test.location.line } : {}),
                 type: "component",

@@ -3,6 +3,7 @@ import { describe, test } from "node:test";
 import { parseStage, renderCiSummary } from "../lib/ci-summary.mjs";
 import { codeBlock } from "../lib/markdown.mjs";
 import { statsLine, summarizeReports } from "../lib/stats.mjs";
+import { renderTestSummary } from "../lib/test-summary.mjs";
 import { collectTasks, renderTurboSummary } from "../lib/turbo.mjs";
 
 function turboTask(pkg, task, exitCode, cacheStatus = "MISS") {
@@ -66,30 +67,6 @@ describe("turbo summary", () => {
     test("says so when no package was affected", () => {
         const { details } = renderTurboSummary({ title: "Build", allRows: [], readLog: () => undefined });
         assert.equal(details, "No affected packages: nothing to run.");
-    });
-
-    test("shows each package's test counts, failing packages first", () => {
-        const allRows = collectTasks([
-            { tasks: [turboTask("@mendix/a-web", "test", 0, "HIT"), turboTask("@mendix/b-web", "test", 1)] }
-        ]);
-        const stats = {
-            "@mendix/a-web": { tests: 1200, passed: 1199, failed: 0, skipped: 1, flaky: 0 },
-            "@mendix/b-web": { tests: 10, passed: 8, failed: 2, skipped: 0, flaky: 1 }
-        };
-
-        const { markdown } = renderTurboSummary({
-            title: "Unit tests per package",
-            allRows,
-            taskNames: ["test"],
-            readLog: () => undefined,
-            readTestStats: row => stats[row.package]
-        });
-
-        const packageRows = markdown.split("\n").filter(line => line.startsWith("| @mendix/"));
-        assert.deepEqual(packageRows, [
-            "| @mendix/b-web | ❌ | 10 | 8 | 2 | · | 1 |",
-            "| @mendix/a-web | ✅ ⚡ | 1,200 | 1,199 | · | 1 | · |"
-        ]);
     });
 });
 
@@ -176,4 +153,122 @@ test("test stats take the package of E2E tests from their file, not their suite"
 
 test("a code block can hold backticks without closing early", () => {
     assert.equal(codeBlock("a ``` b"), "````text\na ``` b\n````");
+});
+
+describe("test summary", () => {
+    const unit = (pkg, name, status, extra = {}) => ({
+        name,
+        status,
+        duration: 5,
+        suite: pkg,
+        extra: { package: pkg },
+        filePath: `packages/pluggableWidgets/${pkg.slice(8)}/src/X.spec.ts`,
+        ...extra
+    });
+    const report = tests => ({ results: { summary: { start: 0, stop: 1000 }, tests } });
+
+    test("has one row per package, failing packages first, and a total", () => {
+        const allRows = collectTasks([
+            {
+                tasks: [
+                    turboTask("@mendix/a-web", "test", 0, "HIT"),
+                    turboTask("@mendix/b-web", "test", 1),
+                    turboTask("@mendix/c-web", "test", 1)
+                ]
+            }
+        ]);
+        const reports = [
+            report([unit("@mendix/a-web", "renders", "passed"), unit("@mendix/a-web", "skips", "skipped")]),
+            report([
+                unit("@mendix/b-web", "renders", "passed", { flaky: true, retries: 1 }),
+                unit("@mendix/b-web", "fails", "failed", {
+                    message: "expected 1 to be 2",
+                    trace: [
+                        "Error: expected 1 to be 2",
+                        "    at Object.toBe (/home/runner/work/web-widgets/web-widgets/packages/x-web/src/X.spec.ts:3:9)",
+                        "    at run (/home/runner/work/web-widgets/web-widgets/node_modules/jest-circus/build/x.js:1:1)"
+                    ].join("\n")
+                })
+            ])
+        ];
+        const logs = { "@mendix/c-web/.turbo/turbo-test.log": "TS2322: Type 'string' is not assignable" };
+
+        const { markdown, details } = renderTestSummary({
+            title: "Unit tests",
+            reports,
+            allRows,
+            taskNames: ["test"],
+            readLog: file => logs[file]
+        });
+
+        const tableRows = markdown.split("\n").filter(line => /^\| ([a-c]-web|\*\*Total)/.test(line));
+        assert.deepEqual(
+            tableRows.map(line => line.replace(/ \| [^|]+ \|$/, " |")),
+            [
+                "| b-web | ❌ | 2 | 1 | 1 | · | 1 |",
+                "| c-web | ❌ | · | · | · | · | · |",
+                "| a-web | ✅ ⚡ | 2 | 1 | · | 1 | · |",
+                "| **Total** | ❌ | **4** | **2** | **1** | **1** | **1** |"
+            ]
+        );
+        assert.equal(markdown.match(/Summary|Vitest Test Report/g), null, "no second summary");
+        assert.match(markdown, /1 of 4 tests failed\*\* in 2 of 3 packages/);
+        assert.match(markdown, /<code>b-web<\/code> · fails/);
+        assert.match(markdown, /`packages\/pluggableWidgets\/b-web\/src\/X\.spec\.ts`/);
+        assert.match(
+            markdown,
+            /at Object\.toBe \(packages\/x-web\/src\/X\.spec\.ts:3:9\)/,
+            "stack frames are repo-relative"
+        );
+        assert.doesNotMatch(markdown, /jest-circus/, "stack frames of dependencies are left out");
+        assert.match(markdown, /TS2322/, "the log of a package that failed without a failed test");
+        assert.doesNotMatch(
+            markdown,
+            /b-web<\/code> · <code>test<\/code>/,
+            "no log for a package whose failed tests are listed"
+        );
+        assert.equal(details, "4 tests in 2 packages · ✅ 2 · ❌ 1 · ⏭️ 1 · 🔁 1 flaky · ❌ 1 task failed");
+    });
+
+    test("groups E2E tests by the package folder in their path", () => {
+        const e2e = (spec, status) => ({
+            name: spec,
+            status,
+            duration: 1000,
+            suite: "chromium > x",
+            filePath: `/home/runner/work/web-widgets/web-widgets/packages/pluggableWidgets/${spec}`
+        });
+        const { markdown } = renderTestSummary({
+            title: "E2E tests",
+            reports: [
+                report([
+                    e2e("datagrid-web/e2e/A.spec.js", "passed"),
+                    e2e("datagrid-web/e2e/B.spec.js", "failed"),
+                    e2e("badge-web/e2e/C.spec.js", "passed")
+                ])
+            ]
+        });
+
+        assert.deepEqual(
+            markdown
+                .split("\n")
+                .filter(line => /^\| (datagrid|badge)/.test(line))
+                .map(line => line.split(" | ").slice(0, 3).join(" | ")),
+            ["| datagrid-web | ❌ | 2", "| badge-web | ✅ | 1"]
+        );
+        assert.match(markdown, /`packages\/pluggableWidgets\/datagrid-web\/e2e\/B\.spec\.js`/);
+    });
+
+    test("says so when nothing ran", () => {
+        assert.equal(
+            renderTestSummary({ title: "E2E tests", reports: [] }).details,
+            "No affected packages: nothing to run"
+        );
+    });
+
+    test("counts known bugs (`test.fails`) in the headline", () => {
+        const tests = [unit("@mendix/a-web", "bug", "passed", { extra: { package: "@mendix/a-web", knownBug: true } })];
+        const { markdown } = renderTestSummary({ title: "Component tests", reports: [report(tests)] });
+        assert.match(markdown, /🐞 1 known bug \(`test.fails`\)/);
+    });
 });

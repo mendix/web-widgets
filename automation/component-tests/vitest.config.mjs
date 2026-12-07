@@ -48,7 +48,10 @@ export default defineConfig({
         setupFiles: [own("./lib/setup.mjs"), ...(existsSync(localSetup) ? [localSetup] : [])],
         restoreMocks: true,
         // On GitHub Actions: annotate failures in the PR diff and write `.ctrf/component.json` for the job summary.
-        reporters: process.env.GITHUB_ACTIONS ? ["default", "github-actions", new CtrfReporter()] : ["default"],
+        // Vitest's own job summary is off: every widget runs Vitest on its own, so it would repeat once per widget.
+        reporters: process.env.GITHUB_ACTIONS
+            ? ["default", ["github-actions", { jobSummary: { enabled: false } }], new CtrfReporter()]
+            : ["default"],
         includeTaskLocation: !!process.env.GITHUB_ACTIONS,
         browser: {
             enabled: true,

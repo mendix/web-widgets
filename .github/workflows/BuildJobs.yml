@@ -5,10 +5,10 @@ name: Run build jobs
 #
 # Stages, each with its own report in the run summary:
 #   Static checks    lint, package format and changelogs           per-package table
-#   Unit tests       Jest                                          test report + per-package table
-#   Component tests  Vitest browser mode, headless Chromium        test report + per-package table
+#   Unit tests       Jest                                          one test table per package, failures
+#   Component tests  Vitest browser mode, headless Chromium        one test table per package, failures
 #   Build            release build of the affected packages        per-package table
-#   E2E tests        Playwright against a Mendix app, in chunks    test report, merged over chunks
+#   E2E tests        Playwright against a Mendix app, in chunks    one test table, merged over chunks
 #   CI summary       one table of every stage; fails when any stage failed and comments it on the PR
 
 on:
@@ -83,7 +83,7 @@ jobs:
         runs-on: ubuntu-latest
         needs: [check-sha]
         outputs:
-            details: ${{ steps.stats.outputs.details }}
+            details: ${{ steps.report.outputs.details }}
 
         steps:
             - name: Checkout
@@ -99,31 +99,17 @@ jobs:
             - name: Run unit tests
               run: >-
                   pnpm run test ${{ env.since_flag }} --summarize -- --testLocationInResults --reporters=default --reporters=github-actions --reporters="$GITHUB_WORKSPACE/automation/ci-reports/lib/jest-reporter.mjs"
-            - name: Publish test report
+            - name: Report
+              id: report
               if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-              uses: ctrf-io/github-test-reporter@c2e2997afb89a9a515d83121ce7499e272630446 # v1.4.0
-              with:
-                  report-path: "packages/*/*/.ctrf/unit.json"
-                  title: "🧪 Unit tests"
-                  summary-report: true
-                  failed-report: true
-                  flaky-report: true
-                  use-suite-name: true
-                  annotate: false
-            - name: Report packages
-              if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-              run: node automation/ci-reports/bin/turbo-summary.mjs --title "📦 Unit tests per package" --task test --ctrf unit
-            - name: Count tests for the CI summary
-              id: stats
-              if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-              run: node automation/ci-reports/bin/test-stats.mjs "packages/*/*/.ctrf/unit.json"
+              run: node automation/ci-reports/bin/test-summary.mjs --title "🧪 Unit tests" --reports "packages/*/*/.ctrf/unit.json" --task test
 
     component-tests:
         name: Component tests
         runs-on: ubuntu-latest
         needs: [check-sha]
         outputs:
-            details: ${{ steps.stats.outputs.details }}
+            details: ${{ steps.report.outputs.details }}
 
         steps:
             - name: Checkout
@@ -151,24 +137,10 @@ jobs:
               env:
                   # The runner downloads the pinned Atlas releases through the GitHub API.
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-            - name: Publish test report
+            - name: Report
+              id: report
               if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-              uses: ctrf-io/github-test-reporter@c2e2997afb89a9a515d83121ce7499e272630446 # v1.4.0
-              with:
-                  report-path: "packages/*/*/.ctrf/component.json"
-                  title: "🧩 Component tests"
-                  summary-report: true
-                  failed-report: true
-                  flaky-report: true
-                  use-suite-name: true
-                  annotate: false
-            - name: Report packages
-              if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-              run: node automation/ci-reports/bin/turbo-summary.mjs --title "📦 Component tests per package" --task test:browser --ctrf component
-            - name: Count tests for the CI summary
-              id: stats
-              if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-              run: node automation/ci-reports/bin/test-stats.mjs "packages/*/*/.ctrf/component.json"
+              run: node automation/ci-reports/bin/test-summary.mjs --title "🧩 Component tests" --reports "packages/*/*/.ctrf/component.json" --task test:browser
 
     build:
         # The Windows build runs nightly in NightlyWindowsBuild.yml.
@@ -302,7 +274,7 @@ jobs:
         needs: [e2e]
         if: ${{ !cancelled() && needs.e2e.result != 'skipped' }}
         outputs:
-            details: ${{ steps.stats.outputs.details }}
+            details: ${{ steps.report.outputs.details }}
         steps:
             - name: Checkout reporting scripts
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -319,20 +291,9 @@ jobs:
                   pattern: ctrf-reports-*
                   path: ./ctrf-e2e
                   merge-multiple: true
-            - name: Publish test report
-              uses: ctrf-io/github-test-reporter@c2e2997afb89a9a515d83121ce7499e272630446 # v1.4.0
-              with:
-                  report-path: "ctrf-e2e/*.json"
-                  title: "🎭 E2E tests"
-                  summary-report: true
-                  failed-report: true
-                  flaky-report: true
-                  suite-folded-report: true
-                  use-suite-name: true
-                  annotate: false
-            - name: Report stats
-              id: stats
-              run: node automation/ci-reports/bin/test-stats.mjs "ctrf-e2e/*.json"
+            - name: Report
+              id: report
+              run: node automation/ci-reports/bin/test-summary.mjs --title "🎭 E2E tests" --reports "ctrf-e2e/*.json"
 
     ci-summary:
         name: CI summary

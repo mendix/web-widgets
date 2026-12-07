@@ -11,7 +11,7 @@
     },
     "bin": {
         "ci-summary": "bin/ci-summary.mjs",
-        "test-stats": "bin/test-stats.mjs",
+        "test-summary": "bin/test-summary.mjs",
         "turbo-summary": "bin/turbo-summary.mjs"
     },
     "type": "module",

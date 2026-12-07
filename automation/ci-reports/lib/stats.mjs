@@ -2,9 +2,12 @@ import { formatCount } from "./markdown.mjs";
 
 const PACKAGE_DIR = /(?:^|\/)packages\/[^/]+\/([^/]+)\//;
 
-/** The package folder in a test's file path, else its suite (which our Jest and Vitest reporters set to the package). */
-function packageOf(test) {
-    return test.filePath?.match(PACKAGE_DIR)?.[1] ?? test.suite;
+/**
+ * The package a test belongs to: the name our Jest and Vitest reporters record, else the package folder in its file
+ * path (Playwright), else its suite.
+ */
+export function packageOf(test) {
+    return test.extra?.package ?? test.filePath?.match(PACKAGE_DIR)?.[1] ?? test.suite;
 }
 
 /** Totals across CTRF reports, counting flaky tests and the packages they come from. */

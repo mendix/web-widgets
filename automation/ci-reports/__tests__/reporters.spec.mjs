@@ -143,7 +143,8 @@ describe("Vitest results", () => {
                             }
                         ]
                     }),
-                    vitestCase("retried", "passed", { diagnostic: { duration: 1, retryCount: 1, flaky: true } })
+                    vitestCase("retried", "passed", { diagnostic: { duration: 1, retryCount: 1, flaky: true } }),
+                    { ...vitestCase("known bug", "passed"), options: { fails: true } }
                 ])
             ],
             [],
@@ -155,8 +156,13 @@ describe("Vitest results", () => {
             [
                 { name: "Badge › fits", status: "passed", flaky: false },
                 { name: "Badge › fails", status: "failed", flaky: false },
-                { name: "retried", status: "passed", flaky: true }
+                { name: "retried", status: "passed", flaky: true },
+                { name: "known bug", status: "passed", flaky: false }
             ]
+        );
+        assert.deepEqual(
+            tests.map(test => test.extra.knownBug ?? false),
+            [false, false, false, true]
         );
         assert.equal(tests[0].filePath, "packages/x/component-tests/Badge.spec.tsx");
         assert.equal(tests[0].duration, 10);

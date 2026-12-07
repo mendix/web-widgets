@@ -1,3 +1,5 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { stripAnsi } from "./ctrf.mjs";
 import { cell, codeBlock, details, formatCount, formatDuration } from "./markdown.mjs";
 
@@ -11,6 +13,16 @@ function taskStatus(task) {
         return "passed";
     }
     return typeof exitCode === "number" ? "failed" : "skipped";
+}
+
+/** The turbo run summaries in `dir` (`turbo run --summarize` writes them to .turbo/runs). */
+export function readRunSummaries(dir) {
+    const files = existsSync(dir) ? readdirSync(dir).filter(file => file.endsWith(".json")) : [];
+    return files.map(file => JSON.parse(readFileSync(join(dir, file), "utf8")));
+}
+
+export function readLog(file) {
+    return existsSync(file) ? readFileSync(file, "utf8") : undefined;
 }
 
 /**
@@ -66,38 +78,18 @@ function statusTable(rows, tasks, packages) {
     ].join("\n");
 }
 
-/** One row per package with its test counts, failing packages first. */
-function testTable(rows, readTestStats) {
-    const withStats = rows.map(row => ({ row, stats: readTestStats(row) }));
-    const failing = ({ row, stats }) => row.status === "failed" || (stats?.failed ?? 0) > 0;
-    withStats.sort((a, b) => Number(failing(b)) - Number(failing(a)));
-    const number = value => (value ? value.toLocaleString("en-US") : "·");
-    return [
-        "| Package | Result | Tests | Passed ✅ | Failed ❌ | Skipped ⏭️ | Flaky 🔁 |",
-        "| :-- | :-: | --: | --: | --: | --: | --: |",
-        ...withStats.map(({ row, stats }) => {
-            const counts = stats
-                ? [stats.tests, stats.passed, stats.failed, stats.skipped, stats.flaky].map(number)
-                : ["—", "—", "—", "—", "—"];
-            return `| ${cell(row.package)} | ${ICON[row.status]}${row.cached ? " ⚡" : ""} | ${counts.join(" | ")} |`;
-        })
-    ].join("\n");
-}
-
 /**
  * The table covers `taskNames` (all tasks when empty). Failures list every failed task, so a dependency's
  * `build` that failed shows up instead of hiding behind "not run".
- * With `readTestStats`, the package table shows the test counts of each package instead of a task matrix.
  * @param {{
  *   title: string,
  *   allRows: ReturnType<typeof collectTasks>,
  *   taskNames?: string[],
- *   readLog: (file: string) => string | undefined,
- *   readTestStats?: (row: ReturnType<typeof collectTasks>[number]) => ReturnType<typeof import("./stats.mjs").summarizeReports> | undefined
+ *   readLog: (file: string) => string | undefined
  * }} input
  * @returns {{ markdown: string, details: string, failed: number }}
  */
-export function renderTurboSummary({ title, allRows, taskNames = [], readLog, readTestStats }) {
+export function renderTurboSummary({ title, allRows, taskNames = [], readLog }) {
     const rows = taskNames.length ? allRows.filter(row => taskNames.includes(row.task)) : allRows;
     const tasks = [...new Set(rows.map(row => row.task))];
     const packages = [...new Set(rows.map(row => row.package))];
@@ -139,8 +131,7 @@ export function renderTurboSummary({ title, allRows, taskNames = [], readLog, re
         }
     }
 
-    const packageTable = readTestStats ? testTable(rows, readTestStats) : statusTable(rows, tasks, packages);
-    out.push("", details(`📦 All packages (${packages.length}) — ⚡ from cache`, packageTable));
+    out.push("", details(`📦 All packages (${packages.length}) — ⚡ from cache`, statusTable(rows, tasks, packages)));
 
     const detailsText = failed.length
         ? `${formatCount(failed.length, "task")} failed · ${formatCount(packages.length, "package")}`
