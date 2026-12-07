@@ -214,6 +214,7 @@ jobs:
                 github.event.pull_request.head.repo.full_name == 'mendix/web-widgets' }}
         outputs:
             matrix: ${{ steps.compute.outputs.matrix }}
+            chunks: ${{ steps.compute.outputs.chunks }}
         steps:
             - name: Checkout
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -226,17 +227,16 @@ jobs:
               run: |
                   matrix=$(node ./automation/run-e2e/bin/run-e2e-in-chunks.mjs --print-matrix --event-name ${{ github.event_name }})
                   echo "matrix=$matrix" >> $GITHUB_OUTPUT
+                  echo "chunks=$(jq '.index | length' <<< "$matrix")" >> $GITHUB_OUTPUT
 
     e2e:
         name: E2E tests (${{ matrix.label }})
         needs:
             - check-sha
             - e2e-plan
-        # Run job only if it's push to main or PR from web-widgets, don't run for fork PRs
-        if: >-
-            ${{ github.event_name == 'push' ||
-                github.event_name == 'pull_request' && 
-                github.event.pull_request.head.repo.full_name == 'mendix/web-widgets' }}
+        # e2e-plan only runs for pushes to main and PRs from web-widgets (not forks), and plans no chunks
+        # when no package with e2e specs is affected.
+        if: ${{ needs.e2e-plan.outputs.chunks != '' && needs.e2e-plan.outputs.chunks != '0' }}
         runs-on: ubuntu-latest
         permissions:
             packages: read

@@ -4,14 +4,14 @@ Test reporters and job summaries for the `Run build jobs` workflow ([`BuildJobs.
 
 ## Stages
 
-| Job               | Runs                                 | Job summary                                                                           |
-| ----------------- | ------------------------------------ | ------------------------------------------------------------------------------------- |
-| `Static checks`   | `lint`, `verify`, changelog check    | Per-package table of `lint` and `verify`, with the log of each failure                |
-| `Unit tests`      | Jest (`test`)                        | Test report (failed and flaky tests), then the test counts of each package            |
-| `Component tests` | Vitest browser mode (`test:browser`) | Same as unit tests                                                                    |
-| `Build`           | `release` of the affected packages   | Per-package table, with the log of each failure                                       |
-| `E2E tests (n/N)` | Playwright, one job per chunk        | `E2E report` merges the chunks into one test report                                   |
-| `CI summary`      | Nothing: needs every other job       | One row per stage. Fails when any job failed; comments it on PRs from this repository |
+| Job               | Runs                                                                                                            | Job summary                                                                           |
+| ----------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `Static checks`   | `lint`, `verify`, changelog check                                                                               | Per-package table of `lint` and `verify`, with the log of each failure                |
+| `Unit tests`      | Jest (`test`)                                                                                                   | Test report (failed and flaky tests), then the test counts of each package            |
+| `Component tests` | Vitest browser mode (`test:browser`)                                                                            | Same as unit tests                                                                    |
+| `Build`           | `release` of the affected packages                                                                              | Per-package table, with the log of each failure                                       |
+| `E2E tests (n/N)` | Playwright, one job per chunk of ~3 affected packages, up to 8; none when no package with e2e specs is affected | `E2E report` merges the chunks into one test report                                   |
+| `CI summary`      | Nothing: needs every other job                                                                                  | One row per stage. Fails when any job failed; comments it on PRs from this repository |
 
 Failed unit, component and E2E tests are also annotated in the PR diff, by the runners' own GitHub Actions reporters.
 

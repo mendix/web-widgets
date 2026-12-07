@@ -12,7 +12,9 @@
  *
  * --print-matrix: instead of running tests, prints the GitHub Actions matrix JSON
  *   to stdout and exits. Used by the e2e-plan CI job to build a dynamic matrix
- *   sized to the number of packages in scope (PR: changed only; push: all).
+ *   sized to the packages in scope (PR: changed only; push: all): about
+ *   PACKAGES_PER_CHUNK packages per chunk, at most MAX_CHUNKS, and no chunks
+ *   when no package with e2e specs is in scope.
  *
  * Playwright sharding: pass --use-playwright-shard to enable Playwright's
  * native --shard flag within each per-widget run. Requires Playwright ≥ 1.31.
@@ -26,6 +28,18 @@ import parseArgs from "yargs-parser";
 import assert from "node:assert/strict";
 
 const MAX_CHUNKS = 8;
+// Each chunk spends ~2 minutes on setup and each package ~2 minutes on building and starting its app,
+// so a chunk with a single package is mostly setup.
+const PACKAGES_PER_CHUNK = 3;
+// Changes that can't change an e2e result, so they don't select a package (or its dependents) on PRs.
+const IGNORED_CHANGES = [
+    "automation/ci-reports/**",
+    "automation/component-tests/**",
+    "packages/**/component-tests/**",
+    "packages/**/__tests__/**",
+    "packages/**/openspec/**",
+    "packages/**/*.md"
+];
 
 function main() {
     const parseArgsOptions = {
@@ -49,7 +63,10 @@ function main() {
     // Called by the e2e-plan CI job to size the matrix to packages in scope.
     if (options.printMatrix) {
         const packages = getPackages({ onlyChanged: eventName === "pull_request" });
-        const needed = Math.min(Math.max(packages.length, 1), MAX_CHUNKS);
+        const needed = Math.min(Math.ceil(packages.length / PACKAGES_PER_CHUNK), MAX_CHUNKS);
+        console.error(
+            `${packages.length} package(s) with e2e specs in ${needed} chunk(s): ${packages.map(pkg => pkg.name).join(", ")}`
+        );
         const matrix = {
             index: Array.from({ length: needed }, (_, i) => i),
             include: Array.from({ length: needed }, (_, i) => ({
@@ -75,13 +92,8 @@ function main() {
     // -------------------------------------------------------------------------
     // Weighted bin-packing (FFD)
     // -------------------------------------------------------------------------
-    const weighted = packages.map(pkg => ({
-        ...pkg,
-        weight: getE2eSpecFileCount(pkg)
-    }));
-
     // Sort heaviest first so large packages aren't left to overflow a single bin
-    const sorted = [...weighted].sort((a, b) => b.weight - a.weight);
+    const sorted = [...packages].sort((a, b) => b.weight - a.weight);
 
     // Initialise chunk bins
     const bins = Array.from({ length: chunks }, () => ({ totalWeight: 0, packages: [] }));
@@ -125,18 +137,11 @@ function main() {
 
 // ---------------------------------------------------------------------------
 // Weight measurement: count *.spec.{js,ts,cjs,mjs} files in the e2e/ dir.
-// Returns 1 as a minimum so every package has a non-zero weight.
 // ---------------------------------------------------------------------------
 function getE2eSpecFileCount(pkg) {
-    try {
-        const e2eDir = join(pkg.path, "e2e");
-        if (!existsSync(e2eDir)) return 1;
-        const specFiles = readdirSync(e2eDir, { recursive: true }).filter(f => /\.spec\.(js|ts|cjs|mjs)$/.test(f));
-        return Math.max(specFiles.length, 1);
-    } catch {
-        // If the path is unavailable (e.g. in CI before checkout), fall back to 1
-        return 1;
-    }
+    const e2eDir = join(pkg.path, "e2e");
+    if (!existsSync(e2eDir)) return 0;
+    return readdirSync(e2eDir, { recursive: true }).filter(f => /\.spec\.(js|ts|cjs|mjs)$/.test(f)).length;
 }
 
 // ---------------------------------------------------------------------------
@@ -183,12 +188,15 @@ function getPackages({ onlyChanged = false } = {}) {
             return "";
         }
         const base = execSync("git merge-base origin/main HEAD", { encoding: "utf-8" }).trim();
-        return `--filter "...[${base}]"`;
+        const ignored = IGNORED_CHANGES.map(pattern => `--changed-files-ignore-pattern "${pattern}"`);
+        return [`--filter "...[${base}]"`, ...ignored].join(" ");
     })();
     // pnpm 12 treats a leading negative filter as "everything else", so the exclusion must follow the selector.
     const args = [`--recursive`, `--json`, `--depth -1`, sinceFilter, `--filter !web-widgets`].filter(v => !!v);
     const command = [`pnpm ls`, ...args].join(" ");
 
     const listing = execSync(command, { encoding: "utf-8" });
-    return JSON.parse(listing === "" ? "[]" : listing);
+    return JSON.parse(listing === "" ? "[]" : listing)
+        .map(pkg => ({ ...pkg, weight: getE2eSpecFileCount(pkg) }))
+        .filter(pkg => pkg.weight > 0);
 }
