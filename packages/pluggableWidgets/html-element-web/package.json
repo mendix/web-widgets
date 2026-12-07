@@ -47,7 +47,7 @@
     },
     "dependencies": {
         "@mendix/widget-plugin-component-kit": "workspace:*",
-        "dompurify": "^3.4.17"
+        "dompurify": "^3.5.1"
     },
     "devDependencies": {
         "@mendix/automation-utils": "workspace:*",
