@@ -56,9 +56,10 @@ jobs:
               with:
                   turbo-cache: lint
             # The checks run independently, so one failure doesn't hide the others.
+            # Two at a time: the root `lint` script runs one, for laptops; the runner has 4 cores and 16 GB.
             - name: Lint code
               if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-              run: pnpm run lint ${{ env.since_flag }} --summarize
+              run: pnpm exec turbo run lint --continue --concurrency=2 ${{ env.since_flag }} --summarize
             - name: Verify package format
               if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
               run: pnpm run verify ${{ env.since_flag }} --summarize
@@ -77,6 +78,9 @@ jobs:
               id: report
               if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
               run: node automation/ci-reports/bin/turbo-summary.mjs --title "🧹 Static checks" --task lint --task verify
+            - name: Save the turbo cache
+              if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+              uses: ./.github/actions/save-turbo-cache
 
     unit-tests:
         name: Unit tests
@@ -103,6 +107,9 @@ jobs:
               id: report
               if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
               run: node automation/ci-reports/bin/test-summary.mjs --title "🧪 Unit tests" --reports "packages/*/*/.ctrf/unit.json" --task test
+            - name: Save the turbo cache
+              if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+              uses: ./.github/actions/save-turbo-cache
 
     component-tests:
         name: Component tests
@@ -122,15 +129,10 @@ jobs:
               with:
                   turbo-cache: component
             - name: Install headless Chromium
-              # The Ubuntu archive is sometimes unreachable from runners for a short while.
-              run: |
-                  echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries
-                  for attempt in 1 2 3; do
-                      pnpm --filter @mendix/component-tests exec playwright install --with-deps --only-shell chromium && exit 0
-                      echo "::warning::Installing headless Chromium failed (attempt $attempt of 3)"
-                      sleep 30
-                  done
-                  exit 1
+              uses: ./.github/actions/playwright
+              with:
+                  filter: "@mendix/component-tests"
+                  browsers: --only-shell chromium
             # On GitHub Actions the shared Vitest config annotates failures and writes .ctrf/component.json per package.
             - name: Run component tests
               run: pnpm run test:browser ${{ env.since_flag }} --summarize
@@ -141,12 +143,16 @@ jobs:
               id: report
               if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
               run: node automation/ci-reports/bin/test-summary.mjs --title "🧩 Component tests" --reports "packages/*/*/.ctrf/component.json" --task test:browser
+            - name: Save the turbo cache
+              if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+              uses: ./.github/actions/save-turbo-cache
 
     build:
         # The Windows build runs nightly in NightlyWindowsBuild.yml.
+        # Doesn't wait for Static checks: they would add their 10+ minutes to the longest path of the run.
         name: Build
         runs-on: ubuntu-latest
-        needs: [check-sha, static-checks]
+        needs: [check-sha]
         outputs:
             details: ${{ steps.report.outputs.details }}
 
@@ -165,14 +171,17 @@ jobs:
             - name: Test release scripts
               run: pnpm --filter @mendix/automation-utils run test
             - name: Run release task
-              run: pnpm run release --concurrency=1 ${{ env.since_flag }} --summarize
+              run: pnpm run release --concurrency=2 ${{ env.since_flag }} --summarize
               env:
-                  # Limit memory to avoid out of memory issues
+                  # Limit memory to avoid out of memory issues: two builds at a time fit in the runner's 16 GB.
                   NODE_OPTIONS: "--max-old-space-size=5120 --max_old_space_size=5120"
             - name: Report
               id: report
               if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
               run: node automation/ci-reports/bin/turbo-summary.mjs --title "📦 Release build" --task release
+            - name: Save the turbo cache
+              if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+              uses: ./.github/actions/save-turbo-cache
 
     e2e-plan:
         name: Plan E2E chunks
@@ -226,20 +235,14 @@ jobs:
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   fetch-depth: 0
+            # No turbo cache: a cached e2e result would skip tests whose outcome depends on more than their inputs
+            # (the test project, the Mendix version), and leave no test report.
             - name: Set up the workspace
               uses: ./.github/actions/setup
-              with:
-                  turbo-cache: e2e-chunk-${{ matrix.index }}
             - name: Install Playwright Browsers
-              # The Ubuntu archive is sometimes unreachable from runners for a short while.
-              run: |
-                  echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries
-                  for attempt in 1 2 3; do
-                      pnpm exec playwright install --with-deps chromium && exit 0
-                      echo "::warning::Installing Playwright browsers failed (attempt $attempt of 3)"
-                      sleep 30
-                  done
-                  exit 1
+              uses: ./.github/actions/playwright
+              with:
+                  browsers: chromium
             - name: "Executing E2E tests"
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

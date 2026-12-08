@@ -4,7 +4,7 @@ description: Sets up pnpm and Node, restores the turbo cache of the job and inst
 inputs:
     turbo-cache:
         description: >-
-            Name of the turbo cache to restore, e.g. "unit". Each job keeps its own cache: a new entry for every commit on main, falling back to the latest one. Needs the full git history (fetch-depth 0). Empty skips the cache.
+            Name of the turbo cache to restore, e.g. "unit". Each job keeps its own cache. It falls back to the latest cache of the same commit of main, then to any. Needs the full git history (fetch-depth 0). Save it with the save-turbo-cache action at the end of the job. Empty skips the cache.
         required: false
         default: ""
 
@@ -18,18 +18,33 @@ runs:
           with:
               node-version-file: ".nvmrc"
               cache: "pnpm"
-        - name: Get sha of main
+        - name: Set the turbo cache key
           if: inputs.turbo-cache != ''
           shell: bash
-          run: echo "main_sha=$(git rev-parse origin/main)" >> "$GITHUB_ENV"
+          env:
+              PREFIX: turbo-cache-${{ runner.os }}-${{ inputs.turbo-cache }}
+          run: |
+              main_sha=$(git rev-parse origin/main)
+              {
+                  echo "TURBO_CACHE_PREFIX=$PREFIX-"
+                  echo "TURBO_CACHE_MAIN_PREFIX=$PREFIX-$main_sha-"
+                  echo "TURBO_CACHE_KEY=$PREFIX-$main_sha-$GITHUB_SHA"
+              } >> "$GITHUB_ENV"
+        # turbo 2 keeps its cache in .turbo/cache (turbo 1 used node_modules/.cache/turbo).
         - name: Restore turbo cache
+          id: turbo-cache
           if: inputs.turbo-cache != ''
-          uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+          uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
           with:
-              path: node_modules/.cache/turbo
-              key: turbo-cache-${{ runner.os }}-${{ inputs.turbo-cache }}-${{ env.main_sha }}
+              path: .turbo/cache
+              key: ${{ env.TURBO_CACHE_KEY }}
               restore-keys: |
-                  turbo-cache-${{ runner.os }}-${{ inputs.turbo-cache }}-
+                  ${{ env.TURBO_CACHE_MAIN_PREFIX }}
+                  ${{ env.TURBO_CACHE_PREFIX }}
+        - name: Remember the turbo cache hit
+          if: inputs.turbo-cache != ''
+          shell: bash
+          run: echo "TURBO_CACHE_HIT=${{ steps.turbo-cache.outputs.cache-hit }}" >> "$GITHUB_ENV"
         - name: Install dependencies
           shell: bash
           run: pnpm install
