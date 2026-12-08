@@ -18,8 +18,8 @@ export function parseStage(spec) {
 
 /**
  * @param {{ needs: Record<string, { result: string, outputs?: Record<string, string> }>, stages: ReturnType<typeof parseStage>[], runUrl?: string, sha?: string }} input
- * @returns {{ markdown: string, failed: string[], cancelled: string[] }} The needed jobs that failed, and that were
- * cancelled, listed as a stage or not. Either fails the gate: a cancelled stage didn't pass.
+ * @returns {{ markdown: string, failed: string[], cancelled: string[], problems: string }} The needed jobs that failed,
+ * and that were cancelled, listed as a stage or not. `problems` names them in one line, empty when all passed.
  */
 export function renderCiSummary({ needs, stages, runUrl, sha }) {
     const jobsWith = result =>
@@ -39,12 +39,18 @@ export function renderCiSummary({ needs, stages, runUrl, sha }) {
         return `| ${RESULT_ICON[result] ?? "❔"} | ${cell(stage.label)} | ${cell(detail)} |`;
     });
 
-    const stageCount = count => (count === 1 ? "1 stage" : `${count} stages`);
+    const labelOf = job => stages.find(stage => stage.job === job)?.label ?? job;
     const problems = [
+        ...failed.map(job => `${labelOf(job)} failed`),
+        ...cancelled.map(job => `${labelOf(job)} was cancelled`)
+    ].join("; ");
+
+    const stageCount = count => (count === 1 ? "1 stage" : `${count} stages`);
+    const headlineParts = [
         ...(failed.length ? [`❌ **${stageCount(failed.length)} failed**`] : []),
         ...(cancelled.length ? [`🚫 **${stageCount(cancelled.length)} cancelled**`] : [])
     ];
-    const headline = problems.length ? problems.join(" · ") : "✅ **All stages passed**";
+    const headline = headlineParts.length ? headlineParts.join(" · ") : "✅ **All stages passed**";
     const commit = sha ? ` for ${sha.slice(0, 7)}` : "";
     const link = runUrl
         ? `\n\n📊 Test reports, failures and logs per package are in the [run summary](${runUrl}).`
@@ -63,6 +69,7 @@ export function renderCiSummary({ needs, stages, runUrl, sha }) {
             .join("\n")
             .concat(link),
         failed,
-        cancelled
+        cancelled,
+        problems
     };
 }

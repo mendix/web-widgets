@@ -1,7 +1,7 @@
 name: Run build jobs
 # This workflow is main place for build jobs.
 # If you need add job that will run as part of github check
-# you need add it in this file, and to the `needs` of the `ci-summary` job.
+# you need add it in this file, and to the `needs` of the `ci-result` job.
 #
 # Stages, each with its own report in the run summary:
 #   Static checks    lint, package format and changelogs           per-package table
@@ -9,7 +9,7 @@ name: Run build jobs
 #   Component tests  Vitest browser mode, headless Chromium        one test table per package, failures
 #   Build            release build of the affected packages        per-package table
 #   E2E tests        Playwright against a Mendix app, in chunks    one test table, merged over chunks
-#   CI summary       one table of every stage; fails when any stage failed and comments it on the PR
+#   CI result        one table of every stage, also as a PR comment; fails when any stage failed
 
 on:
     push:
@@ -295,8 +295,10 @@ jobs:
               id: report
               run: node automation/ci-reports/bin/test-summary.mjs --title "🎭 E2E tests" --reports "ctrf-e2e/*.json"
 
-    ci-summary:
-        name: CI summary
+    # The one check that tells whether the whole workflow passed. Its summary step only reports; the last step fails
+    # the job, so a red result means a stage failed, not the summary.
+    ci-result:
+        name: CI result
         runs-on: ubuntu-latest
         timeout-minutes: 5
         # Every job of this workflow, so a failure anywhere fails this job and shows up in its table.
@@ -324,6 +326,7 @@ jobs:
               with:
                   node-version-file: ".nvmrc"
             - name: Summarize stages
+              id: summary
               env:
                   NEEDS: ${{ toJSON(needs) }}
                   HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -339,5 +342,14 @@ jobs:
                       github.event.pull_request.head.repo.full_name == github.repository }}
               uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
               with:
+                  # Keep this header: the action finds the comment to update by it.
                   header: ci-summary
                   path: ci-summary.md
+            # Reads the results from `needs`, not from the summary, so a broken summary can't hide a failed stage.
+            - name: Check that all stages passed
+              if: ${{ always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+              env:
+                  PROBLEMS: ${{ steps.summary.outputs.problems || 'A stage failed or was cancelled' }}
+              run: |
+                  echo "::error title=Not all stages passed::$PROBLEMS. Open the stage's job for details."
+                  exit 1

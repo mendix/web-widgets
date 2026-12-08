@@ -74,7 +74,7 @@ describe("CI summary", () => {
     const stages = ["static-checks=Static checks", "unit-tests=Unit tests", "e2e:e2e-report=E2E tests"].map(parseStage);
 
     test("reports failed and cancelled jobs apart, listed as a stage or not", () => {
-        const { markdown, failed, cancelled } = renderCiSummary({
+        const { markdown, failed, cancelled, problems } = renderCiSummary({
             needs: {
                 "static-checks": { result: "success", outputs: { details: "34 packages" } },
                 "unit-tests": { result: "failure", outputs: { details: "10 tests · ❌ 1" } },
@@ -88,6 +88,7 @@ describe("CI summary", () => {
 
         assert.deepEqual(failed, ["unit-tests"]);
         assert.deepEqual(cancelled, ["e2e-plan"]);
+        assert.equal(problems, "Unit tests failed; e2e-plan was cancelled");
         assert.match(markdown, /## CI summary for 0123456/);
         assert.match(markdown, /❌ \*\*1 stage failed\*\* · 🚫 \*\*1 stage cancelled\*\*/);
         assert.match(markdown, /\| ❌ \| Unit tests \| 10 tests · ❌ 1 \|/);
@@ -96,7 +97,7 @@ describe("CI summary", () => {
     });
 
     test("passes when stages succeeded or were skipped", () => {
-        const { markdown, failed, cancelled } = renderCiSummary({
+        const { markdown, failed, cancelled, problems } = renderCiSummary({
             needs: {
                 "static-checks": { result: "success", outputs: {} },
                 "unit-tests": { result: "success", outputs: {} },
@@ -108,6 +109,7 @@ describe("CI summary", () => {
 
         assert.deepEqual(failed, []);
         assert.deepEqual(cancelled, []);
+        assert.equal(problems, "");
         assert.match(markdown, /All stages passed/);
         assert.match(markdown, /\| ⏭️ \| E2E tests \| Not run \|/);
     });
