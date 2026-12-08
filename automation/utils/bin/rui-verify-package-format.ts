@@ -68,7 +68,7 @@ async function main(): Promise<void> {
     } catch (error) {
         if (error instanceof ZodError) {
             for (const issue of error.issues) {
-                const keys = issue.path.map(x => chalk.yellow(`${x}`));
+                const keys = issue.path.map(x => chalk.yellow(String(x)));
                 const code = `[${issue.code}]`;
                 console.error(`package.${keys.join(".")} - ${code} ${chalk.cyan(issue.message)}`);
             }
