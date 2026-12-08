@@ -6,7 +6,9 @@
  * so every runner gets a similar total test burden.
  *
  * Algorithm: greedy first-fit-decreasing (FFD):
- *   1. Weight each package by the number of e2e *.spec.{js,ts,cjs,mjs} files.
+ *   1. Weight each package by how long its e2e task took in CI (e2e-durations.json; the median for a package
+ *      that isn't there). That is mostly building the widget and starting its app, so it hardly depends on the
+ *      number of spec files. Refresh the file with update-e2e-durations.mjs.
  *   2. Sort heaviest-first.
  *   3. Assign each package to the bin with the lowest current weight.
  *
@@ -22,12 +24,14 @@
 
 import c from "ansi-colors";
 import { execSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import parseArgs from "yargs-parser";
 import assert from "node:assert/strict";
 
 const MAX_CHUNKS = 8;
+const DURATIONS = JSON.parse(readFileSync(join(import.meta.dirname, "..", "e2e-durations.json"), "utf-8")).packages;
+const MEDIAN_DURATION = Object.values(DURATIONS).sort((a, b) => a - b)[Math.floor(Object.keys(DURATIONS).length / 2)];
 // Each chunk spends ~2 minutes on setup and each package ~2 minutes on building and starting its app,
 // so a chunk with a single package is mostly setup.
 const PACKAGES_PER_CHUNK = 3;
@@ -92,8 +96,9 @@ function main() {
     // -------------------------------------------------------------------------
     // Weighted bin-packing (FFD)
     // -------------------------------------------------------------------------
-    // Sort heaviest first so large packages aren't left to overflow a single bin
-    const sorted = [...packages].sort((a, b) => b.weight - a.weight);
+    // Sort heaviest first so large packages aren't left to overflow a single bin; by name on ties, so the plan and
+    // every chunk compute the same bins.
+    const sorted = [...packages].sort((a, b) => b.weight - a.weight || a.name.localeCompare(b.name));
 
     // Initialise chunk bins
     const bins = Array.from({ length: chunks }, () => ({ totalWeight: 0, packages: [] }));
@@ -136,7 +141,7 @@ function main() {
 }
 
 // ---------------------------------------------------------------------------
-// Weight measurement: count *.spec.{js,ts,cjs,mjs} files in the e2e/ dir.
+// The number of *.spec.{js,ts,cjs,mjs} files in the e2e/ dir; packages without any have no e2e tests.
 // ---------------------------------------------------------------------------
 function getE2eSpecFileCount(pkg) {
     const e2eDir = join(pkg.path, "e2e");
@@ -151,10 +156,10 @@ function printChunkSummary(bins, currentIndex) {
     const myBin = bins[currentIndex];
     console.log(
         c.cyan(`Chunk ${currentIndex}/${bins.length - 1}`) +
-            c.gray(` | weight ${myBin.totalWeight} | ${myBin.packages.length} package(s)`)
+            c.gray(` | about ${Math.round(myBin.totalWeight / 60)} min | ${myBin.packages.length} package(s)`)
     );
     for (const pkg of myBin.packages) {
-        console.log(`  ${c.white(pkg.name)} ${c.gray(`(${pkg.weight} spec files)`)}`);
+        console.log(`  ${c.white(pkg.name)} ${c.gray(`(about ${pkg.weight}s)`)}`);
     }
 }
 
@@ -197,6 +202,6 @@ function getPackages({ onlyChanged = false } = {}) {
 
     const listing = execSync(command, { encoding: "utf-8" });
     return JSON.parse(listing === "" ? "[]" : listing)
-        .map(pkg => ({ ...pkg, weight: getE2eSpecFileCount(pkg) }))
-        .filter(pkg => pkg.weight > 0);
+        .filter(pkg => getE2eSpecFileCount(pkg) > 0)
+        .map(pkg => ({ ...pkg, weight: DURATIONS[pkg.name] ?? MEDIAN_DURATION }));
 }

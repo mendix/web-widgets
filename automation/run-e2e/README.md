@@ -45,6 +45,14 @@ All these files are part of an internal package called `run-e2e`, where all the 
 └── playwright.config.cjs
 ```
 
+### Chunks in CI
+
+CI splits the packages with e2e tests over up to 8 jobs (chunks), planned by `bin/run-e2e-in-chunks.mjs`. On pull requests it takes only the packages that the change affects, about 3 per chunk, and none when only unit tests, component tests or docs changed. It balances the chunks by how long each package took in CI, which is mostly building the widget and starting its app, not the number of spec files. Those times are in `e2e-durations.json`. When the chunks of a full run (a push to `main`) finish far apart, refresh it from that run:
+
+```sh
+node automation/run-e2e/bin/update-e2e-durations.mjs --run <run id>
+```
+
 ## Executing E2E tests locally
 
 Please make sure to follow these steps:
