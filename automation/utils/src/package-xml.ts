@@ -39,10 +39,10 @@ type ModelerProjectPackageFile = z.infer<typeof ModelerProjectPackageFile>;
 
 const ClientModuleContent = Content.extend({
     "@_name": z.string({
-        required_error: "name attribute is required"
+        error: issue => (issue.input === undefined ? "name attribute is required" : undefined)
     }),
     "@_version": z.string({
-        required_error: "version attribute is required"
+        error: issue => (issue.input === undefined ? "version attribute is required" : undefined)
     }),
     "@_xmlns": z.literal("http://www.mendix.com/clientModule/1.0/")
 });
