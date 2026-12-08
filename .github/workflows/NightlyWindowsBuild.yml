@@ -52,3 +52,7 @@ jobs:
               env:
                   # Limit memory to avoid out of memory issues
                   NODE_OPTIONS: "--max-old-space-size=5120 --max_old_space_size=5120"
+                  # pnpm 12 starts a node process to load .pnpmfile.cjs on every pnpm command, and on
+                  # Windows that process sometimes dies ("pnpmfile worker exited"). Its readPackage hook
+                  # only matters for installs, and this step installs nothing.
+                  PNPM_CONFIG_IGNORE_PNPMFILE: "true"
