@@ -111,6 +111,26 @@ function toFirstWeekContainsDate(minimalDaysInFirstWeek: number): FirstWeekConta
 }
 
 /**
+ * Session settings always win over the date library's defaults: app developers set the
+ * first day of the week in Studio Pro.
+ */
+function withSessionWeekOptions(base: Locale, sessionLocale: MXSessionLocale): Locale {
+    const { minimalDaysInFirstWeek } = sessionLocale;
+    return {
+        ...base,
+        code: sessionLocale.languageTag,
+        options: {
+            ...base.options,
+            weekStartsOn: sessionLocale.firstDayOfWeek as Day,
+            firstWeekContainsDate:
+                minimalDaysInFirstWeek === undefined
+                    ? base.options?.firstWeekContainsDate
+                    : toFirstWeekContainsDate(minimalDaysInFirstWeek)
+        }
+    };
+}
+
+/**
  * Mirrors the Mendix client's own date-fns locale, so the calendar shows the same names as
  * the rest of the app. The client follows Java naming: `months` holds the standalone names
  * and `shortMonths` the formatting-context names.
@@ -129,19 +149,9 @@ function createSessionLocale(base: Locale, sessionLocale: MXSessionLocale, dates
         wide: dates.weekdays
     };
     const [am, pm] = dates.dayPeriods;
-    const { minimalDaysInFirstWeek } = sessionLocale;
 
     return {
-        ...base,
-        code: sessionLocale.languageTag,
-        options: {
-            ...base.options,
-            weekStartsOn: sessionLocale.firstDayOfWeek as Day,
-            firstWeekContainsDate:
-                minimalDaysInFirstWeek === undefined
-                    ? base.options?.firstWeekContainsDate
-                    : toFirstWeekContainsDate(minimalDaysInFirstWeek)
-        },
+        ...withSessionWeekOptions(base, sessionLocale),
         localize: {
             ...base.localize,
             era: (era: Era) => dates.eras[era],
@@ -161,21 +171,20 @@ function createSessionLocale(base: Locale, sessionLocale: MXSessionLocale, dates
 }
 
 /**
- * Registers the calendar locale under the session's full language tag.
- * Later this locale can be passed to datepicker as locale prop.
+ * Registers the calendar locale under the session's language tag, replacing any locale
+ * registered under that tag before.
  * @returns {string} registered locale.
  */
 export function setupLocales(locale: MXSessionLocale): string {
     const { languageTag = "en-US" } = locale;
-    const builtIn = findBuiltInLocale(languageTag);
+    const sessionLocale = { ...locale, languageTag };
+    const base = findBuiltInLocale(languageTag) ?? locales.enUS;
     const dateNames = usableDateNames(locale.dates);
-    const calendarLocale = dateNames
-        ? createSessionLocale(builtIn ?? locales.enUS, { ...locale, languageTag }, dateNames)
-        : builtIn;
 
-    if (calendarLocale) {
-        registerLocale(languageTag, calendarLocale);
-    }
+    registerLocale(
+        languageTag,
+        dateNames ? createSessionLocale(base, sessionLocale, dateNames) : withSessionWeekOptions(base, sessionLocale)
+    );
 
     return languageTag;
 }

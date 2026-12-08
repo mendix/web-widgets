@@ -2,7 +2,7 @@
 
 ### Requirement: Session locale and date format configure the calendar
 
-The widget SHALL derive the calendar's locale, first day of week, and accepted date formats from the active Mendix session locale. When the session locale provides date names, the calendar's month names, weekday names, era names, and day-period labels SHALL come from the session locale, so that they match the rest of the app. The widget SHALL register this locale under the session's full language tag. When the session locale does not provide usable date names, the widget SHALL fall back to the built-in date library locale that best matches the language tag. Short day and month tokens SHALL be widened so values with leading zeros parse, uppercase day-of-week tokens SHALL be lowercased to match the picker's format standard, and both the widened and original patterns SHALL be accepted when they differ. Date parsing SHALL be strict. The month and year selectors SHALL be rendered as dropdowns.
+The widget SHALL derive the calendar's locale, first day of week, and accepted date formats from the active Mendix session locale. When the session locale provides date names, the calendar's month names, weekday names, era names, and day-period labels SHALL come from the session locale, so that they match the rest of the app. The widget SHALL register this locale under the session's full language tag. When the session locale does not provide usable date names, the widget SHALL fall back to the built-in date library locale that best matches the language tag for the names. The session locale's first day of week and first-week rule SHALL always override the date library locale's values, also in the fallback, because app developers configure them in Studio Pro. Short day and month tokens SHALL be widened so values with leading zeros parse, uppercase day-of-week tokens SHALL be lowercased to match the picker's format standard, and both the widened and original patterns SHALL be accepted when they differ. Date parsing SHALL be strict. The month and year selectors SHALL be rendered as dropdowns.
 
 #### Scenario: Calendar names come from the session locale
 
@@ -25,13 +25,14 @@ The widget SHALL derive the calendar's locale, first day of week, and accepted d
 #### Scenario: Week settings come from the session locale
 
 - **WHEN** the widget sets up the calendar locale
-- **THEN** the calendar's first day of week comes from the session locale
+- **THEN** the calendar's first day of week comes from the session locale, not from the date library locale
 - **AND** the first week of the year follows the session locale's minimal days in first week
 
 #### Scenario: Session date names are missing or malformed
 
 - **WHEN** the session locale has no date names, or a name list has an unexpected length
-- **THEN** the widget registers the built-in date library locale that best matches the language tag
+- **THEN** the calendar shows the names of the built-in date library locale that best matches the language tag
+- **AND** the calendar's first day of week still comes from the session locale
 - **AND** the calendar still opens and filters
 
 #### Scenario: Short format tokens accept padded input
