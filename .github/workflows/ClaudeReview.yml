@@ -22,7 +22,6 @@ jobs:
             (github.event.pull_request.user.login != 'uicontent' ||
              contains(github.event.pull_request.body, '<!-- ai-agent-pr -->')) &&
             github.event.pull_request.user.login != 'uicontent[bot]' &&
-            github.event.pull_request.user.login != 'renovate[bot]' &&
             github.event.pull_request.draft == false
         runs-on: ubuntu-latest
         timeout-minutes: 15
