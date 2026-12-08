@@ -1,0 +1,71 @@
+name: Install Playwright browsers
+description: >-
+    Runs `playwright install --with-deps`, with the system packages it installs through apt cached between runs. The runner image lacks a few of them (mostly fonts, which screenshots depend on), and the Ubuntu mirror is slow: it took over 2 minutes to download 33 MB, while installing takes seconds.
+
+inputs:
+    filter:
+        description: The pnpm workspace package whose Playwright to use, e.g. "@mendix/component-tests". Empty is the root.
+        required: false
+        default: ""
+    browsers:
+        description: Arguments for `playwright install`, e.g. "--only-shell chromium".
+        required: true
+
+runs:
+    using: composite
+    steps:
+        - name: Set the apt cache key
+          id: key
+          shell: bash
+          env:
+              FILTER: ${{ inputs.filter }}
+          run: |
+              version=$(pnpm ${FILTER:+--filter "$FILTER"} exec playwright --version | awk '{print $2}')
+              echo "key=playwright-apt-${ImageOS}-${ImageVersion}-${version}" >> "$GITHUB_OUTPUT"
+              echo "dir=$HOME/.cache/playwright-apt" >> "$GITHUB_OUTPUT"
+        - name: Restore cached apt packages
+          id: cache
+          uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+          with:
+              path: ${{ steps.key.outputs.dir }}
+              key: ${{ steps.key.outputs.key }}
+        # apt-get keeps the packages it downloads in this folder and installs from it when they're already there.
+        - name: Point apt at the cached packages
+          shell: bash
+          env:
+              DIR: ${{ steps.key.outputs.dir }}
+          run: |
+              mkdir -p "$DIR/partial"
+              chmod 777 "$DIR/partial"
+              printf 'Dir::Cache::Archives "%s";\nAPT::Keep-Downloaded-Packages "true";\n' "$DIR" |
+                  sudo tee /etc/apt/apt.conf.d/99-playwright-apt-cache > /dev/null
+              # The Ubuntu archive is sometimes unreachable from runners for a short while.
+              echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries > /dev/null
+        - name: Install browsers and their system packages
+          shell: bash
+          env:
+              FILTER: ${{ inputs.filter }}
+              BROWSERS: ${{ inputs.browsers }}
+          # BROWSERS holds several arguments, so it's left unquoted on purpose.
+          run: |
+              for attempt in 1 2 3; do
+                  pnpm ${FILTER:+--filter "$FILTER"} exec playwright install --with-deps $BROWSERS && exit 0
+                  echo "::warning::Installing Playwright browsers failed (attempt $attempt of 3)"
+                  sleep 30
+              done
+              exit 1
+        - name: Prepare apt packages for the cache
+          if: steps.cache.outputs.cache-hit != 'true'
+          shell: bash
+          env:
+              DIR: ${{ steps.key.outputs.dir }}
+          run: |
+              sudo rm -f "$DIR/lock"
+              sudo chown -R "$(id -u):$(id -g)" "$DIR"
+              ls "$DIR"/*.deb 2>/dev/null | wc -l | xargs echo "Packages to cache:"
+        - name: Save apt packages
+          if: steps.cache.outputs.cache-hit != 'true'
+          uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+          with:
+              path: ${{ steps.key.outputs.dir }}
+              key: ${{ steps.key.outputs.key }}

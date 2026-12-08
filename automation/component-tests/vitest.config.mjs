@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
+import CtrfReporter from "@mendix/ci-reports/vitest-reporter";
 import { ensureThemeCss, themeConfig } from "./lib/theme.mjs";
 import { clearStubs, dragBy, stubRequests } from "./lib/commands.mjs";
 
@@ -46,6 +47,12 @@ export default defineConfig({
         include: ["component-tests/**/*.spec.{ts,tsx}"],
         setupFiles: [own("./lib/setup.mjs"), ...(existsSync(localSetup) ? [localSetup] : [])],
         restoreMocks: true,
+        // On GitHub Actions: annotate failures in the PR diff and write `.ctrf/component.json` for the job summary.
+        // Vitest's own job summary is off: every widget runs Vitest on its own, so it would repeat once per widget.
+        reporters: process.env.GITHUB_ACTIONS
+            ? ["default", ["github-actions", { jobSummary: { enabled: false } }], new CtrfReporter()]
+            : ["default"],
+        includeTaskLocation: !!process.env.GITHUB_ACTIONS,
         browser: {
             enabled: true,
             headless: true,

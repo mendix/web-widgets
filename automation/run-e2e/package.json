@@ -19,8 +19,7 @@
     },
     "scripts": {
         "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
-        "lint": "eslint .",
-        "report:merge": "pnpm dlx ctrf merge ctrf --output merged-report.json --keep-reports"
+        "lint": "eslint ."
     },
     "dependencies": {
         "ansi-colors": "^4.1.3",

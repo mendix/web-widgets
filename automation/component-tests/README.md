@@ -12,7 +12,7 @@ pnpm run test:browser -t "fit to width" # only matching tests
 pnpm run test:browser watch            # rerun on change (skips the type-check)
 ```
 
-From the repo root, for every widget that has them: `pnpm run test:browser`. CI runs the same in the `Run component tests` job of `BuildJobs.yml`.
+From the repo root, for every widget that has them: `pnpm run test:browser`. CI runs the same in the `Component tests` job of `BuildJobs.yml`. On GitHub Actions the config also annotates failures in the PR diff and writes `<widget>/.ctrf/component.json` for the job summary (see [ci-reports](../ci-reports/README.md)).
 
 Before the first run:
 

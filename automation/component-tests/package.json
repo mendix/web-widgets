@@ -37,6 +37,7 @@
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
+        "@mendix/ci-reports": "workspace:*",
         "@mendix/prettier-config-web-widgets": "workspace:*",
         "@vitejs/plugin-react": "^6.3.0",
         "@vitest/browser-playwright": "^5.1.2",

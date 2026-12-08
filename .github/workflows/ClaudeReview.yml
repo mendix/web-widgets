@@ -45,12 +45,14 @@ jobs:
                   role-to-assume: ${{ secrets.AWS_BEDROCK_ROLE_ARN }}
                   aws-region: ${{ secrets.AWS_REGION }}
 
+            # Sticky comments (such as the CI summary) are kept: the sticky comment action ignores minimized comments,
+            # so it would post a new one on every push instead of updating it.
             - name: Minimize older bot comments
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: |
                   COMMENTS=$(gh pr view ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --json comments \
-                    --jq '.comments[] | select(.author.login == "github-actions") | .id')
+                    --jq '.comments[] | select(.author.login == "github-actions" and .isMinimized == false and (.body | contains("<!-- Sticky Pull Request Comment") | not)) | .id')
 
                   if [ -z "$COMMENTS" ]; then
                     echo "No bot comments to minimize"

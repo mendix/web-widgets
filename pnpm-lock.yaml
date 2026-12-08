@@ -235,11 +235,26 @@ importers:
         specifier: ^2.5.4
         version: 2.10.7
 
+  automation/ci-reports:
+    devDependencies:
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1
+      '@mendix/prettier-config-web-widgets':
+        specifier: workspace:*
+        version: link:../../packages/shared/prettier-config-web-widgets
+      globals:
+        specifier: ^17.4.0
+        version: 17.13.0
+
   automation/component-tests:
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1
+      '@mendix/ci-reports':
+        specifier: workspace:*
+        version: link:../ci-reports
       '@mendix/prettier-config-web-widgets':
         specifier: workspace:*
         version: link:../../packages/shared/prettier-config-web-widgets
