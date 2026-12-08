@@ -162,7 +162,7 @@ Rules:
 - `react` / `react-dom` are supplied by the Mendix client and pinned repo-wide to `>=18.0.0 <19.0.0`. Never propose a React 19 bump, and flag any dep whose new version requires React 19.
 - `@mendix/pluggable-widgets-tools` is `*` — do not propose pinning it.
 - Check the new version still supports the widget's `marketplace.minimumMXVersion` browser baseline; flag ESM-only majors, since the widget is bundled by Rollup for the Mendix client.
-- Renovate manages the repo (`.github/renovate.json`). If a bump is already in an open Renovate PR, say so in Risk.
+- Dependencies are updated by hand in pull requests. If a bump is already in an open pull request, say so in Risk.
 
 ---
 
