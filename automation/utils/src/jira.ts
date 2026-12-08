@@ -1,5 +1,3 @@
-import nodefetch, { type RequestInit } from "node-fetch";
-
 export interface JiraVersion {
     id: string;
     name: string;
@@ -61,7 +59,7 @@ export class Jira {
 
         let response;
         try {
-            response = await nodefetch(url, httpsOptions);
+            response = await fetch(url, httpsOptions);
         } catch (error) {
             throw new Error(`API request failed: ${(error as Error).message}`, { cause: error });
         }

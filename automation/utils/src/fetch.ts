@@ -1,14 +1,10 @@
-import nodefetch, { type BodyInit, type RequestInit } from "node-fetch";
-
-export type { BodyInit } from "node-fetch";
-
 export async function fetch<T = unknown>(
     method: "GET" | "POST" | "PUT" | "DELETE" | "PATCH",
     url: string,
-    body?: BodyInit,
+    body?: RequestInit["body"],
     additionalHeaders?: object
 ): Promise<T> {
-    let response: nodefetch.Response;
+    let response: Response;
     const httpsOptions: RequestInit = {
         method,
         redirect: "follow",
@@ -27,7 +23,7 @@ export async function fetch<T = unknown>(
     }
 
     try {
-        response = await nodefetch(url, httpsOptions);
+        response = await globalThis.fetch(url, httpsOptions);
     } catch (error) {
         throw new Error(
             `An error occurred while retrieving data from ${url}. Technical error: ${(error as Error).message}`,
@@ -47,7 +43,7 @@ export async function fetch<T = unknown>(
     } else if (response.status !== 200 && response.status !== 201) {
         throw new Error(`Fetching Failed (Code ${response.status}). ${response.statusText}`);
     } else if (response.ok) {
-        return response.json();
+        return response.json() as Promise<T>;
     } else {
         throw new Error(`Fetching Failed (Code ${response.status}). ${response.statusText}`);
     }

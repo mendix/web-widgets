@@ -1,6 +1,5 @@
 import c from "ansi-colors";
 import { readFileSync } from "fs";
-import fetch from "node-fetch";
 import assert from "node:assert/strict";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
