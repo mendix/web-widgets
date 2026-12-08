@@ -24,7 +24,7 @@
             "outputs": ["dist/**", "!dist/tmp/**"]
         },
         "release": {
-            "dependsOn": ["build", "^build", "verify"],
+            "dependsOn": ["^build", "verify"],
             "outputs": ["dist/**", "!dist/tmp/**"]
         },
         "build:module": {
