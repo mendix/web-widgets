@@ -2,7 +2,6 @@ import { createWriteStream } from "fs";
 import { mkdtemp, readFile, writeFile } from "fs/promises";
 import { join } from "path";
 import { pipeline } from "stream/promises";
-import nodefetch from "node-fetch";
 import { fetch } from "./fetch.ts";
 import { exec } from "./shell.ts";
 
@@ -301,7 +300,7 @@ export class GitHub {
         const url = `https://api.github.com/repos/${this.owner}/${this.repo}/releases/assets/${assetId}`;
 
         try {
-            const response = await nodefetch(url, {
+            const response = await globalThis.fetch(url, {
                 method: "GET",
                 headers: {
                     Accept: "application/octet-stream",
@@ -335,7 +334,7 @@ export class GitHub {
     async deleteReleaseAsset(assetId: string): Promise<void> {
         await this.ensureAuth();
 
-        const response = await nodefetch(
+        const response = await globalThis.fetch(
             `https://api.github.com/repos/${this.owner}/${this.repo}/releases/assets/${assetId}`,
             {
                 method: "DELETE",
@@ -369,7 +368,7 @@ export class GitHub {
         const fileBuffer = await readFile(filePath);
 
         // Upload the file
-        const response = await nodefetch(uploadUrl, {
+        const response = await globalThis.fetch(uploadUrl, {
             method: "POST",
             headers: {
                 ...this.ghAPIHeaders,
@@ -461,7 +460,7 @@ export class GitHub {
     async mergePR(prNumber: number, mergeMethod: "merge" | "squash" | "rebase" = "squash"): Promise<void> {
         await this.ensureAuth();
 
-        const response = await nodefetch(
+        const response = await globalThis.fetch(
             `https://api.github.com/repos/${this.owner}/${this.repo}/pulls/${prNumber}/merge`,
             {
                 method: "PUT",
@@ -488,7 +487,7 @@ export class GitHub {
     async updateReleaseAsset(assetId: string, newName: string): Promise<GitHubReleaseAsset> {
         await this.ensureAuth();
 
-        const response = await nodefetch(
+        const response = await globalThis.fetch(
             `https://api.github.com/repos/${this.owner}/${this.repo}/releases/assets/${assetId}`,
             {
                 method: "PATCH",

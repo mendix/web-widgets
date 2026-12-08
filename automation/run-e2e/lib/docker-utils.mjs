@@ -3,7 +3,6 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import p from "node:path";
 import { fileURLToPath } from "node:url";
-import fetch from "node-fetch";
 import c from "ansi-colors";
 import { mxImageRegistry } from "./config.mjs";
 

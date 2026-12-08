@@ -1,7 +1,5 @@
 #!/usr/bin/env node
 
-import nodefetch from "node-fetch";
-
 /**
  * Posts a message to the Slack incoming webhook in SLACK_WEBHOOK_URL. A missing
  * webhook or a failed post is reported as `skipped` with exit code 0, so a
@@ -23,7 +21,7 @@ async function main(): Promise<void> {
     }
 
     try {
-        const response = await nodefetch(webhookUrl, {
+        const response = await fetch(webhookUrl, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ text })
