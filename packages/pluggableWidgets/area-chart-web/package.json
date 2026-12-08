@@ -49,7 +49,7 @@
         "plotly.js-dist-min": "^4.2.0"
     },
     "devDependencies": {
-        "@happy-dom/jest-environment": "^19.0.2",
+        "@happy-dom/jest-environment": "^21.0.4",
         "@mendix/automation-utils": "workspace:*",
         "@mendix/component-tests": "workspace:*",
         "@mendix/eslint-config-web-widgets": "workspace:*",
