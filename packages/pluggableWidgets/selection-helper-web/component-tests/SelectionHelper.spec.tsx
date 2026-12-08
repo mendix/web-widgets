@@ -48,6 +48,11 @@ function customProps(): SelectionHelperContainerProps {
     };
 }
 
+// obj("Products1") has the id "obj_Products1". The visible text matches the accessible name, as axe requires.
+function itemLabel(gallery: string, item: ObjectItem): string {
+    return `${gallery} item ${item.id.slice(-1)}`;
+}
+
 // The Mendix runtime passes a new selection value after setSelection; this host does the same.
 function GalleryWithSelection(props: { name: string; header: ReactNode }): ReactElement {
     const [datasource] = useState(() => items(props.name));
@@ -69,10 +74,9 @@ function GalleryWithSelection(props: { name: string; header: ReactNode }): React
                 selectionCountPosition="off"
                 filtersPlaceholder={props.header}
                 content={listWidget(item => (
-                    <div style={{ height: 60 }}>{item.id}</div>
+                    <div style={{ height: 60 }}>{itemLabel(props.name, item)}</div>
                 ))}
-                // obj("Products1") has the id "obj_Products1".
-                ariaLabelItem={listExpression(item => `${props.name} item ${item.id.slice(-1)}`)}
+                ariaLabelItem={listExpression(item => itemLabel(props.name, item))}
             />
         </section>
     );
@@ -135,9 +139,14 @@ describe("SelectionHelper check box", () => {
         await item(screen, "Products", 3).click();
         await expectSelected(screen, "Products", [3]);
 
-        (document.activeElement as HTMLElement).blur();
+        // From Chrome 159, Tab after blur() continues from the blurred item, so start from a button before the widget.
+        const before = document.createElement("button");
+        before.textContent = "Before the gallery";
+        document.body.insertBefore(before, screen.container);
+        before.focus();
         await userEvent.tab();
         await expect.element(checkbox).toHaveFocus();
+        before.remove();
         expect(checkbox.element().matches(":focus-visible")).toBe(true);
         const { outlineStyle, outlineWidth, boxShadow } = getComputedStyle(checkbox.element());
         expect((outlineStyle !== "none" && parseFloat(outlineWidth) > 0) || boxShadow !== "none").toBe(true);

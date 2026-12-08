@@ -16,6 +16,7 @@ mendixProject
 **/e2e/diffs
 **/screenshot
 **/test-results
+**/playwright-report
 **/.vitest
 **/tests/testProject
 **/pluggableWidgets/**/artifacts

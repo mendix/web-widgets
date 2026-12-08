@@ -94,38 +94,20 @@ jobs:
             - name: Install dependencies
               run: pnpm install
             - name: Install headless Chromium
-              run: pnpm --filter @mendix/component-tests exec playwright install --with-deps --only-shell chromium
+              # The Ubuntu archive is sometimes unreachable from runners for a short while.
+              run: |
+                  echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries
+                  for attempt in 1 2 3; do
+                      pnpm --filter @mendix/component-tests exec playwright install --with-deps --only-shell chromium && exit 0
+                      echo "::warning::Installing headless Chromium failed (attempt $attempt of 3)"
+                      sleep 30
+                  done
+                  exit 1
             - name: Run component tests
               run: pnpm run test:browser ${{ env.since_flag }}
               env:
                   # The runner downloads the pinned Atlas releases through the GitHub API.
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-    mxversion:
-        name: Read versions file
-        runs-on: ubuntu-latest
-        needs: [check-sha]
-        outputs:
-            mxversion: ${{ steps.readfile.outputs.mxversion }}
-            mxbuild_path: ${{ steps.readfile.outputs.mxbuild_path }}
-            mxbuild_tag: ${{ steps.readfile.outputs.mxbuild_tag }}
-            mxruntime_path: ${{ steps.readfile.outputs.mxruntime_path }}
-            mxruntime_tag: ${{ steps.readfile.outputs.mxruntime_tag }}
-            mx_tools_cache_key: mx-tools-cache:${{ steps.readfile.outputs.mxversion }}
-        steps:
-            - name: Checkout
-              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  fetch-depth: 1
-            - name: Set job outputs
-              id: readfile
-              run: |
-                  MENDIX_VERSION=$(cat automation/run-e2e/mendix-versions.json | jq -r '.latest')
-                  echo "mxversion=$MENDIX_VERSION" | tee -a "$GITHUB_OUTPUT"
-                  echo "mxbuild_path=.docker-cache/mxbuild_$MENDIX_VERSION.tar" | tee -a "$GITHUB_OUTPUT"
-                  echo "mxbuild_tag=mxbuild:$MENDIX_VERSION" | tee -a "$GITHUB_OUTPUT"
-                  echo "mxruntime_path=.docker-cache/mxruntime_$MENDIX_VERSION.tar" | tee -a "$GITHUB_OUTPUT"
-                  echo "mxruntime_tag=mxruntime:$MENDIX_VERSION" | tee -a "$GITHUB_OUTPUT"
 
     build:
         # The Windows build runs nightly in NightlyWindowsBuild.yml.
@@ -209,7 +191,6 @@ jobs:
         name: Run automated end-to-end tests
         needs:
             - check-sha
-            - mxversion
             - e2e-plan
         # Run job only if it's push to main or PR from web-widgets, don't run for fork PRs
         if: >-
@@ -220,33 +201,15 @@ jobs:
         permissions:
             packages: read
             contents: read
-        env:
-            MENDIX_VERSION: ${{needs.mxversion.outputs.mxversion}}
-            MXBUILD_PATH: ${{needs.mxversion.outputs.mxbuild_path}}
-            MXBUILD_TAG: ${{needs.mxversion.outputs.mxbuild_tag}}
-            MXRUNTIME_PATH: ${{needs.mxversion.outputs.mxruntime_path}}
-            MXRUNTIME_TAG: ${{needs.mxversion.outputs.mxruntime_tag}}
         strategy:
             # when one test fails, DO NOT cancel the other
             fail-fast: false
             matrix: ${{ fromJSON(needs.e2e-plan.outputs.matrix) }}
 
         steps:
-            - name: Download mxtools cache
-              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-              id: cache
-              with:
-                  path: |
-                      ${{ env.MXBUILD_PATH }}
-                      ${{ env.MXRUNTIME_PATH }}
-                  key: ${{needs.mxversion.outputs.mx_tools_cache_key}}
-            - name: Load mxbuild & mxruntime images
-              # Skip if there is no cache
-              if: steps.cache.outputs.cache-hit == 'true'
-              run: |
-                  docker load --input ${{ env.MXBUILD_PATH }}
-                  docker load --input ${{ env.MXRUNTIME_PATH }}
-                  docker image ls -a
+            - name: Log in to GHCR
+              # run-e2e pulls the mxbuild and mxruntime images published by PublishMxImages.yml
+              run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
             - name: Checkout
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -270,7 +233,15 @@ jobs:
             - name: Install dependencies
               run: pnpm install
             - name: Install Playwright Browsers
-              run: pnpm exec playwright install --with-deps chromium
+              # The Ubuntu archive is sometimes unreachable from runners for a short while.
+              run: |
+                  echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-retries
+                  for attempt in 1 2 3; do
+                      pnpm exec playwright install --with-deps chromium && exit 0
+                      echo "::warning::Installing Playwright browsers failed (attempt $attempt of 3)"
+                      sleep 30
+                  done
+                  exit 1
             - name: "Executing E2E tests"
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

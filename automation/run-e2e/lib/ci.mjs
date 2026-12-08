@@ -1,7 +1,7 @@
 import c from "ansi-colors";
 import findFreePort from "find-free-port";
 import { execSync } from "node:child_process";
-import { globSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { networkInterfaces } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -17,7 +17,6 @@ import {
 } from "./docker-utils.mjs";
 import { setupTestProject } from "./setup-test-project.mjs";
 import { updateTestProject } from "./update-test-project.mjs";
-import { fetchWithReport } from "./utils.mjs";
 import * as config from "./config.mjs";
 
 // Path to the docker directory (contains docker-compose.yml + Dockerfiles)
@@ -190,18 +189,13 @@ async function getMendixVersion(options) {
         return process.env.MENDIX_VERSION;
     }
 
-    const versionMapResponse = await fetchWithReport(config.mxVersionMapUrl);
-    if (versionMapResponse.ok) {
-        const { mxVersion } = options;
-        const versionMap = await versionMapResponse.json();
-        if (mxVersion in versionMap) {
-            return versionMap[mxVersion];
-        }
-
-        return versionMap.latest;
-    } else {
-        throw new Error(`Couldn't fetch mendix-versions.json: ${versionMapResponse.statusText}`);
+    const versionMap = JSON.parse(readFileSync(config.mxVersionMapPath, "utf8"));
+    const { mxVersion } = options;
+    if (mxVersion in versionMap) {
+        return versionMap[mxVersion];
     }
+
+    return versionMap.latest;
 }
 
 async function assertPortsFree(ports) {

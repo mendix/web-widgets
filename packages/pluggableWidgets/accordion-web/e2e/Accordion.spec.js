@@ -10,7 +10,10 @@ test.describe("Accordion", () => {
     test("compares with a screenshot baseline and checks if all accordion elements are rendered as expected", async ({
         page
     }) => {
-        await expect(page.locator(".mx-name-container2")).toHaveScreenshot("accordionPageContent.png");
+        // The Atlas_Default layout's header has a container2 as well.
+        await expect(page.locator(".mx-dataview-content > .mx-name-container2")).toHaveScreenshot(
+            "accordionPageContent.png"
+        );
     });
 
     test("hides group when the visibility is false", async ({ page }) => {

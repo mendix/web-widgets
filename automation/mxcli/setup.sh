@@ -3,7 +3,7 @@
 # Usage: bash automation/mxcli/setup.sh [--force]
 set -euo pipefail
 
-MXCLI_VERSION="${MXCLI_VERSION:-v0.11.0}"
+MXCLI_VERSION="${MXCLI_VERSION:-v0.34.0}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TOOLS_DIR="${REPO_ROOT}/automation/tools"
 BINARY="${TOOLS_DIR}/mxcli"

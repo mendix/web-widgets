@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { cpSync, createWriteStream, existsSync, globSync, mkdirSync, rmSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import * as config from "./config.mjs";
 import { fetchGithubRestAPI, fetchWithReport, packageMeta, streamPipe, usetmp } from "./utils.mjs";
 import { atlasCoreReleaseUrl } from "./config.mjs";
@@ -16,14 +17,24 @@ async function getReleaseByTag(tag) {
     return await response.json();
 }
 
+const downloadAttempts = 3;
+
 async function downloadAndExtract(url, downloadPath, extractPath) {
-    try {
-        await streamPipe((await fetchWithReport(url)).body, createWriteStream(downloadPath));
-        crossZip.unzipSync(downloadPath, extractPath);
-    } catch (e) {
-        throw new Error(`Unable to download and extract from ${url}`, { cause: e });
-    } finally {
-        rmSync(downloadPath, { force: true });
+    for (let attempt = 1; ; attempt++) {
+        try {
+            await streamPipe((await fetchWithReport(url)).body, createWriteStream(downloadPath));
+            crossZip.unzipSync(downloadPath, extractPath);
+            return;
+        } catch (e) {
+            if (attempt === downloadAttempts) {
+                throw new Error(`Unable to download and extract from ${url}`, { cause: e });
+            }
+            // GitHub release downloads sometimes fail on its CDN for a single request, for example with "618 jwt:expired".
+            console.warn(`Downloading ${url} failed (attempt ${attempt} of ${downloadAttempts}), retrying.`);
+            await setTimeout(attempt * 5000);
+        } finally {
+            rmSync(downloadPath, { force: true });
+        }
     }
 }
 
