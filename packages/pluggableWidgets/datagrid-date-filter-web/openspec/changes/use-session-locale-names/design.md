@@ -76,15 +76,19 @@ The `narrow` width reuses the full names on purpose; the client does the same.
 
 ### D3. First-week rule
 
-`firstWeekContainsDate = minimalDaysInFirstWeek >= 4 ? 4 : 1`, as in the client. `weekStartsOn = firstDayOfWeek`. The widget still passes `calendarStartDay` explicitly, so the visible week start does not change.
+`firstWeekContainsDate = minimalDaysInFirstWeek >= 4 ? 4 : 1`, as in the client. `weekStartsOn = firstDayOfWeek`. These options are set on every registered locale, including the fallback (D5).
 
-### D4. Register under the full language tag
+The widget no longer passes `calendarStartDay` to the picker. When that prop is absent, `react-datepicker` takes the week start from the locale's `weekStartsOn`, so the separate prop was redundant. `dateFormat` stays: it comes from the session date pattern, not from the locale.
 
-Register as `languageTag` (`ar-IQ`), not the language (`ar`), and pass the same key to the picker's `locale` prop. Two language variants then cannot overwrite each other's registration.
+### D4. Session data always wins
+
+A session has exactly one language, and the session locale is the source of truth. App developers can change locale settings in Studio Pro (for example the first day of the week), and the calendar must follow them. So the session's names and week settings always override the built-in `date-fns` locale's values, in the normal path and in the fallback.
+
+The locale is registered under the session's `languageTag` and passed to the picker under the same key. Registering replaces any locale registered under that key before.
 
 ### D5. Validate, then fall back
 
-Before building, check that `dates` exists and that every array the builder uses has the expected length: 12 months, 7 weekdays, 2 eras, 2 day periods. If any check fails, use today's logic unchanged. The check is the guard against the internal shape changing in an older or newer runtime.
+Before building, check that `dates` exists and that every array the builder uses has the expected length: 12 months, 7 weekdays, 2 eras, 2 day periods. If any check fails, use the built-in locale for the names, still with the session's week settings (D4). With no built-in match, the base is `enUS`. The check is the guard against the internal shape changing in an older or newer runtime.
 
 ### D6. E2E reads the expected names from the live session
 

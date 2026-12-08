@@ -15,7 +15,6 @@ import CalendarIcon from "./CalendarIcon";
 
 type InheritedProps = Pick<
     RdpDatePickerProps,
-    | "calendarStartDay"
     | "dateFormat"
     | "disabled"
     | "endDate"
@@ -67,7 +66,6 @@ export function DatePicker(props: DatePickerProps): ReactElement {
                 allowSameDay={false}
                 ariaLabelledBy={`${props.id}-label`}
                 autoFocus={false}
-                calendarStartDay={props.calendarStartDay}
                 className={classNames("form-control", { "filter-input": props.adjustable })}
                 dateFormat={props.dateFormat}
                 disabled={props.disabled}

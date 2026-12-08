@@ -460,6 +460,16 @@ describe("Date Filter", () => {
                 expect(screen.getByText("十二月 2021")).toBeInTheDocument();
             });
 
+            it("keeps the session's first day of week when falling back to the date library locale", async () => {
+                window.mx = createMXObjectMock("ar_IQ", "ar-IQ", 1);
+                render(<DatagridDateFilter {...commonProps} defaultValue={dynamic.available(new Date(2021, 3, 10))} />);
+
+                await openCalendar();
+
+                const columns = screen.getAllByRole("columnheader");
+                expect(columns[0]).toHaveAccessibleName("الاثنين");
+            });
+
             it("falls back to the date library locale when a session name list has the wrong length", async () => {
                 window.mx = createMXObjectMock("ar_IQ", "ar-IQ", 6, undefined, {
                     dates: { ...arIQDates, months: arIQDates.months.slice(0, 11) }
