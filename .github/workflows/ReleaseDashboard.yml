@@ -5,8 +5,9 @@ on:
         branches: [main]
     # Not the `release` event: it never fires for drafts, and on publish its ref is the
     # tag, which the github-pages environment rejects. workflow_run always runs on main.
+    # "CI dashboard" leaves the data of the CI page in an artifact; this workflow owns the Pages site and publishes both.
     workflow_run:
-        workflows: ["Create draft release", "Publishes a package to marketplace"]
+        workflows: ["Create draft release", "Publishes a package to marketplace", "CI dashboard"]
         types: [completed]
     # Attaching the OSS readme happens locally and triggers nothing, so poll for it.
     schedule:
@@ -27,6 +28,8 @@ jobs:
             # GitHub lists draft releases only to tokens with push access.
             contents: write
             pull-requests: read
+            # Downloads the CI page data from the latest CI dashboard run.
+            actions: read
         steps:
             - name: Checkout
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -47,6 +50,22 @@ jobs:
                   mkdir -p _site
                   cp automation/release-dashboard/index.html _site/
                   node automation/utils/bin/rui-release-status.ts _site/status.json
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            # Only scheduled and manual runs on main: a fork PR can start neither, so it can't plant the page data.
+            - name: Add the CI dashboard
+              run: |
+                  mkdir -p _site/ci
+                  cp automation/ci-dashboard/index.html _site/ci/
+                  runs=$(gh run list --workflow CiDashboard.yml --branch main --status completed --limit 10 \
+                      --json databaseId,event --jq '.[] | select(.event == "schedule" or .event == "workflow_dispatch") | .databaseId') || runs=""
+                  for run in $runs; do
+                      if gh run download "$run" --name ci-dashboard --dir _site/ci; then
+                          echo "CI dashboard data from run $run"
+                          exit 0
+                      fi
+                  done
+                  echo "::warning::No CI dashboard data yet: /ci/ says so until the CI dashboard workflow has run"
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
             - name: Upload Pages artifact

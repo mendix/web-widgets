@@ -1,6 +1,6 @@
 # CI reports
 
-Test reporters and job summaries for the `Run build jobs` workflow ([`BuildJobs.yml`](../../.github/workflows/BuildJobs.yml)). Plain Node scripts, no dependencies.
+Test reporters and job summaries for the `Run build jobs` workflow ([`BuildJobs.yml`](../../.github/workflows/BuildJobs.yml)), and the data of the CI dashboard. Plain Node scripts, no dependencies.
 
 ## Stages
 
@@ -30,6 +30,26 @@ The runners' own job summaries are off: every package runs its tests on its own,
 The `.ctrf` reports are turbo outputs of `test` and `test:browser`: when turbo restores a task from cache, it restores its report too, so cached packages still count.
 
 Which packages ran, failed or came from cache comes from turbo's run summaries (`turbo run --summarize`, in `.turbo/runs`).
+
+With `--json`, `test-summary.mjs` also writes the stage result as data: totals, a row per package (cached or not), and the failed and flaky tests, capped to a few KB. `Unit tests`, `Component tests` and `E2E report` upload it as the `ci-stage-unit`, `ci-stage-component` and `ci-stage-e2e` artifacts (30 days) for the CI dashboard.
+
+## CI dashboard
+
+A page of the CI results of every open PR and every PR closed in the last 7 days, at `/ci/` on the repository's GitHub Pages, next to the release dashboard. The page is [`automation/ci-dashboard/index.html`](../ci-dashboard/index.html); its data is made by the [`CI dashboard`](../../.github/workflows/CiDashboard.yml) workflow every weekday at 03:00 UTC:
+
+1. **Collect** ([`bin/ci-dashboard-status.mjs`](bin/ci-dashboard-status.mjs)): for each PR, the latest `Run build jobs` run on its head commit, its stages from the jobs API, the `ci-stage-*` artifacts and the verdict of the AI code review. Also the last runs on main. For each failed test it records facts: whether the PR changes its package, whether main or other PRs fail it, whether it passed on a retry. From those, it lists the causes the analysis may give each failing PR. Artifacts of fork PRs are untrusted: only known fields are kept, with their strings capped.
+2. **Analyze**: Claude explains the failures, following the [`ci-analysis` skill](../../.agents/skills/ci-analysis/SKILL.md). PR titles and test errors can be written by anyone, so it runs with read-only tools, a read-only token and no network. It's skipped when no open PR fails and main is green.
+3. **Finalize** ([`bin/ci-dashboard-analysis.mjs`](bin/ci-dashboard-analysis.mjs)), without AWS access: keeps only analyses of failing open PRs and of recurring failures in the data, changes a cause the facts don't support to "unknown", removes links outside this repository, and drops the whole analysis if it contains something that looks like a credential. When the analysis is missing or rejected, the page says so. The result is the `ci-dashboard` artifact.
+
+[`ReleaseDashboard.yml`](../../.github/workflows/ReleaseDashboard.yml) owns the Pages site. It runs when the CI dashboard completes and publishes both pages each time, taking the CI data from the latest scheduled or manual `CI dashboard` run on main.
+
+To collect the data locally (needs `gh`):
+
+```sh
+node bin/ci-dashboard-status.mjs --status /tmp/ci/status.json --analysis-dir /tmp/ci/ci-analysis
+ANALYZE_RESULT=skipped node bin/ci-dashboard-analysis.mjs --status /tmp/ci/status.json --out /tmp/ci/site/status.json
+cp ../ci-dashboard/index.html /tmp/ci/site/ && npx http-server /tmp/ci/site
+```
 
 ## Scripts
 
