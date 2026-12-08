@@ -1,6 +1,6 @@
 import { stripAnsi } from "./ctrf.mjs";
 import { cell, codeBlock, details, escapeHtml, formatCount, formatDuration } from "./markdown.mjs";
-import { packageOf, statsLine, summarizeReports } from "./stats.mjs";
+import { packageOf, statsLine, summarizeReports, testTitle } from "./stats.mjs";
 import { logTail } from "./turbo.mjs";
 
 const ICON = { passed: "✅", failed: "❌", skipped: "⏭️" };
@@ -28,7 +28,7 @@ function failedTestDetails(test) {
         .filter(line => !/^\s+at .*(node_modules|node:internal|<anonymous>)/.test(line))
         .map(line => line.replace(/\/[^\s()]*?\/(?=packages\/)/g, ""));
     const shown = trace.slice(0, TRACE_LINES).join("\n") + (trace.length > TRACE_LINES ? "\n…" : "");
-    const summary = `<code>${escapeHtml(shortName(packageOf(test) ?? ""))}</code> · ${escapeHtml(test.name)}`;
+    const summary = `<code>${escapeHtml(shortName(packageOf(test) ?? ""))}</code> · ${escapeHtml(testTitle(test))}`;
     return details(summary, [location, codeBlock(shown)].filter(Boolean).join("\n\n"));
 }
 
@@ -151,7 +151,7 @@ export function renderTestSummary({ title, reports, allRows = [], taskNames = []
     if (flakyTests.length) {
         const list = flakyTests.map(
             test =>
-                `- <code>${escapeHtml(shortName(packageOf(test) ?? ""))}</code> · ${escapeHtml(test.name)} (${(test.retries ?? 0) === 1 ? "1 retry" : `${test.retries ?? 0} retries`})`
+                `- <code>${escapeHtml(shortName(packageOf(test) ?? ""))}</code> · ${escapeHtml(testTitle(test))} (${(test.retries ?? 0) === 1 ? "1 retry" : `${test.retries ?? 0} retries`})`
         );
         out.push("", details(`🔁 Flaky tests (${flakyTests.length}): passed after a retry`, list.join("\n")));
     }

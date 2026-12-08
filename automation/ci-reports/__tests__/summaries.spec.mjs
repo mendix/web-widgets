@@ -234,12 +234,13 @@ describe("test summary", () => {
         assert.equal(details, "4 tests in 2 packages · ✅ 2 · ❌ 1 · ⏭️ 1 · 🔁 1 flaky · ❌ 1 task failed");
     });
 
-    test("groups E2E tests by the package folder in their path", () => {
+    test("groups E2E tests by the package folder in their path, named with their describe blocks", () => {
+        // As playwright-ctrf-json-reporter 0.3 writes them: the name alone, the path in `suite`.
         const e2e = (spec, status) => ({
-            name: spec,
+            name: "sorts the rows",
             status,
             duration: 1000,
-            suite: "chromium > x",
+            suite: ["chromium", spec.split("/").at(-1), "Data grid", "sorting"],
             filePath: `/home/runner/work/web-widgets/web-widgets/packages/pluggableWidgets/${spec}`
         });
         const { markdown } = renderTestSummary({
@@ -261,6 +262,7 @@ describe("test summary", () => {
             ["| datagrid-web | ❌ | 2", "| badge-web | ✅ | 1"]
         );
         assert.match(markdown, /`packages\/pluggableWidgets\/datagrid-web\/e2e\/B\.spec\.js`/);
+        assert.match(markdown, /<code>datagrid-web<\/code> · Data grid › sorting › sorts the rows/);
     });
 
     test("says so when nothing ran", () => {

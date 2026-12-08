@@ -7,7 +7,23 @@ const PACKAGE_DIR = /(?:^|\/)packages\/[^/]+\/([^/]+)\//;
  * path (Playwright), else its suite.
  */
 export function packageOf(test) {
-    return test.extra?.package ?? test.filePath?.match(PACKAGE_DIR)?.[1] ?? test.suite;
+    return (
+        test.extra?.package ??
+        test.filePath?.match(PACKAGE_DIR)?.[1] ??
+        (typeof test.suite === "string" ? test.suite : undefined)
+    );
+}
+
+/**
+ * A test's name with its describe blocks, e.g. "Badge › renders". playwright-ctrf-json-reporter 0.3 reports the name
+ * alone and the path in `suite`, as [project, spec file, ...describe blocks]; our reporters already include them.
+ */
+export function testTitle(test) {
+    if (!Array.isArray(test.suite)) {
+        return test.name;
+    }
+    const specFile = test.suite.findIndex(part => /\.(spec|test)\.[cm]?[jt]sx?$/.test(part));
+    return [...test.suite.slice(specFile + 1), test.name].join(" › ");
 }
 
 /** Totals across CTRF reports, counting flaky tests and the packages they come from. */
