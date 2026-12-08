@@ -48,14 +48,20 @@ Every dynamic prop (EditableValue, DynamicValue, ListValue, ActionValue, Selecti
 - the status, for example `loading` → `available` or `available` → `unavailable`
 - its metadata: validation, read-only, formatter, `canExecute`, `isExecuting`, a list's limit, offset or filter
 
-When a value has not changed, the widget receives the **same** object as in the previous render. Each prop is replaced on its own: a change to one prop doesn't give the other props new objects.
+A new object means the value **may** have changed, not that it did:
+
+- Usually an unchanged value keeps its object, and each prop is replaced on its own.
+- Some events, such as a rollback or a refresh in the client, give every prop of the object a new object, even when its content is the same.
+- A render doesn't mean new props: the widget can render again with the same props object, for example when its parent renders.
 
 What this means for widget code:
 
 - Read values from the current props. A reference to an older object keeps showing old data.
 - `setValue` and `setSelection` don't change the object you call them on. The new value arrives as a new object in a later render.
-- Object identity tells you whether a value changed. You can use it as a React dependency or as the input of a MobX computed (`observable.ref`).
+- Use object identity as a trigger to re-read, for example as a React dependency or the input of a MobX computed (`observable.ref`). A change always brings a new object, but a new object may hold the same data.
+- List attributes and expressions (`ListAttributeValue`, `ListExpressionValue`) can keep their object while `get(item)` returns new data, for example after a commit. Depend on the list and the item too, not only on the list attribute.
 - Objects inside a value follow the same rule. For example, a list's items can be new objects after a reload, so compare items by `id`, not by reference.
+- Uncommitted changes reach the values bound to an object, but not the lists that contain it. Until the change is committed and the list reloads, the list item shows the old data and the bound value shows the new. Match list items to a value by `id`, not by caption, and read the object's current state from the bound value.
 
 Unit test mocks must behave the same way: give the widget a new object on the next render instead of changing the one it already has.
 
