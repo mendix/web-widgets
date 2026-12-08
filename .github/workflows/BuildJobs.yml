@@ -106,7 +106,16 @@ jobs:
             - name: Report
               id: report
               if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-              run: node automation/ci-reports/bin/test-summary.mjs --title "🧪 Unit tests" --reports "packages/*/*/.ctrf/unit.json" --task test
+              run: node automation/ci-reports/bin/test-summary.mjs --title "🧪 Unit tests" --reports "packages/*/*/.ctrf/unit.json" --task test --json ci-stage/unit.json
+            # The CI dashboard reads the stage result from this artifact.
+            - name: Upload the stage result
+              if: ${{ !cancelled() && steps.report.outcome == 'success' }}
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: ci-stage-unit
+                  path: ci-stage/unit.json
+                  retention-days: 30
+                  if-no-files-found: warn
             - name: Save the turbo cache
               if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
               uses: ./.github/actions/save-turbo-cache
@@ -142,7 +151,16 @@ jobs:
             - name: Report
               id: report
               if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-              run: node automation/ci-reports/bin/test-summary.mjs --title "🧩 Component tests" --reports "packages/*/*/.ctrf/component.json" --task test:browser
+              run: node automation/ci-reports/bin/test-summary.mjs --title "🧩 Component tests" --reports "packages/*/*/.ctrf/component.json" --task test:browser --json ci-stage/component.json
+            # The CI dashboard reads the stage result from this artifact.
+            - name: Upload the stage result
+              if: ${{ !cancelled() && steps.report.outcome == 'success' }}
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: ci-stage-component
+                  path: ci-stage/component.json
+                  retention-days: 30
+                  if-no-files-found: warn
             - name: Save the turbo cache
               if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
               uses: ./.github/actions/save-turbo-cache
@@ -296,7 +314,16 @@ jobs:
                   merge-multiple: true
             - name: Report
               id: report
-              run: node automation/ci-reports/bin/test-summary.mjs --title "🎭 E2E tests" --reports "ctrf-e2e/*.json"
+              run: node automation/ci-reports/bin/test-summary.mjs --title "🎭 E2E tests" --reports "ctrf-e2e/*.json" --json ci-stage/e2e.json
+            # The CI dashboard reads the stage result from this artifact.
+            - name: Upload the stage result
+              if: ${{ !cancelled() && steps.report.outcome == 'success' }}
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: ci-stage-e2e
+                  path: ci-stage/e2e.json
+                  retention-days: 30
+                  if-no-files-found: warn
 
     # The one check that tells whether the whole workflow passed. Its summary step only reports; the last step fails
     # the job, so a red result means a stage failed, not the summary.
