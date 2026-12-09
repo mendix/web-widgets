@@ -3,7 +3,7 @@ import { describe, test } from "node:test";
 import { parseStage, renderCiSummary } from "../lib/ci-summary.mjs";
 import { codeBlock } from "../lib/markdown.mjs";
 import { statsLine, summarizeReports } from "../lib/stats.mjs";
-import { renderTestSummary } from "../lib/test-summary.mjs";
+import { buildStageSummary, renderTestSummary } from "../lib/test-summary.mjs";
 import { collectTasks, renderTurboSummary } from "../lib/turbo.mjs";
 
 function turboTask(pkg, task, exitCode, cacheStatus = "MISS") {
@@ -276,5 +276,79 @@ describe("test summary", () => {
         const tests = [unit("@mendix/a-web", "bug", "passed", { extra: { package: "@mendix/a-web", knownBug: true } })];
         const { markdown } = renderTestSummary({ title: "Component tests", reports: [report(tests)] });
         assert.match(markdown, /🐞 1 known bug \(`test.fails`\)/);
+    });
+
+    test("gives the stage result as data: packages, failed and flaky tests, and tasks that failed without a test", () => {
+        const allRows = collectTasks([
+            {
+                tasks: [
+                    turboTask("@mendix/a-web", "test", 0, "HIT"),
+                    turboTask("@mendix/b-web", "test", 1),
+                    turboTask("@mendix/c-web", "test", 1)
+                ]
+            }
+        ]);
+        const reports = [
+            report([
+                unit("@mendix/a-web", "renders", "passed", { flaky: true, retries: 2 }),
+                unit("@mendix/b-web", "fails", "failed", {
+                    line: 3,
+                    filePath: "/home/runner/work/web-widgets/web-widgets/packages/pluggableWidgets/b-web/src/X.spec.ts",
+                    message: "\u001b[31mexpected 1 to be 2\u001b[39m\n    at Object.toBe (X.spec.ts:3:9)"
+                })
+            ])
+        ];
+
+        const stage = buildStageSummary({ reports, allRows, taskNames: ["test"] });
+
+        assert.deepEqual(stage.totals, { tests: 2, passed: 1, failed: 1, skipped: 0, flaky: 1, packages: 2 });
+        assert.deepEqual(
+            stage.packages.map(({ name, status, cached }) => [name, status, cached]),
+            [
+                ["b-web", "failed", false],
+                ["c-web", "failed", false],
+                ["a-web", "passed", true]
+            ]
+        );
+        assert.deepEqual(stage.failedTests, [
+            {
+                package: "b-web",
+                title: "fails",
+                file: "packages/pluggableWidgets/b-web/src/X.spec.ts",
+                line: 3,
+                message: "expected 1 to be 2"
+            }
+        ]);
+        assert.deepEqual(
+            stage.flakyTests.map(({ package: name, title, retries }) => [name, title, retries]),
+            [["a-web", "renders", 2]]
+        );
+        assert.deepEqual(stage.failedTasks, [{ package: "c-web", task: "test" }]);
+    });
+
+    test("names packages in the stage result by their folder, which a package's name can differ from", () => {
+        const allRows = collectTasks([
+            {
+                tasks: [
+                    {
+                        ...turboTask("@mendix/app-events-web", "test", 1),
+                        directory: "packages/pluggableWidgets/events-web"
+                    }
+                ]
+            }
+        ]);
+        const failing = unit("@mendix/app-events-web", "fires the action", "failed", {
+            filePath: "packages/pluggableWidgets/events-web/src/Events.spec.ts"
+        });
+
+        const stage = buildStageSummary({ reports: [report([failing])], allRows, taskNames: ["test"] });
+        const broken = buildStageSummary({ reports: [], allRows, taskNames: ["test"] });
+
+        assert.deepEqual(
+            stage.packages.map(item => item.name),
+            ["events-web"]
+        );
+        assert.equal(stage.failedTests[0].package, "events-web");
+        assert.deepEqual(broken.failedTasks, [{ package: "events-web", task: "test" }]);
     });
 });

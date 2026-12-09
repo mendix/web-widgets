@@ -7,6 +7,7 @@ This directory contains all Claude Code skills for the web-widgets repository.
 ```
 .agents/skills/
 ├── audit-widget/             # Audit one widget into a report (tests, perf, deps, security, smells, behaviours, docs)
+├── ci-analysis/              # Explain the PR CI results for the nightly CI dashboard
 ├── code-review/              # PR review skill for Mendix widget conventions
 ├── debug-widget/             # Debug Mendix pluggable widget runtime issues
 ├── issue-triage/             # Validate a GitHub issue and ask for what is missing
