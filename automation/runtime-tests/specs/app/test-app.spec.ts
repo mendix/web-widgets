@@ -72,6 +72,8 @@ describe("test app", () => {
     test.each([
         ["/p/datasource-harness", "datasource"],
         ["/p/datasource-harness-page3", "datasource"],
+        ["/p/datasource-harness-page-size", "datasource"],
+        ["/p/datasource-harness-page-size-5", "datasource"],
         ["/p/value-harness", "value"]
     ])("serves %s with its harness", async (path, harness) => {
         const page = await openHarnessPage(path);

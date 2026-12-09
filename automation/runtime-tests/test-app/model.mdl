@@ -189,6 +189,26 @@ begin
 end;
 
 /**
+ * Context object of the page size datasource harness page that opens with a page size: PageSize is already 5.
+ * @returns a new PagingState with PageSize 5
+ */
+create microflow RuntimeTests.DS_PagingStatePageSize5 ()
+returns RuntimeTests.PagingState
+begin
+  $State = create RuntimeTests.PagingState (PageSize = 5, SelectionChanges = 0);
+  return $State;
+end;
+
+/**
+ * Sets the page size attribute to 5, the way app logic outside the grid would.
+ * @param $PagingState the page's state
+ */
+create microflow RuntimeTests.ACT_PagingState_SetPageSize5 ($PagingState: RuntimeTests.PagingState)
+begin
+  change $PagingState (PageSize = 5);
+end;
+
+/**
  * Counts selection changes of the datasource harness.
  * @param $PagingState the page's state
  */
@@ -293,6 +313,84 @@ create page RuntimeTests.DatasourceHarnessPage3
   }
 };
 
+create page RuntimeTests.DatasourceHarnessPageSize
+(
+  title: 'Datasource harness, page size attribute',
+  layout: Atlas_Core.Atlas_Default,
+  url: 'datasource-harness-page-size'
+)
+{
+  dataview pagingState (datasource: microflow RuntimeTests.DS_PagingState) {
+    datasourceharness harness (
+      harnessName: 'datasource',
+      datasource: database RuntimeTests.Item sort by Name asc,
+      itemName: Name,
+      itemAmount: Amount,
+      itemSelection: Multi,
+      onClick: call microflow RuntimeTests.ACT_Item_IncreaseAmount(Item = $currentObject),
+      onSelectionChange: call microflow RuntimeTests.ACT_PagingState_SelectionChanged(PagingState = $currentObject),
+      selectAllText: 'Select all rows in the data source',
+      selectAllTemplate: 'Select all %d rows in the data source',
+      allSelectedText: 'All %d rows selected.',
+      pageSize: 10,
+      pagination: 'buttons',
+      showPagingButtons: 'always',
+      showNumberOfRows: true,
+      dynamicPage: Page,
+      dynamicPageSize: PageSize,
+      totalCountValue: TotalCount,
+      dynamicItemCount: ItemCount
+    )
+    actionbutton btnSetPageSize5 (caption: 'Set page size attribute to 5', action: call microflow RuntimeTests.ACT_PagingState_SetPageSize5(PagingState = $currentObject))
+    dynamictext stateText (content: 'Page {1}, page size {2}, total {3}, loaded {4}', contentparams: ({1} = Page, {2} = PageSize, {3} = TotalCount, {4} = ItemCount))
+  }
+  container dataControls (class: 'runtime-tests-data-controls') {
+    actionbutton btnAddItem (caption: 'Add item', action: call microflow RuntimeTests.ACT_AddItem)
+    actionbutton btnIncreaseAmount (caption: 'Increase amount of Item 01', action: call microflow RuntimeTests.ACT_IncreaseFirstAmount)
+    actionbutton btnDeleteLast (caption: 'Delete last item', action: call microflow RuntimeTests.ACT_DeleteLastItem)
+    actionbutton btnReset (caption: 'Reset data', action: call microflow RuntimeTests.ACT_ResetData)
+  }
+};
+
+create page RuntimeTests.DatasourceHarnessPageSize5
+(
+  title: 'Datasource harness, page size attribute 5',
+  layout: Atlas_Core.Atlas_Default,
+  url: 'datasource-harness-page-size-5'
+)
+{
+  dataview pagingState (datasource: microflow RuntimeTests.DS_PagingStatePageSize5) {
+    datasourceharness harness (
+      harnessName: 'datasource',
+      datasource: database RuntimeTests.Item sort by Name asc,
+      itemName: Name,
+      itemAmount: Amount,
+      itemSelection: Multi,
+      onClick: call microflow RuntimeTests.ACT_Item_IncreaseAmount(Item = $currentObject),
+      onSelectionChange: call microflow RuntimeTests.ACT_PagingState_SelectionChanged(PagingState = $currentObject),
+      selectAllText: 'Select all rows in the data source',
+      selectAllTemplate: 'Select all %d rows in the data source',
+      allSelectedText: 'All %d rows selected.',
+      pageSize: 10,
+      pagination: 'buttons',
+      showPagingButtons: 'always',
+      showNumberOfRows: true,
+      dynamicPage: Page,
+      dynamicPageSize: PageSize,
+      totalCountValue: TotalCount,
+      dynamicItemCount: ItemCount
+    )
+    actionbutton btnSetPageSize5 (caption: 'Set page size attribute to 5', action: call microflow RuntimeTests.ACT_PagingState_SetPageSize5(PagingState = $currentObject))
+    dynamictext stateText (content: 'Page {1}, page size {2}, total {3}, loaded {4}', contentparams: ({1} = Page, {2} = PageSize, {3} = TotalCount, {4} = ItemCount))
+  }
+  container dataControls (class: 'runtime-tests-data-controls') {
+    actionbutton btnAddItem (caption: 'Add item', action: call microflow RuntimeTests.ACT_AddItem)
+    actionbutton btnIncreaseAmount (caption: 'Increase amount of Item 01', action: call microflow RuntimeTests.ACT_IncreaseFirstAmount)
+    actionbutton btnDeleteLast (caption: 'Delete last item', action: call microflow RuntimeTests.ACT_DeleteLastItem)
+    actionbutton btnReset (caption: 'Reset data', action: call microflow RuntimeTests.ACT_ResetData)
+  }
+};
+
 create page RuntimeTests.ValueHarness
 (
   title: 'Value harness',
@@ -355,3 +453,7 @@ grant execute on microflow RuntimeTests.ACT_PagingState_SetPage3 to RuntimeTests
 grant view on page RuntimeTests.DatasourceHarness to RuntimeTests.User;
 grant view on page RuntimeTests.ValueHarness to RuntimeTests.User;
 grant view on page RuntimeTests.DatasourceHarnessPage3 to RuntimeTests.User;
+grant execute on microflow RuntimeTests.DS_PagingStatePageSize5 to RuntimeTests.User;
+grant execute on microflow RuntimeTests.ACT_PagingState_SetPageSize5 to RuntimeTests.User;
+grant view on page RuntimeTests.DatasourceHarnessPageSize to RuntimeTests.User;
+grant view on page RuntimeTests.DatasourceHarnessPageSize5 to RuntimeTests.User;
