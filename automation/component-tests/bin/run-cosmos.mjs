@@ -23,7 +23,10 @@ const [command, ...args] = process.argv.slice(2);
 const exporting = command === "export";
 const config = {
     rootDir,
-    plugins: [join(realpathSync(join(packageRoot, "node_modules/react-cosmos-plugin-vite")), "cosmos.plugin.json")],
+    plugins: [
+        join(realpathSync(join(packageRoot, "node_modules/react-cosmos-plugin-vite")), "cosmos.plugin.json"),
+        join(packageRoot, "lib/cosmos/ui-plugin/cosmos.plugin.json")
+    ],
     globalImports: [join(packageRoot, "lib/cosmos/setup.mjs")],
     // Cosmos joins this to rootDir.
     vite: { configPath: relative(rootDir, join(packageRoot, "lib/cosmos/vite.config.mjs")) },
