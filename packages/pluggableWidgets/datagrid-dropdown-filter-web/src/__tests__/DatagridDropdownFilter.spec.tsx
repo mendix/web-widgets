@@ -1,13 +1,16 @@
 import { EnumFilterStore } from "@mendix/widget-plugin-dropdown-filter/stores/EnumFilterStore";
 import { FilterAPI } from "@mendix/widget-plugin-filtering/context";
 import { ObservableFilterHost } from "@mendix/widget-plugin-filtering/typings/ObservableFilterHost";
-import { dynamic, listAttribute } from "@mendix/widget-plugin-test-utils";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
+import { listAttribute } from "@mendix/widget-plugin-test-utils";
 import "@testing-library/jest-dom";
-import { render, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { AssociationMetaData, AttributeMetaData } from "mendix";
 import { createContext } from "react";
 import { DatagridDropdownFilterContainerProps } from "../../typings/DatagridDropdownFilterProps";
 import DatagridDropdownFilter from "../DatagridDropdownFilter";
+import { dropdownFilterTextDefaults } from "../texts/system-texts.defaults";
 
 const commonProps: DatagridDropdownFilterContainerProps = {
     class: "filter-custom-class",
@@ -23,9 +26,7 @@ const commonProps: DatagridDropdownFilterContainerProps = {
     filterable: false,
     multiSelect: false,
     clearable: false,
-    emptySelectionCaption: dynamic.available("Select"),
-    emptyOptionCaption: dynamic.available("None"),
-    ariaLabel: dynamic.available("AriaLabel"),
+    texts: mockTexts(dropdownFilterTextDefaults, { ariaLabel: "AriaLabel" }),
     selectedItemsStyle: "text",
     selectionMethod: "checkbox",
     refCaptionSource: "attr"
@@ -57,6 +58,66 @@ describe("Dropdown Filter", () => {
                 const { asFragment, getByRole } = render(<DatagridDropdownFilter {...commonProps} />);
                 await waitFor(() => getByRole("combobox"));
                 expect(asFragment()).toMatchSnapshot();
+            });
+
+            describe("system texts", () => {
+                const dutchTexts = mockTexts(dropdownFilterTextDefaults, {
+                    ariaLabel: "Statusfilter",
+                    emptyOptionCaption: "Niets",
+                    emptySelectionCaption: "Selecteer",
+                    filterInputPlaceholderCaption: "Zoeken",
+                    clearSelectionButtonLabel: "Selectie wissen",
+                    showOptionsButtonLabel: "Opties weergeven",
+                    currentFilterValuesLabel: "Huidige filterwaarden:"
+                });
+
+                it("labels the select and shows the empty selection and empty option captions", async () => {
+                    const user = userEvent.setup();
+                    render(<DatagridDropdownFilter {...commonProps} texts={dutchTexts} />);
+
+                    const select = await screen.findByRole("combobox", { name: "Statusfilter" });
+                    expect(select).toHaveTextContent("Selecteer");
+
+                    await user.click(select);
+                    expect(screen.getByRole("listbox", { name: "Statusfilter" })).toBeInTheDocument();
+                    expect(screen.getByRole("option", { name: "Niets" })).toBeInTheDocument();
+                });
+
+                it("labels the clear button of the select", async () => {
+                    const user = userEvent.setup();
+                    render(<DatagridDropdownFilter {...commonProps} clearable texts={dutchTexts} />);
+
+                    expect(screen.queryByRole("button", { name: "Selectie wissen" })).not.toBeInTheDocument();
+                    await user.click(await screen.findByRole("combobox", { name: "Statusfilter" }));
+                    await user.click(screen.getByRole("option", { name: "a" }));
+
+                    expect(screen.getByRole("button", { name: "Selectie wissen" })).toBeInTheDocument();
+                });
+
+                it("labels the input and toggle button of the filterable filter and shows the placeholder", async () => {
+                    const user = userEvent.setup();
+                    render(<DatagridDropdownFilter {...commonProps} filterable texts={dutchTexts} />);
+
+                    const input = await screen.findByRole("combobox", { name: "Statusfilter" });
+                    expect(input).toHaveAttribute("placeholder", "Selecteer");
+
+                    await user.click(screen.getByRole("button", { name: "Opties weergeven" }));
+                    expect(input).toHaveAttribute("placeholder", "Zoeken");
+
+                    await user.click(screen.getByRole("option", { name: "a" }));
+                    expect(screen.getByRole("button", { name: "Selectie wissen" })).toBeInTheDocument();
+                });
+
+                it("describes the selected values of the multiselect filter", async () => {
+                    const user = userEvent.setup();
+                    render(<DatagridDropdownFilter {...commonProps} filterable multiSelect texts={dutchTexts} />);
+
+                    const input = await screen.findByRole("combobox", { name: "Statusfilter" });
+                    await user.click(screen.getByRole("button", { name: "Opties weergeven" }));
+                    await user.click(screen.getByRole("option", { name: "a" }));
+
+                    expect(input).toHaveAccessibleDescription(expect.stringContaining("Huidige filterwaarden:"));
+                });
             });
 
             afterAll(() => {

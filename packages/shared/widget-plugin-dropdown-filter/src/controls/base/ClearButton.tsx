@@ -9,6 +9,7 @@ type ClearButtonClassNamesProps = {
 
 type ClearButtonProps = {
     cls: ClearButtonClassNamesProps;
+    label: string;
     onClick?: () => void;
     visible: boolean;
 };
@@ -20,7 +21,7 @@ const stopKeyDown = (e: KeyboardEvent<HTMLButtonElement>): void => {
 };
 
 export function ClearButton(props: ClearButtonProps): ReactElement | null {
-    const { cls, onClick, visible } = props;
+    const { cls, label, onClick, visible } = props;
 
     const onClickHandler = useCallback(
         (e: MouseEvent<HTMLButtonElement>) => {
@@ -34,7 +35,7 @@ export function ClearButton(props: ClearButtonProps): ReactElement | null {
     );
 
     return visible ? (
-        <button className={cls.clear} aria-label="Clear selection" onClick={onClickHandler} onKeyDown={stopKeyDown}>
+        <button className={cls.clear} aria-label={label} onClick={onClickHandler} onKeyDown={stopKeyDown}>
             <Cross className={cls.clearIcon} />
         </button>
     ) : null;
