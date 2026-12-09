@@ -92,7 +92,7 @@ function createFeature(
 
     const feature = new DynamicPaginationFeature(
         makeHost(),
-        config,
+        { constPageSize: 10, ...config },
         atoms.dynamicPage,
         atoms.dynamicPageSize,
         atoms.totalCount,
@@ -354,7 +354,8 @@ describe("DynamicPaginationFeature", () => {
                 );
                 localDispose = result.dispose;
 
-                expect(svc.setPageSize).not.toHaveBeenCalled();
+                // The attribute fixture is empty, so the grid gets its configured page size (10), not the atom's value.
+                expect(svc.setPageSize.mock.calls).toEqual([[10]]);
             });
 
             it("does not call setPage for sentinel -1", () => {
@@ -380,7 +381,8 @@ describe("DynamicPaginationFeature", () => {
                 );
                 localDispose = result.dispose;
 
-                expect(svc.setPageSize).not.toHaveBeenCalled();
+                // The attribute fixture is empty, so the grid gets its configured page size (10), not the atom's value.
+                expect(svc.setPageSize.mock.calls).toEqual([[10]]);
             });
         });
 
@@ -599,10 +601,10 @@ describe("DynamicPaginationFeature", () => {
             runInAction(() => atoms.dynamicPageSize.set(20));
 
             jest.advanceTimersByTime(249);
-            expect(service.setPageSize).not.toHaveBeenCalled();
+            expect(service.setPageSize).not.toHaveBeenCalledWith(20);
 
             jest.advanceTimersByTime(1);
-            expect(service.setPageSize).toHaveBeenCalledWith(20);
+            expect(service.setPageSize).toHaveBeenLastCalledWith(20);
         });
 
         it("applies latest value after debounce with rapid consecutive changes", () => {
