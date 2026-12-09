@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jdk-noble
+FROM eclipse-temurin:25.0.5.1_2-jdk-noble
 
 ARG MENDIX_VERSION
 
