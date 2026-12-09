@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jdk-jammy
+FROM eclipse-temurin:21-jdk-noble
 
 ARG MENDIX_VERSION
 
@@ -25,12 +25,10 @@ RUN apt-get update -qqy && \
     \
     apt-get install -qqy \
     python3 \
-    python3-pip \
+    python3-yaml \
+    python3-httplib2 \
     unzip \
     libfontconfig1 && \
-    \
-    pip3 install -q --upgrade pip && \
-    pip install -q pyyaml httplib2 && \
 \
     echo "Copying runtime ${MENDIX_VERSION}..." && \
     mkdir /var/opt/runtime && \
