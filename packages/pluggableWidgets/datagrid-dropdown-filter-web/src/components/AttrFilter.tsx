@@ -6,6 +6,7 @@ import { DatagridDropdownFilterContainerProps } from "../../typings/DatagridDrop
 import { withAttrGuard } from "../hocs/withAttrGuard";
 import { withLinkedEnumStore } from "../hocs/withLinkedEnumStore";
 import { withParentProvidedEnumStore } from "../hocs/withParentProvidedEnumStore";
+import { dropdownFilterTexts } from "../texts/dropdownFilterTexts";
 
 export function AttrFilter(props: DatagridDropdownFilterContainerProps): ReactElement {
     if (props.attrChoice === "auto") {
@@ -23,13 +24,10 @@ function Connector(props: DatagridDropdownFilterContainerProps & EnumFilterProps
     return (
         <EnumFilterContainer
             {...props}
+            {...dropdownFilterTexts(props.texts)}
             multiselect={props.multiSelect}
-            ariaLabel={props.ariaLabel?.value ?? ""}
             className={props.class}
             styles={props.style}
-            emptyOptionCaption={props.emptyOptionCaption?.value ?? ""}
-            emptySelectionCaption={props.emptySelectionCaption?.value ?? ""}
-            placeholder={props.filterInputPlaceholderCaption?.value ?? ""}
             defaultValue={props.defaultValue?.value}
             parentChannelName={props.parentChannelName}
         />
