@@ -179,11 +179,15 @@ Module `RuntimeTests`:
   attribute holds a size (`paginationConfig`), which would change every paging spec.
 - Page `DatasourceHarnessPage3` (`/p/datasource-harness-page3`): the same page, but its data view object comes from
   `DS_PagingStatePage3` and already has `Page` = 3 when the page opens.
+- Page `DatasourceHarnessPageSize` (`/p/datasource-harness-page-size`): the same harness, with `dynamicPageSize` =
+  `PageSize` bound as well (empty when the page opens). Its button Set page size attribute to 5 (`btnSetPageSize5`)
+  runs `ACT_PagingState_SetPageSize5`. Page `DatasourceHarnessPageSize5` (`/p/datasource-harness-page-size-5`) is the
+  same, but its data view object comes from `DS_PagingStatePageSize5` and already has `PageSize` = 5.
 - Page `ValueHarness` (`/p/value-harness`): a data view over a new non-persistent `ValueState` (`Text` "hello",
   `Number` 1.5, `Status` Open, `ActionRuns`) holding the value harness `value`: the three attributes, expression
   `Text + ' / ' + toString(Number)`, action counting into `ActionRuns`, `items` = Items sorted by Name with
   Name/Amount/Date/Status, reference `Item_Category`, options = Categories with caption Name.
-- Both pages have these buttons:
+- The harness pages have these buttons:
 
     | Button (widget name)                             | Microflow                                                    |
     | ------------------------------------------------ | ------------------------------------------------------------ |
