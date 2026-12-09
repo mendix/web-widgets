@@ -3,20 +3,23 @@ import { ReactElement } from "react";
 import { Select } from "@mendix/widget-plugin-dropdown-filter/controls/select/Select";
 import { parseStyle } from "@mendix/widget-plugin-platform/preview/parse-style";
 import { DatagridDropdownFilterPreviewProps } from "../typings/DatagridDropdownFilterProps";
+import { dropdownFilterTexts } from "./texts/dropdownFilterTexts";
 
 enableStaticRendering(true);
 
 function Preview(props: DatagridDropdownFilterPreviewProps): ReactElement {
+    const texts = dropdownFilterTexts(undefined);
     return (
         <Select
             className={props.class}
-            ariaLabel={props.ariaLabel}
+            ariaLabel={texts.ariaLabel}
+            clearButtonLabel={texts.clearSelectionButtonLabel}
             style={parseStyle(props.style)}
             options={[]}
             empty={!props.clearable}
             clearable={props.clearable}
             showCheckboxes={false}
-            value={getPreviewValue(props)}
+            value={props.defaultValue || texts.emptySelectionCaption}
             onClear={noop}
             useSelectProps={() => ({ items: [] })}
         />
@@ -24,12 +27,6 @@ function Preview(props: DatagridDropdownFilterPreviewProps): ReactElement {
 }
 
 const noop = (): void => {};
-
-function getPreviewValue(props: DatagridDropdownFilterPreviewProps): string {
-    let value = props.defaultValue;
-    value ||= props.emptySelectionCaption || (props.filterable ? "Search" : "Select");
-    return value;
-}
 
 export function preview(props: DatagridDropdownFilterPreviewProps): ReactElement {
     return <Preview {...props} />;

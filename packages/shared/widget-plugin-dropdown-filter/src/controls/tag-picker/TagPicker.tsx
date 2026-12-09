@@ -25,6 +25,9 @@ interface TagPickerProps {
     showCheckboxes: boolean;
     selectedStyle?: "boxes" | "text";
     ariaLabel: string;
+    clearButtonLabel: string;
+    toggleButtonLabel: string;
+    selectedValuesLabel: string;
     className?: string;
     style?: CSSProperties;
     useMultipleSelectionProps: () => UseMultipleSelectionProps<OptionWithState>;
@@ -40,7 +43,7 @@ const cls = classes();
 
 export const TagPicker = observer(function TagPicker(props: TagPickerProps): ReactElement {
     const [inputContainerId, helperText1] = [useId(), useId()];
-    const { showCheckboxes, selectedStyle = "boxes", ariaLabel: inputLabel = "Search" } = props;
+    const { showCheckboxes, selectedStyle = "boxes", ariaLabel: inputLabel } = props;
     const inputContainerRef = useRef<HTMLDivElement>(null);
     const { getSelectedItemProps, getDropdownProps, removeSelectedItem } = useMultipleSelection(
         props.useMultipleSelectionProps()
@@ -83,7 +86,7 @@ export const TagPicker = observer(function TagPicker(props: TagPickerProps): Rea
             }}
         >
             <span id={helperText1} className="sr-only">
-                Current filter values:
+                {props.selectedValuesLabel}
             </span>
             <div id={inputContainerId} className={cls.inputContainer} ref={inputContainerRef}>
                 {selectedStyle === "boxes" &&
@@ -108,7 +111,7 @@ export const TagPicker = observer(function TagPicker(props: TagPickerProps): Rea
                 <input
                     className={cls.input}
                     {...getInputProps({
-                        "aria-label": inputLabel || "filter",
+                        "aria-label": inputLabel,
                         onBlur: props.onBlur,
                         onFocus: props.onFocus,
                         onChange: props.onChange,
@@ -125,13 +128,14 @@ export const TagPicker = observer(function TagPicker(props: TagPickerProps): Rea
             </div>
             <ClearButton
                 cls={cls}
+                label={props.clearButtonLabel}
                 onClick={() => {
                     props.onClear();
                     inputContainerRef.current?.querySelector("input")?.focus();
                 }}
                 visible={!props.empty}
             />
-            <button className={cls.toggle} {...getToggleButtonProps({ "aria-label": "Show options" })}>
+            <button className={cls.toggle} {...getToggleButtonProps({ "aria-label": props.toggleButtonLabel })}>
                 <Arrow className={cls.stateIcon} />
             </button>
             <OptionsWrapper

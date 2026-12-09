@@ -13,6 +13,8 @@ interface ComboboxProps {
     inputPlaceholder: string;
     emptyCaption: string;
     ariaLabel: string;
+    clearButtonLabel: string;
+    toggleButtonLabel: string;
     empty: boolean;
     className?: string;
     style?: CSSProperties;
@@ -45,7 +47,7 @@ export const Combobox = observer(function Combobox(props: ComboboxProps) {
             <input
                 className={cls.input}
                 {...getInputProps({
-                    "aria-label": props.ariaLabel || "filter",
+                    "aria-label": props.ariaLabel,
                     ref: inputRef,
                     onBlur: props.onBlur,
                     onFocus: props.onFocus,
@@ -55,13 +57,14 @@ export const Combobox = observer(function Combobox(props: ComboboxProps) {
             />
             <ClearButton
                 cls={cls}
+                label={props.clearButtonLabel}
                 onClick={() => {
                     props.onClear();
                     inputRef.current?.focus();
                 }}
                 visible={!props.empty}
             />
-            <button className={cls.toggle} {...getToggleButtonProps({ "aria-label": "Show options" })}>
+            <button className={cls.toggle} {...getToggleButtonProps({ "aria-label": props.toggleButtonLabel })}>
                 <Arrow className={cls.stateIcon} />
             </button>
             <OptionsWrapper

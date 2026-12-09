@@ -15,15 +15,12 @@ import { useFrontendType } from "../helpers/useFrontendType";
 import { usePickerJSActions } from "../helpers/usePickerJSActions";
 import { withCustomOptionsGuard } from "../hocs/withCustomOptionsGuard";
 import { EnumFilterStore } from "../stores/EnumFilterStore";
+import { DropdownFilterTexts } from "../typings/texts";
 import { FilterOptionsType, SelectedItemsStyleEnum, SelectionMethodEnum } from "../typings/widget";
 
-export interface EnumFilterContainerProps {
-    ariaLabel: string;
+export interface EnumFilterContainerProps extends DropdownFilterTexts {
     className?: string;
     defaultValue?: string;
-    emptyOptionCaption: string;
-    emptySelectionCaption: string;
-    placeholder: string;
     filterOptions: FilterOptionsType[];
     filterStore: EnumFilterStore;
     multiselect: boolean;
@@ -71,6 +68,7 @@ const SelectWidget = observer(function SelectWidget(props: EnumFilterContainerPr
             className={props.className}
             style={props.styles}
             ariaLabel={props.ariaLabel}
+            clearButtonLabel={props.clearSelectionButtonLabel}
         />
     );
 });
@@ -87,6 +85,8 @@ const ComboboxWidget = observer(function ComboboxWidget(props: EnumFilterContain
             inputPlaceholder={ctrl2.inputPlaceholder}
             emptyCaption={ctrl2.emptyCaption}
             ariaLabel={props.ariaLabel}
+            clearButtonLabel={props.clearSelectionButtonLabel}
+            toggleButtonLabel={props.showOptionsButtonLabel}
             useComboboxProps={ctrl2.useComboboxProps}
             onClear={ctrl2.handleClear}
             onFocus={ctrl2.handleFocus}
@@ -117,6 +117,9 @@ const TagPickerWidget = observer(function TagPickerWidget(props: EnumFilterConta
             inputPlaceholder={ctrl3.inputPlaceholder}
             emptyCaption={ctrl3.emptyCaption}
             ariaLabel={props.ariaLabel}
+            clearButtonLabel={props.clearSelectionButtonLabel}
+            toggleButtonLabel={props.showOptionsButtonLabel}
+            selectedValuesLabel={props.currentFilterValuesLabel}
             empty={ctrl3.isEmpty}
             showCheckboxes={props.selectionMethod === "checkbox"}
             selectedStyle={props.selectedItemsStyle}

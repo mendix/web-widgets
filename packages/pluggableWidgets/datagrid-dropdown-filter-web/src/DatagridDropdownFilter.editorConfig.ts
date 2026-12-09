@@ -8,6 +8,7 @@ import {
     text
 } from "@mendix/widget-plugin-platform/preview/structure-preview-api";
 import { DatagridDropdownFilterPreviewProps } from "../typings/DatagridDropdownFilterProps";
+import { dropdownFilterTextDefaults } from "./texts/system-texts.defaults";
 
 export function getProperties(values: DatagridDropdownFilterPreviewProps, defaultProperties: Properties): Properties {
     const showSelectedItemsStyle = values.filterable && values.multiSelect;
@@ -19,19 +20,12 @@ export function getProperties(values: DatagridDropdownFilterPreviewProps, defaul
         hidePropertiesIn(defaultProperties, values, ["attr", "attrChoice", "filterOptions", "auto"]);
     }
 
-    if (values.filterable || values.multiSelect) {
-        // empty option is not shown when any of those are enabled
-        hidePropertyIn(defaultProperties, values, "emptyOptionCaption");
-    }
-
     if (values.filterable) {
         // when it is filterable, we always imply clearable as true, so we hide the property
         hidePropertyIn(defaultProperties, values, "clearable");
     } else {
         // when it is not filterable, we don't need the attribute to search on
         hidePropertyIn(defaultProperties, values, "refSearchAttr");
-        // when it is not filterable, we hide the caption for input as input is never shown
-        hidePropertyIn(defaultProperties, values, "filterInputPlaceholderCaption");
     }
 
     if (values.refCaptionSource === "attr") {
@@ -74,7 +68,7 @@ function attrGroupProperties(values: DatagridDropdownFilterPreviewProps, default
     return defaultProperties;
 }
 
-export const getPreview = (values: DatagridDropdownFilterPreviewProps, isDarkMode: boolean): StructurePreviewProps => {
+export const getPreview = (_values: DatagridDropdownFilterPreviewProps, isDarkMode: boolean): StructurePreviewProps => {
     const palette = structurePreviewPalette[isDarkMode ? "dark" : "light"];
     return {
         type: "RowLayout",
@@ -95,7 +89,7 @@ export const getPreview = (values: DatagridDropdownFilterPreviewProps, isDarkMod
                             text({
                                 fontColor: palette.text.secondary,
                                 italic: true
-                            })(values.emptySelectionCaption || " ")
+                            })(dropdownFilterTextDefaults.emptySelectionCaption)
                         ],
                         grow: 1
                     } as ContainerProps,
