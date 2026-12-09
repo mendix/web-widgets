@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM eclipse-temurin:21-jdk-jammy
+FROM --platform=$BUILDPLATFORM eclipse-temurin:21-jdk-noble
 
 ARG MENDIX_VERSION
 ARG BUILDPLATFORM
@@ -27,7 +27,7 @@ echo "Downloading mxbuild ${MENDIX_VERSION} and docker building for ${BUILDPLATF
     && rm /tmp/mxbuild.tar.gz && \
 \
     apt-get update -qqy && \
-    apt-get install -qqy libicu70 libgdiplus libfontconfig1 && \
+    apt-get install -qqy libicu74 libgdiplus libfontconfig1 && \
     apt-get -qqy remove --auto-remove wget && \
     apt-get clean && \
 \
