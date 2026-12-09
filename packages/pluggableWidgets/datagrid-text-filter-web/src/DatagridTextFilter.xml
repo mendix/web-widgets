@@ -57,10 +57,6 @@
                         <enumerationValue key="notEmpty">Not empty</enumerationValue>
                     </enumerationValues>
                 </property>
-                <property key="placeholder" type="textTemplate" required="false">
-                    <caption>Placeholder</caption>
-                    <description />
-                </property>
                 <property key="adjustable" type="boolean" defaultValue="true">
                     <caption>Adjustable by user</caption>
                     <description />
@@ -92,6 +88,13 @@
         <propertyGroup caption="Texts">
             <propertyGroup caption="System texts">
                 <systemProperty key="Text">
+                    <text key="placeholder">
+                        <caption>Placeholder</caption>
+                        <translations>
+                            <translation lang="en_US" />
+                            <translation lang="nl_NL" />
+                        </translations>
+                    </text>
                     <text key="screenReaderButtonCaption">
                         <caption>Comparison button caption</caption>
                         <translations>
