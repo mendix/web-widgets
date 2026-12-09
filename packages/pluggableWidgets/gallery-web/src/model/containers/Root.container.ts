@@ -10,11 +10,11 @@ import {
 import {
     isAllItemsSelectedAtom,
     isCurrentPageSelectedAtom,
-    selectedCountMultiAtom
+    selectedCountMultiAtom,
+    selectionCounterTextsStore
 } from "@mendix/widget-plugin-grid/core/models/selection.model";
 import { PageSizeStore } from "@mendix/widget-plugin-grid/pagination/main";
 import { generateUUID } from "@mendix/widget-plugin-platform/framework/generate-uuid";
-import { selectionCounterTextsStore } from "../models/selection-counter-texts.model";
 import { GallerySetupService } from "../services/GallerySetup.service";
 import { TextsService } from "../services/Texts.service";
 import { CORE_TOKENS as CORE } from "../tokens";
