@@ -1,6 +1,10 @@
-import { prompt } from "enquirer";
-import { oraPromise } from "./cli-utils";
-import { cp, exec, find, mkdir } from "./shell";
+import { cp, mkdir } from "node:fs/promises";
+import { basename } from "node:path";
+import enquirer from "enquirer";
+import { oraPromise } from "./cli-utils.ts";
+import { exec, findFiles } from "./shell.ts";
+
+const { prompt } = enquirer;
 
 type DependencyName = string;
 
@@ -24,20 +28,29 @@ export async function listPackages(packageNames: string[]): Promise<PackageListi
     const filters = packageNames.map(name => `--filter ${name}`);
     const command = [pnpmCommand, ...filters].join(" ");
     const result = (await exec(command, { stdio: "pipe" })).stdout.trim();
-    const data = <PackageListing[]>JSON.parse(result !== "" ? result : "[]");
+    const data = JSON.parse(result !== "" ? result : "[]") as PackageListing[];
     return data;
+}
+
+export async function resolvePackagePath(npmPackageName: string): Promise<string> {
+    const [pkg] = await listPackages([npmPackageName]);
+    if (!pkg) {
+        throw new Error(`No package found in the workspace named '${npmPackageName}'`);
+    }
+    return pkg.path;
 }
 
 export async function getMpkPaths(packageNames: string[]): Promise<string[]> {
     const packages = await listPackages(packageNames);
-    const paths = [...find(packages.map(p => `${p.path}/dist/${p.version}/*.mpk`))];
-    return paths;
+    return findFiles(...packages.map(p => `${p.path}/dist/${p.version}/*.mpk`));
 }
 
 export async function copyMpkFiles(packageNames: string[], dest: string): Promise<void> {
     const paths = await getMpkPaths(packageNames);
-    mkdir("-p", dest);
-    cp(paths, dest);
+    await mkdir(dest, { recursive: true });
+    for (const path of paths) {
+        await cp(path, `${dest}/${basename(path)}`);
+    }
 }
 
 export async function selectPackage(): Promise<PackageListing> {

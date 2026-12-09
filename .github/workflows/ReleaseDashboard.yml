@@ -1,0 +1,89 @@
+name: Release dashboard
+
+on:
+    push:
+        branches: [main]
+    # Not the `release` event: it never fires for drafts, and on publish its ref is the
+    # tag, which the github-pages environment rejects. workflow_run always runs on main.
+    # "CI dashboard" leaves the data of the CI page in an artifact; this workflow owns the Pages site and publishes both.
+    workflow_run:
+        workflows: ["Create draft release", "Publishes a package to marketplace", "CI dashboard"]
+        types: [completed]
+    # Attaching the OSS readme happens locally and triggers nothing, so poll for it.
+    schedule:
+        - cron: "0 6-18 * * 1-5"
+    workflow_dispatch:
+
+concurrency:
+    group: release-dashboard
+    cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+    build:
+        name: Collect release status
+        runs-on: ubuntu-latest
+        permissions:
+            # GitHub lists draft releases only to tokens with push access.
+            contents: write
+            pull-requests: read
+            # Downloads the CI page data from the latest CI dashboard run.
+            actions: read
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: main
+                  fetch-depth: 0
+            - name: Setup pnpm
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - name: Setup node
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version-file: ".nvmrc"
+                  cache: "pnpm"
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile --filter @mendix/automation-utils
+            - name: Collect status
+              run: |
+                  mkdir -p _site
+                  cp automation/release-dashboard/index.html _site/
+                  node automation/utils/bin/rui-release-status.ts _site/status.json
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            # Only scheduled and manual runs on main: a fork PR can start neither, so it can't plant the page data.
+            - name: Add the CI dashboard
+              run: |
+                  mkdir -p _site/ci
+                  cp automation/ci-dashboard/index.html _site/ci/
+                  runs=$(gh run list --workflow CiDashboard.yml --branch main --status completed --limit 10 \
+                      --json databaseId,event --jq '.[] | select(.event == "schedule" or .event == "workflow_dispatch") | .databaseId') || runs=""
+                  for run in $runs; do
+                      if gh run download "$run" --name ci-dashboard --dir _site/ci; then
+                          echo "CI dashboard data from run $run"
+                          exit 0
+                      fi
+                  done
+                  echo "::warning::No CI dashboard data yet: /ci/ says so until the CI dashboard workflow has run"
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            - name: Upload Pages artifact
+              uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+              with:
+                  path: _site
+
+    deploy:
+        name: Deploy to GitHub Pages
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            pages: write
+            id-token: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        steps:
+            - name: Deploy
+              id: deployment
+              uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

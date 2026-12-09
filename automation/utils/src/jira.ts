@@ -1,5 +1,3 @@
-import nodefetch, { RequestInit } from "node-fetch";
-
 export interface JiraVersion {
     id: string;
     name: string;
@@ -61,9 +59,9 @@ export class Jira {
 
         let response;
         try {
-            response = await nodefetch(url, httpsOptions);
+            response = await fetch(url, httpsOptions);
         } catch (error) {
-            throw new Error(`API request failed: ${(error as Error).message}`);
+            throw new Error(`API request failed: ${(error as Error).message}`, { cause: error });
         }
 
         if (!response.ok) {
@@ -118,6 +116,15 @@ export class Jira {
         await this.apiRequest("PUT", `/issue/${issueKey}`, {
             fields: {
                 fixVersions: [{ id: versionId }]
+            }
+        });
+    }
+
+    /** Adds the version to the issue's fix versions and keeps the ones it already has. */
+    async addFixVersionToIssue(versionId: string, issueKey: string): Promise<void> {
+        await this.apiRequest("PUT", `/issue/${issueKey}`, {
+            update: {
+                fixVersions: [{ add: { id: versionId } }]
             }
         });
     }

@@ -1,8 +1,13 @@
-FROM eclipse-temurin:21-jdk-jammy
+FROM eclipse-temurin:21-jdk-noble
 
 ARG MENDIX_VERSION
 
+ENV LD_PRELOAD=libfontconfig.so.1
+
 COPY --link mxbuild.tar.gz /tmp/mxbuild.tar.gz
+
+# The Ubuntu archive is sometimes unreachable from CI runners for a short while.
+RUN echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
 
 SHELL ["/bin/bash", "-c"]
 RUN \
@@ -11,7 +16,7 @@ RUN \
     tar xfz /tmp/mxbuild.tar.gz --directory /tmp/mxbuild && \
     \
     apt-get update -qqy && \
-    apt-get install -qqy libicu70 && \
+    apt-get install -qqy libicu74 libgdiplus libfontconfig1 && \
     apt-get -qqy remove --auto-remove wget && \
     apt-get clean && \
     \

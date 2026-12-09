@@ -59,6 +59,17 @@ div.widget-document-viewer {
         overflow: auto;
     }
 
+    &-pdf-container {
+        min-width: 0;
+        scrollbar-gutter: stable;
+    }
+
+    // The measured fit width must not depend on the rendered page, or a zoomed page widens its own container.
+    &-pdf-fit-area {
+        contain: inline-size;
+        min-width: 0;
+    }
+
     &-pagination {
         display: flex;
         align-items: center;
@@ -86,6 +97,12 @@ div.widget-document-viewer {
     0% {
         background-position: right;
     }
+}
+
+// Not nested in div.widget-document-viewer: this element is a <canvas>.
+.widget-document-viewer-pdf-width-reserve {
+    display: block;
+    max-width: 100%;
 }
 
 .widget-document-viewer-page-input {

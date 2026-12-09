@@ -1,92 +1,170 @@
 # Common
 documentation:
-    - all: ["*.md"]
+    - changed-files:
+          - all-globs-to-all-files:
+                - "*.md"
 
 test:
-    - all: ["*.spec.*"]
+    - changed-files:
+          - all-globs-to-all-files:
+                - "*.spec.*"
 
 # Modules
 data-widgets:
-    - packages/*/data-widgets/**/*
-    - packages/*/datagrid-*/**/*
-    - packages/*/dropdown-sort-web/**/*
-    - packages/*/gallery-web/**/*
-    - packages/*/tree-node-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/data-widgets/**/*
+                - packages/*/datagrid-*/**/*
+                - packages/*/dropdown-sort-web/**/*
+                - packages/*/gallery-web/**/*
+                - packages/*/tree-node-web/**/*
 web-actions:
-    - packages/*/web-actions/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/web-actions/**/*
 google-tag:
-    - packages/*/google-tag/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/google-tag/**/*
 anychart-buildingblocks:
-    - packages/*/anychart-buildingblocks/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/anychart-buildingblocks/**/*
 
 # Widgets
 accessibility-helper-web:
-    - packages/*/accessibility-helper-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/accessibility-helper-web/**/*
 accordion-web:
-    - packages/*/accordion-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/accordion-web/**/*
 badge-button-web:
-    - packages/*/badge-button-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/badge-button-web/**/*
 badge-web:
-    - packages/*/badge-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/badge-web/**/*
 barcode-scanner-web:
-    - packages/*/barcode-scanner-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/barcode-scanner-web/**/*
 carousel-web:
-    - packages/*/carousel-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/carousel-web/**/*
 charts-web:
-    - packages/shared/charts/**/*
-    - packages/*/*-chart-web/**/*
-    - packages/*/charts-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/shared/charts/**/*
+                - packages/*/*-chart-web/**/*
+                - packages/*/charts-web/**/*
 color-picker-web:
-    - packages/*/color-picker-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/color-picker-web/**/*
 markdown-web:
-    - packages/*/markdown-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/markdown-web/**/*
 fieldset-web:
-    - packages/*/fieldset-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/fieldset-web/**/*
 html-element-web:
-    - packages/*/html-element-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/html-element-web/**/*
 image-web:
-    - packages/*/image-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/image-web/**/*
 maps-web:
-    - packages/*/maps-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/maps-web/**/*
 popup-menu-web:
-    - packages/*/popup-menu-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/popup-menu-web/**/*
 progress-bar-web:
-    - packages/*/progress-bar-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/progress-bar-web/**/*
 progress-circle-web:
-    - packages/*/progress-circle-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/progress-circle-web/**/*
 range-slider-web:
-    - packages/*/range-slider-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/range-slider-web/**/*
 rating-web:
-    - packages/*/rating-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/rating-web/**/*
 rich-text-web:
-    - packages/*/rich-text-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/rich-text-web/**/*
 slider-web:
-    - packages/*/slider-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/slider-web/**/*
 switch-web:
-    - packages/*/switch-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/switch-web/**/*
 timeline-web:
-    - packages/*/timeline-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/timeline-web/**/*
 tooltip-web:
-    - packages/*/tooltip-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/tooltip-web/**/*
 video-player-web:
-    - packages/*/video-player-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/video-player-web/**/*
 any-chart-web:
-    - packages/*/any-chart-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/any-chart-web/**/*
 calendar-web:
-    - packages/*/calendar-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/calendar-web/**/*
 signature-web:
-    - packages/*/signature-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/signature-web/**/*
 combobox-web:
-    - packages/*/combobox-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/combobox-web/**/*
 google-tag-web:
-    - packages/*/google-tag-web/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/google-tag-web/**/*
 image-cropper:
-    - packages/*/image-cropper/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/*/image-cropper/**/*
 
 # Internals
 shared:
-    - packages/shared/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - packages/shared/**/*
 automation:
-    - automation/**/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - automation/**/*
 workflows:
-    - .github/workflows/*
+    - changed-files:
+          - any-glob-to-any-file:
+                - .github/workflows/*

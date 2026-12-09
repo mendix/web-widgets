@@ -1,4 +1,9 @@
+import { mergeAttributes } from "@tiptap/core";
 import { OrderedList } from "@tiptap/extension-ordered-list";
+import { computeMarkerLength, computeMaxMarkerSize, maxMarkerSizeToAttrs } from "../utils/markerFormat";
+
+/** Largest start number the toolbar accepts. Higher values widen the marker gutter past usable widths. */
+export const MAX_ORDERED_LIST_START = 9999;
 
 export interface OrderedListStyledOptions {
     styleDataFormat: "inline" | "class";
@@ -8,6 +13,7 @@ declare module "@tiptap/core" {
     interface Commands<ReturnType> {
         orderedListStyled: {
             setOrderedListStyle: (styleType: "lower-alpha" | "lower-roman" | null) => ReturnType;
+            setOrderedListStart: (start: number | null) => ReturnType;
         };
     }
 }
@@ -62,6 +68,22 @@ export const OrderedListStyled = OrderedList.extend<OrderedListStyledOptions>({
         };
     },
 
+    // Publishes the largest marker size among direct items, plus how many characters the
+    // longest counter takes, so the stylesheet can widen the marker gutter to fit. Delegates
+    // to the parent, which handles the `start` and `type` attributes specially. Kept fresh in
+    // the live view by the decoration plugin in ListItemMarkerFormat.
+    renderHTML(props) {
+        const { node, HTMLAttributes } = props;
+        const merged = mergeAttributes(
+            HTMLAttributes,
+            maxMarkerSizeToAttrs(computeMaxMarkerSize(node), this.options.styleDataFormat, computeMarkerLength(node))
+        );
+
+        // `OrderedList` always defines `renderHTML`; the fallback only guards against an
+        // upstream change removing it.
+        return this.parent?.({ ...props, HTMLAttributes: merged }) ?? ["ol", merged, 0];
+    },
+
     addCommands() {
         return {
             ...this.parent?.(),
@@ -73,6 +95,18 @@ export const OrderedListStyled = OrderedList.extend<OrderedListStyledOptions>({
                     }
 
                     return commands.updateAttributes("orderedList", { listStyleType: styleType });
+                },
+            // Targets the innermost ordered list at the selection. A start of 1 is stored as the
+            // parent's default so `renderHTML` omits the attribute, matching a list that never had
+            // a start number set.
+            setOrderedListStart:
+                (start: number | null) =>
+                ({ commands, editor }) => {
+                    if (!editor.isActive("orderedList")) {
+                        return false;
+                    }
+
+                    return commands.updateAttributes("orderedList", { start: start && start > 1 ? start : 1 });
                 }
         };
     }

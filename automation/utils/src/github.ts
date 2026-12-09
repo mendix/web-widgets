@@ -2,9 +2,8 @@ import { createWriteStream } from "fs";
 import { mkdtemp, readFile, writeFile } from "fs/promises";
 import { join } from "path";
 import { pipeline } from "stream/promises";
-import nodefetch from "node-fetch";
-import { fetch } from "./fetch";
-import { exec } from "./shell";
+import { fetchJson } from "./fetch.ts";
+import { exec } from "./shell.ts";
 
 export interface GitHubPR {
     number: number;
@@ -14,6 +13,15 @@ export interface GitHubPR {
     html_url: string;
     head: { ref: string; sha: string };
     base: { ref: string };
+}
+
+export class MergePRError extends Error {
+    readonly status: number;
+
+    constructor(message: string, status: number) {
+        super(message);
+        this.status = status;
+    }
 }
 
 export interface GitHubPRFile {
@@ -33,15 +41,18 @@ export interface GitHubReleaseAsset {
     digest: string;
 }
 
-export interface GitHubDraftRelease {
+export interface GitHubRelease {
     id: string;
     tag_name: string;
     name: string;
+    body: string | null;
     draft: boolean;
     created_at: string;
     published_at: string | null;
     assets: GitHubReleaseAsset[];
 }
+
+export type GitHubDraftRelease = GitHubRelease;
 
 interface GitHubReleaseInfo {
     title: string;
@@ -163,28 +174,43 @@ export class GitHub {
     }
 
     async getReleaseIdByReleaseTag(releaseTag: string): Promise<string | undefined> {
+        return (await this.getReleaseByTag(releaseTag))?.id;
+    }
+
+    /**
+     * Finds a release by tag, draft or published.
+     *
+     * The `releases/tags/{tag}` endpoint only knows published releases — a draft
+     * has no git tag yet, so it answers 404 for one. Drafts are only reachable
+     * through the release list, which is the fallback used here.
+     */
+    async getReleaseByTag(releaseTag: string): Promise<GitHubRelease | undefined> {
         console.log(`Searching for release from Github tag '${releaseTag}'`);
+
         try {
-            const release =
-                (await fetch<{ id: string }>(
-                    "GET",
-                    `https://api.github.com/repos/${this.owner}/${this.repo}/releases/tags/${releaseTag}`,
-                    undefined,
-                    { ...this.ghAPIHeaders }
-                )) ?? [];
-
-            if (!release) {
-                return undefined;
-            }
-
-            return release.id;
+            return await fetchJson<GitHubRelease>(
+                "GET",
+                `https://api.github.com/repos/${this.owner}/${this.repo}/releases/tags/${releaseTag}`,
+                undefined,
+                { ...this.ghAPIHeaders }
+            );
         } catch (e) {
-            if (e instanceof Error && e.message.includes("404")) {
-                return undefined;
+            if (!(e instanceof Error && e.message.includes("404"))) {
+                throw e;
             }
-
-            throw e;
         }
+
+        const releases = await this.listReleases();
+        return releases.find(release => release.tag_name === releaseTag);
+    }
+
+    async listReleases(): Promise<GitHubRelease[]> {
+        return fetchJson<GitHubRelease[]>(
+            "GET",
+            `https://api.github.com/repos/${this.owner}/${this.repo}/releases?per_page=100`,
+            undefined,
+            { ...this.ghAPIHeaders }
+        );
     }
 
     async getMPKReleaseAssetUrl(releaseTag: string): Promise<string> {
@@ -204,14 +230,7 @@ export class GitHub {
     }
 
     async getDraftReleases(): Promise<GitHubDraftRelease[]> {
-        const releases = await fetch<GitHubDraftRelease[]>(
-            "GET",
-            `https://api.github.com/repos/${this.owner}/${this.repo}/releases`,
-            undefined,
-            {
-                ...this.ghAPIHeaders
-            }
-        );
+        const releases = await this.listReleases();
 
         // Filter only draft releases
         return releases.filter(release => release.draft);
@@ -250,7 +269,7 @@ export class GitHub {
             await exec(command);
             console.log(`Successfully triggered workflow '${workflowId}'`);
         } catch (error) {
-            throw new Error(`Failed to trigger workflow '${workflowId}': ${error}`);
+            throw new Error(`Failed to trigger workflow '${workflowId}': ${error}`, { cause: error });
         }
     }
 
@@ -265,7 +284,7 @@ export class GitHub {
     }
 
     async listReleaseAssets(releaseId: string): Promise<GitHubReleaseAsset[]> {
-        return fetch<GitHubReleaseAsset[]>(
+        return fetchJson<GitHubReleaseAsset[]>(
             "GET",
             `https://api.github.com/repos/${this.owner}/${this.repo}/releases/${releaseId}/assets`,
             undefined,
@@ -281,7 +300,7 @@ export class GitHub {
         const url = `https://api.github.com/repos/${this.owner}/${this.repo}/releases/assets/${assetId}`;
 
         try {
-            const response = await nodefetch(url, {
+            const response = await fetch(url, {
                 method: "GET",
                 headers: {
                     Accept: "application/octet-stream",
@@ -303,7 +322,8 @@ export class GitHub {
             await pipeline(response.body, fileStream);
         } catch (error) {
             throw new Error(
-                `Failed to download release asset ${assetId}: ${error instanceof Error ? error.message : String(error)}`
+                `Failed to download release asset ${assetId}: ${error instanceof Error ? error.message : String(error)}`,
+                { cause: error }
             );
         }
     }
@@ -314,7 +334,7 @@ export class GitHub {
     async deleteReleaseAsset(assetId: string): Promise<void> {
         await this.ensureAuth();
 
-        const response = await nodefetch(
+        const response = await fetch(
             `https://api.github.com/repos/${this.owner}/${this.repo}/releases/assets/${assetId}`,
             {
                 method: "DELETE",
@@ -334,7 +354,7 @@ export class GitHub {
         await this.ensureAuth();
 
         // Get release info to get upload URL
-        const release = await fetch<{ upload_url: string }>(
+        const release = await fetchJson<{ upload_url: string }>(
             "GET",
             `https://api.github.com/repos/${this.owner}/${this.repo}/releases/${releaseId}`,
             undefined,
@@ -348,7 +368,7 @@ export class GitHub {
         const fileBuffer = await readFile(filePath);
 
         // Upload the file
-        const response = await nodefetch(uploadUrl, {
+        const response = await fetch(uploadUrl, {
             method: "POST",
             headers: {
                 ...this.ghAPIHeaders,
@@ -376,7 +396,7 @@ export class GitHub {
         await this.ensureAuth();
 
         // Resolve the tag ref to a commit SHA (handles both lightweight and annotated tags)
-        const ref = await fetch<{ object: { type: string; sha: string; url: string } }>(
+        const ref = await fetchJson<{ object: { type: string; sha: string; url: string } }>(
             "GET",
             `https://api.github.com/repos/${this.owner}/${this.repo}/git/ref/tags/${encodeURIComponent(releaseTag)}`,
             undefined,
@@ -387,7 +407,7 @@ export class GitHub {
 
         // Annotated tags point to a tag object, not a commit — resolve one level further
         if (ref.object.type === "tag") {
-            const tagObject = await fetch<{ object: { sha: string } }>(
+            const tagObject = await fetchJson<{ object: { sha: string } }>(
                 "GET",
                 ref.object.url,
                 undefined,
@@ -396,9 +416,23 @@ export class GitHub {
             sha = tagObject.object.sha;
         }
 
-        const prs = await fetch<GitHubPR[]>(
+        const prs = await fetchJson<GitHubPR[]>(
             "GET",
             `https://api.github.com/repos/${this.owner}/${this.repo}/commits/${sha}/pulls`,
+            undefined,
+            this.ghAPIHeaders
+        );
+
+        return prs[0];
+    }
+
+    /** Most recent PR from the branch, in any state, so merged PRs are found too. */
+    async getPRByHeadBranch(branch: string): Promise<GitHubPR | undefined> {
+        await this.ensureAuth();
+
+        const prs = await fetchJson<GitHubPR[]>(
+            "GET",
+            `https://api.github.com/repos/${this.owner}/${this.repo}/pulls?state=all&head=${encodeURIComponent(`${this.owner}:${branch}`)}`,
             undefined,
             this.ghAPIHeaders
         );
@@ -412,7 +446,7 @@ export class GitHub {
     async listPRChangedFiles(prNumber: number): Promise<GitHubPRFile[]> {
         await this.ensureAuth();
 
-        return fetch<GitHubPRFile[]>(
+        return fetchJson<GitHubPRFile[]>(
             "GET",
             `https://api.github.com/repos/${this.owner}/${this.repo}/pulls/${prNumber}/files`,
             undefined,
@@ -426,7 +460,7 @@ export class GitHub {
     async mergePR(prNumber: number, mergeMethod: "merge" | "squash" | "rebase" = "squash"): Promise<void> {
         await this.ensureAuth();
 
-        const response = await nodefetch(
+        const response = await fetch(
             `https://api.github.com/repos/${this.owner}/${this.repo}/pulls/${prNumber}/merge`,
             {
                 method: "PUT",
@@ -440,8 +474,9 @@ export class GitHub {
 
         if (!response.ok) {
             const errorText = await response.text();
-            throw new Error(
-                `Failed to merge PR #${prNumber}: ${response.status} ${response.statusText} - ${errorText}`
+            throw new MergePRError(
+                `Failed to merge PR #${prNumber}: ${response.status} ${response.statusText} - ${errorText}`,
+                response.status
             );
         }
     }
@@ -452,7 +487,7 @@ export class GitHub {
     async updateReleaseAsset(assetId: string, newName: string): Promise<GitHubReleaseAsset> {
         await this.ensureAuth();
 
-        const response = await nodefetch(
+        const response = await fetch(
             `https://api.github.com/repos/${this.owner}/${this.repo}/releases/assets/${assetId}`,
             {
                 method: "PATCH",

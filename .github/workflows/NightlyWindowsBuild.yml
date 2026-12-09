@@ -1,0 +1,58 @@
+name: Run release task nightly on Windows
+# Builds every package on Windows once a night, instead of in every pull request.
+
+on:
+    schedule:
+        # At 02:41 UTC, Monday through Friday. GitHub delays scheduled runs under load,
+        # and most of all at the start of the hour, so this avoids minute 0.
+        - cron: "41 2 * * 1-5"
+    workflow_dispatch:
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    build:
+        name: Run release task on windows-latest
+        runs-on: windows-latest
+        timeout-minutes: 120
+
+        permissions:
+            contents: read
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+            - name: Setup pnpm
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+            - name: Setup node
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version-file: ".nvmrc"
+                  cache: "pnpm"
+            - name: Get sha of main
+              run: echo "main_sha=$(git rev-parse origin/main)" >> $env:GITHUB_ENV
+            - name: Restore Turbo Cache
+              uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: node_modules/.cache/turbo
+                  key: turbo-cache-${{ runner.os }}-release-${{ env.main_sha }}
+                  restore-keys: |
+                      turbo-cache-${{ runner.os }}-release
+            - name: Install dependencies
+              run: pnpm install
+            # Exercises the release scripts' file and zip helpers with PowerShell, so a break shows up before a release does.
+            - name: Test release scripts
+              run: pnpm --filter @mendix/automation-utils run test
+            - name: Run release task
+              run: pnpm run release --concurrency=1
+              env:
+                  # Limit memory to avoid out of memory issues
+                  NODE_OPTIONS: "--max-old-space-size=5120 --max_old_space_size=5120"
+                  # pnpm 12 starts a node process to load .pnpmfile.cjs on every pnpm command, and on
+                  # Windows that process sometimes dies ("pnpmfile worker exited"). Its readPackage hook
+                  # only matters for installs, and this step installs nothing.
+                  PNPM_CONFIG_IGNORE_PNPMFILE: "true"

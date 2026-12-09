@@ -1,7 +1,7 @@
 {
     "name": "@mendix/custom-chart-web",
     "widgetName": "CustomChart",
-    "version": "6.3.2",
+    "version": "7.0.1",
     "description": "Create customizable charts with Plotly.js for advanced visualization needs",
     "copyright": "© Mendix Technology BV 2025. All rights reserved.",
     "license": "Apache-2.0",
@@ -26,20 +26,23 @@
     },
     "testProject": {
         "githubUrl": "https://github.com/mendix/testProjects",
-        "branchName": "custom-chart-web"
+        "branchName": "custom-chart-web-atlas4",
+        "atlasCoreVersion": "4.5.1",
+        "atlasThemeTag": "atlasui-theme-files-2025-10-08"
     },
     "scripts": {
         "build": "cross-env NODE_OPTIONS=--max-old-space-size=8192 pluggable-widgets-tools build:web",
         "create-gh-release": "rui-create-gh-release",
         "dev": "pluggable-widgets-tools start:web",
-        "e2e": "echo 'FIXME: Finish custom-chart-web e2e test migration'",
-        "e2edev": "echo 'FIXME: Finish custom-chart-web e2e test migration'",
+        "e2e": "MODERN_CLIENT=--modern-web-client run-e2e ci",
+        "e2edev": "run-e2e dev --with-preps",
         "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
-        "lint": "eslint src/ package.json",
+        "lint": "eslint src/ component-tests/ package.json",
         "publish-marketplace": "rui-publish-marketplace",
         "release": "cross-env NODE_OPTIONS=--max-old-space-size=8192 pluggable-widgets-tools release:web",
         "start": "cross-env NODE_OPTIONS=--max-old-space-size=8192 pluggable-widgets-tools start:server",
         "test": "pluggable-widgets-tools test:unit:web",
+        "test:browser": "run-component-tests",
         "update-changelog": "rui-update-changelog-widget",
         "verify": "rui-verify-package-format"
     },
@@ -51,13 +54,15 @@
         "classnames": "^2.5.1",
         "deepmerge": "^4.3.1",
         "mobx-react-lite": "4.0.7",
-        "plotly.js-dist-min": "^3.0.0"
+        "plotly.js-dist-min": "^4.2.0"
     },
     "devDependencies": {
-        "@happy-dom/jest-environment": "^19.0.2",
+        "@happy-dom/jest-environment": "^21.0.4",
+        "@mendix/component-tests": "workspace:*",
         "@mendix/pluggable-widgets-tools": "*",
         "@mendix/prettier-config-web-widgets": "workspace:*",
-        "@mendix/run-e2e": "workspace:^*",
+        "@mendix/run-e2e": "workspace:*",
+        "@mendix/widget-plugin-test-utils": "workspace:*",
         "cross-env": "^7.0.3"
     }
 }

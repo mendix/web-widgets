@@ -1,12 +1,11 @@
-#!/usr/bin/env ts-node-script
+#!/usr/bin/env node
 
-import { gh } from "../src/github";
-import { includeReadmeOssIntoMpk } from "../src/oss-clearance";
-import { rm } from "../src/shell";
-import { mkdtemp, stat } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdtemp, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { join } from "node:path";
 import chalk from "chalk";
+import { gh } from "../src/github.ts";
+import { includeReadmeOssIntoMpk } from "../src/oss-clearance.ts";
 
 /**
  * This script processes GitHub release artifacts to include READMEOSS HTML files into MPK files.
@@ -107,7 +106,7 @@ async function main(): Promise<void> {
     } finally {
         // Cleanup temp files
         console.log(chalk.gray("🧹 Cleaning up temporary files..."));
-        await rm("-rf", tmpFolder);
+        await rm(tmpFolder, { recursive: true, force: true });
     }
 }
 

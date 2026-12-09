@@ -6,6 +6,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [3.11.9] - 2026-11-04
+
+### Fixed
+
+- We fixed an issue where the "Refresh time (in seconds)" property had no effect and the gallery did not reload its data periodically.
+
+## [3.11.8] - 2026-10-22
+
+### Fixed
+
+- We fixed an issue where clicking a label inside the item content, such as the label of a checkbox, triggered the double click action with a single click.
+
+## [3.11.7] - 2026-10-02
+
+### Fixed
+
+- We fixed an issue where SPACE and ENTER keyboard events were blocked in interactive elements (inputs, textareas, buttons) nested within gallery items. These keys now work normally in nested inputs while still triggering gallery item selection when pressed on the item itself.
+
+## [3.11.5] - 2026-09-10
+
+### Changed
+
+- The pagination alignment design property now offers Left, Center and Right, and is applied above and below the gallery. Aligning the pagination moves the selection count or the load more button aside so both stay visible on the same row.
+
+### Fixed
+
+- We fixed the pagination alignment design property, which had no effect on the position of the pagination controls.
+
+- We fixed an issue where custom pagination widgets always rendered below the gallery, ignoring the "Position of pagination" setting. Selecting "Above grid" now renders them above the gallery, and the page editor shows them in the same place as the running app. With "Both" selected, custom pagination widgets render once, below the gallery.
+
 ## [3.11.4] - 2026-08-24
 
 ### Fixed

@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jdk-jammy
+FROM eclipse-temurin:21-jdk-noble
 
 ARG MENDIX_VERSION
 
@@ -14,6 +14,9 @@ EXPOSE $RUNTIME_PORT $ADMIN_PORT
 HEALTHCHECK --interval=5s --timeout=5s --retries=36 --start-period=15s \
     CMD python3 -c "import socket,sys; s=socket.socket(); s.settimeout(4); sys.exit(0) if not s.connect_ex(('127.0.0.1', 8080)) else sys.exit(1)"
 
+# The Ubuntu archive is sometimes unreachable from CI runners for a short while.
+RUN echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
+
 #install dependency -> git
 RUN apt-get update -qqy && \
     apt-get install -qqy git wget && \
@@ -26,12 +29,10 @@ RUN apt-get update -qqy && \
 \
     apt-get install -qqy \
         python3 \
-        python3-pip \
+        python3-yaml \
+        python3-httplib2 \
         unzip \
         libfontconfig1 && \
-\
-    pip3 install -q --upgrade pip && \
-    pip install -q pyyaml httplib2 && \
 \
     echo "Downloading runtime ${MENDIX_VERSION}..." && \
     wget -q https://cdn.mendix.com/runtime/mendix-${MENDIX_VERSION}.tar.gz -O /tmp/runtime.tar.gz && \

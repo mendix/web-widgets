@@ -1,7 +1,7 @@
 {
     "name": "@mendix/markdown-web",
     "widgetName": "Markdown",
-    "version": "1.0.3",
+    "version": "1.1.1",
     "description": "Markdown viewer to preview markdown.",
     "copyright": "© Mendix Technology BV 2025. All rights reserved.",
     "license": "Apache-2.0",
@@ -25,31 +25,39 @@
     },
     "testProject": {
         "githubUrl": "https://github.com/mendix/testProjects",
-        "branchName": "markdown-web"
+        "branchName": "markdown-web-atlas4",
+        "atlasCoreVersion": "4.5.1",
+        "atlasThemeTag": "atlasui-theme-files-2025-10-08"
     },
     "scripts": {
         "build": "pluggable-widgets-tools build:web",
         "create-gh-release": "rui-create-gh-release",
         "create-translation": "rui-create-translation",
         "dev": "pluggable-widgets-tools start:web",
-        "e2e": "run-e2e ci",
+        "e2e": "MODERN_CLIENT=--modern-web-client run-e2e ci",
         "e2edev": "run-e2e dev --with-preps",
         "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
-        "lint": "eslint src/ package.json",
+        "lint": "eslint src/ component-tests/ package.json",
         "publish-marketplace": "rui-publish-marketplace",
         "release": " pluggable-widgets-tools release:web",
         "start": "pluggable-widgets-tools start:server",
         "test": "pluggable-widgets-tools test:unit:web",
+        "test:browser": "run-component-tests",
         "update-changelog": "rui-update-changelog-widget",
         "verify": "rui-verify-package-format"
     },
     "dependencies": {
         "@mendix/widget-plugin-component-kit": "workspace:*",
+        "@vscode/markdown-it-katex": "^1.1.2",
         "classnames": "^2.5.1",
-        "markdown-it": "^14.3.0"
+        "katex": "^0.18.7",
+        "markdown-it": "^15.0.3",
+        "markdown-it-sub": "^2.0.0",
+        "markdown-it-sup": "^2.0.0"
     },
     "devDependencies": {
         "@mendix/automation-utils": "workspace:*",
+        "@mendix/component-tests": "workspace:*",
         "@mendix/eslint-config-web-widgets": "workspace:*",
         "@mendix/pluggable-widgets-tools": "*",
         "@mendix/prettier-config-web-widgets": "workspace:*",
@@ -58,6 +66,6 @@
         "@mendix/widget-plugin-hooks": "workspace:*",
         "@mendix/widget-plugin-platform": "workspace:*",
         "@mendix/widget-plugin-test-utils": "workspace:*",
-        "@types/markdown-it": "^14.1.2"
+        "@types/markdown-it": "^14.2.0"
     }
 }

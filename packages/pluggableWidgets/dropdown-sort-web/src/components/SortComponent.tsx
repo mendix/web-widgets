@@ -118,8 +118,9 @@ export function SortComponent(props: SortComponentProps): ReactElement {
                     }}
                     aria-haspopup
                     ref={inputRef => {
-                        if (inputRef && inputRef.clientWidth) {
-                            setDropdownWidth(inputRef.clientWidth);
+                        // Not clientWidth: from Chrome 159 it leaves out the input's padding, which narrowed the list.
+                        if (inputRef && inputRef.offsetWidth) {
+                            setDropdownWidth(inputRef.offsetWidth);
                         }
                     }}
                     aria-expanded={show}

@@ -1,25 +1,39 @@
-import { execSync, spawn } from "node:child_process";
+import { execSync, spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import p from "node:path";
 import { fileURLToPath } from "node:url";
-import fetch from "node-fetch";
 import c from "ansi-colors";
-import sh from "shelljs";
-import { needsDesignPropertyRename } from "./atlas.mjs";
+import { mxImageRegistry } from "./config.mjs";
 
-const { cat } = sh;
+const dockerDir = fileURLToPath(new URL("../docker", import.meta.url));
 
 export function getFullImageName(name, mendixVersion) {
     return `${name}:${mendixVersion}`;
 }
 
+function getDockerfilePath(name) {
+    return p.join(dockerDir, process.env.RC ? `${name}RC.Dockerfile` : `${name}.Dockerfile`);
+}
+
+/**
+ * Name of the image PublishMxImages.yml pushes. The tag carries a hash of the Dockerfile,
+ * so a changed Dockerfile never pulls an image built from the old one.
+ */
+export function getRegistryImageName(name, mendixVersion) {
+    const hash = createHash("sha256")
+        .update(readFileSync(getDockerfilePath(name)))
+        .digest("hex")
+        .slice(0, 12);
+    return `${mxImageRegistry}/${name}:${mendixVersion}-${hash}`;
+}
+
 export async function buildImage(name, mendixVersion) {
     const image = getFullImageName(name, mendixVersion);
-    const dockerDir = fileURLToPath(new URL("../docker", import.meta.url));
-    const dockerFile = p.join(dockerDir, process.env.RC ? `${name}RC.Dockerfile` : `${name}.Dockerfile`);
     const runnumber = process.env.CI && process.env.GITHUB_RUN_ID;
 
     const args = [
-        `--file ${dockerFile}`,
+        `--file ${getDockerfilePath(name)}`,
         `--build-arg MENDIX_VERSION=${mendixVersion}`,
         `--tag ${image}`,
         runnumber ? `--label "runnumber=${runnumber}"` : "",
@@ -29,6 +43,19 @@ export async function buildImage(name, mendixVersion) {
 
     const command = [`docker build`, ...args].join(" ");
     execSync(command, { stdio: "inherit" });
+}
+
+function pullImage(name, mendixVersion) {
+    const remoteImage = getRegistryImageName(name, mendixVersion);
+    console.log(`Pulling ${c.magenta(remoteImage)}...`);
+    const pull = spawnSync("docker", ["pull", remoteImage], { stdio: "inherit" });
+    if (pull.status !== 0) {
+        console.log(c.yellow(`Could not pull ${remoteImage}, building it locally instead.`));
+        return false;
+    }
+
+    execSync(`docker tag ${remoteImage} ${getFullImageName(name, mendixVersion)}`);
+    return true;
 }
 
 export async function prepareImage(name, mendixVersion) {
@@ -42,12 +69,53 @@ export async function prepareImage(name, mendixVersion) {
         return image;
     }
 
-    console.log(`Image not found, creating new ${prettyName} docker image...`);
+    // Release candidate images are built from unreleased Mendix versions and must never come from or go to the registry.
+    if (!process.env.RC && pullImage(name, mendixVersion)) {
+        return image;
+    }
+
+    console.log(`Creating new ${prettyName} docker image...`);
     await buildImage(name, mendixVersion);
     return image;
 }
 
-export function createDeploymentBundle(mxbuildImage, projectFile, mendixVersion) {
+/**
+ * mxbuild/mxruntime containers run as root and write into the bind-mounted
+ * package dir (tests/testProject, results). On Linux those files end up
+ * owned by root on the host, so the next run can't clean them up.
+ * Hand them back to the current host user by running chown inside a container.
+ */
+export function restoreWorkspaceOwnership(image, paths = ["tests", "results"]) {
+    if (typeof process.getuid !== "function" || process.getuid() === 0) {
+        return;
+    }
+
+    const existing = paths.filter(path => existsSync(p.join(process.cwd(), path)));
+    if (existing.length === 0) {
+        return;
+    }
+
+    const owner = `${process.getuid()}:${process.getgid()}`;
+    const args = [
+        "run",
+        "--rm",
+        "--volume",
+        `${process.cwd()}:/source`,
+        "--entrypoint",
+        "chown",
+        image,
+        "-R",
+        owner,
+        ...existing.map(path => `/source/${path}`)
+    ];
+
+    const result = spawnSync("docker", args, { stdio: "inherit" });
+    if (result.status !== 0) {
+        console.warn(c.yellow(`Could not restore ownership of ${existing.join(", ")} to ${owner}.`));
+    }
+}
+
+export function createDeploymentBundle(mxbuildImage, projectFile) {
     console.log(`Start building deployment bundle.`);
 
     const mprPath = `/source/${projectFile}`;
@@ -56,11 +124,7 @@ export function createDeploymentBundle(mxbuildImage, projectFile, mendixVersion)
     const subCommands = [
         // 1. Update widgets in project.
         `mx update-widgets --loose-version-check ${mprPath}`,
-        // 2. Sync the model with the Atlas version copied into the test project.
-        //    Atlas 4 (Mendix 11) renamed design properties, without this the build
-        //    fails on renamed design properties and Atlas layouts.
-        ...(needsDesignPropertyRename(mendixVersion) ? [`mx rename-design-properties ${mprPath}`] : []),
-        // 3. Build project to:
+        // 2. Build project to:
         //      a. Check errors.
         //      b. Prepare `deployment` dir for mxruntime.
         // Output file is not used, so put it to tmp.
@@ -80,10 +144,9 @@ export function createDeploymentBundle(mxbuildImage, projectFile, mendixVersion)
     console.log("Success. Bundle created and all the widgets are updated.");
 }
 
-export async function startRuntime(mxruntimeImage, mendixVersion, ip, freePort) {
+export async function startRuntime(mxruntimeImage, mendixVersion, ip, freePort, { hostNetwork = false } = {}) {
     console.log(`Start mxruntime image`);
 
-    const dockerDir = fileURLToPath(new URL("../docker", import.meta.url));
     const labelPrefix = "e2e.mxruntime";
     const labelValue = Math.round(Math.random() * (999 - 100)) + 100;
     const containerLabel = `${labelPrefix}=${labelValue}`;
@@ -91,7 +154,8 @@ export async function startRuntime(mxruntimeImage, mendixVersion, ip, freePort) 
         `run`,
         `--tty`,
         [`--workdir`, `/source`],
-        [`--publish`, `${freePort}:8080`],
+        // In host-network mode the runtime listens on the host's 8080 directly.
+        hostNetwork ? [`--network`, `host`] : [`--publish`, `${freePort}:8080`],
         [`--env`, `MENDIX_VERSION=${mendixVersion}`],
         [`--entrypoint`, `/bin/bash`],
         [`--volume`, `${process.cwd()}:/source`],
@@ -112,6 +176,8 @@ export async function startRuntime(mxruntimeImage, mendixVersion, ip, freePort) 
         if (runtimeContainerId) {
             break;
         }
+        // Give `docker run` time to create the container (up to ~30s in total).
+        await new Promise(resolve => setTimeout(resolve, 300));
     }
 
     if (runtimeContainerId === "") {
@@ -134,7 +200,8 @@ export async function startRuntime(mxruntimeImage, mendixVersion, ip, freePort) 
     if (attempts === 0) {
         console.log("Runtime didn't start");
         console.log("Print runtime.log...");
-        console.log(cat("results/runtime.log").toString());
+        const runtimeLog = "results/runtime.log";
+        console.log(existsSync(runtimeLog) ? readFileSync(runtimeLog, "utf-8") : `${runtimeLog} not found`);
         throw new Error("Runtime didn't start in time, exiting now...");
     }
 

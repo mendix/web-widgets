@@ -36,13 +36,14 @@
         "create-translation": "rui-create-translation",
         "dev": "pluggable-widgets-tools start:web",
         "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
-        "lint": "eslint src/ package.json",
+        "lint": "eslint src/ component-tests/ package.json",
         "lint:fix": "eslint src/ package.json --fix",
         "publish-marketplace": "rui-publish-marketplace",
         "prerelease": "npm run lint",
         "release": "pluggable-widgets-tools release:web",
         "start": "pluggable-widgets-tools start:server",
         "test": "pluggable-widgets-tools test:unit:web:enzyme-free",
+        "test:browser": "run-component-tests",
         "update-changelog": "rui-update-changelog-widget",
         "verify": "rui-verify-package-format"
     },
@@ -54,6 +55,7 @@
     },
     "devDependencies": {
         "@mendix/automation-utils": "workspace:*",
+        "@mendix/component-tests": "workspace:*",
         "@mendix/eslint-config-web-widgets": "workspace:*",
         "@mendix/pluggable-widgets-tools": "*",
         "@mendix/prettier-config-web-widgets": "workspace:*",

@@ -1,24 +1,25 @@
-#!/usr/bin/env ts-node-script
+#!/usr/bin/env node
 
 // Enable quiet mode for fetch calls to reduce logging noise
 process.env.FETCH_QUIET = "true";
 
-import { gh, GitHubDraftRelease, GitHubReleaseAsset } from "../src/github";
+import { cp, mkdtemp, rm, stat } from "node:fs/promises";
+import { homedir, tmpdir } from "node:os";
 import { basename, join } from "path";
-import { prompt } from "enquirer";
 import chalk from "chalk";
-import { createReadStream } from "node:fs";
-import * as crypto from "crypto";
-import { pipeline } from "stream/promises";
-import { homedir } from "node:os";
+import enquirer from "enquirer";
+import { gh, type GitHubDraftRelease, type GitHubReleaseAsset } from "../src/github.ts";
 import {
+    computeSha256,
     createSBomGeneratorFolderStructure,
     findAllReadmeOssLocally,
     generateSBomArtifactsInFolder,
     getRecommendedReadmeOss,
     hasReadmeOssInAssets,
     includeReadmeOssIntoMpk
-} from "../src/oss-clearance";
+} from "../src/oss-clearance.ts";
+
+const { prompt } = enquirer;
 
 // ============================================================================
 // Constants
@@ -86,7 +87,7 @@ async function verifyGitHubAuth(): Promise<void> {
         console.log(chalk.cyan("   • Option C: gh auth login\n"));
         console.log(chalk.white("3. For A and B get your token at:"));
         console.log(chalk.cyan("   https://github.com/settings/tokens\n"));
-        throw new Error("GitHub authentication required");
+        throw new Error("GitHub authentication required", { cause: error });
     }
 }
 
@@ -185,7 +186,7 @@ async function downloadAndVerifyAsset(mpkAsset: GitHubReleaseAsset, downloadPath
     printProgressCheck("Download completed");
 
     printProgress("Computing SHA-256 hash...");
-    const fileHash = await computeHash(downloadPath);
+    const fileHash = await computeSha256(downloadPath);
     printProgressCheck(`Computed hash: ${fileHash}`);
 
     const expectedDigest = mpkAsset.digest.replace("sha256:", "");
@@ -212,13 +213,6 @@ async function runSbomGenerator(tmpFolder: string, releaseName: string, fileHash
     printSuccess("Completed.");
 
     return finalPath;
-}
-
-async function computeHash(filepath: string): Promise<string> {
-    const input = createReadStream(filepath);
-    const hash = crypto.createHash("sha256");
-    await pipeline(input, hash);
-    return hash.digest("hex");
 }
 
 // ============================================================================
@@ -338,8 +332,6 @@ async function handleIncludeAsEmbeddedAction(release: GitHubDraftRelease, readme
     printInfo(`Found MPK: ${mpkAsset.name} (${mpkAsset.size} bytes)`);
 
     // Create temp folder
-    const { mkdtemp } = await import("node:fs/promises");
-    const { tmpdir } = await import("node:os");
     const tmpFolder = await mkdtemp(join(tmpdir(), "mpk-oss-embed-"));
     const mpkPath = join(tmpFolder, mpkAsset.name);
     const htmlPath = join(tmpFolder, basename(readmeToInclude));
@@ -351,7 +343,6 @@ async function handleIncludeAsEmbeddedAction(release: GitHubDraftRelease, readme
         printProgressCheck("Download completed");
 
         // Copy HTML to temp folder
-        const { cp } = await import("../src/shell");
         await cp(readmeToInclude, htmlPath);
 
         // Embed HTML into MPK
@@ -360,7 +351,6 @@ async function handleIncludeAsEmbeddedAction(release: GitHubDraftRelease, readme
         printProgressCheck("Merge completed");
 
         // Get modified MPK size
-        const { stat } = await import("node:fs/promises");
         const modifiedMpkStats = await stat(mpkPath);
         const sizeDiff = modifiedMpkStats.size - mpkAsset.size;
         printInfo(`Modified MPK size: ${modifiedMpkStats.size} bytes (+${sizeDiff} bytes)`);
@@ -407,8 +397,7 @@ async function handleIncludeAsEmbeddedAction(release: GitHubDraftRelease, readme
     } finally {
         // Cleanup temp files
         printProgress("Cleaning up temporary files...");
-        const { rm } = await import("../src/shell");
-        await rm("-rf", tmpFolder);
+        await rm(tmpFolder, { recursive: true, force: true });
     }
 }
 

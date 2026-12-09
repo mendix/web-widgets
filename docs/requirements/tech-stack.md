@@ -16,13 +16,14 @@ The Mendix pluggable widgets ecosystem leverages a modern web development tech s
 - **Pluggable widgets tools:** compiles widget code, runs unit tests, creates resulting MPKs. Handles TypeScript, JSX, and SCSS under the hood.
 - **pnpm:** for package management.
 - **Jest + RTL(react-testing-library):** for unit testing widget logic and components.
+- **Vitest browser mode (Playwright, headless Chromium):** for component tests that need a real browser: layout, scrolling, focus, canvas, pointer input.
 - **ESLint and Prettier:** enforce code style consistency.
 
 ## Monorepo Structure and Packaging
 
 - **Atlas Integration:** Widgets reference Atlas UI classes for a consistent design without duplicating styles.
 - **Build Scripts:** Each widget package includes scripts for building, starting, and testing, using @mendix/pluggable-widgets-tools.
-- **Testing Setup:** Unit tests reside in widget folders (e.g., `src/__tests__/`).
+- **Testing Setup:** Unit tests reside in widget folders (e.g., `src/__tests__/`). Component tests reside in `component-tests/`, E2E tests in `e2e/`.
 
 ## Configuration and Code Standards
 

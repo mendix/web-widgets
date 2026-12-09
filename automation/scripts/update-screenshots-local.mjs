@@ -30,7 +30,7 @@ import { pipeline } from "node:stream/promises";
 import { parseArgs, promisify } from "node:util";
 import { createWriteStream } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { getAtlasConfig, needsDesignPropertyRename, updateAtlas } from "../run-e2e/lib/atlas.mjs";
+import { prepareImage } from "../run-e2e/lib/docker-utils.mjs";
 
 const execAsync = promisify(exec);
 
@@ -174,9 +174,6 @@ const MENDIX_VERSION_OPT = opts["mendix-version"];
 const SKIP_ATLAS = opts["skip-atlas"];
 const VERBOSE = opts.verbose;
 
-// The shared Atlas lib reads the token from the environment.
-if (GH_TOKEN) process.env.GITHUB_TOKEN = GH_TOKEN;
-
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 const REPO_ROOT = path.resolve(fileURLToPath(import.meta.url), "../../..");
@@ -190,9 +187,21 @@ const PATHS = {
     deployBundle: path.join(REPO_ROOT, "automation.mda")
 };
 
+const ATLAS = {
+    THEME_TAG: "atlasui-theme-files-2024-01-25",
+    CORE_TAG: "atlas-core-v3.18.1",
+    DIRS_TO_REMOVE: [
+        "themesource/atlas_ui_resources",
+        "themesource/atlas_core",
+        "themesource/atlas_nativemobile_content",
+        "themesource/atlas_web_content",
+        "themesource/datawidgets"
+    ]
+};
+
 const DOCKER = {
     // noble = Ubuntu 24.04, matching GitHub Actions ubuntu-latest for identical font rendering
-    PLAYWRIGHT_IMAGE: "mcr.microsoft.com/playwright:v1.62.0-noble",
+    PLAYWRIGHT_IMAGE: "mcr.microsoft.com/playwright:v1.65.1-noble",
     RUNTIME_HEALTH_ATTEMPTS: 60,
     RUNTIME_HEALTH_INTERVAL_MS: 3000,
     CONTAINER_ID_POLL_ATTEMPTS: 100,
@@ -229,6 +238,35 @@ function buildHeaders(extra = {}) {
     };
     if (GH_TOKEN) h["Authorization"] = `Bearer ${GH_TOKEN}`;
     return h;
+}
+
+async function httpGetJson(url) {
+    return new Promise((resolve, reject) => {
+        const parsed = new URL(url);
+        const req = https.get(
+            {
+                hostname: parsed.hostname,
+                path: parsed.pathname + parsed.search,
+                headers: buildHeaders()
+            },
+            res => {
+                let body = "";
+                res.on("data", chunk => (body += chunk));
+                res.on("end", () => {
+                    if (res.statusCode >= 200 && res.statusCode < 300) {
+                        try {
+                            resolve(JSON.parse(body));
+                        } catch (e) {
+                            reject(new Error(`JSON parse error: ${e.message}`));
+                        }
+                    } else {
+                        reject(new Error(`HTTP ${res.statusCode}: ${body.slice(0, 300)}`));
+                    }
+                });
+            }
+        );
+        req.on("error", reject);
+    });
 }
 
 async function downloadToFile(url, destPath, redirectsLeft = 5) {
@@ -311,6 +349,22 @@ async function removeDir(dirPath) {
     }
 }
 
+async function copyDir(src, dest) {
+    await ensureDir(dest);
+    const entries = await fsp.readdir(src, { withFileTypes: true });
+    await Promise.all(
+        entries.map(async entry => {
+            const srcPath = path.join(src, entry.name);
+            const destPath = path.join(dest, entry.name);
+            if (entry.isDirectory()) {
+                await copyDir(srcPath, destPath);
+            } else {
+                await fsp.copyFile(srcPath, destPath);
+            }
+        })
+    );
+}
+
 function createTempDir() {
     return fs.mkdtempSync(path.join(os.tmpdir(), "mx-screenshots-"));
 }
@@ -383,20 +437,76 @@ async function findFreePort() {
 
 // ─── Atlas updater ────────────────────────────────────────────────────────────
 
-/**
- * Replaces theme + themesource with the Atlas release matching the Mendix version.
- * Shares `automation/run-e2e/lib/atlas.mjs` with the CI runner so both pick the same
- * Atlas 3 / Atlas 4 files.
- */
-async function updateProjectAtlas(testProjectDir, mendixVersion) {
-    const atlas = getAtlasConfig(mendixVersion);
-    info(`Updating Atlas ${DIM(`(${atlas.coreTag} / ${atlas.themeTag})`)}`);
+async function fetchGitHubRelease(repo, tag) {
+    const url = `https://api.github.com/repos/${repo}/releases/tags/${tag}`;
+    log(`GET ${url}`);
+    return httpGetJson(url);
+}
+
+async function updateAtlasTheme(testProjectDir, tmpDir) {
+    const spinner = new Spinner("Updating Atlas theme").start();
     try {
-        await updateAtlas(testProjectDir, mendixVersion);
-        console.log(`  ${GREEN("✔")} Atlas updated`);
+        const release = await fetchGitHubRelease("mendix/atlas", ATLAS.THEME_TAG);
+        const asset = release.assets.find(a => a.name.endsWith(".zip"));
+
+        if (!asset) throw new Error("No .zip asset in Atlas theme release");
+
+        const themeZip = path.join(tmpDir, "AtlasTheme.zip");
+        await downloadToFile(asset.url, themeZip);
+        extractZip(themeZip, tmpDir);
+        fs.rmSync(themeZip, { force: true });
+
+        const themeTarget = path.join(testProjectDir, "theme");
+        await removeDir(themeTarget);
+
+        const webSrc = path.join(tmpDir, "web");
+        const nativeSrc = path.join(tmpDir, "native");
+
+        if (fs.existsSync(webSrc)) await copyDir(webSrc, path.join(themeTarget, "web"));
+        if (fs.existsSync(nativeSrc)) await copyDir(nativeSrc, path.join(themeTarget, "native"));
+
+        if (!fs.existsSync(webSrc) && !fs.existsSync(nativeSrc)) {
+            throw new Error("No web/native theme dirs found in Atlas theme zip");
+        }
+
+        spinner.succeed("Atlas theme updated");
     } catch (err) {
-        console.log(`  ${RED("✖")} Atlas update failed — ${err.message}`);
-        warn("Continuing without the latest Atlas files.");
+        spinner.fail(`Atlas theme update failed — ${err.message}`);
+        warn("Continuing without the latest Atlas theme.");
+    }
+}
+
+async function updateAtlasThemesource(testProjectDir, tmpDir) {
+    const spinner = new Spinner("Updating Atlas themesource").start();
+    try {
+        const release = await fetchGitHubRelease("mendix/atlas", ATLAS.CORE_TAG);
+        const asset = release.assets.find(a => a.name.endsWith(".mpk"));
+
+        if (!asset) throw new Error("No .mpk asset in Atlas Core release");
+
+        const coreMpk = path.join(tmpDir, "AtlasCore.mpk");
+        await downloadToFile(asset.url, coreMpk);
+        extractZip(coreMpk, tmpDir);
+        fs.rmSync(coreMpk, { force: true });
+
+        // Remove stale Atlas directories from the test project
+        for (const dir of ATLAS.DIRS_TO_REMOVE) {
+            await removeDir(path.join(testProjectDir, dir));
+        }
+
+        const themesourceSrc = path.join(tmpDir, "themesource");
+        if (!fs.existsSync(themesourceSrc)) {
+            throw new Error("themesource directory not found in Atlas Core mpk");
+        }
+
+        const themesourceDest = path.join(testProjectDir, "themesource");
+        await copyDir(themesourceSrc, themesourceDest);
+        spawnSync("chmod", ["-R", "+w", themesourceDest], { stdio: "pipe" });
+
+        spinner.succeed("Atlas themesource updated");
+    } catch (err) {
+        spinner.fail(`Atlas themesource update failed — ${err.message}`);
+        warn("Continuing without the latest Atlas themesource.");
     }
 }
 
@@ -481,6 +591,7 @@ async function buildWidget(widgetName, widgetPkg) {
 async function buildDeploymentBundle(mendixVersion) {
     const mxbuildImage = `mxbuild:${mendixVersion}`;
     const spinner = new Spinner(`Building deployment bundle ${DIM(`(${mxbuildImage})`)}`).start();
+    const modernClientFlag = process.env.MODERN_CLIENT ? "--modern-web-client" : "";
 
     try {
         const mprFiles = fs.readdirSync(PATHS.testProject);
@@ -488,21 +599,11 @@ async function buildDeploymentBundle(mendixVersion) {
         if (!mprFile) throw new Error("No .mpr file found in test project");
 
         const mprPath = `/source/tests/testProject/${mprFile}`;
-        const subCommands = [`mx update-widgets --loose-version-check ${mprPath}`];
-
-        // Atlas 4 renamed design properties, so the model has to be updated after the
-        // themesource is replaced. Atlas 3 projects (Mendix 10 and below) don't need it.
-        if (needsDesignPropertyRename(mendixVersion) && !SKIP_ATLAS) {
-            subCommands.push(`mx rename-design-properties ${mprPath}`);
-        }
-
-        subCommands.push(`mxbuild --output=/source/automation.mda ${mprPath}`);
-
         const cmd = [
             "docker run --tty --rm",
             `--volume ${REPO_ROOT}:/source`,
             mxbuildImage,
-            `bash -c "${subCommands.join(" && ")}"`
+            `bash -c "mx update-widgets --loose-version-check ${mprPath} && mxbuild ${modernClientFlag} --output=/source/automation.mda ${mprPath}"`
         ].join(" ");
 
         log(`Running: ${cmd}`);
@@ -762,7 +863,7 @@ async function cmdUpdate(widgetName) {
     console.log(`  ${DIM("Skip Atlas     ")} ${SKIP_ATLAS ? YELLOW("yes") : DIM("no")}`);
     if (!GH_TOKEN && !SKIP_ATLAS) {
         console.log(
-            `\n  ${YELLOW("⚠")} No GitHub token — Atlas releases are fetched anonymously.\n  ${DIM("Set GITHUB_TOKEN or use --token to avoid GitHub API rate limits.")}`
+            `\n  ${YELLOW("⚠")} No GitHub token — Atlas updates will be skipped.\n  ${DIM("Set GITHUB_TOKEN or use --token to enable them.")}`
         );
     }
     console.log("\n" + divider());
@@ -795,8 +896,11 @@ async function cmdUpdate(widgetName) {
 
     // ── 3. Update Atlas (optional) ────────────────────────────────────────────
 
-    if (!SKIP_ATLAS) {
-        await updateProjectAtlas(PATHS.testProject, mendixVersion);
+    if (!SKIP_ATLAS && GH_TOKEN) {
+        await updateAtlasTheme(PATHS.testProject, tmpDir);
+        await updateAtlasThemesource(PATHS.testProject, tmpDir);
+    } else if (!SKIP_ATLAS && !GH_TOKEN) {
+        log("Skipping Atlas update — no token");
     } else {
         log("Skipping Atlas update — --skip-atlas flag set");
     }
@@ -809,6 +913,8 @@ async function cmdUpdate(widgetName) {
 
     // ── 5. Build deployment bundle (mxbuild) ──────────────────────────────────
 
+    await prepareImage("mxbuild", mendixVersion);
+    await prepareImage("mxruntime", mendixVersion);
     await buildDeploymentBundle(mendixVersion);
 
     console.log("\n" + divider());

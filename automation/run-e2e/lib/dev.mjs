@@ -1,16 +1,14 @@
 import { spawnSync, execSync } from "node:child_process";
+import { globSync } from "node:fs";
 import { delimiter } from "node:path";
 import { fileURLToPath } from "node:url";
 import parseArgs from "yargs-parser";
 import c from "ansi-colors";
 import enquirer from "enquirer";
-import sh from "shelljs";
 import { setupTestProject } from "./setup-test-project.mjs";
 import { updateTestProject } from "./update-test-project.mjs";
 import { await200 } from "./utils.mjs";
 import * as config from "./config.mjs";
-
-const { ls, exec } = sh;
 
 export async function dev() {
     console.log(c.cyan("Run e2e tests in development environment"));
@@ -35,9 +33,9 @@ export async function dev() {
     if (!process.env.GITHUB_TOKEN) {
         console.log("GITHUB_TOKEN not found. Fetching from GitHub CLI...");
 
-        const result = exec("gh auth token", { silent: true });
+        const result = spawnSync("gh", ["auth", "token"], { encoding: "utf-8" });
 
-        if (result.code === 0) {
+        if (result.status === 0) {
             process.env.GITHUB_TOKEN = result.stdout.trim();
             console.log("Successfully set GITHUB_TOKEN from gh CLI.");
         } else {
@@ -46,7 +44,7 @@ export async function dev() {
         }
     }
 
-    // We add local node_modules/.bin to PATH to make cypress bin is available for
+    // We add local node_modules/.bin to PATH to make playwright bin available for
     // any package in monorepo.
     const packageBinariesPath = fileURLToPath(new URL("../node_modules/.bin", import.meta.url));
     process.env.PATH += `${delimiter}${packageBinariesPath}`;
@@ -58,9 +56,7 @@ export async function dev() {
     }
     if (options.withPreps || options.updateProject) {
         // Run update project hook
-        // No explicit version in dev mode — updateTestProject falls back to the
-        // version the .mpr was saved with to pick the matching Atlas release.
-        await updateTestProject(process.env.MENDIX_VERSION);
+        await updateTestProject();
 
         console.log(
             c.yellow(
@@ -74,7 +70,7 @@ export async function dev() {
 
         // Print out Mendix version from MPR file
         try {
-            const mprFiles = ls(config.mprFileGlob);
+            const mprFiles = globSync(config.mprFileGlob);
             if (mprFiles.length > 0) {
                 const mprFile = mprFiles[0];
                 try {

@@ -6,8 +6,11 @@ This directory contains all Claude Code skills for the web-widgets repository.
 
 ```
 .agents/skills/
+├── audit-widget/             # Audit one widget into a report (tests, perf, deps, security, smells, behaviours, docs)
+├── ci-analysis/              # Explain the PR CI results for the nightly CI dashboard
 ├── code-review/              # PR review skill for Mendix widget conventions
 ├── debug-widget/             # Debug Mendix pluggable widget runtime issues
+├── issue-triage/             # Validate a GitHub issue and ask for what is missing
 ├── openspec-apply-change/    # Implement tasks from OpenSpec change
 ├── openspec-archive-change/  # Archive completed OpenSpec change
 ├── openspec-bulk-archive-change/ # Archive multiple changes at once
@@ -26,6 +29,7 @@ This directory contains all Claude Code skills for the web-widgets repository.
 
 Skills are automatically loaded by Claude Code. Users can invoke them via slash commands:
 
+- `/audit-widget [widget]` — Audit one widget and write the report to its `AUDIT.md`
 - `/code-review` — Review current PR
 - `/debug-widget` — Debug widget runtime issues
 - `/openspec-*` or `/opsx:*` — OpenSpec workflow commands

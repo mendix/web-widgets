@@ -16,17 +16,17 @@ mendixProject
 **/e2e/diffs
 **/screenshot
 **/test-results
+**/playwright-report
+**/.vitest
 **/tests/testProject
 **/pluggableWidgets/**/artifacts
 **/gh-*/release-notes.txt
-
-**/automation/utils/**/parser/module/module.js
-**/automation/utils/**/parser/widget/widget.js
 
 tests
 .turbo
 *.tsbuildinfo
 automation/run-e2e/ctrf/*.json
+**/.ctrf
 .cursor
 .windsurf
 .claude/settings.local.json

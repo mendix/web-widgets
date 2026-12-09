@@ -1,0 +1,32 @@
+{
+    "name": "@mendix/ci-reports",
+    "version": "0.1.0",
+    "description": "Test reporters and GitHub Actions summaries for the CI build jobs",
+    "copyright": "© Mendix Technology BV 2026. All rights reserved.",
+    "license": "Apache-2.0",
+    "private": true,
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/mendix/web-widgets.git"
+    },
+    "bin": {
+        "ci-summary": "bin/ci-summary.mjs",
+        "test-summary": "bin/test-summary.mjs",
+        "turbo-summary": "bin/turbo-summary.mjs"
+    },
+    "type": "module",
+    "exports": {
+        "./jest-reporter": "./lib/jest-reporter.mjs",
+        "./vitest-reporter": "./lib/vitest-reporter.mjs"
+    },
+    "scripts": {
+        "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
+        "lint": "eslint .",
+        "test": "node --test \"__tests__/*.spec.mjs\""
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@mendix/prettier-config-web-widgets": "workspace:*",
+        "globals": "^17.4.0"
+    }
+}

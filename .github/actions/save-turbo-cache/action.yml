@@ -1,0 +1,18 @@
+name: Save the turbo cache
+description: >-
+    Saves the turbo cache that the setup action restored, keeping only the artifacts of the tasks this job ran, so the cache doesn't grow with every commit. Run it as the last step, with `if: !cancelled()`, so it saves after a failure too: the tasks that passed are still worth reusing.
+
+runs:
+    using: composite
+    steps:
+        - name: Prune the turbo cache
+          id: prune
+          if: env.TURBO_CACHE_KEY != '' && env.TURBO_CACHE_HIT != 'true'
+          shell: bash
+          run: node "$GITHUB_ACTION_PATH/prune.mjs" .turbo/cache .turbo/runs
+        - name: Save the turbo cache
+          if: steps.prune.outputs.save == 'true'
+          uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+          with:
+              path: .turbo/cache
+              key: ${{ env.TURBO_CACHE_KEY }}

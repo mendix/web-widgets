@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jdk-jammy
+FROM eclipse-temurin:21-jdk-noble
 
 ARG MENDIX_VERSION
 
@@ -9,6 +9,9 @@ ENV RUNTIME_PORT=8080 \
 EXPOSE $RUNTIME_PORT $ADMIN_PORT
 
 COPY --link mendix.tar.gz /tmp/runtime.tar.gz
+
+# The Ubuntu archive is sometimes unreachable from CI runners for a short while.
+RUN echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
 
 #install dependency -> git
 RUN apt-get update -qqy && \
@@ -22,12 +25,10 @@ RUN apt-get update -qqy && \
     \
     apt-get install -qqy \
     python3 \
-    python3-pip \
+    python3-yaml \
+    python3-httplib2 \
     unzip \
     libfontconfig1 && \
-    \
-    pip3 install -q --upgrade pip && \
-    pip install -q pyyaml httplib2 && \
 \
     echo "Copying runtime ${MENDIX_VERSION}..." && \
     mkdir /var/opt/runtime && \

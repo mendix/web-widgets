@@ -6,6 +6,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-01
+
+### Added
+
+- We added the "No options available" accessibility status message. Screen readers announce it when no options match and "No options text" is empty.
+
+### Changed
+
+- We hid the "Placeholder text" property when the combobox type is set to Boolean, since boolean attributes can never be empty and the placeholder has no effect.
+
+### Fixed
+
+- We fixed an issue where pages with many combo boxes became slow to scroll.
+
+- We improved the screen reader experience of the combobox. The arrow icon is no longer announced as an image, and an empty combobox no longer exposes an empty option to screen reader users.
+
+- We fixed an issue where a "No options text" made only of spaces showed an empty option that screen readers could still reach.
+
+- We fixed an issue where the clear and remove value buttons had no accessible name when their aria labels were empty. They now fall back to "Clear selection" and "Remove value".
+
+## [2.10.0] - 2026-09-21
+
+### Fixed
+
+- We fixed an issue where selecting all of the typed text in a multi-select combobox and pressing Backspace did not permanently clear it, so the text reappeared after clicking away and back into the combobox.
+
+- We fixed an issue where removing a selected item of a multi-select combobox with Backspace or Delete moved keyboard focus out of the combobox, unless the removed item was the last one. Focus now stays on the selected items so you can keep navigating and removing them with the keyboard.
+
+- We improved the reliability of the `On change` action.
+
 ## [2.9.0] - 2026-07-24
 
 ### Fixed

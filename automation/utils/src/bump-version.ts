@@ -1,56 +1,89 @@
-import { spawnSync } from "child_process";
-import { promises as fs } from "fs";
+import { existsSync, promises as fs, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 import { nextTick } from "process";
+import { isDeepStrictEqual } from "util";
 import chalk from "chalk";
-import { prompt } from "enquirer";
-import { PackageListing } from "./monorepo";
+import enquirer from "enquirer";
+import type { PackageListing } from "./monorepo.ts";
+import { Version } from "./version.ts";
+
+const { prompt } = enquirer;
 
 export type BumpVersionType = "patch" | "minor" | "major" | string;
 
 export function getNewVersion(bumpVersionType: BumpVersionType, currentVersion: string): string {
-    const [major, minor, patch] = currentVersion.split(".");
+    const version = Version.fromString(currentVersion);
     switch (bumpVersionType) {
         case "patch":
-            return [major, minor, Number(patch) + 1].join(".");
+            return version.bumpPatch().format();
         case "minor":
-            return [major, Number(minor) + 1, 0].join(".");
+            return version.bumpMinor().format();
         case "major":
-            return [Number(major) + 1, 0, 0].join(".");
+            return version.bumpMajor().format();
         default:
             return bumpVersionType;
     }
 }
 
+export function packageXmlPath(path: string): string {
+    return join(path, "src", "package.xml");
+}
+
+export function hasPackageXml(path: string): boolean {
+    return existsSync(packageXmlPath(path));
+}
+
+/**
+ * Returns the package.json text with only the top-level `version` value changed,
+ * so formatting and key order stay as they are. Written in-house instead of with
+ * `pnpm version`, which since pnpm 12 commits, tags, runs lifecycle scripts and
+ * refuses a dirty working tree.
+ */
+export function setPackageJsonVersion(content: string, version: string, file = "package.json"): string {
+    const original = JSON.parse(content);
+    if (typeof original.version !== "string") {
+        throw new Error(`${file} has no version field`);
+    }
+
+    const updated = content.replace(/^(\s*"version"\s*:\s*)"[^"]*"/m, `$1${JSON.stringify(version)}`);
+
+    if (!isDeepStrictEqual(JSON.parse(updated), { ...original, version })) {
+        throw new Error(`Could not set the version in ${file} without changing other fields`);
+    }
+    return updated;
+}
+
 export function bumpPackageJson(path: string, version: string): void {
-    spawnSync("pnpm", ["version", version], { cwd: path });
+    const packageJsonFile = join(path, "package.json");
+    const content = readFileSync(packageJsonFile, "utf8");
+    writeFileSync(packageJsonFile, setPackageJsonVersion(content, version, packageJsonFile));
 }
 
 export async function bumpXml(path: string, version: string): Promise<boolean> {
-    const packageXmlFile = join(path, "src", "package.xml");
-    try {
-        const content = await fs.readFile(packageXmlFile);
-        if (content) {
-            const newContent = content.toString().replace(/version=.+xmlns/, `version="${version}" xmlns`);
-            await fs.writeFile(packageXmlFile, newContent);
-            return true;
-        }
-        return false;
-    } catch (e) {
-        throw new Error("package.xml not found");
+    const packageXmlFile = packageXmlPath(path);
+
+    if (!hasPackageXml(path)) {
+        throw new Error(`package.xml not found at ${packageXmlFile}`);
     }
+
+    const content = await fs.readFile(packageXmlFile);
+    const newContent = content.toString().replace(/version=.+xmlns/, `version="${version}" xmlns`);
+    await fs.writeFile(packageXmlFile, newContent);
+    return true;
 }
 
 export async function writeVersion(pkg: PackageListing, version: string): Promise<void> {
     bumpPackageJson(pkg.path, version);
-    try {
-        await bumpXml(pkg.path, version);
-    } catch {
+
+    if (!hasPackageXml(pkg.path)) {
         nextTick(() => {
             const msg = `[WARN] Update version: package ${pkg.name} is missing package.xml, skip`;
             console.warn(chalk.yellow(msg));
         });
+        return;
     }
+
+    await bumpXml(pkg.path, version);
 }
 
 export async function selectBumpVersionType(currentVersion: string): Promise<BumpVersionType> {

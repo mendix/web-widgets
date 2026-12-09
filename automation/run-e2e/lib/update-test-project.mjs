@@ -1,12 +1,103 @@
+import crossZip from "cross-zip";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { join, resolve } from "node:path";
-import sh from "shelljs";
+import { cpSync, createWriteStream, existsSync, globSync, mkdirSync, rmSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import * as config from "./config.mjs";
-import { packageMeta } from "./utils.mjs";
-import { updateAtlas } from "./atlas.mjs";
+import { fetchGithubRestAPI, fetchWithReport, packageMeta, streamPipe, usetmp } from "./utils.mjs";
+import { atlasCoreReleaseUrl } from "./config.mjs";
 
-const { cp, ls, mkdir } = sh;
+async function getReleaseByTag(tag) {
+    const url = `${atlasCoreReleaseUrl}/tags/${tag}`;
+    const response = await fetchGithubRestAPI(url);
+    if (!response.ok) {
+        throw new Error(`Can't fetch release for tag: ${tag}`);
+    }
+    return await response.json();
+}
+
+const downloadAttempts = 3;
+
+async function downloadAndExtract(url, downloadPath, extractPath) {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            await streamPipe((await fetchWithReport(url)).body, createWriteStream(downloadPath));
+            crossZip.unzipSync(downloadPath, extractPath);
+            return;
+        } catch (e) {
+            if (attempt === downloadAttempts) {
+                throw new Error(`Unable to download and extract from ${url}`, { cause: e });
+            }
+            // GitHub release downloads sometimes fail on its CDN for a single request, for example with "618 jwt:expired".
+            console.warn(`Downloading ${url} failed (attempt ${attempt} of ${downloadAttempts}), retrying.`);
+            await setTimeout(attempt * 5000);
+        } finally {
+            rmSync(downloadPath, { force: true });
+        }
+    }
+}
+
+async function updateAtlasThemeSource() {
+    const version = packageMeta.testProject?.atlasCoreVersion ?? config.defaultAtlasCoreVersion;
+    const tag = `atlas-core-v${version}`;
+    console.log(`Copying Atlas themesource files from Atlas Core release ${tag}`);
+
+    for (const dir of config.atlasDirsToRemove) {
+        rmSync(dir, { recursive: true, force: true });
+    }
+
+    const release = await getReleaseByTag(tag);
+    if (!release.assets || release.assets.length === 0) {
+        throw new Error(`No assets found for release tag: ${tag}`);
+    }
+    const [{ browser_download_url }] = release.assets;
+    const downloadedPath = join(await usetmp(), config.nameForDownloadedAtlasCore);
+    const outPath = await usetmp();
+
+    await downloadAndExtract(browser_download_url, downloadedPath, outPath);
+
+    const themeSourcePath = join(outPath, "themesource");
+    if (!existsSync(themeSourcePath)) {
+        console.log(`Directory not found: ${themeSourcePath}. Creating it.`);
+        mkdirSync(themeSourcePath, { recursive: true });
+    }
+
+    cpSync(themeSourcePath, join(config.testProjectDir, "themesource"), { recursive: true });
+
+    // Fix file permissions to ensure Docker can write to theme files
+    // The Atlas theme files are copied with read-only permissions
+    // but mxbuild needs to write to some generated files during build
+    spawnSync("chmod", ["-R", "+w", join(config.testProjectDir, "themesource")]);
+}
+
+async function updateAtlasTheme() {
+    const tag = packageMeta.testProject?.atlasThemeTag ?? config.defaultAtlasThemeTag;
+    console.log(`Copying Atlas theme files from Atlas UI theme release ${tag}`);
+
+    rmSync("tests/testProject/theme", { recursive: true, force: true });
+
+    // Fetch the specific release by tag from GitHub API
+    const release = await getReleaseByTag(tag);
+    if (!release.assets || release.assets.length === 0) {
+        throw new Error(`No assets found for release tag: ${tag}`);
+    }
+    const [{ browser_download_url }] = release.assets;
+    const downloadedPath = join(await usetmp(), config.nameForDownloadedAtlasTheme);
+    const outPath = await usetmp();
+
+    await downloadAndExtract(browser_download_url, downloadedPath, outPath);
+
+    const themePath = join(outPath, "theme");
+    if (!existsSync(themePath)) {
+        console.log(`Directory not found: ${themePath}. Creating it.`);
+        mkdirSync(themePath, { recursive: true });
+    }
+    cpSync(join(outPath, "web"), join(themePath, "web"), { recursive: true });
+    cpSync(join(outPath, "native"), join(themePath, "native"), { recursive: true });
+
+    cpSync(themePath, join(config.testProjectDir, "theme"), { recursive: true });
+}
 
 async function runReleaseScript() {
     const { name: packageName, version } = packageMeta;
@@ -30,10 +121,15 @@ async function runReleaseScript() {
     spawnSync(command, args, { stdio: "inherit", shell: true });
 
     console.log("Copying widget mpk.");
-    const mpkPath = `dist/${version}/*.mpk`;
+    const mpkPaths = globSync(`dist/${version}/*.mpk`);
+    if (mpkPaths.length === 0) {
+        throw new Error(`No mpk found in dist/${version}`);
+    }
     const outDir = join(config.testProjectDir, "widgets");
-    mkdir("-p", outDir);
-    cp("-f", mpkPath, outDir);
+    mkdirSync(outDir, { recursive: true });
+    for (const mpkPath of mpkPaths) {
+        cpSync(mpkPath, join(outDir, basename(mpkPath)));
+    }
 }
 
 async function runUpdateProjectScript() {
@@ -43,10 +139,12 @@ async function runUpdateProjectScript() {
     spawnSync(command, args, { stdio: "inherit", shell: true });
 }
 
-export async function updateTestProject(mendixVersion) {
+export async function updateTestProject() {
     console.log("Updating test project files (widgets, themesource, atlas, etc.)");
 
-    await updateAtlas(config.testProjectDir, mendixVersion, ls(config.mprFileGlob)[0]);
+    await updateAtlasTheme();
+
+    await updateAtlasThemeSource();
 
     process.env.MX_PROJECT_PATH = resolve(process.cwd(), config.testProjectDir);
 

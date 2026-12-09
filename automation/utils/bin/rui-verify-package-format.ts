@@ -1,5 +1,6 @@
-#!/usr/bin/env ts-node-script
+#!/usr/bin/env node
 
+import chalk from "chalk";
 import { ZodError } from "zod";
 import {
     getModuleChangelog,
@@ -9,9 +10,8 @@ import {
     ModulePackageSchema,
     PackageSchema,
     PublishedPackageSchema
-} from "../src";
-import { verify as verifyWidget } from "../src/verify-widget-manifest";
-import chalk from "chalk";
+} from "../src/index.ts";
+import { verify as verifyWidget } from "../src/verify-widget-manifest.ts";
 
 async function main(): Promise<void> {
     const path = process.cwd();
@@ -68,13 +68,13 @@ async function main(): Promise<void> {
     } catch (error) {
         if (error instanceof ZodError) {
             for (const issue of error.issues) {
-                const keys = issue.path.map(x => chalk.yellow(`${x}`));
+                const keys = issue.path.map(x => chalk.yellow(String(x)));
                 const code = `[${issue.code}]`;
                 console.error(`package.${keys.join(".")} - ${code} ${chalk.cyan(issue.message)}`);
             }
             // Just for new line
             console.log("");
-            throw new Error("Verification failed");
+            throw new Error("Verification failed", { cause: error });
         }
 
         throw error;

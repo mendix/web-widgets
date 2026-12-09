@@ -1,8 +1,8 @@
 {
     "name": "@mendix/checkbox-radio-selection-web",
     "widgetName": "CheckboxRadioSelection",
-    "version": "1.1.2",
-    "description": "Configurable radio buttons and check box widget",
+    "version": "1.2.0",
+    "description": "Option selector widget offering configurable checkbox and radio button controls",
     "copyright": "© Mendix Technology BV 2025. All rights reserved.",
     "license": "Apache-2.0",
     "repository": {
@@ -22,12 +22,14 @@
     "marketplace": {
         "minimumMXVersion": "10.7.0",
         "appNumber": 245825,
-        "appName": "Checkbox Radio Selection",
+        "appName": "Option Selector",
         "reactReady": true
     },
     "testProject": {
         "githubUrl": "https://github.com/mendix/testProjects",
-        "branchName": "checkbox-radio-selection-web"
+        "branchName": "checkbox-radio-selection-web-atlas4",
+        "atlasCoreVersion": "4.5.1",
+        "atlasThemeTag": "atlasui-theme-files-2025-10-08"
     },
     "scripts": {
         "prebuild": "rui-create-translation",
@@ -35,14 +37,15 @@
         "create-gh-release": "rui-create-gh-release",
         "create-translation": "rui-create-translation",
         "dev": "pluggable-widgets-tools start:web",
-        "e2e": "run-e2e ci",
+        "e2e": "MODERN_CLIENT=--modern-web-client run-e2e ci",
         "e2edev": "run-e2e dev --with-preps",
         "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
-        "lint": "eslint src/ package.json",
+        "lint": "eslint src/ component-tests/ package.json",
         "publish-marketplace": "rui-publish-marketplace",
         "release": "pluggable-widgets-tools release:web",
         "start": "pluggable-widgets-tools start:server",
         "test": "pluggable-widgets-tools test:unit:web",
+        "test:browser": "run-component-tests",
         "update-changelog": "rui-update-changelog-widget",
         "verify": "rui-verify-package-format"
     },
@@ -51,11 +54,12 @@
     },
     "devDependencies": {
         "@mendix/automation-utils": "workspace:*",
+        "@mendix/component-tests": "workspace:*",
         "@mendix/eslint-config-web-widgets": "workspace:*",
         "@mendix/pluggable-widgets-tools": "*",
         "@mendix/prettier-config-web-widgets": "workspace:*",
         "@mendix/rollup-web-widgets": "workspace:*",
-        "@mendix/run-e2e": "workspace:^*",
+        "@mendix/run-e2e": "workspace:*",
         "@mendix/widget-plugin-component-kit": "workspace:*",
         "@mendix/widget-plugin-grid": "workspace:*",
         "@mendix/widget-plugin-hooks": "workspace:*",

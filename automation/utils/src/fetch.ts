@@ -1,14 +1,10 @@
-import nodefetch, { BodyInit, RequestInit } from "node-fetch";
-
-export { BodyInit } from "node-fetch";
-
-export async function fetch<T = unknown>(
+export async function fetchJson<T = unknown>(
     method: "GET" | "POST" | "PUT" | "DELETE" | "PATCH",
     url: string,
-    body?: BodyInit,
+    body?: RequestInit["body"],
     additionalHeaders?: object
 ): Promise<T> {
-    let response: nodefetch.Response;
+    let response: Response;
     const httpsOptions: RequestInit = {
         method,
         redirect: "follow",
@@ -27,10 +23,11 @@ export async function fetch<T = unknown>(
     }
 
     try {
-        response = await nodefetch(url, httpsOptions);
+        response = await fetch(url, httpsOptions);
     } catch (error) {
         throw new Error(
-            `An error occurred while retrieving data from ${url}. Technical error: ${(error as Error).message}`
+            `An error occurred while retrieving data from ${url}. Technical error: ${(error as Error).message}`,
+            { cause: error }
         );
     }
 
@@ -38,11 +35,7 @@ export async function fetch<T = unknown>(
         console.log(`Response status Code ${response.status}`);
     }
 
-    if (response.status === 409) {
-        throw new Error(
-            `Fetching Failed (Code ${response.status}). Possible solution: Check & delete drafts in Mendix Marketplace.`
-        );
-    } else if (response.status === 503) {
+    if (response.status === 503) {
         throw new Error(`Fetching Failed. "${url}" is unreachable (Code ${response.status}).`);
     } else if (response.status === 400) {
         console.error(await response.text());
@@ -50,7 +43,7 @@ export async function fetch<T = unknown>(
     } else if (response.status !== 200 && response.status !== 201) {
         throw new Error(`Fetching Failed (Code ${response.status}). ${response.statusText}`);
     } else if (response.ok) {
-        return response.json();
+        return response.json() as Promise<T>;
     } else {
         throw new Error(`Fetching Failed (Code ${response.status}). ${response.statusText}`);
     }

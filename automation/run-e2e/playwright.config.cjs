@@ -19,13 +19,16 @@ module.exports = defineConfig({
     /* Reporter to use. See https://playwright.dev/docs/test-reporters */
     reporter: [
         ["list"],
+        /* On GitHub Actions: annotate failures in the PR diff */
+        ...(process.env.GITHUB_ACTIONS ? [["github"]] : []),
         [
             "playwright-ctrf-json-reporter",
             {
                 outputDir: "../../../automation/run-e2e/ctrf",
                 outputFile: "ctrf" + Date.now() + ".json"
             }
-        ]
+        ],
+        ...(process.env.CI ? [["html", { open: "never" }]] : [])
     ],
     /* webServer: [
         {

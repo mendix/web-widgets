@@ -1,5 +1,6 @@
 import classNames from "classnames";
 import { ReactElement, useState, useEffect, useMemo, PropsWithChildren } from "react";
+import { IMAGE_REQUEST_EVENT } from "../../extensions/ImagePasteDrop";
 import { useT } from "../../utils/i18n";
 import { useCurrentEditor } from "../EditorContext";
 import { CodeViewToolbarButton } from "./components/CodeView";
@@ -10,20 +11,20 @@ import { HelpButton } from "./components/HelpButton";
 import { TableGridToolbarButton } from "./components/TableGrid";
 import { ToolbarButton } from "./components/ToolbarButton";
 import {
-    SECONDARY_TOOLBAR_GROUP,
     ToolbarContext,
     DropdownCommand,
     ToolbarGroupConfig,
     ToolbarButtonConfig,
     getFilteredToolbarGroups,
+    getSecondaryToolbarGroups,
     ToolbarGroupsConfig,
     TOOLBAR_GROUPS
 } from "./ToolbarConfig";
 import { PresetEnum, ToolbarConfigEnum, AdvancedConfigType, CustomFontsType } from "../../../typings/RichTextProps";
 import "./Toolbar.scss";
-// eslint-disable-next-line import/order
+// eslint-disable-next-line import-x/order
 import { ToolbarDropdown } from "./components/ToolbarDropdown";
-// eslint-disable-next-line import/order
+// eslint-disable-next-line import-x/order
 import { ToolbarSplitButton } from "./components/ToolbarSplitButton";
 
 interface ToolbarProps extends PropsWithChildren {
@@ -83,6 +84,7 @@ function ToolbarGroup(props: ToolbarGroupProps): ReactElement | null {
     const { toolbar, ...rest } = props;
     const { editor } = useCurrentEditor();
     const [, setSelectionUpdate] = useState(0);
+    const shouldRenderGroup = !toolbar.showWhen || (editor ? toolbar.showWhen(editor) : false);
 
     // Force re-render when editor selection changes
     useEffect(() => {
@@ -98,7 +100,8 @@ function ToolbarGroup(props: ToolbarGroupProps): ReactElement | null {
             editor.off("selectionUpdate", handleSelectionUpdate);
         };
     }, [editor, toolbar.showWhen]);
-    if (toolbar.showWhen && !toolbar.showWhen(editor)) {
+
+    if (!shouldRenderGroup) {
         return null;
     }
     return (
@@ -162,6 +165,8 @@ export default function Toolbar(props: ToolbarProps): ReactElement | null {
     const { preset = "basic", toolbarConfig, toolbarGroups, advancedConfig, customFonts, helpButton } = props;
     const { editor, codeViewState } = useCurrentEditor();
     const [activeDropdown, setActiveDropdown] = useState<DropdownCommand | null>(null);
+    const [pendingImageDialogFiles, setPendingImageDialogFiles] = useState<File[]>([]);
+    const [imageDialogRequestId, setImageDialogRequestId] = useState(0);
 
     // Filter toolbar groups based on preset and custom configuration
     const filteredGroups = useMemo(
@@ -173,13 +178,31 @@ export default function Toolbar(props: ToolbarProps): ReactElement | null {
     // (preset "full", or custom with every group enabled).
     const showHelpButton = helpButton !== false && filteredGroups.length === TOOLBAR_GROUPS.length;
 
-    const filteredSecondaryGroups = useMemo(
-        () =>
-            SECONDARY_TOOLBAR_GROUP.filter(group =>
-                filteredGroups.some(filteredGroup => filteredGroup.name === group.parentName)
-            ),
-        [filteredGroups]
-    );
+    const filteredSecondaryGroups = useMemo(() => getSecondaryToolbarGroups(filteredGroups), [filteredGroups]);
+
+    useEffect(() => {
+        if (!editor) {
+            return;
+        }
+
+        const dom = editor.view.dom;
+        const handleImageRequest = (event: Event): void => {
+            const detail = (event as CustomEvent<{ files?: File[] }>).detail;
+            const files = detail?.files ?? [];
+            if (files.length === 0) {
+                return;
+            }
+
+            setPendingImageDialogFiles(files);
+            setImageDialogRequestId(id => id + 1);
+            setActiveDropdown("insertImage");
+        };
+
+        dom.addEventListener(IMAGE_REQUEST_EVENT, handleImageRequest);
+        return () => {
+            dom.removeEventListener(IMAGE_REQUEST_EVENT, handleImageRequest);
+        };
+    }, [editor]);
 
     if (!editor) {
         return null;
@@ -187,14 +210,25 @@ export default function Toolbar(props: ToolbarProps): ReactElement | null {
 
     const handleDropdownToggle = (dropdownType: DropdownCommand | null): void => {
         setActiveDropdown(prev => (prev === dropdownType ? null : dropdownType));
+        // Dropped files belong to the dialog they opened; a toolbar click never carries any.
+        setPendingImageDialogFiles([]);
     };
 
     const handleDropdownClose = (): void => {
         setActiveDropdown(null);
+        setPendingImageDialogFiles([]);
     };
 
     return (
-        <ToolbarContext.Provider value={{ activeDropdown, handleDropdownToggle, handleDropdownClose }}>
+        <ToolbarContext.Provider
+            value={{
+                activeDropdown,
+                pendingImageDialogFiles,
+                imageDialogRequestId,
+                handleDropdownToggle,
+                handleDropdownClose
+            }}
+        >
             <div className="tiptap-toolbar">
                 <ToolbarRow toolbars={filteredGroups}>
                     {showHelpButton && (

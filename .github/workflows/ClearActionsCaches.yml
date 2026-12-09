@@ -18,7 +18,3 @@ jobs:
                   delete --all
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    populate-caches:
-        needs:
-            - clear-github-caches
-        uses: ./.github/workflows/CreateMxtoolsCache.yml

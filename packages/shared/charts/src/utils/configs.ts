@@ -55,8 +55,8 @@ export const getModelerSeriesOptions = (...customSeries: Array<Partial<Data>>): 
 
 export interface CustomLayoutProps {
     showLegend: Layout["showlegend"];
-    xAxisLabel: Layout["xaxis"]["title"];
-    yAxisLabel: Layout["yaxis"]["title"];
+    xAxisLabel: NonNullable<Layout["xaxis"]>["title"];
+    yAxisLabel: NonNullable<Layout["yaxis"]>["title"];
     gridLinesMode: "horizontal" | "vertical" | "none" | "both";
 }
 
@@ -69,11 +69,11 @@ export const getCustomLayoutOptions = ({
 }: CustomLayoutProps): Partial<Layout> => ({
     showlegend: showLegend,
     xaxis: {
-        title: { text: xAxisLabel } as Layout["xaxis"]["title"],
+        title: xAxisLabel,
         showgrid: gridLinesMode === "both" || gridLinesMode === "vertical"
     },
     yaxis: {
-        title: { text: yAxisLabel } as Layout["yaxis"]["title"],
+        title: yAxisLabel,
         showgrid: gridLinesMode === "both" || gridLinesMode === "horizontal"
     }
 });
