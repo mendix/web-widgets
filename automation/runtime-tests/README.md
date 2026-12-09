@@ -5,21 +5,21 @@ runtime. Test-only harness widgets build the real atoms and stores from real Plu
 what they produce in `window.__harness[name]`. The specs here, Vitest in Node with the Playwright library, open the
 harness pages in a real app and read that record.
 
-This is not `e2e`: the script is `test:runtime`, so `pnpm -r run e2e` does not run it. `pnpm test` (which CI runs
-for every package) only runs the helper tests and needs no app.
+This is not `e2e`: the script is `test:runtime`, so `pnpm -r run e2e` does not run it. The package has no `test` script,
+so the `test` that CI runs for every package skips it.
 
 ## Layout
 
-| Path                     | What                                                                                    |
-| ------------------------ | --------------------------------------------------------------------------------------- |
-| `lib/contract.ts`        | The `window.__harness[name]` contract every harness widget implements                   |
-| `lib/harness.ts`         | `openHarness(page, name)`: the helper specs use                                         |
-| `lib/session.ts`         | `openPage(path)`: pages of the run's one browser context (one Mendix session)           |
-| `specs/<harness>/`       | Specs against the real app (`test:runtime`)                                             |
-| `specs/app/`             | Checks the test app itself: pages, seeded data, data buttons                            |
-| `test/`, `fake-harness/` | Tests of the helper against a static page that fakes a harness (`pnpm test`, no Mendix) |
-| `test-app/`              | The test app's source: `generate.sh` + `model.mdl`                                      |
-| `runtime/runtime.sh`     | Starts and stops the app on `automation/run-e2e`'s Docker setup                         |
+| Path                     | What                                                                                      |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| `lib/contract.ts`        | The `window.__harness[name]` contract every harness widget implements                     |
+| `lib/harness.ts`         | `openHarness(page, name)`: the helper specs use                                           |
+| `lib/session.ts`         | `openPage(path)`: pages of the run's one browser context (one Mendix session)             |
+| `specs/<harness>/`       | Specs against the real app (`test:runtime`)                                               |
+| `specs/app/`             | Checks the test app itself: pages, seeded data, data buttons                              |
+| `test/`, `fake-harness/` | Tests of the helper against a static page that fakes a harness (`test:helper`, no Mendix) |
+| `test-app/`              | The test app's source: `generate.sh` + `model.mdl`                                        |
+| `runtime/runtime.sh`     | Starts and stops the app on `automation/run-e2e`'s Docker setup                           |
 
 ## Run
 
@@ -32,8 +32,8 @@ pnpm run test:runtime
 ```
 
 It needs Docker images `mxbuild:<version>` and `mxruntime:<version>` (default 11.15.0, `MENDIX_VERSION` overrides).
-`pnpm run test:runtime` and `runtime/runtime.sh start` build a missing one from `automation/run-e2e/docker`'s Dockerfiles, the
-same way `automation/run-e2e` does. To build them ahead of time: `pnpm run build:images` (`-- --force` rebuilds).
+`pnpm run test:runtime` and `runtime/runtime.sh start` build a missing one from `automation/run-e2e/docker`'s
+Dockerfiles, the same way `automation/run-e2e` does. To build them ahead of time: `pnpm run build:images` (`-- --force` rebuilds).
 The first build downloads Mendix and takes a while; the images are about 2–3 GB each. The test app is generated inside the `mxbuild:<version>` image, so its MxBuild stamps the project with exactly
 `MENDIX_VERSION` on any host (on macOS, `mxcli new` would otherwise use whatever Studio Pro is installed, alpha
 builds included). The host needs `python3` for one fix-up step after generation, and the container needs a Linux
@@ -66,7 +66,7 @@ RUNTIME_TESTS_URL=http://localhost:8171 pnpm run test:runtime:running
 runtime/runtime.sh stop
 ```
 
-`pnpm test` tests the helper against `fake-harness/` and needs no app.
+`pnpm run test:helper` tests the helper against `fake-harness/` and needs no app.
 
 `RUNTIME_TESTS_URL` has no default: the run fails at once when it is unset.
 
@@ -74,7 +74,7 @@ The global setup also fails at once when the app does not hold the 25 seeded ite
 data changed with the pages' buttons is not reported as failing specs. Press Reset data or start a fresh app. The check
 opens the run's Mendix session; the specs' browser context reuses its cookies.
 
-`pnpm test` and `test:runtime:running` type-check first (`tsc`), because Vitest strips types without checking them.
+`test:helper` and `test:runtime:running` type-check first (`tsc`), because Vitest strips types without checking them.
 
 ## Coverage page
 
