@@ -1,0 +1,111 @@
+/* Fixture-only styles: the item template a Mendix app would design, and the prototype's new controls. */
+.proto-card {
+    border: 1px solid var(--border-color-default, #ced0d3);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+    height: 100%;
+}
+.proto-card-image {
+    height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: #3b4251;
+}
+.proto-card-body {
+    padding: 8px 12px 12px;
+}
+.proto-card-title {
+    margin: 0 0 4px;
+    font-size: 15px;
+}
+.proto-card-meta {
+    display: flex;
+    justify-content: space-between;
+    color: #6c717e;
+    font-size: 13px;
+}
+.proto-card-badge {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: #fbe4e2;
+    color: #a3281f;
+    font-size: 12px;
+}
+
+/* Prototype: filter bar with chips */
+.proto-filterbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+}
+.proto-filterbar .form-control {
+    width: 240px;
+}
+.proto-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px 4px 12px;
+    border-radius: 16px;
+    border: 1px solid var(--brand-primary, #264ae5);
+    color: var(--brand-primary, #264ae5);
+    background: #eef1fd;
+    font-size: 13px;
+}
+.proto-chip button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+}
+.proto-chip[aria-pressed="false"] {
+    border-color: var(--border-color-default, #ced0d3);
+    color: #3b4251;
+    background: #fff;
+    padding-right: 12px;
+    cursor: pointer;
+}
+.proto-summary {
+    margin-left: auto;
+    color: #6c717e;
+    font-size: 13px;
+}
+
+/* Prototype: facets in a side panel */
+.proto-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 24px;
+}
+.proto-facets fieldset {
+    margin-bottom: 16px;
+    border: 0;
+    padding: 0;
+}
+.proto-facets legend {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    border: 0;
+}
+.proto-facets label {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-weight: normal;
+    margin: 2px 0;
+}
+.proto-facets .count {
+    margin-left: auto;
+    color: #6c717e;
+    font-size: 12px;
+}
