@@ -15,7 +15,7 @@ export function SkipLink(props: SkipLinkContainerProps): ReactElement {
         { text: labelFor(textOf(props.linkText)), targetId: props.mainContentId },
         ...props.listContentId
             .filter(item => item.contentIdInList.status === ValueStatus.Available && item.contentIdInList.value)
-            .map(item => ({ text: labelFor(textOf(item.LinkTextInList)), targetId: item.contentIdInList.value! }))
+            .map(item => ({ text: labelFor(textOf(item.linkTextInList)), targetId: item.contentIdInList.value! }))
     ];
 
     return (

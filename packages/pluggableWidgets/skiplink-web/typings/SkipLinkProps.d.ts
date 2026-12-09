@@ -7,12 +7,12 @@ import { DynamicValue } from "mendix";
 import { CSSProperties } from "react";
 
 export interface ListContentIdType {
-    LinkTextInList: DynamicValue<string>;
+    linkTextInList: DynamicValue<string>;
     contentIdInList: DynamicValue<string>;
 }
 
 export interface ListContentIdPreviewType {
-    LinkTextInList: string;
+    linkTextInList: string;
     contentIdInList: string;
 }
 

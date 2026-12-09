@@ -135,7 +135,7 @@ describe("SkipLink", () => {
 
     test("shows every link while any of them has focus, and an additional link moves focus to its target", async () => {
         const listContentId = [
-            { LinkTextInList: dynamic.available("navigation"), contentIdInList: dynamic.available("menu") }
+            { linkTextInList: dynamic.available("navigation"), contentIdInList: dynamic.available("menu") }
         ];
         await renderPage(
             <Page main={<MainContent id="main-content" />}>

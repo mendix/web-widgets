@@ -25,7 +25,7 @@
                     <caption>Skip links</caption>
                     <description>Add additional skip links (e.g., navigation, topbar, bottom bar, etc.)</description>
                     <properties>
-                        <property key="LinkTextInList" type="textTemplate" required="true">
+                        <property key="linkTextInList" type="textTemplate" required="true">
                             <caption>Link text</caption>
                             <category>General</category>
                             <description>The text displayed in the skip link (e.g., "navigation" results in "Skip to navigation").</description>

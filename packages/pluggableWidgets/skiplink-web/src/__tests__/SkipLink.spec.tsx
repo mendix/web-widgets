@@ -19,7 +19,7 @@ function props(overrides: Partial<SkipLinkContainerProps> = {}): SkipLinkContain
 }
 
 function listItem(text: string, id: ReturnType<typeof dynamic.available<string>>): ListContentIdType {
-    return { LinkTextInList: dynamic.available(text), contentIdInList: id };
+    return { linkTextInList: dynamic.available(text), contentIdInList: id };
 }
 
 function addTarget(tag: string, id?: string): HTMLElement {
@@ -226,8 +226,8 @@ describe("check", () => {
         "reports an invalid target ID %p of an additional link",
         contentIdInList => {
             const listContentId = [
-                { LinkTextInList: "navigation", contentIdInList: "'nav'" },
-                { LinkTextInList: "footer", contentIdInList }
+                { linkTextInList: "navigation", contentIdInList: "'nav'" },
+                { linkTextInList: "footer", contentIdInList }
             ];
             const targetId = contentIdInList.trim().slice(1, -1);
             expect(check(values({ listContentId }))).toEqual([
@@ -242,7 +242,7 @@ describe("check", () => {
     it.each(["'nav'", "$currentObject/TargetId", "'nav' + ' bar'", ""])(
         "does not report the target ID %p of an additional link that is valid or not a plain string literal",
         contentIdInList => {
-            expect(check(values({ listContentId: [{ LinkTextInList: "navigation", contentIdInList }] }))).toEqual([]);
+            expect(check(values({ listContentId: [{ linkTextInList: "navigation", contentIdInList }] }))).toEqual([]);
         }
     );
 

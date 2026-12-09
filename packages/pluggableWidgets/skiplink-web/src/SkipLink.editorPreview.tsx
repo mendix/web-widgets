@@ -6,7 +6,7 @@ export const preview = (props: SkipLinkPreviewProps): ReactElement => {
     const links = [
         { text: labelFor(props.linkText), targetId: props.mainContentId },
         ...props.listContentId.map(item => ({
-            text: labelFor(item.LinkTextInList || item.contentIdInList),
+            text: labelFor(item.linkTextInList || item.contentIdInList),
             targetId: item.contentIdInList
         }))
     ];
