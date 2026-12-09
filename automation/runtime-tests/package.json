@@ -21,7 +21,7 @@
         "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
         "lint": "eslint .",
         "mxcli:install": "test-app/mxcli.sh install",
-        "test": "tsc -p tsconfig.json && vitest run --config vitest.helper.config.ts",
+        "test:helper": "tsc -p tsconfig.json && vitest run --config vitest.helper.config.ts",
         "test:runtime": "runtime/runtime.sh test",
         "test:runtime:running": "tsc -p tsconfig.json && vitest run --config vitest.config.ts",
         "test:ui": "runtime/runtime.sh ui"
