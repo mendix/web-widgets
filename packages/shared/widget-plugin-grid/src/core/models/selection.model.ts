@@ -76,7 +76,7 @@ export function isCurrentPageSelectedAtom(
     });
 }
 
-interface ObservableSelectorTexts {
+export interface ObservableSelectorTexts {
     clearSelectionButtonLabel: string;
     selectedCountText: string;
 }

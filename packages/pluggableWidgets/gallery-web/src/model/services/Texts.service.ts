@@ -12,7 +12,11 @@ export class TextsService implements SelectionCounterTexts {
 
     constructor(private gate: DerivedPropsGate<GalleryGateProps>) {
         this.systemTexts = new SystemTextsService(gate, galleryTextDefaults);
-        makeAutoObservable(this, { selectedCountText: false, itemAriaLabel: false });
+        makeAutoObservable(this, {
+            selectedCountSingularText: false,
+            selectedCountPluralText: false,
+            itemAriaLabel: false
+        });
     }
 
     private get props(): GalleryGateProps {
@@ -39,27 +43,15 @@ export class TextsService implements SelectionCounterTexts {
         return this.systemTexts.translate("clearSelectionButtonLabel");
     }
 
-    selectedCountText(count: number): string {
-        if (count > 1) return this.systemTexts.translate("selectedCountTemplatePlural", [`${count}`]);
-        if (count === 1) return this.systemTexts.translate("selectedCountTemplateSingular", ["1"]);
-        return "";
+    selectedCountSingularText(count: number): string {
+        return this.systemTexts.translate("selectedCountTemplateSingular", [`${count}`]);
+    }
+
+    selectedCountPluralText(count: number): string {
+        return this.systemTexts.translate("selectedCountTemplatePlural", [`${count}`]);
     }
 
     itemAriaLabel(item: ObjectItem): string | undefined {
         return this.props.ariaLabelItem?.get(item).value;
-    }
-
-    get clearSelectionButtonLabel(): string {
-        return this.gate.props.clearSelectionButtonLabel?.value || "Clear selection";
-    }
-
-    selectedCountSingularText(count: number): string {
-        const template = this.gate.props.selectedCountTemplateSingular?.value || "%d item selected";
-        return template.replace("%d", `${count}`);
-    }
-
-    selectedCountPluralText(count: number): string {
-        const template = this.gate.props.selectedCountTemplatePlural?.value || "%d items selected";
-        return template.replace("%d", `${count}`);
     }
 }

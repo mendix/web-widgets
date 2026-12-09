@@ -7,6 +7,7 @@ import { Serializable } from "@mendix/filter-commons/typings/settings";
 import { FilterAPI } from "@mendix/widget-plugin-filtering/context";
 import { CombinedFilter, CombinedFilterConfig } from "@mendix/widget-plugin-filtering/stores/generic/CombinedFilter";
 import { CustomFilterHost } from "@mendix/widget-plugin-filtering/stores/generic/CustomFilterHost";
+import { ObservableSelectorTexts } from "@mendix/widget-plugin-grid/core/models/selection.model";
 import { ClickActionHelper } from "@mendix/widget-plugin-grid/helpers/ClickActionHelper";
 import { GridPageControl } from "@mendix/widget-plugin-grid/interfaces/GridPageControl";
 import { FocusTargetController } from "@mendix/widget-plugin-grid/keyboard-navigation/FocusTargetController";
@@ -38,7 +39,6 @@ import { GalleryConfig } from "./configs/Gallery.config";
 import { GalleryPaginationConfig } from "./configs/GalleryPagination.config";
 import { GallerySettingsConfig } from "./configs/GallerySettings.config";
 import { ItemKeyProvider } from "./models/items.model";
-import { SelectionCounterTexts } from "./models/selection-counter-texts.model";
 import { LayoutService } from "./services/Layout.service";
 import { LoaderService } from "./services/Loader.service";
 import { QueryParamsService } from "./services/QueryParams.service";
@@ -66,7 +66,7 @@ export const CORE_TOKENS = {
         selectedCount: token<ComputedAtom<number>>(label("@computed:selectedCount")),
         isAllItemsSelected: token<ComputedAtom<boolean>>(label("@computed:isAllItemsSelected")),
         isCurrentPageSelected: token<ComputedAtom<boolean>>(label("@computed:isCurrentPageSelected")),
-        selectedCounterTextsStore: token<SelectionCounterTexts>(label("@store:selectedCounterTextsStore"))
+        selectedCounterTextsStore: token<ObservableSelectorTexts>(label("@store:selectedCounterTextsStore"))
     },
 
     // pagination
