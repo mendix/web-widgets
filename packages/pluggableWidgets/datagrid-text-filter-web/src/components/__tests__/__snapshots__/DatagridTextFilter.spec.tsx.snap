@@ -37,6 +37,7 @@ exports[`Text Filter with single instance with multiple attributes renders corre
     <input
       aria-label="Search"
       class="form-control filter-input"
+      placeholder=""
       type="text"
       value=""
     />
@@ -91,6 +92,7 @@ exports[`Text Filter with single instance with single attribute renders correctl
     <input
       aria-label="Search"
       class="form-control filter-input"
+      placeholder=""
       type="text"
       value=""
     />

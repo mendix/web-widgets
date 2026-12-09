@@ -3,6 +3,7 @@ import { Translations } from "../typings/DatagridDateFilterProps";
 
 /** The en_US system texts declared in DatagridDateFilter.xml. */
 export const dateFilterTextDefaults: SystemTextDefaults<Translations> = {
+    placeholder: "",
     screenReaderButtonCaption: "Select filter type",
     screenReaderCalendarCaption: "Show calendar",
     screenReaderInputCaption: "Date filter",

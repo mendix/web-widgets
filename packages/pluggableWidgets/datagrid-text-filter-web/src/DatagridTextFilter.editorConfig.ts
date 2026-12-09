@@ -86,7 +86,7 @@ export const getPreview = (values: DatagridTextFilterPreviewProps, isDarkMode: b
                             text({
                                 fontColor: palette.text.secondary,
                                 italic: true
-                            })(values.placeholder || " ")
+                            })(" ")
                         ],
                         grow: 1
                     } as ContainerProps

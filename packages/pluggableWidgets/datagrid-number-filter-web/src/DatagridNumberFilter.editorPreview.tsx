@@ -27,7 +27,7 @@ function Preview(props: DatagridNumberFilterPreviewProps): ReactElement {
             inputStores={inputStores}
             name="NumberFilter"
             onFilterChange={() => {}}
-            placeholder={props.placeholder}
+            placeholder={texts.translate("placeholder")}
             screenReaderButtonCaption={texts.translate("screenReaderButtonCaption")}
             screenReaderInputCaption={texts.translate("screenReaderInputCaption")}
             styles={parseStyle(props.style)}

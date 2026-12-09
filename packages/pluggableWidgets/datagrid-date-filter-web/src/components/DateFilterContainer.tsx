@@ -51,7 +51,7 @@ export const DateFilterContainer: (props: ContainerProps) => ReactElement = obse
             onFilterChange={controller.handleFilterChange}
             onKeyDown={controller.handleKeyDown}
             pickerRef={controller.pickerRef}
-            placeholder={props.placeholder?.value}
+            placeholder={props.texts.translate("placeholder")}
             screenReaderButtonCaption={props.texts.translate("screenReaderButtonCaption")}
             screenReaderCalendarCaption={props.texts.translate("screenReaderCalendarCaption")}
             screenReaderInputCaption={props.texts.translate("screenReaderInputCaption")}
