@@ -99,13 +99,15 @@ export type SetPageSizeAction = (newSize: number) => void;
 /** Main action to change page size. */
 export function createSetPageSizeAction(
     query: QueryService,
-    _config: { isLimitBased: boolean },
+    config: { isLimitBased: boolean },
     currentPage: ComputedAtom<number>,
     pageSizeStore: { setPageSize: (n: number) => void },
     setPageAction: SetPageAction
 ): SetPageSizeAction {
     return action(function setPageSizeAction(newSize: number): void {
-        const currentPageIndex = currentPage.get();
+        // In limit-based pagination the page is the number of loaded pages. It is 0 while the page size is 0
+        // (dynamicPageSize not applied yet), and page 0 would set the limit to 0.
+        const currentPageIndex = config.isLimitBased ? Math.max(currentPage.get(), 1) : currentPage.get();
 
         // Always sync baseLimit with the new page size so that sort/filter resets
         // (which call resetLimit → datasource.setLimit(baseLimit)) use the correct value.

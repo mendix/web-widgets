@@ -9,6 +9,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Fixed
 
 - We fixed an issue where the page attribute stayed empty after the first load and was only set after changing the page.
+- We fixed an issue where the data grid showed no items when the page size attribute was empty. It now uses its configured page size.
+
+### Changed
+
+- We made the data grid write its page size into the page size attribute when that attribute is empty. A page size set from elsewhere is used and is not overwritten.
 
 ## [3.11.11] - 2026-12-07
 

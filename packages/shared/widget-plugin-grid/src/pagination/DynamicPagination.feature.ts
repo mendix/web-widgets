@@ -19,9 +19,17 @@ type FeatureGateProps = {
 
 export class DynamicPaginationFeature implements SetupComponent {
     id = "DynamicPaginationFeature";
+    /** The last page size this feature gave the grid; 0 while the grid has none (initPageSize is 0 then). */
+    private appliedPageSize = 0;
+
     constructor(
         host: SetupComponentHost,
-        private config: { dynamicPageSizeEnabled: boolean; dynamicPageEnabled: boolean; isLimitBased: boolean },
+        private config: {
+            dynamicPageSizeEnabled: boolean;
+            dynamicPageEnabled: boolean;
+            isLimitBased: boolean;
+            constPageSize: number;
+        },
         private dynamicPage: ComputedAtom<number>,
         private dynamicPageSize: ComputedAtom<number>,
         private totalCount: ComputedAtom<number>,
@@ -38,6 +46,7 @@ export class DynamicPaginationFeature implements SetupComponent {
 
         if (this.config.dynamicPageSizeEnabled) {
             add(this.syncPageSizeFromAttribute());
+            add(this.syncEmptyPageSizeAttribute());
         }
 
         if (this.config.dynamicPageEnabled) {
@@ -60,10 +69,45 @@ export class DynamicPaginationFeature implements SetupComponent {
             () => this.dynamicPageSize.get(),
             pageSize => {
                 if (pageSize <= 0) return;
-                this.service.setPageSize(pageSize);
+                this.applyPageSize(pageSize);
             },
             { name: "[@reaction] syncPageSizeFromAttribute", delay: 250, fireImmediately: true }
         );
+    }
+
+    /**
+     * Once the dynamicPageSize attribute has loaded without a size, the grid uses its configured page size,
+     * so it doesn't stay at page size 0. An empty attribute gets the grid's page size once it is writable.
+     * A value of 0 or less is never overwritten.
+     */
+    private syncEmptyPageSizeAttribute(): () => void {
+        return reaction(
+            () => {
+                const attr = this.gate.props.dynamicPageSize;
+                return {
+                    loaded: attr !== undefined && attr.status !== "loading",
+                    writable: attr?.readOnly === false,
+                    empty: attr?.value === undefined,
+                    hasSize: attr?.value?.gt(0) === true
+                };
+            },
+            ({ loaded, writable, empty, hasSize }) => {
+                if (!loaded || hasSize) return;
+                if (this.appliedPageSize <= 0) {
+                    this.applyPageSize(this.config.constPageSize);
+                }
+                const attr = this.gate.props.dynamicPageSize;
+                if (empty && writable && attr) {
+                    attr.setValue(new Big(this.appliedPageSize));
+                }
+            },
+            { name: "[@reaction] syncEmptyPageSizeAttribute", fireImmediately: true, equals: comparer.structural }
+        );
+    }
+
+    private applyPageSize(pageSize: number): void {
+        this.appliedPageSize = pageSize;
+        this.service.setPageSize(pageSize);
     }
 
     /**
