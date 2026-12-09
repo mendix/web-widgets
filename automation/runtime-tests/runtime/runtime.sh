@@ -6,8 +6,8 @@
 #   runtime/runtime.sh stop
 #   runtime/runtime.sh status
 #   runtime/runtime.sh images [--force]     # build mxbuild/mxruntime:<MENDIX_VERSION> from automation/run-e2e's Dockerfiles
-#   runtime/runtime.sh test [vitest args]
-#   runtime/runtime.sh ui [vitest args]     # same, but in the Vitest UI (each test separately, rerun one); Ctrl+C ends   # start (unless running), run the specs, stop (only if it started the app)
+#   runtime/runtime.sh test [vitest args]   # start (unless running), run the specs, stop (only if it started the app)
+#   runtime/runtime.sh ui [vitest args]     # same, but in the Vitest UI (each test separately, rerun one); Ctrl+C ends
 #
 # Each start has a fresh database; the generated app is reused while its inputs are unchanged (see prepare_project).
 # Everything it writes goes to $RT_DIR.
@@ -202,7 +202,7 @@ start() {
         stop
         exit 1
     fi
-    log "ready: RUNTIME_TESTS_URL=$URL pnpm run test:runtime"
+    log "ready: RUNTIME_TESTS_URL=$URL pnpm run test:runtime:running"
 }
 
 stop() {
@@ -221,7 +221,7 @@ status() {
 }
 
 # One command for a full run. An app that is already running is used and left running.
-# $1: "run" (pnpm test) or "ui" (Vitest UI, stays open until Ctrl+C); the rest goes to Vitest.
+# $1: "run" (pnpm run test:runtime) or "ui" (Vitest UI, stays open until Ctrl+C); the rest goes to Vitest.
 run_tests() {
     local mode="$1" started=0
     shift
@@ -238,7 +238,7 @@ run_tests() {
         (cd "$HERE/.." && pnpm exec tsc -p tsconfig.json &&
             RUNTIME_TESTS_URL="$URL" pnpm exec vitest --watch --ui --open --config vitest.config.ts "$@") || rc=$?
     else
-        (cd "$HERE/.." && RUNTIME_TESTS_URL="$URL" pnpm run test:runtime "$@") || rc=$?
+        (cd "$HERE/.." && RUNTIME_TESTS_URL="$URL" pnpm run test:runtime:running "$@") || rc=$?
     fi
     if [[ $started -eq 1 ]]; then
         trap - EXIT
