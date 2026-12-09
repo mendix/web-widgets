@@ -4,6 +4,7 @@ import { useDateSync } from "@mendix/widget-plugin-filtering/helpers/useDateSync
 import { Date_InputFilterInterface } from "@mendix/widget-plugin-filtering/typings/InputFilterInterface";
 import { FilterComponent } from "./FilterComponent";
 import { DatagridDateFilterContainerProps } from "../../typings/DatagridDateFilterProps";
+import { dateFilterTypeOptions } from "../helpers/filter-type-options";
 import { useActionEvents } from "../helpers/useActionEvents";
 import { useSetup } from "../helpers/useSetup";
 
@@ -38,6 +39,7 @@ export const DateFilterContainer: (props: ContainerProps) => ReactElement = obse
             endDate={state.endDate}
             expanded={state.expanded}
             filterFn={state.filterFn}
+            filterFnList={dateFilterTypeOptions(key => props.texts.translate(key))}
             id={staticProps.id}
             locale={staticProps.locale}
             onButtonKeyDown={controller.handleButtonKeyDown}
@@ -50,9 +52,9 @@ export const DateFilterContainer: (props: ContainerProps) => ReactElement = obse
             onKeyDown={controller.handleKeyDown}
             pickerRef={controller.pickerRef}
             placeholder={props.placeholder?.value}
-            screenReaderButtonCaption={props.screenReaderButtonCaption?.value}
-            screenReaderCalendarCaption={props.screenReaderCalendarCaption?.value}
-            screenReaderInputCaption={props.screenReaderInputCaption?.value}
+            screenReaderButtonCaption={props.texts.translate("screenReaderButtonCaption")}
+            screenReaderCalendarCaption={props.texts.translate("screenReaderCalendarCaption")}
+            screenReaderInputCaption={props.texts.translate("screenReaderInputCaption")}
             selected={state.selected}
             selectsRange={state.selectsRange}
             startDate={state.startDate}

@@ -1,6 +1,11 @@
 import { ReactElement, useMemo } from "react";
-import { DatagridDateFilterPreviewProps } from "../../typings/DatagridDateFilterProps";
+import { SystemTextsService } from "@mendix/widget-plugin-grid/system-texts/main";
+import { DatagridDateFilterPreviewProps, Translations } from "../../typings/DatagridDateFilterProps";
 import { FilterComponent } from "../components/FilterComponent";
+import { dateFilterTypeOptions } from "../helpers/filter-type-options";
+import { dateFilterTextDefaults } from "../system-texts.defaults";
+
+const texts = new SystemTextsService<Translations>({ props: {} }, dateFilterTextDefaults);
 
 type PreviewAdapter = (props: DatagridDateFilterPreviewProps) => ReactElement;
 
@@ -21,6 +26,10 @@ export function withPreviewAdapter(Component: FilterComponent): PreviewAdapter {
                 onFilterChange={() => {}}
                 expanded={false}
                 filterFn={props.defaultFilter}
+                filterFnList={dateFilterTypeOptions(key => texts.translate(key))}
+                screenReaderButtonCaption={texts.translate("screenReaderButtonCaption")}
+                screenReaderCalendarCaption={texts.translate("screenReaderCalendarCaption")}
+                screenReaderInputCaption={texts.translate("screenReaderInputCaption")}
             />
         );
     };

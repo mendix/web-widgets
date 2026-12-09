@@ -19,11 +19,29 @@ export interface AttributesPreviewType {
     attribute: string;
 }
 
+export interface Translations {
+    screenReaderButtonCaption: [];
+    screenReaderCalendarCaption: [];
+    screenReaderInputCaption: [];
+    filterTypeBetween: [];
+    filterTypeGreaterThan: [];
+    filterTypeGreaterThanOrEqual: [];
+    filterTypeEqual: [];
+    filterTypeNotEqual: [];
+    filterTypeSmallerThan: [];
+    filterTypeSmallerThanOrEqual: [];
+    filterTypeEmpty: [];
+    filterTypeNotEmpty: [];
+}
+
 export interface DatagridDateFilterContainerProps {
     name: string;
     class: string;
     style?: CSSProperties;
     tabIndex?: number;
+    texts: {
+        translate: <K extends keyof Translations>(key: K, ...params: Translations[K]) => string;
+    };
     attrChoice: AttrChoiceEnum;
     attributes: AttributesType[];
     defaultValue?: DynamicValue<Date>;
@@ -36,9 +54,6 @@ export interface DatagridDateFilterContainerProps {
     startDateAttribute?: EditableValue<Date>;
     endDateAttribute?: EditableValue<Date>;
     onChange?: ActionValue;
-    screenReaderButtonCaption?: DynamicValue<string>;
-    screenReaderCalendarCaption?: DynamicValue<string>;
-    screenReaderInputCaption?: DynamicValue<string>;
 }
 
 export interface DatagridDateFilterPreviewProps {
@@ -64,7 +79,4 @@ export interface DatagridDateFilterPreviewProps {
     startDateAttribute: string;
     endDateAttribute: string;
     onChange: {} | null;
-    screenReaderButtonCaption: string;
-    screenReaderCalendarCaption: string;
-    screenReaderInputCaption: string;
 }

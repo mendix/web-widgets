@@ -91,21 +91,80 @@
                 </property>
             </propertyGroup>
         </propertyGroup>
-        <propertyGroup caption="Accessibility">
-            <propertyGroup caption="Screen reader">
-                <property key="screenReaderButtonCaption" type="textTemplate" required="false">
-                    <caption>Comparison button caption</caption>
-                    <description>Assistive technology will read this upon reaching the comparison button that triggers the filter type drop-down menu.</description>
-                </property>
-                <property key="screenReaderInputCaption" type="textTemplate" required="false">
-                    <caption>Input caption</caption>
-                    <description>Assistive technology will read this upon reaching the input element.</description>
-                    <translations>
-                        <translation lang="en_US">Search</translation>
-                        <translation lang="de_DE">Suche</translation>
-                        <translation lang="nl_NL">Zoeken</translation>
-                    </translations>
-                </property>
+        <propertyGroup caption="Texts">
+            <propertyGroup caption="System texts">
+                <systemProperty key="Text">
+                    <text key="screenReaderButtonCaption">
+                        <caption>Comparison button caption</caption>
+                        <translations>
+                            <translation lang="en_US">Select filter type</translation>
+                            <translation lang="nl_NL">Filtertype selecteren</translation>
+                        </translations>
+                    </text>
+                    <text key="screenReaderInputCaption">
+                        <caption>Input caption</caption>
+                        <translations>
+                            <translation lang="en_US">Search</translation>
+                            <translation lang="nl_NL">Zoeken</translation>
+                        </translations>
+                    </text>
+                    <text key="filterTypeGreaterThan">
+                        <caption>Greater than option</caption>
+                        <translations>
+                            <translation lang="en_US">Greater than</translation>
+                            <translation lang="nl_NL">Groter dan</translation>
+                        </translations>
+                    </text>
+                    <text key="filterTypeGreaterThanOrEqual">
+                        <caption>Greater than or equal option</caption>
+                        <translations>
+                            <translation lang="en_US">Greater than or equal</translation>
+                            <translation lang="nl_NL">Groter dan of gelijk aan</translation>
+                        </translations>
+                    </text>
+                    <text key="filterTypeEqual">
+                        <caption>Equal option</caption>
+                        <translations>
+                            <translation lang="en_US">Equal</translation>
+                            <translation lang="nl_NL">Gelijk aan</translation>
+                        </translations>
+                    </text>
+                    <text key="filterTypeNotEqual">
+                        <caption>Not equal option</caption>
+                        <translations>
+                            <translation lang="en_US">Not equal</translation>
+                            <translation lang="nl_NL">Niet gelijk aan</translation>
+                        </translations>
+                    </text>
+                    <text key="filterTypeSmallerThan">
+                        <caption>Smaller than option</caption>
+                        <translations>
+                            <translation lang="en_US">Smaller than</translation>
+                            <translation lang="nl_NL">Kleiner dan</translation>
+                        </translations>
+                    </text>
+                    <text key="filterTypeSmallerThanOrEqual">
+                        <caption>Smaller than or equal option</caption>
+                        <translations>
+                            <translation lang="en_US">Smaller than or equal</translation>
+                            <translation lang="nl_NL">Kleiner dan of gelijk aan</translation>
+                        </translations>
+                    </text>
+                    <text key="filterTypeEmpty">
+                        <caption>Empty option</caption>
+                        <translations>
+                            <translation lang="en_US">Empty</translation>
+                            <translation lang="nl_NL">Leeg</translation>
+                        </translations>
+                    </text>
+                    <text key="filterTypeNotEmpty">
+                        <caption>Not empty option</caption>
+                        <translations>
+                            <translation lang="en_US">Not empty</translation>
+                            <translation lang="nl_NL">Niet leeg</translation>
+                        </translations>
+                    </text>
+                </systemProperty>
             </propertyGroup>
         </propertyGroup>
     </properties>
