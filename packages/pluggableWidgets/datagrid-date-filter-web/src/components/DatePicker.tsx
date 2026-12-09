@@ -44,8 +44,8 @@ export interface DatePickerProps extends InheritedProps {
     id?: string;
     onChange?: PickerChangeHandler;
     placeholder?: string;
-    screenReaderCalendarCaption?: string;
-    screenReaderInputCaption?: string;
+    screenReaderCalendarCaption: string;
+    screenReaderInputCaption: string;
     pickerRef?: RefObject<RdpDatePicker | null>;
     expanded: boolean;
     onButtonMouseDown?: MouseEventHandler<HTMLButtonElement>;
@@ -59,7 +59,7 @@ export function DatePicker(props: DatePickerProps): ReactElement {
         <Fragment>
             <div id={staticProps.portalId} className="date-filter-container" />
             <span className="sr-only" id={`${props.id}-label`}>
-                {props.screenReaderInputCaption || "date filter"}
+                {props.screenReaderInputCaption}
             </span>
             <ReactDatePicker
                 {...staticProps}
@@ -98,7 +98,7 @@ export function DatePicker(props: DatePickerProps): ReactElement {
                 aria-controls={staticProps.portalId}
                 aria-expanded={props.expanded}
                 aria-haspopup
-                aria-label={props.screenReaderCalendarCaption || "Show calendar"}
+                aria-label={props.screenReaderCalendarCaption}
                 className="btn btn-default btn-calendar"
                 onMouseDown={props.onButtonMouseDown}
                 onKeyDown={props.onButtonKeyDown}

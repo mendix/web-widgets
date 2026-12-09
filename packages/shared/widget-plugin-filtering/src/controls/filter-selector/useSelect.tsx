@@ -8,7 +8,7 @@ interface Option {
 }
 
 interface useSelectProps {
-    ariaLabel?: string;
+    ariaLabel: string;
     onSelect: (value: string | null) => void;
     options: Option[];
     value: string;
@@ -62,7 +62,7 @@ export function useSelect(props: useSelectProps): ViewProps {
         return autoUpdate(refs.reference.current, refs.floating.current, update);
     }, [isOpen, refs.reference, refs.floating, update]);
 
-    const listboxLabel = props.ariaLabel || "Select filter type";
+    const listboxLabel = props.ariaLabel;
     const buttonLabel = selectedItem?.caption || listboxLabel;
 
     const buttonProps = getToggleButtonProps({

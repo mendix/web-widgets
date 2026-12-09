@@ -4,6 +4,11 @@ import ReactDOM from "react-dom";
 import { doubleMonthOrDayWhenSingle } from "../../utils/date-utils";
 import { DatePicker } from "../DatePicker";
 
+const captions = {
+    screenReaderCalendarCaption: "Show calendar",
+    screenReaderInputCaption: "Date filter"
+};
+
 describe("Date picker component", () => {
     beforeAll(() => {
         jest.spyOn(global.Math, "random").mockReturnValue(0.123456789);
@@ -14,13 +19,13 @@ describe("Date picker component", () => {
     });
 
     it("renders correctly", () => {
-        const component = render(<DatePicker adjustable expanded={false} onChange={jest.fn()} />);
+        const component = render(<DatePicker {...captions} adjustable expanded={false} onChange={jest.fn()} />);
 
         expect(component.asFragment()).toMatchSnapshot();
     });
 
     it("renders correctly when is not adjustable", () => {
-        const component = render(<DatePicker adjustable={false} expanded={false} onChange={jest.fn()} />);
+        const component = render(<DatePicker {...captions} adjustable={false} expanded={false} onChange={jest.fn()} />);
 
         expect(component.asFragment()).toMatchSnapshot();
     });
@@ -28,6 +33,7 @@ describe("Date picker component", () => {
     it("renders correctly with different locale and date format", () => {
         const component = render(
             <DatePicker
+                {...captions}
                 adjustable={false}
                 expanded={false}
                 onChange={jest.fn()}
@@ -42,6 +48,7 @@ describe("Date picker component", () => {
     it("renders correctly with a11y properties", () => {
         const component = render(
             <DatePicker
+                {...captions}
                 adjustable
                 expanded={false}
                 onChange={jest.fn()}
@@ -55,19 +62,19 @@ describe("Date picker component", () => {
 
     describe("calendar toggle button", () => {
         it("reports the collapsed calendar through aria-expanded", () => {
-            render(<DatePicker adjustable expanded={false} onChange={jest.fn()} />);
+            render(<DatePicker {...captions} adjustable expanded={false} onChange={jest.fn()} />);
 
             expect(screen.getByRole("button", { name: "Show calendar" })).toHaveAttribute("aria-expanded", "false");
         });
 
         it("reports the expanded calendar through aria-expanded", () => {
-            render(<DatePicker adjustable expanded onChange={jest.fn()} />);
+            render(<DatePicker {...captions} adjustable expanded onChange={jest.fn()} />);
 
             expect(screen.getByRole("button", { name: "Show calendar" })).toHaveAttribute("aria-expanded", "true");
         });
 
         it("points aria-controls at the portal container that receives the calendar", () => {
-            const { container } = render(<DatePicker adjustable expanded={false} onChange={jest.fn()} />);
+            const { container } = render(<DatePicker {...captions} adjustable expanded={false} onChange={jest.fn()} />);
 
             const portal = container.querySelector(".date-filter-container");
             const button = screen.getByRole("button", { name: "Show calendar" });

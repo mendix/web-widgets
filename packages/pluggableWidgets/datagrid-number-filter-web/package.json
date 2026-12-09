@@ -45,6 +45,7 @@
     "dependencies": {
         "@mendix/widget-plugin-external-events": "workspace:*",
         "@mendix/widget-plugin-filtering": "workspace:*",
+        "@mendix/widget-plugin-grid": "workspace:*",
         "classnames": "^2.5.1"
     },
     "devDependencies": {

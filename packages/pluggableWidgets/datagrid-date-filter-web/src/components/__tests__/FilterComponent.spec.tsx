@@ -9,7 +9,14 @@ const commonProps: FilterComponentProps = {
     onChange: jest.fn(),
     onFilterChange: jest.fn(),
     expanded: false,
-    tabIndex: 0
+    tabIndex: 0,
+    filterFnList: [
+        { value: "equal", label: "Equal" },
+        { value: "notEqual", label: "Not equal" }
+    ],
+    screenReaderButtonCaption: "Select filter type",
+    screenReaderCalendarCaption: "Show calendar",
+    screenReaderInputCaption: "Date filter"
 };
 
 describe("Filter component", () => {

@@ -1,6 +1,7 @@
 import { FilterAPI } from "@mendix/widget-plugin-filtering/context";
 import { DateInputFilterStore } from "@mendix/widget-plugin-filtering/stores/input/DateInputFilterStore";
 import { ObservableFilterHost } from "@mendix/widget-plugin-filtering/typings/ObservableFilterHost";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import {
     actionValue,
     dynamic,
@@ -9,11 +10,13 @@ import {
 } from "@mendix/widget-plugin-test-utils";
 import "@testing-library/jest-dom";
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { AttributeMetaData } from "mendix";
 import { createContext } from "react";
 import { DatagridDateFilterContainerProps } from "../../../typings/DatagridDateFilterProps";
 import { MXGlobalObject, MXSessionConfig } from "../../../typings/global";
 import DatagridDateFilter from "../../DatagridDateFilter";
+import { dateFilterTextDefaults } from "../../system-texts.defaults";
 
 function createMXObjectMock(
     code: string,
@@ -46,7 +49,8 @@ const commonProps: DatagridDateFilterContainerProps = {
     defaultFilter: "equal" as const,
     adjustable: true,
     attrChoice: "auto",
-    attributes: []
+    attributes: [],
+    texts: mockTexts(dateFilterTextDefaults)
 };
 
 const mxObject = createMXObjectMock("en_US", "en-US");
@@ -105,6 +109,25 @@ describe("Date Filter", () => {
 
                 expect(action.execute).toHaveBeenCalledTimes(1);
                 expect(attribute.setValue).toHaveBeenCalledTimes(1);
+            });
+
+            it("labels the controls with the system texts", async () => {
+                const texts = mockTexts(dateFilterTextDefaults, {
+                    screenReaderButtonCaption: "Filtertype selecteren",
+                    screenReaderCalendarCaption: "Kalender tonen",
+                    screenReaderInputCaption: "Datumfilter",
+                    filterTypeEqual: "Gelijk aan",
+                    filterTypeBetween: "Tussen"
+                });
+                render(<DatagridDateFilter {...commonProps} texts={texts} />);
+
+                expect(screen.getByRole("button", { name: "Kalender tonen" })).toBeInTheDocument();
+                expect(screen.getByRole("textbox", { name: "Datumfilter" })).toBeInTheDocument();
+
+                await userEvent.click(screen.getByRole("combobox", { name: "Gelijk aan" }));
+
+                expect(screen.getByRole("listbox", { name: "Filtertype selecteren" })).toBeInTheDocument();
+                expect(screen.getByRole("option", { name: "Tussen" })).toBeInTheDocument();
             });
 
             describe("with defaultValue", () => {
