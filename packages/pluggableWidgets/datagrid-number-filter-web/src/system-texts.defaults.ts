@@ -3,6 +3,7 @@ import { Translations } from "../typings/DatagridNumberFilterProps";
 
 /** The en_US system texts declared in DatagridNumberFilter.xml. */
 export const numberFilterTextDefaults: SystemTextDefaults<Translations> = {
+    placeholder: "",
     screenReaderButtonCaption: "Select filter type",
     screenReaderInputCaption: "Search",
     filterTypeGreaterThan: "Greater than",

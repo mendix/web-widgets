@@ -19,7 +19,7 @@ export function withPreviewAdapter(Component: FilterComponent): PreviewAdapter {
                 key={key}
                 adjustable={props.adjustable}
                 class={props.class}
-                placeholder={props.placeholder}
+                placeholder={texts.translate("placeholder")}
                 style={props.styleObject}
                 tabIndex={0}
                 onChange={() => {}}

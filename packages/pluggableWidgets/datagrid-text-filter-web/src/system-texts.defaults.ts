@@ -3,6 +3,7 @@ import { Translations } from "../typings/DatagridTextFilterProps";
 
 /** The en_US system texts declared in DatagridTextFilter.xml. */
 export const textFilterTextDefaults: SystemTextDefaults<Translations> = {
+    placeholder: "",
     screenReaderButtonCaption: "Select filter type",
     screenReaderInputCaption: "Search",
     filterTypeContains: "Contains",

@@ -62,7 +62,7 @@ function Container(props: ContainerProps): ReactElement {
             inputStores={controller.inputs}
             name={props.name}
             onFilterChange={controller.handleFilterFnChange}
-            placeholder={props.placeholder?.value}
+            placeholder={props.texts.translate("placeholder")}
             screenReaderButtonCaption={props.texts.translate("screenReaderButtonCaption")}
             screenReaderInputCaption={props.texts.translate("screenReaderInputCaption")}
             styles={props.style}

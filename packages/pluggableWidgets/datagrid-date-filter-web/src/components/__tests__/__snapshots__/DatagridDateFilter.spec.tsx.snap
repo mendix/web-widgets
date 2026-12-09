@@ -53,6 +53,7 @@ exports[`Date Filter with single instance with double attributes renders correct
         <input
           aria-labelledby="DateFilter1-label"
           class="form-control filter-input"
+          placeholder=""
           type="text"
           value=""
         />
@@ -133,6 +134,7 @@ exports[`Date Filter with single instance with single attribute renders correctl
         <input
           aria-labelledby="DateFilter1-label"
           class="form-control filter-input"
+          placeholder=""
           type="text"
           value=""
         />

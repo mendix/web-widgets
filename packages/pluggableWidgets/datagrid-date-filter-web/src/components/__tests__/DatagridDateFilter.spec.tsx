@@ -101,7 +101,7 @@ describe("Date Filter", () => {
                         {...commonProps}
                         onChange={action}
                         valueAttribute={attribute}
-                        placeholder={dynamic.available("Placeholder")}
+                        texts={mockTexts(dateFilterTextDefaults, { placeholder: "Placeholder" })}
                     />
                 );
 

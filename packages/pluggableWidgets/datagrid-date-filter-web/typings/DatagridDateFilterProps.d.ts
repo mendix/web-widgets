@@ -20,6 +20,7 @@ export interface AttributesPreviewType {
 }
 
 export interface Translations {
+    placeholder: [];
     screenReaderButtonCaption: [];
     screenReaderCalendarCaption: [];
     screenReaderInputCaption: [];
@@ -48,7 +49,6 @@ export interface DatagridDateFilterContainerProps {
     defaultStartDate?: DynamicValue<Date>;
     defaultEndDate?: DynamicValue<Date>;
     defaultFilter: DefaultFilterEnum;
-    placeholder?: DynamicValue<string>;
     adjustable: boolean;
     valueAttribute?: EditableValue<Date>;
     startDateAttribute?: EditableValue<Date>;
@@ -73,7 +73,6 @@ export interface DatagridDateFilterPreviewProps {
     defaultStartDate: string;
     defaultEndDate: string;
     defaultFilter: DefaultFilterEnum;
-    placeholder: string;
     adjustable: boolean;
     valueAttribute: string;
     startDateAttribute: string;

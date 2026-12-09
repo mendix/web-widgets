@@ -30,6 +30,7 @@ export interface AttributesPreviewType {
 }
 
 export interface Translations {
+    placeholder: [];
     screenReaderButtonCaption: [];
     screenReaderInputCaption: [];
     filterTypeContains: [];
@@ -57,7 +58,6 @@ export interface DatagridTextFilterContainerProps {
     attributes: AttributesType[];
     defaultValue?: DynamicValue<string>;
     defaultFilter: DefaultFilterEnum;
-    placeholder?: DynamicValue<string>;
     adjustable: boolean;
     delay: number;
     valueAttribute?: EditableValue<string>;
@@ -79,7 +79,6 @@ export interface DatagridTextFilterPreviewProps {
     attributes: AttributesPreviewType[];
     defaultValue: string;
     defaultFilter: DefaultFilterEnum;
-    placeholder: string;
     adjustable: boolean;
     delay: number | null;
     valueAttribute: string;
