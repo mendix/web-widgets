@@ -1,4 +1,4 @@
-export async function fetch<T = unknown>(
+export async function fetchJson<T = unknown>(
     method: "GET" | "POST" | "PUT" | "DELETE" | "PATCH",
     url: string,
     body?: RequestInit["body"],
@@ -23,7 +23,7 @@ export async function fetch<T = unknown>(
     }
 
     try {
-        response = await globalThis.fetch(url, httpsOptions);
+        response = await fetch(url, httpsOptions);
     } catch (error) {
         throw new Error(
             `An error occurred while retrieving data from ${url}. Technical error: ${(error as Error).message}`,

@@ -2,7 +2,7 @@ import { createWriteStream } from "fs";
 import { mkdtemp, readFile, writeFile } from "fs/promises";
 import { join } from "path";
 import { pipeline } from "stream/promises";
-import { fetch } from "./fetch.ts";
+import { fetchJson } from "./fetch.ts";
 import { exec } from "./shell.ts";
 
 export interface GitHubPR {
@@ -188,7 +188,7 @@ export class GitHub {
         console.log(`Searching for release from Github tag '${releaseTag}'`);
 
         try {
-            return await fetch<GitHubRelease>(
+            return await fetchJson<GitHubRelease>(
                 "GET",
                 `https://api.github.com/repos/${this.owner}/${this.repo}/releases/tags/${releaseTag}`,
                 undefined,
@@ -205,7 +205,7 @@ export class GitHub {
     }
 
     async listReleases(): Promise<GitHubRelease[]> {
-        return fetch<GitHubRelease[]>(
+        return fetchJson<GitHubRelease[]>(
             "GET",
             `https://api.github.com/repos/${this.owner}/${this.repo}/releases?per_page=100`,
             undefined,
@@ -284,7 +284,7 @@ export class GitHub {
     }
 
     async listReleaseAssets(releaseId: string): Promise<GitHubReleaseAsset[]> {
-        return fetch<GitHubReleaseAsset[]>(
+        return fetchJson<GitHubReleaseAsset[]>(
             "GET",
             `https://api.github.com/repos/${this.owner}/${this.repo}/releases/${releaseId}/assets`,
             undefined,
@@ -300,7 +300,7 @@ export class GitHub {
         const url = `https://api.github.com/repos/${this.owner}/${this.repo}/releases/assets/${assetId}`;
 
         try {
-            const response = await globalThis.fetch(url, {
+            const response = await fetch(url, {
                 method: "GET",
                 headers: {
                     Accept: "application/octet-stream",
@@ -334,7 +334,7 @@ export class GitHub {
     async deleteReleaseAsset(assetId: string): Promise<void> {
         await this.ensureAuth();
 
-        const response = await globalThis.fetch(
+        const response = await fetch(
             `https://api.github.com/repos/${this.owner}/${this.repo}/releases/assets/${assetId}`,
             {
                 method: "DELETE",
@@ -354,7 +354,7 @@ export class GitHub {
         await this.ensureAuth();
 
         // Get release info to get upload URL
-        const release = await fetch<{ upload_url: string }>(
+        const release = await fetchJson<{ upload_url: string }>(
             "GET",
             `https://api.github.com/repos/${this.owner}/${this.repo}/releases/${releaseId}`,
             undefined,
@@ -368,7 +368,7 @@ export class GitHub {
         const fileBuffer = await readFile(filePath);
 
         // Upload the file
-        const response = await globalThis.fetch(uploadUrl, {
+        const response = await fetch(uploadUrl, {
             method: "POST",
             headers: {
                 ...this.ghAPIHeaders,
@@ -396,7 +396,7 @@ export class GitHub {
         await this.ensureAuth();
 
         // Resolve the tag ref to a commit SHA (handles both lightweight and annotated tags)
-        const ref = await fetch<{ object: { type: string; sha: string; url: string } }>(
+        const ref = await fetchJson<{ object: { type: string; sha: string; url: string } }>(
             "GET",
             `https://api.github.com/repos/${this.owner}/${this.repo}/git/ref/tags/${encodeURIComponent(releaseTag)}`,
             undefined,
@@ -407,7 +407,7 @@ export class GitHub {
 
         // Annotated tags point to a tag object, not a commit — resolve one level further
         if (ref.object.type === "tag") {
-            const tagObject = await fetch<{ object: { sha: string } }>(
+            const tagObject = await fetchJson<{ object: { sha: string } }>(
                 "GET",
                 ref.object.url,
                 undefined,
@@ -416,7 +416,7 @@ export class GitHub {
             sha = tagObject.object.sha;
         }
 
-        const prs = await fetch<GitHubPR[]>(
+        const prs = await fetchJson<GitHubPR[]>(
             "GET",
             `https://api.github.com/repos/${this.owner}/${this.repo}/commits/${sha}/pulls`,
             undefined,
@@ -430,7 +430,7 @@ export class GitHub {
     async getPRByHeadBranch(branch: string): Promise<GitHubPR | undefined> {
         await this.ensureAuth();
 
-        const prs = await fetch<GitHubPR[]>(
+        const prs = await fetchJson<GitHubPR[]>(
             "GET",
             `https://api.github.com/repos/${this.owner}/${this.repo}/pulls?state=all&head=${encodeURIComponent(`${this.owner}:${branch}`)}`,
             undefined,
@@ -446,7 +446,7 @@ export class GitHub {
     async listPRChangedFiles(prNumber: number): Promise<GitHubPRFile[]> {
         await this.ensureAuth();
 
-        return fetch<GitHubPRFile[]>(
+        return fetchJson<GitHubPRFile[]>(
             "GET",
             `https://api.github.com/repos/${this.owner}/${this.repo}/pulls/${prNumber}/files`,
             undefined,
@@ -460,7 +460,7 @@ export class GitHub {
     async mergePR(prNumber: number, mergeMethod: "merge" | "squash" | "rebase" = "squash"): Promise<void> {
         await this.ensureAuth();
 
-        const response = await globalThis.fetch(
+        const response = await fetch(
             `https://api.github.com/repos/${this.owner}/${this.repo}/pulls/${prNumber}/merge`,
             {
                 method: "PUT",
@@ -487,7 +487,7 @@ export class GitHub {
     async updateReleaseAsset(assetId: string, newName: string): Promise<GitHubReleaseAsset> {
         await this.ensureAuth();
 
-        const response = await globalThis.fetch(
+        const response = await fetch(
             `https://api.github.com/repos/${this.owner}/${this.repo}/releases/assets/${assetId}`,
             {
                 method: "PATCH",
