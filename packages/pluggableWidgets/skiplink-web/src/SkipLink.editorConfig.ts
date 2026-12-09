@@ -1,10 +1,11 @@
 import { Problem, Properties } from "@mendix/pluggable-widgets-tools";
 import {
-    ContainerProps,
+    container,
     RowLayoutProps,
+    rowLayout,
     structurePreviewPalette,
     StructurePreviewProps,
-    TextProps
+    text
 } from "@mendix/widget-plugin-platform/preview/structure-preview-api";
 import { SkipLinkPreviewProps } from "../typings/SkipLinkProps";
 
@@ -52,36 +53,21 @@ export function check(values: SkipLinkPreviewProps): Problem[] {
 
 export function getPreview(values: SkipLinkPreviewProps, isDarkMode: boolean): StructurePreviewProps {
     const palette = structurePreviewPalette[isDarkMode ? "dark" : "light"];
-    const labelFor = (text: string): string => [values.skipToPrefix, text].filter(Boolean).join(" ");
+    const labelFor = (label: string): string => [values.skipToPrefix, label].filter(Boolean).join(" ");
     const labels = [
         labelFor(values.linkText),
-        ...values.listContentId.map(item => labelFor(item.LinkTextInList || item.contentIdInList))
+        ...values.listContentId.map(item => labelFor(item.linkTextInList || item.contentIdInList))
     ];
 
-    const row = (content: string, header = false): RowLayoutProps => ({
-        type: "RowLayout",
+    const headerRow = rowLayout({
         columnSize: "grow",
         borders: true,
-        backgroundColor: header ? palette.background.topbarStandard : undefined,
-        children: [
-            {
-                type: "Container",
-                padding: header ? 4 : 6,
-                children: [
-                    {
-                        type: "Text",
-                        content,
-                        fontSize: header ? undefined : 14,
-                        fontColor: header ? palette.text.secondary : palette.text.primary
-                    } as TextProps
-                ]
-            }
-        ]
-    });
+        backgroundColor: palette.background.topbarStandard
+    })(container({ padding: 4 })(text({ fontColor: palette.text.secondary })("Skip link")));
+    const linkRow = (label: string): RowLayoutProps =>
+        rowLayout({ columnSize: "grow", borders: true })(
+            container({ padding: 6 })(text({ fontSize: 14, fontColor: palette.text.primary })(label))
+        );
 
-    return {
-        type: "Container",
-        borders: true,
-        children: [row("Skip link", true), ...labels.map(label => row(label))]
-    } as ContainerProps;
+    return container({ borders: true })(headerRow, ...labels.map(linkRow));
 }
