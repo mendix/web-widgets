@@ -71,6 +71,24 @@ Specs live outside `src/` so Jest, whose `rootDir` is `src`, never picks them up
 - **A local setup file.** `component-tests/setup.ts` in the widget runs before its specs, if it exists.
 - **The browser.** Chromium, headless, 1280 × 800. Change the size in a test with `page.viewport(width, height)`.
 
+## Prototype in React Cosmos
+
+The same setup opens a widget in [React Cosmos](https://reactcosmos.org), so you can show a UI change to designers and developers before you build it. Fixtures render the real widget with mock data and the Atlas theme, and the Cosmos control panel changes their inputs live.
+
+```sh
+pnpm run cosmos          # the Cosmos UI on http://localhost:5000 (the next free port if that one is taken)
+pnpm run cosmos:export   # a static Cosmos in <widget>/cosmos-export, to share without a dev setup
+```
+
+To add it to a widget, add the scripts `"cosmos": "run-cosmos"` and `"cosmos:export": "run-cosmos export"` and write fixtures in `cosmos/<Name>.fixture.tsx`. gallery-web has examples, including a prototype of dynamic filtering. A fixture file's default export is a component, or an object of components that show up as separate fixtures. Import from `@mendix/component-tests/cosmos`:
+
+- `useFixtureInput(name, initial)` and `useFixtureSelect(name, { options })` add inputs to the control panel.
+- `useInMemoryDatasource(rows, { key, fields })` returns a `ListValue` that pages, filters and sorts the rows when the widget asks, and `rowOf(item)` to find the row of an item. `fields` maps attribute ids to how to read them from a row, so a real filter widget in the fixture filters the items.
+
+Cosmos uses this package's Vite config, so the theme, the build's transform and the `mendix` mocks are the same as in the tests. Two parts differ, because Vitest isn't running: `mendix/filters/builders` returns the expression trees the Mendix client builds, which `useInMemoryDatasource` evaluates, and `jest.fn` comes from `@vitest/spy`. Cosmos creates `cosmos/index.html` on its first run; it's git-ignored.
+
+If the first page load fails with "Failed to fetch dynamically imported module", Vite was still optimizing dependencies; reload the page.
+
 ## When something goes wrong
 
 - **"Browser connection was closed" and no test result.** The page crashed or hung, usually a render loop: a prop or a hook dependency that is a new array or object on every render.
