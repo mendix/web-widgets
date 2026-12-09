@@ -92,6 +92,44 @@ describe("createSetPageSizeAction", () => {
 
             expect(setPage).toHaveBeenCalledWith(3);
         });
+
+        it("keeps one page loaded when the first page size is applied (page 0 would be limit 0)", () => {
+            const query = makeQueryMock();
+            const store = makePageSizeStore(0);
+            const currentPage = boxAtom(0);
+            const setPage = jest.fn();
+            const action = createSetPageSizeAction(
+                query as unknown as QueryService,
+                { isLimitBased: true },
+                currentPage,
+                store,
+                setPage
+            );
+
+            action(10);
+
+            expect(setPage.mock.calls).toEqual([[1]]);
+        });
+    });
+
+    describe("offset-based pagination at page 0", () => {
+        it("stays on page 0 when the first page size is applied", () => {
+            const query = makeQueryMock();
+            const store = makePageSizeStore(0);
+            const currentPage = boxAtom(0);
+            const setPage = jest.fn();
+            const action = createSetPageSizeAction(
+                query as unknown as QueryService,
+                { isLimitBased: false },
+                currentPage,
+                store,
+                setPage
+            );
+
+            action(10);
+
+            expect(setPage.mock.calls).toEqual([[0]]);
+        });
     });
 });
 
