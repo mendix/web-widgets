@@ -222,6 +222,30 @@ describe("check", () => {
         ]);
     });
 
+    it.each(["'main nav'", "'#nav'", " '#nav' "])(
+        "reports an invalid target ID %p of an additional link",
+        contentIdInList => {
+            const listContentId = [
+                { LinkTextInList: "navigation", contentIdInList: "'nav'" },
+                { LinkTextInList: "footer", contentIdInList }
+            ];
+            const targetId = contentIdInList.trim().slice(1, -1);
+            expect(check(values({ listContentId }))).toEqual([
+                {
+                    property: "listContentId/2/contentIdInList",
+                    message: `Target element ID '${targetId}' contains invalid characters`
+                }
+            ]);
+        }
+    );
+
+    it.each(["'nav'", "$currentObject/TargetId", "'nav' + ' bar'", ""])(
+        "does not report the target ID %p of an additional link that is valid or not a plain string literal",
+        contentIdInList => {
+            expect(check(values({ listContentId: [{ LinkTextInList: "navigation", contentIdInList }] }))).toEqual([]);
+        }
+    );
+
     it.each(["main content", "#main", "main\tcontent"])("reports invalid target ID %p", mainContentId => {
         expect(check(values({ mainContentId }))).toEqual([
             { property: "mainContentId", message: `Target element ID '${mainContentId}' contains invalid characters` }
