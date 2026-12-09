@@ -12,6 +12,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - We moved the texts of the text filter to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single text filter. When you update the widget, Studio Pro drops the values you set for the moved text properties, so set them again as system texts or overrides.
 
+- The German default of the "Input caption" ("Suche") is no longer included, because system texts ship English and Dutch defaults only. In apps that use German, translate the text filter texts in App Explorer > System texts.
+
+### Changed
+
+- The "Placeholder", "Comparison button caption" and "Input caption" properties are now system texts. The filter type menu has the accessible name "Select filter type" by default, the input keeps "Search", and the placeholder stays empty by default.
+
+- The filter types in the comparison menu ("Contains", "Starts with", "Ends with", "Greater than", "Equal", "Empty" and the other options) now use system texts, so you can translate them. Before, they were always in English.
+
 ## [3.10.0] - 2026-05-06
 
 ### Fixed

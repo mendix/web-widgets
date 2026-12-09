@@ -9,6 +9,7 @@ import { requirePlugin } from "@mendix/widget-plugin-external-events/plugin";
 import { FilterAPI } from "@mendix/widget-plugin-filtering/context";
 import { StringInputFilterStore } from "@mendix/widget-plugin-filtering/stores/input/StringInputFilterStore";
 import { ObservableFilterHost } from "@mendix/widget-plugin-filtering/typings/ObservableFilterHost";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import {
     actionValue,
     dynamic,
@@ -17,6 +18,7 @@ import {
 } from "@mendix/widget-plugin-test-utils";
 import { DatagridTextFilterContainerProps } from "../../../typings/DatagridTextFilterProps";
 import DatagridTextFilter from "../../DatagridTextFilter";
+import { textFilterTextDefaults } from "../../system-texts.defaults";
 
 const commonProps: DatagridTextFilterContainerProps = {
     class: "filter-custom-class",
@@ -26,7 +28,8 @@ const commonProps: DatagridTextFilterContainerProps = {
     adjustable: true,
     delay: 1000,
     attrChoice: "auto",
-    attributes: []
+    attributes: [],
+    texts: mockTexts(textFilterTextDefaults)
 };
 
 jest.useFakeTimers();
@@ -189,6 +192,24 @@ describe("Text Filter", () => {
                 const { asFragment } = render(<DatagridTextFilter {...commonProps} />);
 
                 expect(asFragment()).toMatchSnapshot();
+            });
+
+            it("labels the controls with the system texts", async () => {
+                const texts = mockTexts(textFilterTextDefaults, {
+                    screenReaderButtonCaption: "Filtertype selecteren",
+                    screenReaderInputCaption: "Zoeken",
+                    filterTypeEqual: "Gelijk aan",
+                    filterTypeStartsWith: "Begint met"
+                });
+                render(<DatagridTextFilter {...commonProps} texts={texts} />);
+                const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+
+                expect(screen.getByRole("textbox", { name: "Zoeken" })).toBeInTheDocument();
+
+                await user.click(screen.getByRole("combobox", { name: "Gelijk aan" }));
+
+                expect(screen.getByRole("listbox", { name: "Filtertype selecteren" })).toBeInTheDocument();
+                expect(screen.getByRole("option", { name: "Begint met" })).toBeInTheDocument();
             });
 
             it("triggers attribute and onchange action on change filter value", async () => {

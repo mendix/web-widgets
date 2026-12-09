@@ -12,6 +12,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - We moved the texts of the date filter to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single date filter. When you update the widget, Studio Pro drops the values you set for the moved text properties, so set them again as system texts or overrides.
 
+### Changed
+
+- The "Placeholder", "Comparison button caption", "Calendar button caption" and "Input caption" properties are now system texts. The filter type menu, the calendar button and the input have the accessible names "Select filter type", "Show calendar" and "Date filter" by default, and the placeholder stays empty by default.
+
+- The filter types in the comparison menu ("Between", "Greater than", "Equal", "Empty" and the other options) now use system texts, so you can translate them. Before, they were always in English.
+
 ## [3.11.5] - 2026-09-10
 
 ### Changed

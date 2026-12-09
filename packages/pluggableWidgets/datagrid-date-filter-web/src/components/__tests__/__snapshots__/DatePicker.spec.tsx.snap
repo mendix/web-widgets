@@ -10,7 +10,7 @@ exports[`Date picker component renders correctly 1`] = `
     class="sr-only"
     id="undefined-label"
   >
-    date filter
+    Date filter
   </span>
   <div
     class="react-datepicker-wrapper"
@@ -57,7 +57,7 @@ exports[`Date picker component renders correctly when is not adjustable 1`] = `
     class="sr-only"
     id="undefined-label"
   >
-    date filter
+    Date filter
   </span>
   <div
     class="react-datepicker-wrapper"
@@ -151,7 +151,7 @@ exports[`Date picker component renders correctly with different locale and date 
     class="sr-only"
     id="undefined-label"
   >
-    date filter
+    Date filter
   </span>
   <div
     class="react-datepicker-wrapper"

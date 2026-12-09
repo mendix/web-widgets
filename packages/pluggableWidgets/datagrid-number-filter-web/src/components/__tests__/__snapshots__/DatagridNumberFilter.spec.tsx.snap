@@ -14,12 +14,12 @@ exports[`Number Filter with single instance with multiple attributes renders cor
       >
         <button
           aria-activedescendant=""
-          aria-controls="downshift-:r7:-menu"
+          aria-controls="downshift-:r8:-menu"
           aria-expanded="false"
           aria-haspopup="listbox"
           aria-label="Equal"
           class="btn btn-default filter-selector-button button-icon equal"
-          id="downshift-:r7:-toggle-button"
+          id="downshift-:r8:-toggle-button"
           role="combobox"
           tabindex="0"
         >
@@ -28,15 +28,16 @@ exports[`Number Filter with single instance with multiple attributes renders cor
         <ul
           aria-label="Select filter type"
           class="filter-selectors hidden"
-          id="downshift-:r7:-menu"
+          id="downshift-:r8:-menu"
           role="listbox"
           style="position: fixed; left: 0px; top: 0px; transform: translate(0px, 0px);"
         />
       </div>
     </div>
     <input
-      aria-label="filter"
+      aria-label="Search"
       class="form-control filter-input"
+      placeholder=""
       type="text"
       value=""
     />
@@ -89,8 +90,9 @@ exports[`Number Filter with single instance with single attribute renders correc
       </div>
     </div>
     <input
-      aria-label="filter"
+      aria-label="Search"
       class="form-control filter-input"
+      placeholder=""
       type="text"
       value=""
     />

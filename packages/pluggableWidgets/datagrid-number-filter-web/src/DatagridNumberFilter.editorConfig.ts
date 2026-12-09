@@ -28,10 +28,6 @@ import {
 import { DatagridNumberFilterPreviewProps, DefaultFilterEnum } from "../typings/DatagridNumberFilterProps";
 
 export function getProperties(values: DatagridNumberFilterPreviewProps, defaultProperties: Properties): Properties {
-    if (!values.adjustable) {
-        hidePropertyIn(defaultProperties, values, "screenReaderButtonCaption");
-    }
-
     if (values.attrChoice === "auto") {
         hidePropertyIn(defaultProperties, values, "attributes");
         hidePropertyIn(defaultProperties, {} as { linkedDs: unknown }, "linkedDs");
@@ -83,7 +79,7 @@ export const getPreview = (values: DatagridNumberFilterPreviewProps, isDarkMode:
                             text({
                                 fontColor: palette.text.secondary,
                                 italic: true
-                            })(values.placeholder || " ")
+                            })(" ")
                         ],
                         grow: 1
                     } as ContainerProps

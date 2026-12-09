@@ -45,6 +45,7 @@
     "dependencies": {
         "@mendix/widget-plugin-external-events": "workspace:*",
         "@mendix/widget-plugin-filtering": "workspace:*",
+        "@mendix/widget-plugin-grid": "workspace:*",
         "classnames": "^2.5.1",
         "date-fns": "^4.1.0",
         "react-datepicker": "^9.1.0"
