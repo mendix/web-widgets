@@ -25,7 +25,7 @@ export function InputWithFiltersComponent<Fn extends AllFunctions>(props: InputC
             )}
             <input
                 aria-invalid={input1.isValid ? undefined : true}
-                aria-label={props.screenReaderInputCaption || "filter"}
+                aria-label={props.screenReaderInputCaption}
                 className={classNames("form-control", { "filter-input": props.adjustable })}
                 disabled={props.disableInputs}
                 onChange={input1.onChange}

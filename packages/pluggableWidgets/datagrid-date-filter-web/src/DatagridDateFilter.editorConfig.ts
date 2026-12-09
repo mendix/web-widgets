@@ -32,10 +32,6 @@ import {
 import { DatagridDateFilterPreviewProps, DefaultFilterEnum } from "../typings/DatagridDateFilterProps";
 
 export function getProperties(values: DatagridDateFilterPreviewProps, defaultProperties: Properties): Properties {
-    if (!values.adjustable) {
-        hidePropertyIn(defaultProperties, values, "screenReaderButtonCaption");
-    }
-
     if (values.attrChoice === "auto") {
         hidePropertyIn(defaultProperties, values, "attributes");
         hidePropertyIn(defaultProperties, {} as { linkedDs: unknown }, "linkedDs");
