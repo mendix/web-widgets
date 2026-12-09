@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jdk-jammy
+FROM eclipse-temurin:21-jdk-noble
 
 ARG MENDIX_VERSION
 
@@ -16,7 +16,7 @@ RUN \
     tar xfz /tmp/mxbuild.tar.gz --directory /tmp/mxbuild && \
     \
     apt-get update -qqy && \
-    apt-get install -qqy libicu70 libgdiplus libfontconfig1 && \
+    apt-get install -qqy libicu74 libgdiplus libfontconfig1 && \
     apt-get -qqy remove --auto-remove wget && \
     apt-get clean && \
     \
