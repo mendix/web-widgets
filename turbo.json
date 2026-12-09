@@ -9,7 +9,8 @@
         "MX_PAT",
         "MX_PROJECT_PATH",
         "TAG",
-        "PACKAGE"
+        "PACKAGE",
+        "PNPM_CONFIG_IGNORE_PNPMFILE"
     ],
     "globalDependencies": ["automation/**", "pnpm-workspace.yaml", ".nvmrc", ".github/**", "package.json"],
     "tasks": {
