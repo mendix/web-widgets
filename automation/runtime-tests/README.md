@@ -76,18 +76,6 @@ opens the run's Mendix session; the specs' browser context reuses its cookies.
 
 `test:helper` and `test:runtime:running` type-check first (`tsc`), because Vitest strips types without checking them.
 
-## Coverage page
-
-```sh
-pnpm run coverage                 # builds the page and opens http://localhost:4310 (COVERAGE_PORT overrides)
-```
-
-It shows, per Pluggable Widgets API member our models use, whether a runtime spec covers it, and the same per model
-item (atom, store, service) and per runtime assumption, with the specs that do. The data is
-`coverage-page/coverage.json`, a snapshot from 2026-12-03 made by reading the specs by hand;
-`coverage-page/build-page.py` turns it into the page. It does not update itself yet: edit `coverage.json` when specs change, and the page shows the change on
-reload.
-
 ## The contract
 
 ```ts
