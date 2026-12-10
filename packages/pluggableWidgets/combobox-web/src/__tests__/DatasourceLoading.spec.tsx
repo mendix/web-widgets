@@ -7,6 +7,7 @@ import {
     EditableValueBuilder,
     list,
     ListValueBuilder,
+    ListValueServer,
     setupIntersectionObserverStub
 } from "@mendix/widget-plugin-test-utils";
 import { ComboboxContainerProps } from "../../typings/ComboboxProps";
@@ -14,9 +15,10 @@ import Combobox from "../Combobox";
 import {
     allItems,
     associationSingleProps,
+    captionAttribute,
     captionExpression,
     databaseSingleProps,
-    itemA
+    valueAttribute
 } from "../helpers/__tests__/fixtures";
 
 function boundTo(value: string | undefined): ComboboxContainerProps["databaseAttributeString"] {
@@ -30,22 +32,9 @@ function currentFilter(ds: ListValue): ListValue["filter"] | "never set" {
     return calls.length === 0 ? "never set" : calls[calls.length - 1][0];
 }
 
-// Any filter matches only itemA, which is what a lookup of the bound value "v_a" returns.
-class FakeServer {
-    filter: ListValue["filter"] = undefined;
-    limit = 0;
-
-    view(): ListValue {
-        const items = this.filter ? [itemA] : allItems.slice(0, this.limit);
-        const ds = new ListValueBuilder()
-            .withItems(items)
-            .withLimit(this.limit)
-            .withHasMore(!this.filter && this.limit < allItems.length)
-            .build();
-        (ds.setFilter as jest.Mock).mockImplementation(filter => (this.filter = filter));
-        (ds.setLimit as jest.Mock).mockImplementation(limit => (this.limit = limit));
-        return { ...ds, filter: this.filter };
-    }
+// The datasource behind the lazy-loading cases; filters read the caption and value attributes.
+function server(): ListValueServer {
+    return new ListValueServer(allItems, { attributes: [captionAttribute(), valueAttribute()], limit: 0 });
 }
 
 function settle(component: RenderResult, props: () => ComboboxContainerProps): void {
@@ -114,9 +103,9 @@ describe("Combo box datasource loading", () => {
         afterEach(() => jest.useRealTimers());
 
         it("shows the looked-up bound value, then the full page when the menu opens", () => {
-            const server = new FakeServer();
+            const ds = server();
             const props = (): ComboboxContainerProps =>
-                databaseSingleProps({ ds: server.view(), lazyLoading: true, databaseAttributeString: boundTo("v_a") });
+                databaseSingleProps({ ds: ds.view(), lazyLoading: true, databaseAttributeString: boundTo("v_a") });
             const component = render(<Combobox {...props()} />);
             settle(component, props);
 
@@ -139,18 +128,17 @@ describe("Combo box datasource loading", () => {
         afterEach(() => jest.useRealTimers());
 
         it("loads no options until the menu opens, then the first page", () => {
-            const server = new FakeServer();
-            const props = (): ComboboxContainerProps =>
-                associationSingleProps({ ds: server.view(), lazyLoading: true });
+            const ds = server();
+            const props = (): ComboboxContainerProps => associationSingleProps({ ds: ds.view(), lazyLoading: true });
             const component = render(<Combobox {...props()} />);
             settle(component, props);
 
-            expect(server.limit).toBe(0);
+            expect(ds.limit).toBe(0);
 
             fireEvent.click(input(component));
             settle(component, props);
 
-            expect(server.limit).toBe(100);
+            expect(ds.limit).toBe(100);
             expect(component.getAllByRole("option").map(option => option.textContent)).toEqual([
                 "Apple",
                 "Banana",
