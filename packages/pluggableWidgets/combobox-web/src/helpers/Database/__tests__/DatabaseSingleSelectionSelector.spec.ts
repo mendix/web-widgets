@@ -160,6 +160,38 @@ describe("DatabaseSingleSelectionSelector — external target-attribute changes"
         expect(setSelection).toHaveBeenCalledTimes(1);
     });
 
+    it("keeps the bound option and its caption when a search leaves it out of the loaded options", () => {
+        const { selector, setProps } = createSelector(buildProps({ items, values, targetValue: "v1" }));
+        expect(selector.currentId).toBe(optionA.id);
+
+        selector.options.setSearchTerm("B");
+        setProps(buildProps({ items: [optionB], values, targetValue: "v1" }));
+
+        expect(selector.currentId).toBe(optionA.id);
+        expect(selector.caption.get(optionA.id)).toBe(`caption_${optionA.id}`);
+    });
+
+    it("keeps the bound option and its caption when the control turns read-only and loads no options", () => {
+        const { selector, setProps } = createSelector(buildProps({ items, values, targetValue: "v1" }));
+        expect(selector.currentId).toBe(optionA.id);
+
+        const readOnly = buildProps({ items: [], values, targetValue: "v1" });
+        readOnly.databaseAttributeString = new EditableValueBuilder<string>().withValue("v1").isReadOnly().build();
+        setProps(readOnly);
+
+        expect(selector.readOnly).toBe(true);
+        expect(selector.currentId).toBe(optionA.id);
+        expect(selector.caption.get(optionA.id)).toBe(`caption_${optionA.id}`);
+    });
+
+    it("drops a kept option once the bound value no longer matches it", () => {
+        const { selector, setProps } = createSelector(buildProps({ items, values, targetValue: "v1" }));
+
+        setProps(buildProps({ items: [optionB], values, targetValue: "v-other" }));
+
+        expect(selector.currentId).toBeNull();
+    });
+
     it("takes the datasource selection as the value when no target attribute is bound", () => {
         const selection = new SelectionSingleValueBuilder().withSelected(optionB).build();
         const props = { ...buildProps({ items, values, selection }), databaseAttributeString: undefined };

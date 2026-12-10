@@ -1,5 +1,5 @@
 import { Big } from "big.js";
-import { ListValue, SelectionMultiValue, SelectionSingleValue, ValueStatus } from "mendix";
+import { ListValue, ObjectItem, SelectionMultiValue, SelectionSingleValue, ValueStatus } from "mendix";
 import { DerivedPropsGate, MappedGate } from "@mendix/widget-plugin-mobx-kit/main";
 import { ComboboxConfig } from "../../core/Combobox.config";
 import { ComboboxGateProps } from "../../core/ComboboxGate";
@@ -38,6 +38,7 @@ export abstract class BaseDatabaseSelector {
             ds: required(props.optionsSourceDatabaseDataSource, "optionsSourceDatabaseDataSource"),
             captionAttributeId:
                 config.captionType === "attribute" ? props.optionsSourceDatabaseCaptionAttribute?.id : undefined,
+            selected: this.selectedItems,
             readOnly: this.readOnly,
             limitStatus: this.limitStatus
         }));
@@ -69,6 +70,11 @@ export abstract class BaseDatabaseSelector {
             : props.optionsSourceDatabaseCaptionExpression;
     }
 
+    /** Items that stay resolvable when the loaded page does not hold them. */
+    protected get selectedItems(): ObjectItem[] | undefined {
+        return undefined;
+    }
+
     /** Single mode: the datasource limit follows the bound attribute's status. */
     protected get limitStatus(): ValueStatus | undefined {
         return undefined;
@@ -86,7 +92,11 @@ export abstract class BaseDatabaseSelector {
 
     /** The value attribute's value for an option id. */
     protected optionValue(id: string | null): string | Big | undefined {
-        const item = this.options.item(id);
+        return this.itemValue(this.options.item(id));
+    }
+
+    /** The value attribute's value for an item. */
+    protected itemValue(item: ObjectItem | undefined): string | Big | undefined {
         const attribute = this.gate.props.optionsSourceDatabaseValueAttribute;
         if (!item || !attribute) {
             return undefined;

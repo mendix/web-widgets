@@ -1,5 +1,5 @@
 import { Big } from "big.js";
-import { EditableValue, SelectionSingleValue, ValueStatus } from "mendix";
+import { EditableValue, ObjectItem, SelectionSingleValue, ValueStatus } from "mendix";
 import { action, autorun, comparer, computed, makeObservable, observable, reaction, when } from "mobx";
 import { DerivedPropsGate, disposeBatch, SetupComponent } from "@mendix/widget-plugin-mobx-kit/main";
 import { ComboboxConfig } from "../../core/Combobox.config";
@@ -13,6 +13,11 @@ export class DatabaseSingleSelectionSelector extends BaseDatabaseSelector implem
     readonly type = "single";
     /** The datasource has been available at least once. */
     private loaded = false;
+    /**
+     * The item the bound value was last found on. A search or a read-only state can leave it out
+     * of the loaded page; the selection stays on it while its value is still the bound one.
+     */
+    private boundItem?: ObjectItem = undefined;
 
     constructor(
         private readonly host: ComboboxSetupHost,
@@ -20,8 +25,11 @@ export class DatabaseSingleSelectionSelector extends BaseDatabaseSelector implem
         config: ComboboxConfig
     ) {
         super(host, gate, config);
-        makeObservable<this, "available" | "loaded">(this, {
+        makeObservable<this, "available" | "loaded" | "boundItem" | "selectedItems" | "pageMatch">(this, {
             loaded: observable,
+            boundItem: observable.ref,
+            selectedItems: computed,
+            pageMatch: computed,
             available: computed,
             readOnly: computed,
             status: computed,
@@ -51,6 +59,10 @@ export class DatabaseSingleSelectionSelector extends BaseDatabaseSelector implem
 
     protected get displayValue(): string | undefined {
         return this.attr?.displayValue;
+    }
+
+    protected get selectedItems(): ObjectItem[] | undefined {
+        return this.boundItem ? [this.boundItem] : undefined;
     }
 
     protected get limitStatus(): ValueStatus | undefined {
@@ -90,10 +102,24 @@ export class DatabaseSingleSelectionSelector extends BaseDatabaseSelector implem
         if (!attr.value) {
             return null;
         }
-        return this.options.ids.find(id => _valuesIsEqual(attr.value, this.optionValue(id))) ?? null;
+        const item = this.boundItem;
+        return this.pageMatch ?? (item && _valuesIsEqual(attr.value, this.itemValue(item)) ? item.id : null);
+    }
+
+    /** The option in the loaded page whose value equals the bound attribute's. */
+    private get pageMatch(): string | null {
+        const value = this.attr?.value;
+        if (!value) {
+            return null;
+        }
+        return this.options.ids.find(id => _valuesIsEqual(value, this.optionValue(id))) ?? null;
     }
 
     setValue(id: string | null): void {
+        const item = this.options.item(id);
+        if (item) {
+            this.boundItem = item;
+        }
         this.attr?.setValue(this.optionValue(id));
         const selection = this.selectionValue;
         if (selection && id !== (selection.selection?.id ?? "")) {
@@ -109,6 +135,18 @@ export class DatabaseSingleSelectionSelector extends BaseDatabaseSelector implem
         const [add, disposeAll] = disposeBatch();
         const { schedule } = this.host;
         add(autorun(() => this.selectionValue?.setKeepSelection?.(() => true), { scheduler: schedule }));
+        add(
+            reaction(
+                () => this.pageMatch,
+                id => {
+                    const item = this.options.item(id);
+                    if (item) {
+                        this.boundItem = item;
+                    }
+                },
+                { fireImmediately: true }
+            )
+        );
         add(
             when(
                 () => this.ds.status === "available",

@@ -21,10 +21,15 @@ import {
     valueAttribute
 } from "../helpers/__tests__/fixtures";
 
-function boundTo(value: string | undefined): ComboboxContainerProps["databaseAttributeString"] {
-    return new EditableValueBuilder<string>()
-        .withValue(value)
-        .build() as ComboboxContainerProps["databaseAttributeString"];
+function boundTo(
+    value: string | undefined,
+    { readOnly = false } = {}
+): ComboboxContainerProps["databaseAttributeString"] {
+    const builder = new EditableValueBuilder<string>().withValue(value);
+    if (readOnly) {
+        builder.isReadOnly();
+    }
+    return builder.build() as ComboboxContainerProps["databaseAttributeString"];
 }
 
 function currentFilter(ds: ListValue): ListValue["filter"] | "never set" {
@@ -120,6 +125,52 @@ describe("Combo box datasource loading", () => {
                 "Cherry",
                 "Date"
             ]);
+        });
+    });
+
+    describe("database, single selection with a bound value and lazy loading", () => {
+        beforeEach(() => jest.useFakeTimers());
+        afterEach(() => jest.useRealTimers());
+
+        it("keeps a search whose results leave out the selected option", () => {
+            const ds = server();
+            const props = (): ComboboxContainerProps =>
+                databaseSingleProps({ ds: ds.view(), lazyLoading: true, databaseAttributeString: boundTo("v_a") });
+            const component = render(<Combobox {...props()} />);
+            settle(component, props);
+            fireEvent.click(input(component));
+            settle(component, props);
+
+            fireEvent.change(input(component), { target: { value: "Ban" } });
+            settle(component, props);
+
+            expect(input(component).value).toBe("Ban");
+            expect(component.getAllByRole("option").map(option => option.textContent)).toEqual(["Banana"]);
+        });
+
+        it("keeps the caption, not the raw value, when the combo box turns read-only", () => {
+            const ds = server();
+            let readOnly = false;
+            const props = (): ComboboxContainerProps =>
+                databaseSingleProps({
+                    ds: ds.view(),
+                    lazyLoading: true,
+                    databaseAttributeString: boundTo("v_a", { readOnly })
+                });
+            const component = render(<Combobox {...props()} />);
+            settle(component, props);
+            fireEvent.click(input(component));
+            settle(component, props);
+            fireEvent.keyDown(input(component), { key: "Escape" });
+            settle(component, props);
+
+            readOnly = true;
+            settle(component, props);
+            component.rerender(<Combobox {...props()} />);
+
+            expect(ds.limit).toBe(0);
+            expect(component.queryAllByRole("option")).toHaveLength(0);
+            expect(shownCaption(component)).toBe("Apple");
         });
     });
 
