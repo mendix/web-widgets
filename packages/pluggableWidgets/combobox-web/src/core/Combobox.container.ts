@@ -1,10 +1,7 @@
-import { Container, injected } from "brandi";
+import { injected } from "brandi";
 import { GateProvider } from "@mendix/widget-plugin-mobx-kit/main";
-import { generateUUID } from "@mendix/widget-plugin-platform/framework/generate-uuid";
 import { ComboboxConfig } from "./Combobox.config";
-import { ComboboxCore } from "./ComboboxCore";
-import { ComboboxSetupService } from "./ComboboxSetup.service";
-import { FilterInputEventService } from "./FilterInputEvent.service";
+import { ComboboxBaseContainer } from "./ComboboxBase.container";
 import { CB_TOKENS as CB } from "./tokens";
 import { valueGate } from "./ValueGate";
 import { ComboboxContainerProps } from "../../typings/ComboboxProps";
@@ -34,8 +31,6 @@ injected(AssociationMultiSelector, CB.setupService, CB.gate, CB.config);
 injected(DatabaseSingleSelectionSelector, CB.setupService, CB.gate, CB.config);
 injected(DatabaseMultiSelectionSelector, CB.setupService, CB.gate, CB.config);
 injected(StaticSingleSelector, CB.gate, CB.config);
-injected(FilterInputEventService, CB.setupService, CB.gate, CB.config);
-injected(ComboboxCore, CB.selector, CB.config, CB.gate, CB.filterInputEvent);
 
 type SelectorClass = new (...args: never[]) => Selector;
 
@@ -54,20 +49,10 @@ function selectorClass({ family, mode }: ComboboxConfig): SelectorClass {
 }
 
 /**
- * The composition root of one widget instance. Bindings that do not depend on props are declared
- * in the constructor; `init` binds the config, the props gate and the selector family, and
- * returns the container ready for `get(CB.core)`.
+ * The composition root of one widget instance. `init` binds the config, the props gate and the
+ * selector family, and returns the container ready for `get(CB.core)`.
  */
-export class ComboboxContainer extends Container {
-    id = `ComboboxContainer@${generateUUID()}`;
-
-    constructor() {
-        super();
-        this.bind(CB.setupService).toInstance(ComboboxSetupService).inSingletonScope();
-        this.bind(CB.filterInputEvent).toInstance(FilterInputEventService).inSingletonScope();
-        this.bind(CB.core).toInstance(ComboboxCore).inSingletonScope();
-    }
-
+export class ComboboxContainer extends ComboboxBaseContainer {
     init(dependencies: { props: ComboboxContainerProps; config: ComboboxConfig }): this {
         const { props, config } = dependencies;
         const provider = new GateProvider<ComboboxContainerProps>(props);

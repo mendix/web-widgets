@@ -2,7 +2,7 @@ import { DynamicValue, ValueStatus } from "mendix";
 import { GateProvider } from "@mendix/widget-plugin-mobx-kit/main";
 import { generateUUID } from "@mendix/widget-plugin-platform/framework/generate-uuid";
 import { ComboboxConfig } from "./Combobox.config";
-import { ComboboxContainer } from "./Combobox.container";
+import { ComboboxBaseContainer } from "./ComboboxBase.container";
 import { ComboboxGateProps } from "./ComboboxGate";
 import { CB_TOKENS as CB } from "./tokens";
 import { ComboboxPreviewProps } from "../../typings/ComboboxProps";
@@ -89,8 +89,8 @@ function previewGateProps(props: ComboboxPreviewProps): ComboboxGateProps {
  * The composition root of the editor preview: the same core over the preview selectors, which
  * take the preview props once and never update.
  */
-export function createPreviewContainer(props: ComboboxPreviewProps): ComboboxContainer {
-    const container = new ComboboxContainer();
+export function createPreviewContainer(props: ComboboxPreviewProps): ComboboxBaseContainer {
+    const container = new ComboboxBaseContainer();
     const config = previewConfig(props);
     container.bind(CB.config).toConstant(config);
     container.bind(CB.gate).toConstant(new GateProvider(previewGateProps(props)).gate);
