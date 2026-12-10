@@ -49,6 +49,17 @@ From `packages/pluggableWidgets/<widget>/`, read in this order:
 | `e2e/*.spec.js`, the widget's branch in testProjects | Realistic configurations, if the reader needs an example of a common setup                                                                                                                                                            |
 | `src/components/**`, `src/<Widget>.tsx`              | Only to confirm a rule you are unsure of, for example what happens when an optional property is empty                                                                                                                                 |
 
+### Traps found in testing with Maia
+
+The first files were tested with Maia in Studio Pro 11.17. Most of the wrong rules came from these traps:
+
+- **Hide rules can be per platform.** A `hidePropertiesIn` inside `if (platform === "web")` applies only in Studio (web). In Studio Pro (`desktop`) those properties always show. Don't tell Maia to set a property "so the others show in Studio Pro" unless the hide call runs on both platforms.
+- **A check that exists may not fire.** Before writing "Studio Pro reports …", confirm that the `check()` compares the right key (not a renamed one), handles letter case, and pushes its message on the right property path. If it doesn't, write the rule as something Maia must check itself.
+- **XML defaults apply only when Studio Pro adds the widget.** A widget written by a tool stores no action for an action it omits. In a recipe, set the actions and data sources it relies on explicitly.
+- **File and image values are stored later.** A widget that sets an image or file (cropper, signature, uploader) changes it in the browser. It is stored only when an action on the page commits the object. Name that action in the recipe.
+- **Captions and descriptions are not behavior.** Confirm a count, unit, limit or default in the component code, for example whether a marker count means ticks or intervals.
+- **Expressions follow Mendix syntax.** Write an enumeration value as `Module.Enumeration.Value`, never as a quoted string. A String attribute a user cleared holds `''`, not `empty`.
+
 ## 2. Decide the shape
 
 Find the **one decision that everything else depends on**. For Combo box it is `source`. For most widgets it is a mode enumeration or the data source type. Put it first, as a table from "the user wants…" to the value to set.
