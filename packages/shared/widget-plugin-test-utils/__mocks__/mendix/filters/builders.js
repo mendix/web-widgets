@@ -97,3 +97,24 @@ exports.and = (...args) => ({
     name: "and",
     args
 });
+
+exports.contains = (x, y) => ({
+    type: "function",
+    name: "contains",
+    arg1: x,
+    arg2: y
+});
+
+exports.startsWith = (x, y) => ({
+    type: "function",
+    name: "starts-with",
+    arg1: x,
+    arg2: y
+});
+
+exports.endsWith = (x, y) => ({
+    type: "function",
+    name: "ends-with",
+    arg1: x,
+    arg2: y
+});
