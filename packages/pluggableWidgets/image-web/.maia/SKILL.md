@@ -65,8 +65,8 @@ Decide `datasource` first. Every other property depends on it.
 - `defaultImageDynamic` applies only when `imageObject` is a dynamic image (from an object), not a static one.
 - `displayAs` applies only to `datasource` = `image`.
 - With `datasource` = `icon`, `isBackgroundImage` and `responsive` do not apply. With a glyph or icon-collection icon, use `iconSize`; the width and height properties do not apply.
-- `children` applies only when `isBackgroundImage` = `true`. `alternativeText` applies only when it is `false`. Design properties have no effect on a background image.
+- `children` applies only when `isBackgroundImage` = `true`. `alternativeText` applies only when it is `false`. The Image fit and Opacity design properties also apply to a background image.
 - Set `alternativeText` for every image that carries meaning, as a text template describing it.
 - `onClick` applies only when `onClickType` = `action`.
 - `width` applies only when `widthUnit` is not `auto`. `height` applies only when `heightUnit` is not `auto`. Minimum and maximum height apply only when `heightUnit` = `auto`.
-- `responsive` = `true` (default) never scales the image above its original size.
+- `responsive` = `true` (default) keeps the image within its container. It does not stop scaling up: a 64 px logo with `width` = 300 is drawn 300 px wide. To keep a small image sharp, set a `width` no larger than the image.

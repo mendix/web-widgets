@@ -22,8 +22,8 @@ Shows a row of icons (stars by default) and stores the number of selected icons 
 ### Different icons or amount
 
 - `maximumStars` = the number of icons, for example `10`
-- `emptyIcon` = icon for unselected positions, `icon` = icon for selected positions. Leave both empty for the default star.
-- `animation` = `false` to turn off the click animation.
+- `emptyIcon` = icon for unselected positions, `icon` = icon for selected positions. Leave both empty for the default star. Use a glyph icon or an image: an icon from an icon collection always shows as a star.
+- `animation` = `false` turns off the click animation, and also the preview of the rating when the pointer hovers over the icons.
 
 ### Show a rating without editing
 
@@ -36,6 +36,6 @@ Shows a row of icons (stars by default) and stores the number of selected icons 
 ## Rules
 
 - The widget needs a context object. `rateAttribute` must be Integer, Long or Decimal.
-- `maximumStars` must be greater than 0.
+- `maximumStars` must be greater than 0. Studio Pro doesn't report 0, so check it yourself.
 - The stored value is a whole number from 0 to `maximumStars`. Clicking the selected icon again sets the value to 0.
 - A stored value above `maximumStars` shows as `maximumStars`.

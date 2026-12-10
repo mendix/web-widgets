@@ -36,6 +36,7 @@ Decide `customVisualization` first.
 ### Milestones per month or year
 
 - Same as above, with `groupByKey` = `month` and `groupByMonthOptions` = `monthYear`, or `groupByKey` = `year`.
+- In basic mode, the year in month and year headers is the week-based year. Events in the last days of December can land under the next year, for example 30 Dec 2025 under "Dec 2026". Tell the user when events around the new year matter, or use `groupByKey` = `day`.
 
 ### One flow without headers
 
@@ -50,6 +51,7 @@ Decide `customVisualization` first.
 ### Clickable events
 
 - `onClick` = an action on the event, for example show a page with the event object.
+- Keyboard users can't reach or activate a clickable event. When the action matters, use `customVisualization` = `true` and place a button in one of the drop zones instead.
 
 ## Rules
 

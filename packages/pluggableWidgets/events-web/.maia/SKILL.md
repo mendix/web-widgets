@@ -39,14 +39,13 @@ Invisible widget that runs an action when it loads (once, after a delay, or repe
 
 - `componentLoadDelayParameterType` = `expression`, `componentLoadDelayExpression` = an Integer expression in milliseconds.
 - Same for the interval: `componentLoadRepeatIntervalParameterType` = `expression`, `componentLoadRepeatIntervalExpression`.
-- Same for the change delay: `onEventChangeDelayParameterType` = `expression`, `onEventChangeDelayExpression`.
 
 ### Run an action when an attribute changes
 
 - Place the widget inside a data view (or list item) of the entity that owns the attribute.
 - `onEventChangeAttribute` = the attribute to watch
 - `onEventChange` = the action
-- Optional: `onEventChangeDelay` in milliseconds. Changes within the delay are combined into one run.
+- Keep `onEventChangeDelay` = `0`. With any delay, from a number or an expression, the change action does not run reliably: it is lost when another change or a save follows within the delay, and of two delayed Events widgets only the first runs.
 
 ## Rules
 
@@ -54,7 +53,8 @@ Invisible widget that runs an action when it loads (once, after a delay, or repe
 - `componentLoadRepeatInterval`, `componentLoadRepeatIntervalParameterType` and `componentLoadRepeatIntervalExpression` apply only when `componentLoadRepeat` = `true`.
 - With a parameter type of `number`, set the fixed value property (`componentLoadDelay`, `componentLoadRepeatInterval`, `onEventChangeDelay`). With `expression`, set the matching `...Expression` property instead.
 - Delay and interval expressions must return an Integer in milliseconds. The timer does not start until the expression has a value.
+- When a delay or interval expression changes value, the timer restarts and the load action runs again. Use a fixed number when the action must run only once.
 - With `componentLoadRepeat` = `true`, the next run waits until the previous action has finished.
 - The load action runs each time the widget loads, for example each time its popup opens.
 - `onEventChange` does not run for the first value the attribute has when the widget loads. It runs only on later changes.
-- `onEventChangeAttribute` needs a context object. The load event does not.
+- The load event works without a context object. Place the widget in a data view when it watches an attribute with `onEventChangeAttribute`.

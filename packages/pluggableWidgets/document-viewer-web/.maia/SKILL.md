@@ -38,7 +38,9 @@ Shows a file stored in a System.FileDocument object inline on the page, with a t
 
 ### CSP-friendly PDF worker
 
-- Copy `pdf.worker.mjs` from the app's `deployment/web/widgets/com/mendix/shared/pdfjs/` folder into the app module's Styling `web/js/` folder, then set `pdfjsWorkerUrl` = `./js/pdf.worker.mjs`.
+- Put a copy of the PDF.js worker in the app module's Styling `web/js/` folder, then set `pdfjsWorkerUrl` = `./js/pdf.worker.mjs`.
+- The worker must be the same pdfjs-dist version the widget uses: `pdf.worker.min.mjs` from the unpkg URL the widget loads when `pdfjsWorkerUrl` is empty, renamed to `pdf.worker.mjs`.
+- Don't point the user to the `deployment/web/widgets/` folder for it. With the React client, as on Mendix 11.17, the file is not there.
 - Leave `pdfjsWorkerUrl` empty to load the worker from the unpkg CDN.
 
 ## Rules

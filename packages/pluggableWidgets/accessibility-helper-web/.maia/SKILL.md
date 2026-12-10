@@ -24,7 +24,7 @@ Container that sets HTML attributes (for example aria-label or role) on elements
 
 ### Set an attribute only when a condition holds
 
-- Same as above, with `attributeCondition` = a Boolean expression, for example `$currentObject/Name = empty`.
+- Same as above, with `attributeCondition` = a Boolean expression, for example `$currentObject/Name = empty or $currentObject/Name = ''`. Check for `''` too: a text box the user cleared holds an empty string, which `= empty` does not match.
 - When the condition is false, the widget removes the attribute from the target.
 
 ### Compute the value from data
@@ -35,7 +35,8 @@ Container that sets HTML attributes (for example aria-label or role) on elements
 
 - `targetSelector` must be a valid CSS selector. It only matches elements inside `content`, and the attributes are set on every match.
 - Use the Mendix widget name in the selector as `.mx-name-<widgetName>`, then the inner HTML element if needed (input, button).
-- `attribute` must not be `class`, `style`, `widgetid` or `data-mendix-id`. The widget shows an error for these.
+- `attribute` must not be `class`, `style`, `widgetid` or `data-mendix-id`, in any letter case. Studio Pro reports only the lower-case names: "Class" or "STYLE" pass the check and overwrite the element's own class or style.
+- Set each attribute once per target. When two items set the same attribute on an element, the first item's value always wins.
 - `valueText` applies only when `valueSourceType` = `text`. `valueExpression` applies only when `valueSourceType` = `expression`.
 - `attributeCondition` defaults to `true`, so the attribute is always set unless you change it.
-- The widget needs a context object. Place it inside a data view, list view or other widget that provides one.
+- The widget works without a context object. Expressions that use `$currentObject` need one, so place the widget inside a data view, list view or other widget that provides it.

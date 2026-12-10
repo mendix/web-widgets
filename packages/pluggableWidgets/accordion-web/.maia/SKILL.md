@@ -36,7 +36,8 @@ A vertical list of groups. Each group has a header (text or widgets) and content
 
 ### Open state from an expression
 
-- `initialCollapsedState` = `dynamic`, `initiallyCollapsed` = a Boolean expression, for example `$currentObject/Status != 'Done'`. It sets the state on load only.
+- `initialCollapsedState` = `dynamic`, `initiallyCollapsed` = a Boolean expression, for example `$currentObject/IsArchived`, or `$currentObject/Status != MyModule.Status.Done` for an enumeration. Write an enumeration value as `Module.Enumeration.Value`, never as a quoted string: `'Done'` gives a consistency error.
+- The group takes the expression's value again each time that value changes. A group the user opened or closed is reset then.
 
 ### Header with widgets (icon, badge, attribute value)
 
@@ -57,7 +58,7 @@ A vertical list of groups. Each group has a header (text or widgets) and content
 - `initiallyCollapsed` applies only when `initialCollapsedState` = `dynamic`, and must return a Boolean.
 - With `expandBehavior` = `singleExpanded`, at most one group may have `initialCollapsedState` = `expanded`. Otherwise set `expandBehavior` = `multipleExpanded`.
 - With `collapsible` = `false`, these do not apply: `expandBehavior`, `animate`, `showIcon`, `icon`, `expandIcon`, `collapseIcon`, `animateIcon`, and the group state properties `initialCollapsedState`, `initiallyCollapsed`, `collapsed`, `onToggleCollapsed`.
-- `initialCollapsedState` overrides the `collapsed` attribute for the initial state.
+- When `collapsed` is set, the attribute decides the state as soon as the data loads. `initialCollapsedState` only applies before that, so don't use it to override the attribute.
 - `showIcon` = `no` hides the header icon; `icon`, `expandIcon`, `collapseIcon` and `animateIcon` then do not apply.
 - `icon` applies only when `animateIcon` = `true`. `expandIcon` and `collapseIcon` apply only when `animateIcon` = `false`.
 - `visible` is a Boolean expression that hides the whole group. `dynamicClass` is a String expression, for example `'widget-accordion-brand-primary'` (quoted). Atlas brand classes: `widget-accordion-brand-primary`, `-secondary`, `-success`, `-warning`, `-danger`.

@@ -23,6 +23,7 @@ Container that groups related input widgets in a form and renders them as an HTM
 
 ## Rules
 
+- `content` is required. Place at least one widget in it.
 - `legend` is a text template, not an expression. Write fixed text without quotes.
 - With an empty `legend` no legend is rendered. Set one, since the legend is what makes the group accessible.
 - The legend is text only. Do not try to place widgets in it.
