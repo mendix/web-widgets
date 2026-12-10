@@ -14,7 +14,7 @@ Renders one HTML element of a chosen tag, with custom attributes and browser eve
 - Use HTML Element to show HTML built from a text template, for example an embedded video.
 - Prefer the native Container, Text, Image or Action button when they do the job without custom tags or attributes.
 - Prefer Rich text to edit HTML, and Markdown viewer to show markdown.
-- Do not use HTML Element to run JavaScript. The "script" tag is not supported and scripts in HTML content are removed.
+- Do not use HTML Element to run JavaScript. Scripts in HTML content are removed. Never set the tag to "script", in any letter case.
 
 ## Choosing the content
 
@@ -58,10 +58,10 @@ Decide `tagUseRepeat` and `tagContentMode` first. They decide which content prop
 
 ## Rules
 
-- `tagNameCustom` applies only when `tagName` = `__customTag__`. It must start with a letter and contain only letters, digits, "-", "_" and ".". "script" is not allowed.
+- `tagNameCustom` applies only when `tagName` = `__customTag__`. It must start with a letter and contain only letters, digits, "-", "_" and ".". Never use "script" in any letter case: Studio Pro rejects only the lower-case name.
 - `tagContentRepeatDataSource`, `tagContentRepeatHTML`, `tagContentRepeatContainer`, `attributeValueExpressionRepeat`, `attributeValueTemplateRepeat` and `eventActionRepeat` apply only when `tagUseRepeat` = `true`. They are evaluated per object of the data source. Without repeat, use `tagContentHTML`, `tagContentContainer`, `attributeValueExpression`, `attributeValueTemplate` and `eventAction`.
 - Void tags (`img`, and custom "br", "hr", "input", "textarea" and similar) have no content: `tagContentMode` and all content properties do not apply.
-- Each `attributeName` must be unique in `attributes`, and each `eventName` must be unique in `events`.
+- Each `attributeName` must be unique in `attributes`, and each `eventName` must be unique in `events`. Studio Pro does not report a duplicate `eventName`, so check it yourself.
 - An attribute without a value gives a warning. Set the value property that matches `attributeValueType` and `tagUseRepeat`.
 - An attribute named "class" or "style" is merged with the widget's Class and Style. Add event handlers in `events`, not as attributes.
 - HTML in `tagContentHTML` and `tagContentRepeatHTML` must be valid HTML. It is sanitized with DOMPurify before it is shown.

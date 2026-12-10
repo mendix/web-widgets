@@ -31,3 +31,4 @@ A button with a caption and a small badge next to it, for example "Inbox" with a
 - `label` and `value` are text templates, not expressions. Write plain text, and use `{1}`, `{2}` parameters for attribute or expression values. Do not wrap text in quotes.
 - A parameter in `label` or `value` needs a context object (a data view, list view or other container) that provides the attribute.
 - `onClickEvent` is optional. Without it the button does nothing when clicked.
+- The standard Tab index property has no effect. Don't set it.

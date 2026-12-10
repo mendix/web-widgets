@@ -35,7 +35,7 @@ Decide `view` first.
 ### Open an event to edit it
 
 - `onEditEvent` = for example Show page of an edit page, with the event object as parameter.
-- The action runs when the user clicks a selected event again, double-clicks it, or presses Enter on it.
+- The action runs when the user clicks a selected event again or double-clicks it. Enter works only in day and week views, and only after a click selected the event. In month view events can't get keyboard focus, so keyboard users can't open them.
 
 ### Create an event by selecting a time slot
 
@@ -46,11 +46,12 @@ Decide `view` first.
 
 - `onDragDropResize` = a microflow or nanoflow with the event object, using `$newStart` and `$newEnd` (and `$oldStart`, `$oldEnd`) to update and commit it.
 - The calendar does not change the attributes itself. Without this action, a drop or resize is not saved.
-- Resizing needs `editable` = `true`.
+- Resizing needs `editable` = `true`. Dragging does not: with `editable` = `false` users can still drag events and `onDragDropResize` still runs. When events must not move, check the editability in that action and don't commit.
 
 ### Load only events of the visible period
 
 - `onViewRangeChange` = an action that receives `$rangeStart`, `$rangeEnd` (DateTime) and `$currentView` (String), for example to store the range on the context object or refresh the data source.
+- It runs only when the user moves to another period or view, not for the first period shown. Give the range attributes start values that cover the first period, for example in the microflow that opens the page.
 
 ### Work week and agenda (custom toolbar)
 
@@ -70,7 +71,7 @@ Decide `view` first.
 
 ## Rules
 
-- Set `titleAttribute` when `titleType` = `attribute`, and `titleExpression` (returns a String) when `titleType` = `expression`. Without a title the event shows "Untitled Event".
+- Set `titleAttribute` when `titleType` = `attribute`, and `titleExpression` (returns a String) when `titleType` = `expression`. When neither title property is set, events show "Untitled Event". An event whose title value is empty shows no title.
 - Without `startAttribute` events show at the current time. Without `endAttribute` an event ends when it starts.
 - `defaultViewStandard`, `yearDayClickViewStandard`, `timeFormat` and `topBarDateFormat` apply only when `view` = `standard`.
 - `defaultViewCustom`, `yearDayClickViewCustom`, `toolbarItems` and the `customViewShow...` days apply only when `view` = `custom`.
@@ -78,7 +79,7 @@ Decide `view` first.
 - With `view` = `custom`, a view is available only when its button is in `toolbarItems`. If `defaultViewCustom` is not among them, the first available view is used. `yearDayClickViewCustom` must also be one of them, otherwise clicking a day in the year view does nothing.
 - `caption`, `renderMode`, `buttonTooltip` and `buttonStyle` do not apply to a toolbar item with `itemType` = `title`.
 - The `customView...Format` and `customViewText...` properties of a toolbar item apply only to view buttons (`day`, `week`, `work_week`, `month`, `agenda`), each to the views it names.
-- `onCreateEvent` runs only when `editable` returns true. `editable` must return a Boolean, for example `true` or `$currentObject/IsEditable`.
+- `onCreateEvent` and resizing run only when `editable` returns true. Dragging is not blocked by it. `editable` must return a Boolean, for example `true` or `$currentObject/IsEditable`.
 - `showEventDate` is a Boolean expression, not a checkbox.
 - `timeFormat` and `topBarDateFormat` are date-fns patterns written as text, for example `HH:mm`.
 - Dimensions: `height` applies unless `heightUnit` = `percentageOfWidth`. `minHeightUnit`, `minHeight`, `maxHeightUnit`, `maxHeight` and `overflowY` apply only when `heightUnit` = `percentageOfWidth`. `minHeight` needs `minHeightUnit` other than `none`; `maxHeight` and `overflowY` need `maxHeightUnit` other than `none`.

@@ -5,7 +5,7 @@ description: How to configure the Signature widget (com.mendix.widget.web.signat
 
 # Signature
 
-A canvas where the end user draws a signature. When a stroke ends, the signature is saved as a PNG to an image.
+A canvas where the end user draws a signature. When a stroke ends, the signature is set as a PNG on the image in the browser. It is uploaded only when an action runs on the page, for example a save button or `onSignEndAction`.
 
 ## When to use
 
@@ -19,6 +19,7 @@ A canvas where the end user draws a signature. When a stroke ends, the signature
 
 - The page needs a data view on an entity that specializes System.Image, or that has one. Add the entity if it is missing, and tell the user.
 - `imageSource` = that image. It is required.
+- Add a save button, or set `onSignEndAction`, so the signature is uploaded.
 - Optional: `fileName` = a text template for the file name, without extension.
 
 ### Clear button and "is signed" check
@@ -41,7 +42,7 @@ A canvas where the end user draws a signature. When a stroke ends, the signature
 - Storing the signature commits the object if it is new. A later rollback or cancel does not undo the signature or restore an earlier one.
 - The widget does not show a stored signature for editing. On a page where the image already has a signature, the canvas starts empty and a new signature overwrites the old one.
 - Read-only (Editability or a read-only image) disables drawing and hides the grid.
-- The grid properties apply only when `showGrid` = `true`.
+- The grid properties have an effect only when `showGrid` = `true`. Studio Pro shows them either way.
 - `height` applies only when `heightUnit` is not `auto`. With `heightUnit` = `auto`, use `minHeightUnit` + `minHeight`, `maxHeightUnit` + `maxHeight` and `overflowY` instead.
 - `minHeight` applies only when `minHeightUnit` is not `none`. `maxHeight` and `overflowY` apply only when `maxHeightUnit` is not `none`.
 - `ariaRequired` is a Boolean expression: write `true`, not `'true'`.

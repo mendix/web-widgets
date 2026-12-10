@@ -30,15 +30,15 @@ Lets the user set a range with two handles on one track: a lower and an upper va
 
 ### Step size, markers and tooltips
 
-- `advanced` = `true`, so these properties show in Studio Pro.
 - `stepSizeType` = `static`, `stepValue` = the step (default 1). Or `dynamic` with `stepAttribute`, or `expression` with `expressionStepSize`.
-- `noOfMarkers` = number of labelled ticks on the track (0 hides them), `decimalPlaces` = decimals in marker and tooltip values.
+- `noOfMarkers` = number of intervals between labelled ticks (0 hides them). `noOfMarkers` = 5 gives 6 labels, at the minimum, the maximum and 4 points between.
+- `decimalPlaces` = decimals in the marker labels and in tooltips that show the value. It doesn't apply to custom text tooltips.
 - Custom tooltip text: `showTooltip` = `true`, `tooltipTypeLower` = `customText` with `tooltipLower`, and `tooltipTypeUpper` = `customText` with `tooltipUpper`. Each is a text template.
 - `tooltipAlwaysVisible` = `true` to keep the tooltips shown.
 
 ### Vertical slider
 
-- `advanced` = `true`, `orientation` = `vertical`
+- `orientation` = `vertical`
 - `heightUnit` = `pixels`, `height` = for example `200`. With `percentage` the parent needs a fixed height.
 
 ### React to a change
@@ -48,8 +48,8 @@ Lets the user set a range with two handles on one track: a lower and an upper va
 ## Rules
 
 - The widget needs a context object. `lowerBoundAttribute` and `upperBoundAttribute` are both required and must be Integer, Long or Decimal.
-- Step size, tooltip and Track properties (`stepSizeType`, `stepValue`, `stepAttribute`, `expressionStepSize`, `showTooltip`, `tooltipTypeLower`, `tooltipLower`, `tooltipTypeUpper`, `tooltipUpper`, `tooltipAlwaysVisible`, `noOfMarkers`, `decimalPlaces`, `orientation`, `heightUnit`, `height`) show in Studio Pro only when `advanced` = `true`. They keep their values when hidden, so set `advanced` = `true` whenever you change one of them.
-- Set only the value property that matches each type: `static` uses `staticMinimumValue`, `staticMaximumValue`, `stepValue`; `dynamic` uses `minAttribute`, `maxAttribute`, `stepAttribute`; `expression` uses `expressionMinimumValue`, `expressionMaximumValue`, `expressionStepSize`. Expressions must return a Decimal.
-- The step size must be greater than 0, and max minus min should divide evenly by it.
-- Tooltip types and texts apply only when `showTooltip` = `true`. `tooltipLower` applies only when `tooltipTypeLower` = `customText`; `tooltipUpper` only when `tooltipTypeUpper` = `customText`.
+- In Studio Pro, step size, tooltip and track properties (`stepSizeType`, `stepValue`, `stepAttribute`, `expressionStepSize`, `showTooltip`, `tooltipTypeLower`, `tooltipLower`, `tooltipTypeUpper`, `tooltipUpper`, `tooltipAlwaysVisible`, `noOfMarkers`, `decimalPlaces`, `orientation`, `heightUnit`, `height`) always show. `advanced` exists only in Studio (web), where it shows or hides them. It has no effect at runtime; leave it at its default.
+- Set only the value property that matches each type: `static` uses `staticMinimumValue`, `staticMaximumValue`, `stepValue`; `dynamic` uses `minAttribute`, `maxAttribute`, `stepAttribute`; `expression` uses `expressionMinimumValue`, `expressionMaximumValue`, `expressionStepSize`. Expressions return a number: Decimal or Integer.
+- The step size must be greater than 0. Studio Pro doesn't check this, and a step of 0 acts as 1. Pick a step that divides max minus min evenly.
+- Tooltip types and texts apply only when `showTooltip` = `true`. `tooltipAlwaysVisible` = `true` shows the tooltips even when `showTooltip` = `false`, so set both to `false` when the user wants no tooltips. `tooltipLower` applies only when `tooltipTypeLower` = `customText`; `tooltipUpper` only when `tooltipTypeUpper` = `customText`.
 - `heightUnit` and `height` apply only when `orientation` = `vertical`.

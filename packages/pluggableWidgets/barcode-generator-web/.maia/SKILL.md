@@ -55,11 +55,12 @@ Decide `codeFormat` first.
 ## Rules
 
 - `codeValue` is a String expression. Quote literals (`'ABC-123'`); convert numbers with `toString()`. When the value is empty, `emptyMessage` is shown.
-- The value must match the format, or no code renders: EAN-13 12 or 13 digits, EAN-8 7 or 8, UPC 11 or 12, ITF-14 exactly 14, MSI up to 30 digits, Pharmacode up to 7 digits, CODE128 up to 80 characters, CODE39 up to 43 (A-Z, digits, space, `- . $ / + %`), CODE93 up to 47, Codabar up to 20, QR up to 1200 characters.
-- Set `logLevel` = `Info` or `Debug` to show why a code doesn't render.
+- The value must match the format, or no code renders: EAN-13 12 or 13 digits, EAN-8 7 or 8, UPC 11 or 12, ITF-14 exactly 14, MSI up to 30 digits, Pharmacode up to 7 digits, CODE128 up to 80 characters, CODE39 up to 43 (A-Z, digits, space, `- . $ / + %`), CODE93 up to 47, Codabar up to 20, QR up to 2000 characters.
+- Studio Pro checks the value against the format only when `codeValue` is a literal, and even then shows only a warning. A value from an attribute is checked only at runtime. Make sure the data matches the format.
+- To find out why a code doesn't render, set `logLevel` = `Debug`. The reason is written to the browser console only. `Info` shows a generic alert without the reason.
 - `codeWidth` (at least 1), `codeHeight` (at least 20), `codeMargin` and `displayValue` apply only to linear formats (`CODE128`, `Custom`).
 - `qrSize`, `qrLevel`, `qrMargin`, `qrTitle`, `showTitle` and `qrOverlay` apply only to `QRCode`. The `qrOverlay*` settings apply only when `qrOverlay` = `true`; `qrOverlayX` and `qrOverlayY` only when `qrOverlayCenter` = `false`.
-- `dmSize` (at least 32), `dmShape`, `dmMargin` (at least 1) and `dmGs1Mode` apply only to `DataMatrix`.
+- `dmSize` (at least 32), `dmShape`, `dmMargin` (keep it at 1 or more; Studio Pro only warns below 1) and `dmGs1Mode` apply only to `DataMatrix`.
 - `customCodeFormat` applies only when `codeFormat` = `Custom`.
 - `enableEan128` applies only to CODE128 (`codeFormat` = `CODE128`, or `Custom` with `customCodeFormat` = `CODE128`).
 - `enableMod43` applies only to `customCodeFormat` = `CODE39`.

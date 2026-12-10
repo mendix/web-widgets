@@ -33,7 +33,7 @@ Decide `preset` first.
 ### Edit formatted text
 
 - Place the widget in a data view or other container that provides an object.
-- `stringAttribute` = an unlimited String attribute. HTML grows fast; a limited length cuts content off.
+- `stringAttribute` = an unlimited String attribute. HTML grows fast; with a limited length, saving longer content fails with an error.
 - Optional: `preset`, `toolbarLocation` (`top`, `bottom`, `auto` for a sticky toolbar).
 
 ### Show stored HTML read-only
@@ -53,7 +53,7 @@ Decide `preset` first.
 
 ### Grow with the content
 
-- `heightUnit` = `percentageOfWidth` (shown as "Auto" in Studio Pro).
+- `heightUnit` = `percentageOfWidth` (shown as "Auto" in Studio Pro). The editor grows with the content, but never below 200 pixels.
 - Optional: `minHeightUnit` + `minHeight`, `maxHeightUnit` + `maxHeight`, and `OverflowY` for content taller than the maximum.
 
 ### Word or character counter
@@ -68,7 +68,7 @@ Decide `preset` first.
 
 - The widget needs a context object. `stringAttribute` must be a String attribute of that object.
 - `toolbarConfig`, `advancedConfig` and the group switches apply only when `preset` = `custom`.
-- `advancedConfig` applies only when `toolbarConfig` = `advanced`. The group switches apply only when `toolbarConfig` = `basic`.
+- `advancedConfig` applies only when `toolbarConfig` = `advanced`. Add at least one item: an empty `advancedConfig` shows the full toolbar. The group switches apply only when `toolbarConfig` = `basic`.
 - `preset` does not apply when `toolbarLocation` = `hide`.
 - `helpButton` shows only when every toolbar group is shown: `preset` = `full`, or `custom` with all group switches on.
 - In `advancedConfig`, `lowerAlphaList` and `formula` show no button. A button added twice shows once.

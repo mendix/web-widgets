@@ -38,12 +38,13 @@ Lets the user pick a color and stores it as text (hex, rgb or rgba) in a String 
 ### React to a new color
 
 - `onChange` = the action to run after the user picks a color.
+- With `mode` = `input`, `onChange` runs on every keystroke in the text box (typing `#ff0000` runs it 7 times). Use `popover` or `inline` when the action is expensive.
 
 ## Rules
 
 - The widget needs a context object. `colorAttribute` must be a String attribute.
 - `type`, `format` and `defaultColors` show in Studio Pro only when `advanced` = `true`. Set `advanced` = `true` whenever you change one of them.
 - `defaultColors` applies only when `type` = `block`, `sketch`, `circle`, `compact` or `twitter`.
-- Each `color` in `defaultColors` must match the chosen `format`. A preset in another format shows a configuration error on the page.
+- Each `color` in `defaultColors` must match the chosen `format`. Studio Pro shows no error for a preset in another format; the page shows an alert at runtime.
 - Write `color` as plain text, not as an expression: `#d0d0d0`, not `'#d0d0d0'`.
-- `invalidFormatMessage` does not apply when `mode` = `inline`. In the message, `:colors:` is replaced by a sample of the expected format.
+- `invalidFormatMessage` is hidden in Studio Pro when `mode` = `inline`, but the inline picker still shows it. In the message, `:colors:` is replaced by a sample of the expected format.

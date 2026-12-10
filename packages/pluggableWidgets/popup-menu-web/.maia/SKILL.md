@@ -66,6 +66,6 @@ Decide `advancedMode` first. It selects which item list applies.
 - Put the click action on the item's `action`, not on widgets inside `content`. Clickable widgets inside `content` stop the menu from closing correctly and are not reachable with arrow keys.
 - `visible` is an expression that must return a Boolean, for example `$currentObject/IsEditable`. Leave it at `true` to always show the item.
 - `caption` is a text template. Write plain text; no quotes are needed.
-- Keep `menuToggle` = `false`. When `true`, the menu is open when the page loads.
+- `menuToggle` shows only in Studio (web); Studio Pro hides it. Keep it `false` there: when `true`, the menu is open when the page loads.
 - A menu whose items are all hidden by `visible` does not open.
 - Items stay visible when the user has no access to their action. Hide them with `visible` if needed.

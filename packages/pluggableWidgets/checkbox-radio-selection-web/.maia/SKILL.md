@@ -23,7 +23,7 @@ Decide `source` first. Every other property depends on it.
 | -------------------------------------------------- | ---------- | --------------------------------------------------- |
 | An associated object (one, or several)             | `context`  | `optionsSourceType` = `association`                 |
 | A value of an enumeration attribute                | `context`  | `optionsSourceType` = `enumeration`                 |
-| Yes/No for a boolean attribute                     | `context`  | `optionsSourceType` = `boolean`                     |
+| A boolean attribute, as one checkbox or Yes/No     | `context`  | `optionsSourceType` = `boolean`                     |
 | Objects from a list, without an association to set | `database` | `optionsSourceDatabaseDataSource`                   |
 | One of a few fixed values written at design time   | `static`   | `staticAttribute` + `optionsSourceStaticDataSource` |
 
@@ -33,7 +33,7 @@ The control follows from the selection, not from a setting:
 
 - Reference association, enumeration, `static`, and `database` with `optionsSourceDatabaseItemSelection` = `Single`: radio buttons, one choice.
 - Reference set association, and `database` with `optionsSourceDatabaseItemSelection` = `Multi`: checkboxes, several choices.
-- Boolean is the only case with a choice: `controlType` = `radio` or `checkbox`. Both show the two values as separate options and keep one choice. `controlType` changes only the look.
+- Boolean is the only case with a choice. `controlType` = `checkbox` (default) shows one checkbox, checked for `true`. `controlType` = `radio` shows two radio buttons, one for each value.
 
 If the user asks for checkboxes on an enumeration or a single reference, explain that the widget shows radio buttons there, or use a reference set.
 
@@ -56,11 +56,11 @@ If the user asks for checkboxes on an enumeration or a single reference, explain
 - `attributeEnumeration` = the attribute
 - No data source or caption is needed. Captions come from the enumeration.
 
-### Yes/No as two options
+### Yes/No as two radio buttons
 
 - `source` = `context`, `optionsSourceType` = `boolean`
 - `attributeBoolean` = the attribute
-- `controlType` = `radio` for radio buttons. The default is `checkbox`.
+- `controlType` = `radio`. With the default, `checkbox`, the widget shows a single checkbox instead of two options.
 
 ### Pick from a list and store a plain value
 
@@ -107,4 +107,5 @@ If the user asks for checkboxes on an enumeration or a single reference, explain
 - `customEditability` and `customEditabilityExpression` apply only to `source` = `database` without `databaseAttributeString`. They replace the standard Editability setting there. In all other cases use the standard Editability setting.
 - `customEditabilityExpression` applies only when `customEditability` = `conditionally`, and must return a Boolean.
 - `readOnlyStyle` = `text` (default) shows only the selected captions when read-only; `bordered` shows disabled controls.
+- In Studio Pro, `optionsSourceAssociationCaptionType` and the other association caption properties show only after `optionsSourceAssociationDataSource` is set. Set the data source first.
 - Caption attributes must be of type String. Use a caption expression for anything else.

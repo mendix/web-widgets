@@ -43,6 +43,7 @@ Decide `type` first.
 ### Background or banner video
 
 - `autoStart` = `true`, `muted` = `true`, `loop` = `true`, `showControls` = `false`
+- Use an MP4 or Vimeo URL. YouTube loops only with a playlist parameter, which the widget doesn't add, so a YouTube video plays once.
 
 ### Fixed height instead of 16:9
 

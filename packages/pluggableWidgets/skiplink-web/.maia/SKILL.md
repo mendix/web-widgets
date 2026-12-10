@@ -14,19 +14,18 @@ A link for keyboard users that moves focus past the navigation to the main conte
 
 ## Recipes
 
-### Skip to the main element
+### Skip to the main content
 
 - Place the widget once in the layout (or page).
-- Keep `linkText` at its default or set a translated text.
-- Leave `mainContentId` empty. The link focuses the first HTML main element on the page.
-
-### Skip to a specific element
-
-- `mainContentId` = the HTML id of the element to focus, without `#`.
+- Keep `linkText` at its default, or set another text.
+- Give the main content an HTML id, for example by wrapping it in an HTML Element widget with an "id" attribute, such as main-content.
+- `mainContentId` = that id, without `#`.
+- Leaving `mainContentId` empty works only when the page has an HTML main element. Atlas layouts have none, so the link then does nothing. An HTML Element widget with the custom tag "main" around the content also works.
 
 ## Rules
 
 - `linkText` must not be empty. The widget shows an error otherwise.
+- `linkText` is a plain string, not a translatable text. It shows the same text in every language.
 - When `mainContentId` is set and no element with that id exists, the link does nothing. It does not fall back to the main element.
 - When `mainContentId` is empty and the page has no main element, the link does nothing.
 - Place one SkipLink per page. Each instance inserts its own link at the top of the page.

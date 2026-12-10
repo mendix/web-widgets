@@ -38,6 +38,7 @@ Decide `type` first. The current, minimum and maximum values all come from the s
 
 - `type` = `dynamic` or `expression`, with the target as maximum
 - `allowValueAboveMax` = `true`
+- `showLabel` = `true`, `labelType` = `percentage`. Without these no label is shown.
 - The circle stays full, the percentage label shows the real value (for example 120%), and the widget gets the class `widget-progress-circle-overflow` for styling.
 
 ### Range from an expression

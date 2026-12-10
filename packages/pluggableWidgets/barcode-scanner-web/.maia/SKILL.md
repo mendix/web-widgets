@@ -35,7 +35,7 @@ Shows the device camera and reads a barcode or QR code. The scanned text is stor
 
 ### Full camera view without a target square
 
-- `showMask` = `false`. The whole widget area is scanned.
+- `showMask` = `false` hides the target square. With `detectionLogic` = `native` (default), the whole frame is scanned with or without the mask.
 
 ### Fixed size
 
@@ -47,7 +47,7 @@ Shows the device camera and reads a barcode or QR code. The scanned text is stor
 
 - The widget needs a context object. `datasource` is required and must be a String attribute.
 - `barcodeFormats` applies only when `useAllFormats` = `false`.
-- The widget scans one code, stores it, runs `onDetect`, and stops the camera. To scan again, the widget must be shown again, for example by opening the page again.
+- The widget scans one code, stores it and runs `onDetect`. To scan again, the widget must be shown again, for example by opening the page again. With the native reader the camera stays on until the widget is removed from the page, so close the page or popup in `onDetect` when the scan is done.
 - `onDetect` runs after the value is set on the attribute, so the action can read it. Commit the object in the action if the value must be saved.
-- The camera only works over HTTPS and after the user grants camera permission. Otherwise the widget shows an error.
+- The camera only works over HTTPS and after the user grants camera permission. When permission is denied, the native reader shows no error, only an empty area. Add a text near the widget that explains camera access is needed.
 - Keep `detectionLogic` = `native` (default). It falls back to ZXing when the browser has no BarcodeDetector API. Set `zxing` only if the user asks for it.
