@@ -48,7 +48,10 @@ describe("mendix/filters/builders mock", () => {
         ["dayGreaterThan", "day:>"],
         ["dayGreaterThanOrEqual", "day:>="],
         ["dayLessThan", "day:<"],
-        ["dayLessThanOrEqual", "day:<="]
+        ["dayLessThanOrEqual", "day:<="],
+        ["contains", "contains"],
+        ["startsWith", "starts-with"],
+        ["endsWith", "ends-with"]
     ])("%s returns correct shape", (fn, name) => {
         expect(
             (builders[fn as keyof typeof builders] as any)(attribute(attrId("foo_bar")), literal(undefined))
