@@ -8,7 +8,7 @@ import { atomFactory, ComputedAtom, DerivedPropsGate } from "@mendix/widget-plug
 export function itemCountAtom(
     gate: DerivedPropsGate<{ datasource: { items?: { length: number } } }>
 ): ComputedAtom<number> {
-    return computed(() => gate.props.datasource.items?.length ?? -1, { name: "plugin:@computed:itemCountAtom" });
+    return computed(() => gate.props.datasource.items?.length ?? -1, { name: "[plugin] [@computed] itemCountAtom" });
 }
 
 /**
@@ -16,7 +16,7 @@ export function itemCountAtom(
  * @injectable
  */
 export function totalCountAtom(gate: DerivedPropsGate<{ datasource: { totalCount?: number } }>): ComputedAtom<number> {
-    return computed(() => totalCount(gate.props.datasource));
+    return computed(() => totalCount(gate.props.datasource), { name: "[plugin] [@computed] totalCountAtom" });
 }
 
 export function totalCount(ds: { totalCount?: number }): number {
@@ -28,7 +28,7 @@ export function totalCount(ds: { totalCount?: number }): number {
  * @injectable
  */
 export function offsetAtom(gate: DerivedPropsGate<{ datasource: { offset: number } }>): ComputedAtom<number> {
-    return computed(() => gate.props.datasource.offset);
+    return computed(() => gate.props.datasource.offset, { name: "[plugin] [@computed] offsetAtom" });
 }
 
 /**
@@ -36,7 +36,7 @@ export function offsetAtom(gate: DerivedPropsGate<{ datasource: { offset: number
  * @injectable
  */
 export function limitAtom(gate: DerivedPropsGate<{ datasource: { limit: number } }>): ComputedAtom<number> {
-    return computed(() => gate.props.datasource.limit, { name: "plugin:@computed:limitAtom" });
+    return computed(() => gate.props.datasource.limit, { name: "[plugin] [@computed] limitAtom" });
 }
 
 /**
@@ -46,7 +46,7 @@ export function limitAtom(gate: DerivedPropsGate<{ datasource: { limit: number }
 export function hasMoreItemsAtom(
     gate: DerivedPropsGate<{ datasource: { hasMoreItems?: boolean } }>
 ): ComputedAtom<boolean | undefined> {
-    return computed(() => gate.props.datasource.hasMoreItems);
+    return computed(() => gate.props.datasource.hasMoreItems, { name: "[plugin] [@computed] hasMoreItemsAtom" });
 }
 
 export function isAllItemsPresent(offset: number, hasMoreItems?: boolean): boolean {
