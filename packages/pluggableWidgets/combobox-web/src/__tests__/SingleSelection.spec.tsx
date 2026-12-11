@@ -204,7 +204,7 @@ describe("Combo box (Association)", () => {
     });
 
     describe("typed text, highlight and menu state", () => {
-        // The state reducer in useDownshiftSingleSelectProps decides what the typed text, the
+        // The state reducer in useComboboxBehavior decides what the typed text, the
         // highlight and the menu do on each event. These cases pin that behaviour at the DOM.
         async function open(component: RenderResult): Promise<HTMLInputElement> {
             const input = await getInput(component);
@@ -250,6 +250,15 @@ describe("Combo box (Association)", () => {
 
             expect(component.queryAllByRole("option")).toHaveLength(0);
             expect(input.value).toBe("");
+        });
+
+        it("keeps the option list free of the highlight class when an option is highlighted", async () => {
+            const component = render(<Combobox {...defaultProps} />);
+            const input = await open(component);
+            fireEvent.keyDown(input, { key: "ArrowDown" });
+            expect(highlighted(component)).toBe("obj_222");
+
+            expect(component.getByRole("listbox")).not.toHaveClass("widget-combobox-menu-highlighted");
         });
 
         it("keeps the input empty after a keyboard selection and shows the caption next to it", async () => {
