@@ -52,7 +52,10 @@ jobs:
           aws s3 cp s3://${{ env.AWS_S3_BUCKET_NAME }}/runtimes/mxbuild-${SP_VERSION}.tar.gz ${{ github.workspace }}/automation/run-e2e/docker/mxbuild.tar.gz
           aws s3 cp s3://${{ env.AWS_S3_BUCKET_NAME }}/runtimes/mendix-${SP_VERSION}.tar.gz ${{ github.workspace }}/automation/run-e2e/docker/mendix.tar.gz
           echo "Starting E2E testing execution..."
-          MENDIX_VERSION=$SP_VERSION RC=true pnpm -r --workspace-concurrency=1 run e2e
+          # The packages a full run covers: a family (charts-web, data-widgets) runs its members'
+          # specs against one test project, so its members aren't run on their own as well.
+          filters=$(node ./automation/run-e2e/bin/run-e2e-in-chunks.mjs --print-packages --event-name workflow_dispatch | sed 's/^/--filter=/')
+          MENDIX_VERSION=$SP_VERSION RC=true pnpm --workspace-concurrency=1 $filters run e2e
       - name: "Fixing files permissions"
         if: failure()
         run: |
