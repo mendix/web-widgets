@@ -19,7 +19,8 @@
     },
     "scripts": {
         "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
-        "lint": "eslint ."
+        "lint": "eslint .",
+        "test": "node --test \"__tests__/*.spec.mjs\""
     },
     "dependencies": {
         "ansi-colors": "^4.1.3",

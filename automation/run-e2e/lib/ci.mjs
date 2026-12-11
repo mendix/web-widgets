@@ -15,6 +15,7 @@ import {
     startPlaywright,
     startRuntime
 } from "./docker-utils.mjs";
+import { getFamilySpecDirs, runInEach } from "./families.mjs";
 import { setupTestProject } from "./setup-test-project.mjs";
 import { updateTestProject } from "./update-test-project.mjs";
 import * as config from "./config.mjs";
@@ -43,12 +44,13 @@ export async function ci() {
 
     const parseArgsOptions = {
         string: ["mx-version"],
-        boolean: ["update-project", "setup-project", "use-compose"],
+        boolean: ["update-project", "setup-project", "use-compose", "members"],
         default: {
             "update-project": true,
             "setup-project": true,
             // Docker Compose is the default; pass --no-use-compose for raw Docker.
-            "use-compose": true
+            "use-compose": true,
+            members: false
         },
         configuration: {
             "boolean-negation": true,
@@ -94,11 +96,24 @@ export async function ci() {
         await updateTestProject();
     }
 
+    const runTests = () => runPlaywright({ ip, freePort, members: options.members });
     if (options.useCompose) {
-        await runWithCompose({ mendixVersion, ip, freePort });
+        await runWithCompose({ mendixVersion, freePort, runTests });
     } else {
-        await runWithDockerRaw({ mendixVersion, ip, freePort });
+        await runWithDockerRaw({ mendixVersion, ip, freePort, runTests });
     }
+}
+
+// With --members, a family runs its own specs and its members' specs against the one runtime it started.
+function runPlaywright({ ip, freePort, members }) {
+    if (!members) {
+        startPlaywright(ip, freePort);
+        return;
+    }
+
+    const dirs = getFamilySpecDirs(process.cwd());
+    console.log(c.cyan(`Running the e2e specs of ${dirs.length} package(s) against one runtime`));
+    runInEach(dirs, dir => startPlaywright(ip, freePort, dir));
 }
 
 // ---------------------------------------------------------------------------
@@ -106,7 +121,7 @@ export async function ci() {
 // Uses "docker compose up --wait" with Docker's built-in healthcheck
 // instead of a manual mxbuild → startRuntime → poll loop.
 // ---------------------------------------------------------------------------
-async function runWithCompose({ mendixVersion, ip, freePort }) {
+async function runWithCompose({ mendixVersion, freePort, runTests }) {
     // Ensure images exist (pulled from cache or built locally)
     await prepareImage("mxbuild", mendixVersion);
     await prepareImage("mxruntime", mendixVersion);
@@ -148,7 +163,7 @@ async function runWithCompose({ mendixVersion, ip, freePort }) {
         execSync(`docker compose ${composeFiles} up --wait mxruntime`, { stdio: "inherit", env: composeEnv });
 
         console.log(c.green("Runtime is healthy. Starting Playwright..."));
-        startPlaywright(ip, freePort);
+        runTests();
     } finally {
         console.log(c.cyan("Tearing down Docker Compose services..."));
         execSync(`docker compose ${composeFiles} down --volumes --remove-orphans`, {
@@ -162,7 +177,7 @@ async function runWithCompose({ mendixVersion, ip, freePort }) {
 // ---------------------------------------------------------------------------
 // Legacy raw-Docker orchestration (kept as fallback; use --no-use-compose)
 // ---------------------------------------------------------------------------
-async function runWithDockerRaw({ mendixVersion, ip, freePort }) {
+async function runWithDockerRaw({ mendixVersion, ip, freePort, runTests }) {
     let runtimeContainerId;
     try {
         const mxbuildImage = await prepareImage("mxbuild", mendixVersion);
@@ -174,7 +189,7 @@ async function runWithDockerRaw({ mendixVersion, ip, freePort }) {
         runtimeContainerId = await startRuntime(mxruntimeImage, mendixVersion, ip, freePort, {
             hostNetwork: HOST_NETWORK
         });
-        startPlaywright(ip, freePort);
+        runTests();
     } finally {
         if (runtimeContainerId) {
             execSync(`docker rm -f ${runtimeContainerId}`);

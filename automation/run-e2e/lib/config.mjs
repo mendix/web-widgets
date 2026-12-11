@@ -8,7 +8,7 @@ export const nameForDownloadedArchive = "testProject.zip";
 export const nameForDownloadedAtlasCore = "AtlasCore.zip";
 export const nameForDownloadedAtlasTheme = "AtlasTheme.zip";
 export const atlasCoreReleaseUrl = "https://api.github.com/repos/mendix/atlas/releases";
-// Defaults, a package can override them with testProject.atlasCoreVersion and testProject.atlasThemeTag
+// Defaults, a package can override them with atlasCoreVersion and atlasThemeTag in its e2eTestProject or testProject
 export const defaultAtlasCoreVersion = "3.17.0";
 export const defaultAtlasThemeTag = "atlasui-theme-files-2024-01-25";
 export const mxVersionMapPath = fileURLToPath(new URL("../mendix-versions.json", import.meta.url));

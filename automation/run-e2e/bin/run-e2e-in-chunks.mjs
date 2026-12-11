@@ -18,16 +18,20 @@
  *   PACKAGES_PER_CHUNK packages per chunk, at most MAX_CHUNKS, and no chunks
  *   when no package with e2e specs is in scope.
  *
+ * --print-packages: prints the names of the packages in scope, one per line, and exits. A family
+ *   (a module with its own test project) stands in for its members, as in a chunked run.
+ *
  * Playwright sharding: pass --use-playwright-shard to enable Playwright's
  * native --shard flag within each per-widget run. Requires Playwright ≥ 1.31.
  */
 
 import c from "ansi-colors";
 import { execSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import parseArgs from "yargs-parser";
 import assert from "node:assert/strict";
+import { planE2ePackages } from "../lib/families.mjs";
 
 const MAX_CHUNKS = 8;
 const DURATIONS = JSON.parse(readFileSync(join(import.meta.dirname, "..", "e2e-durations.json"), "utf-8")).packages;
@@ -49,19 +53,28 @@ function main() {
     const parseArgsOptions = {
         number: ["index", "chunks"],
         string: ["event-name"],
-        boolean: ["use-playwright-shard", "debug-chunks", "print-matrix"],
+        boolean: ["use-playwright-shard", "debug-chunks", "print-matrix", "print-packages"],
         coerce: {},
         default: {
             chunks: MAX_CHUNKS,
             "event-name": "push",
             "use-playwright-shard": false,
             "debug-chunks": false,
-            "print-matrix": false
+            "print-matrix": false,
+            "print-packages": false
         }
     };
 
     const options = parseArgs(process.argv.slice(2), parseArgsOptions);
     const eventName = options.eventName;
+
+    // --print-packages: output the names of the packages in scope and exit.
+    // Called by the RC nightly to run the e2e task of each.
+    if (options.printPackages) {
+        const packages = getPackages({ onlyChanged: eventName === "pull_request" });
+        process.stdout.write(packages.map(pkg => `${pkg.name}\n`).join(""));
+        return;
+    }
 
     // --print-matrix: output the GitHub Actions matrix JSON and exit.
     // Called by the e2e-plan CI job to size the matrix to packages in scope.
@@ -141,15 +154,6 @@ function main() {
 }
 
 // ---------------------------------------------------------------------------
-// The number of *.spec.{js,ts,cjs,mjs} files in the e2e/ dir; packages without any have no e2e tests.
-// ---------------------------------------------------------------------------
-function getE2eSpecFileCount(pkg) {
-    const e2eDir = join(pkg.path, "e2e");
-    if (!existsSync(e2eDir)) return 0;
-    return readdirSync(e2eDir, { recursive: true }).filter(f => /\.spec\.(js|ts|cjs|mjs)$/.test(f)).length;
-}
-
-// ---------------------------------------------------------------------------
 // Logging helpers
 // ---------------------------------------------------------------------------
 function printChunkSummary(bins, currentIndex) {
@@ -201,7 +205,8 @@ function getPackages({ onlyChanged = false } = {}) {
     const command = [`pnpm ls`, ...args].join(" ");
 
     const listing = execSync(command, { encoding: "utf-8" });
-    return JSON.parse(listing === "" ? "[]" : listing)
-        .filter(pkg => getE2eSpecFileCount(pkg) > 0)
-        .map(pkg => ({ ...pkg, weight: DURATIONS[pkg.name] ?? MEDIAN_DURATION }));
+    return planE2ePackages(JSON.parse(listing === "" ? "[]" : listing)).map(pkg => ({
+        ...pkg,
+        weight: DURATIONS[pkg.name] ?? MEDIAN_DURATION
+    }));
 }
