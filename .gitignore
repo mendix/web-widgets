@@ -18,6 +18,9 @@ mendixProject
 **/test-results
 **/playwright-report
 **/.vitest
+# React Cosmos: the renderer page it creates, and `pnpm run cosmos:export`
+**/cosmos/index.html
+**/cosmos-export
 **/tests/testProject
 **/pluggableWidgets/**/artifacts
 **/gh-*/release-notes.txt

@@ -10,7 +10,8 @@
         "url": "https://github.com/mendix/web-widgets.git"
     },
     "bin": {
-        "run-component-tests": "bin/run-component-tests.mjs"
+        "run-component-tests": "bin/run-component-tests.mjs",
+        "run-cosmos": "bin/run-cosmos.mjs"
     },
     "type": "module",
     "exports": {
@@ -29,7 +30,11 @@
             "types": "./lib/pointer.d.ts",
             "default": "./lib/pointer.mjs"
         },
-        "./vitest.config.mjs": "./vitest.config.mjs"
+        "./vitest.config.mjs": "./vitest.config.mjs",
+        "./cosmos": {
+            "types": "./lib/cosmos/client.d.ts",
+            "default": "./lib/cosmos/client.mjs"
+        }
     },
     "scripts": {
         "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
@@ -41,10 +46,13 @@
         "@mendix/prettier-config-web-widgets": "workspace:*",
         "@vitejs/plugin-react": "^6.3.0",
         "@vitest/browser-playwright": "^5.1.2",
+        "@vitest/spy": "5.1.2",
         "axe-core": "^4.14.1",
         "cross-zip": "^4.0.1",
         "globals": "^17.4.0",
         "playwright": "^1.65.1",
+        "react-cosmos": "7.5.1",
+        "react-cosmos-plugin-vite": "7.5.1",
         "sass": "^1.102.0",
         "typescript": "^5.9.3",
         "vite": "^8.4.0",
