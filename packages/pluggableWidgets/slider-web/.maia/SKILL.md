@@ -54,5 +54,5 @@ Lets the user set one number by dragging a handle along a track between a minimu
 - With both limits `static`, `staticMaximumValue` must be greater than `staticMinimumValue`.
 - `stepValue` must be greater than 0. Pick a step that divides max minus min evenly.
 - `decimalPlaces` cannot be negative.
-- `tooltipType` and `tooltip` apply only when `showTooltip` = `true`. `tooltipAlwaysVisible` = `true` shows the tooltip even when `showTooltip` = `false`. `tooltip` applies only when `tooltipType` = `customText`, and then it cannot be empty.
+- `tooltipType` and `tooltip` apply only when `showTooltip` = `true`. `tooltipAlwaysVisible` applies only when `showTooltip` = `true`. `tooltip` applies only when `tooltipType` = `customText`, and then it cannot be empty.
 - `heightUnit` and `height` apply only when `orientation` = `vertical`.

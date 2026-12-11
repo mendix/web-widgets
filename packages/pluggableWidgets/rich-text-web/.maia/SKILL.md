@@ -74,7 +74,7 @@ export async function selectImage(fileGuid) {
 ```
 
 - Tell the user this setup adds a JavaScript action and needs the Nanoflow Commons module. The picked image fills the dialog; the end user then clicks Insert.
-- `enableDefaultUpload` = `true` (default) keeps the Upload tab, which still embeds base64; dropped or pasted images open the dialog on the Media Library tab and go to the uploader in `imageSourceContent`. Set it to `false` so no image is embedded as base64: the Upload tab is hidden and dropping or pasting image files is off.
+- `enableDefaultUpload` = `true` (default) keeps the Upload tab, and dropped or pasted images are inserted as base64. Set it to `false` so no image is embedded as base64: the Upload tab is hidden, and dropped or pasted images open the dialog on the Media Library tab and go to the uploader in `imageSourceContent`.
 
 ### Word or character counter
 

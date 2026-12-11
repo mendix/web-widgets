@@ -56,7 +56,7 @@ Decide `codeFormat` first.
 
 - `codeValue` is a String expression. Quote literals (`'ABC-123'`); convert numbers with `toString()`. When the value is empty, `emptyMessage` is shown.
 - The value must match the format, or no code renders: EAN-13 12 or 13 digits, EAN-8 7 or 8, UPC 11 or 12, ITF-14 exactly 14, MSI up to 30 digits, Pharmacode up to 7 digits, CODE128 up to 80 characters, CODE39 up to 43 (A-Z, digits, space, `- . $ / + %`), CODE93 up to 47, Codabar up to 20, QR up to 2000 characters.
-- Studio Pro checks the value against the format only when `codeValue` is a literal, and even then shows only a warning. A value from an attribute is checked only at runtime. Make sure the data matches the format.
+- Studio Pro checks `codeValue` against the format only when it is a literal, and shows an error when it doesn't match. A value from an attribute or expression gets only a warning and is checked at runtime. Make sure the data matches the format.
 - To find out why a code doesn't render, set `logLevel` = `Debug`. The reason is written to the browser console only. `Info` shows a generic alert without the reason.
 - `codeWidth` (at least 1), `codeHeight` (at least 20), `codeMargin` and `displayValue` apply only to linear formats (`CODE128`, `Custom`).
 - `qrSize`, `qrLevel`, `qrMargin`, `qrTitle`, `showTitle` and `qrOverlay` apply only to `QRCode`. The `qrOverlay*` settings apply only when `qrOverlay` = `true`; `qrOverlayX` and `qrOverlayY` only when `qrOverlayCenter` = `false`.
