@@ -1,0 +1,63 @@
+.harness-values {
+    margin-top: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.4;
+
+    &__sections {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+        gap: 8px;
+    }
+
+    &__title {
+        margin: 8px 0 4px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    &__json {
+        margin: 0;
+        padding: 8px;
+        font-size: inherit;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #f6f8fa;
+        border: 1px solid #d0d7de;
+        border-radius: 4px;
+    }
+
+    &__entry--changed {
+        animation: harness-values-flash 2s ease-out;
+    }
+
+    &__changes {
+        margin: 0;
+        padding-left: 24px;
+
+        li {
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &__time {
+        color: #57606a;
+    }
+
+    &__empty {
+        margin: 0;
+        color: #57606a;
+    }
+}
+
+@keyframes harness-values-flash {
+    from {
+        background-color: #fff3b0;
+    }
+
+    to {
+        background-color: transparent;
+    }
+}
