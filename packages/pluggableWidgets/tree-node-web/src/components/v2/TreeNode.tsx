@@ -1,6 +1,6 @@
 import classNames from "classnames";
 import { ObjectItem, ValueStatus } from "mendix";
-import { ReactElement, useCallback, useMemo, useState, KeyboardEvent, Fragment } from "react";
+import { ReactElement, useCallback, useMemo, useRef, useState, KeyboardEvent, Fragment } from "react";
 import "./ui/TreeNodeV2.scss";
 import { renderTreeNodeHeaderIcon, TreeNodeHeaderIcon } from "../common/HeaderIcon";
 import { TreeNodeState } from "../common/TreeNodeState";
@@ -18,6 +18,7 @@ interface NodeRenderContext {
     isDatasourceLoading: boolean;
     canExpand: TreeNodeContainerProps["canExpand"];
     isActionPending: (item: ObjectItem) => boolean;
+    isOpenedByUser: (node: TreeNodeV2DataItem) => boolean;
     children: TreeNodeContainerProps["children"];
 }
 
@@ -30,6 +31,7 @@ function renderRecursiveNode(node: TreeNodeV2DataItem, context: NodeRenderContex
         hasChildren,
         canExpand: context.canExpand?.get(node.item).value === true,
         isExpanded,
+        isOpenedByUser: context.isOpenedByUser(node),
         isExecuting,
         isDatasourceLoading
     });
@@ -131,7 +133,12 @@ export function TreeNodeV2(props: TreeNodeContainerProps): ReactElement {
     const { syncPreloadFilter } = useInfiniteTreeNodes(props, treeData);
     const isDatasourceLoading = props.datasource.status === ValueStatus.Loading;
     const { trackExecution, isActionPending } = useActionReload(props.datasource, props.onChange);
-    const { expandedAttribute, onChange } = props;
+    const { onChange } = props;
+    // Ids of the nodes the user last expanded (rather than collapsed) themselves. Only such a node can be
+    // settled as empty: a node opened by its attribute or "Start expanded" ran no action, so its children
+    // were never asked for, and it keeps its icon. A set of ids, not a field on the node (WC-3564).
+    const openedByUserIdsRef = useRef<Set<string>>(new Set());
+    const isOpenedByUser = useCallback((node: TreeNodeV2DataItem) => openedByUserIdsRef.current.has(node.id), []);
     const onNodeClick = useCallback(
         (node: TreeNodeV2DataItem, isExpandable: boolean) => {
             const expand = node.treeNodeState !== TreeNodeState.EXPANDED;
@@ -152,11 +159,14 @@ export function TreeNodeV2(props: TreeNodeContainerProps): ReactElement {
                 return;
             }
 
-            const attribute = expandedAttribute?.get(node.item);
-            if (attribute && !attribute.readOnly) {
-                attribute.setValue(expand);
+            if (expand) {
+                openedByUserIdsRef.current.add(node.id);
+            } else {
+                openedByUserIdsRef.current.delete(node.id);
             }
 
+            // The expanded attribute is not written here: the client API makes every attribute linked to
+            // a data source read-only. The app keeps it in step from "On change"; see CONTEXT.md.
             const action = onChange?.get(node.item);
             if (action?.canExecute) {
                 action.execute({ expanded: expand });
@@ -165,7 +175,7 @@ export function TreeNodeV2(props: TreeNodeContainerProps): ReactElement {
 
             forceRender(version => version + 1);
         },
-        [syncPreloadFilter, expandedAttribute, onChange, trackExecution]
+        [syncPreloadFilter, onChange, trackExecution]
     );
 
     if (treeData.length === 0) {
@@ -192,6 +202,7 @@ export function TreeNodeV2(props: TreeNodeContainerProps): ReactElement {
                     isDatasourceLoading,
                     canExpand: props.canExpand,
                     isActionPending,
+                    isOpenedByUser,
                     children: props.children
                 })
             )}

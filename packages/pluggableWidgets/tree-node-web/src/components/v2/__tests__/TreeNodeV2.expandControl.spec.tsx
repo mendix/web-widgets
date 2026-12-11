@@ -92,11 +92,12 @@ interface AttributeMock {
     instance: (values: Record<string, boolean>, readOnly?: boolean) => ListAttributeValue<boolean>;
 }
 
+// Read-only by default, as the client API hands out every attribute linked to a data source.
 const makeAttribute = (): AttributeMock => {
     const writes: Array<[string, boolean | undefined]> = [];
     return {
         writes,
-        instance: (values, readOnly = false) =>
+        instance: (values, readOnly = true) =>
             ({
                 id: "expandedAttr",
                 type: "Boolean",
@@ -431,13 +432,123 @@ describe("TreeNodeV2 - Can expand", () => {
 
     it("brings the affordance back when an empty node is collapsed through its attribute", () => {
         const attribute = makeAttribute();
-        const props = leafProps({ expandedAttribute: attribute.instance({ "1": true }) });
+        const action = makeAction();
+        const props = leafProps({ onChange: action.instance(), expandedAttribute: attribute.instance({}) });
         const { rerender } = render(createElement(TreeNodeV2, props));
+
+        fireEvent.click(header("1"));
+        rerender(createElement(TreeNodeV2, { ...props, onChange: action.instance() }));
+        // The app's "On change" stores the new state, and the reload delivers it.
+        rerender(
+            createElement(TreeNodeV2, {
+                ...props,
+                onChange: action.instance(),
+                datasource: redeliver(props.datasource, ["1"]),
+                expandedAttribute: attribute.instance({ "1": true })
+            })
+        );
         expect(treeItem("1")).not.toHaveAttribute("aria-expanded");
 
-        rerender(createElement(TreeNodeV2, { ...props, expandedAttribute: attribute.instance({ "1": false }) }));
+        rerender(
+            createElement(TreeNodeV2, {
+                ...props,
+                onChange: action.instance(),
+                datasource: redeliver(props.datasource, ["1"]),
+                expandedAttribute: attribute.instance({ "1": false })
+            })
+        );
 
         expect(treeItem("1")).toHaveAttribute("aria-expanded", "false");
+    });
+
+    describe("node opened by its attribute without children (WC-3636 QA issue 2)", () => {
+        const openedProps = (overrides: Partial<TreeNodeContainerProps> = {}): TreeNodeContainerProps =>
+            leafProps({ expandedAttribute: makeAttribute().instance({ "1": true }), ...overrides });
+
+        it("shows it open, with its icon, once the data source has settled", () => {
+            render(createElement(TreeNodeV2, openedProps()));
+
+            expect(treeItem("1")).toHaveAttribute("aria-expanded", "true");
+            expect(hasIcon("1")).toBe(true);
+        });
+
+        it("keeps the icon when its attribute opens it later", () => {
+            const attribute = makeAttribute();
+            const props = leafProps({ expandedAttribute: attribute.instance({ "1": false }) });
+            const { rerender } = render(createElement(TreeNodeV2, props));
+
+            rerender(createElement(TreeNodeV2, { ...props, expandedAttribute: attribute.instance({ "1": true }) }));
+
+            expect(treeItem("1")).toHaveAttribute("aria-expanded", "true");
+            expect(hasIcon("1")).toBe(true);
+        });
+
+        it("closes on the first click, reporting expanded = false, and opens on the second, reporting true", () => {
+            const action = makeAction();
+            const props = openedProps({ onChange: action.instance() });
+            const { rerender } = render(createElement(TreeNodeV2, props));
+
+            fireEvent.click(header("1"));
+            expect(treeItem("1")).toHaveAttribute("aria-expanded", "false");
+            rerender(createElement(TreeNodeV2, { ...props, onChange: action.instance() }));
+            rerender(
+                createElement(TreeNodeV2, {
+                    ...props,
+                    onChange: action.instance(),
+                    datasource: redeliver(props.datasource, ["1"])
+                })
+            );
+
+            fireEvent.click(header("1"));
+
+            expect(action.calls).toEqual([
+                ["1", { expanded: false }],
+                ["1", { expanded: true }]
+            ]);
+            expect(treeItem("1")).toHaveAttribute("aria-expanded", "true");
+        });
+
+        it("can be closed with an icon click when nodes open on icon click", () => {
+            const action = makeAction();
+            render(
+                createElement(
+                    TreeNodeV2,
+                    openedProps({ onChange: action.instance(), headerType: "custom", openNodeOn: "iconClick" })
+                )
+            );
+
+            fireEvent.click(header("1").querySelector(".widget-tree-node-branch-header-icon-container")!);
+
+            expect(action.calls).toEqual([["1", { expanded: false }]]);
+        });
+
+        it.each(["Enter", " ", "ArrowLeft"])("can be closed with %p", key => {
+            const action = makeAction();
+            render(createElement(TreeNodeV2, openedProps({ onChange: action.instance() })));
+
+            fireEvent.keyDown(treeItem("1"), { key });
+
+            expect(action.calls).toEqual([["1", { expanded: false }]]);
+        });
+
+        it("loses its icon after the user reopens it and it stays empty", () => {
+            const action = makeAction();
+            const props = openedProps({ onChange: action.instance() });
+            const { rerender } = render(createElement(TreeNodeV2, props));
+
+            fireEvent.click(header("1"));
+            fireEvent.click(header("1"));
+            rerender(createElement(TreeNodeV2, { ...props, onChange: action.instance() }));
+            rerender(
+                createElement(TreeNodeV2, {
+                    ...props,
+                    onChange: action.instance(),
+                    datasource: redeliver(props.datasource, ["1"])
+                })
+            );
+
+            expect(hasIcon("1")).toBe(false);
+        });
     });
 });
 
@@ -464,17 +575,40 @@ describe("TreeNodeV2 - Expanded attribute", () => {
         expect(treeItem("2")).toHaveAttribute("aria-expanded", "false");
     });
 
-    it("writes the new state to the attribute when the user toggles a node", () => {
+    it("never writes the attribute on a user toggle, even when it reports itself writable", () => {
         const attribute = makeAttribute();
-        render(createElement(TreeNodeV2, deepProps(attribute.instance({}))));
+        render(createElement(TreeNodeV2, deepProps(attribute.instance({}, false))));
 
         fireEvent.click(header("1"));
         fireEvent.click(header("1"));
 
-        expect(attribute.writes).toEqual([
-            ["1", true],
-            ["1", false]
-        ]);
+        expect(attribute.writes).toEqual([]);
+    });
+
+    it("follows the app's next change after it stored the user's toggles from On change", () => {
+        const attribute = makeAttribute();
+        const props = deepProps(attribute.instance({ "1": false }));
+        const { rerender } = render(createElement(TreeNodeV2, props));
+        const deliver = (values: Record<string, boolean>): void =>
+            rerender(
+                createElement(TreeNodeV2, {
+                    ...props,
+                    datasource: redeliver(props.datasource, ["1", "2", "3"]),
+                    expandedAttribute: attribute.instance(values)
+                })
+            );
+
+        fireEvent.click(header("1"));
+        deliver({ "1": true });
+        fireEvent.click(header("1"));
+        deliver({ "1": false });
+        expect(treeItem("1")).toHaveAttribute("aria-expanded", "false");
+
+        // "Expand all"
+        deliver({ "1": true, "2": true });
+
+        expect(treeItem("1")).toHaveAttribute("aria-expanded", "true");
+        expect(treeItem("2")).toHaveAttribute("aria-expanded", "true");
     });
 
     it("expands and collapses a node when its attribute value changes", () => {
@@ -524,7 +658,7 @@ describe("TreeNodeV2 - Expanded attribute", () => {
         render(createElement(TreeNodeV2, props));
 
         fireEvent.click(header("1"));
-        expect(attribute.writes).toEqual([["1", false]]);
+        expect(treeItem("1")).toHaveAttribute("aria-expanded", "false");
 
         fireEvent.click(header("1"));
         expect(treeItem("1")).toHaveAttribute("aria-expanded", "true");
@@ -543,13 +677,13 @@ describe("TreeNodeV2 - Expanded attribute", () => {
         expect(treeItem("2")).toHaveAttribute("aria-expanded", "true");
     });
 
-    describe("read-only", () => {
-        it("toggles locally, does not write, and still runs the action", () => {
+    describe("when the app does not store the toggle", () => {
+        it("toggles locally and still runs the action", () => {
             const attribute = makeAttribute();
             const action = makeAction();
             render(
                 createElement(TreeNodeV2, {
-                    ...deepProps(attribute.instance({}, true)),
+                    ...deepProps(attribute.instance({})),
                     onChange: action.instance()
                 })
             );
@@ -563,7 +697,7 @@ describe("TreeNodeV2 - Expanded attribute", () => {
 
         it("keeps a local toggle across a rebuild", () => {
             const attribute = makeAttribute();
-            const props = deepProps(attribute.instance({}, true));
+            const props = deepProps(attribute.instance({}));
             const { rerender } = render(createElement(TreeNodeV2, props));
 
             fireEvent.click(header("1"));
@@ -572,7 +706,7 @@ describe("TreeNodeV2 - Expanded attribute", () => {
                     ...props,
                     parentAssociation: makeParents({ "2": "1", "3": "2" }),
                     datasource: redeliver(props.datasource, ["1", "2", "3"]),
-                    expandedAttribute: attribute.instance({}, true)
+                    expandedAttribute: attribute.instance({})
                 })
             );
 

@@ -15,7 +15,7 @@ Today a node is expandable only when `node.children.length > 0`, its state chang
 **Goals:**
 
 - Let the app declare per node that it can expand before any children exist (`canExpand`).
-- Let the app read and drive each node's expanded state through a Boolean attribute (`expandedAttribute`), two-way.
+- Let the app read and drive each node's expanded state through a Boolean attribute (`expandedAttribute`). The widget reads it; the app writes it, including from "On change" to store user toggles (the client API makes datasource-linked attributes read-only).
 - Run an action on user-initiated toggles only, with the new state as an action variable (`onChange`). Show per-node loading feedback while it runs, and reload the data source once when it finishes.
 - Keep every 3.11.7+ behavior identical when none of the new properties is configured.
 
@@ -56,13 +56,15 @@ In `renderRecursiveNode`:
 hasChildren   = node.children.length > 0
 isExecuting   = onChange?.get(item).isExecuting ?? false
 isExpanded    = treeNodeState === EXPANDED
-settledEmpty  = isExpanded && !hasChildren && !isExecuting && !isDatasourceLoading
+settledEmpty  = isExpanded && isOpenedByUser && !hasChildren && !isExecuting && !isDatasourceLoading
 isExpandable  = hasChildren || (canExpand?.get(item).value === true && !settledEmpty)
 ```
 
 `isExpandable` replaces `hasChildren` for the icon, the `aria-expanded` presence, header/icon clickability, and the keyboard handler. The body (`ul role="group"`) still renders only when `hasChildren`. An expanded node with no children has nothing to render, and rendering an empty group would put an empty `role="group"` in the accessibility tree.
 
-The expandable-but-empty fallback has no stored "resolved empty" flag. It reads only current facts: expanded, no children, nothing executing, data source not loading. This is the same principle as the WC-3564 `LOADING` fix: nothing persisted can get stuck. Consequences:
+`isOpenedByUser` is true when the user's last toggle of the node was an expand (a set of ids in the component, not a field on the node). Added after QA (WC-3636 issue 2): a node opened by its attribute or by "Start expanded" ran no action, so nothing has asked for its children. Without this term it read as settled-empty on first render, had no icon, and could not be opened in icon-click mode or by keyboard. It now keeps its icon; collapsing and reopening it runs "On change" and loads its children.
+
+The expandable-but-empty fallback has no stored "resolved empty" flag. Apart from `isOpenedByUser`, it reads only current facts: expanded, no children, nothing executing, data source not loading. This is the same principle as the WC-3564 `LOADING` fix: nothing persisted can get stuck. Consequences:
 
 - After the user expands a lazy node, the sequence is: spinner while `isExecuting` → spinner while the reload runs (`!hasChildren && isDatasourceLoading`) → children, or no icon.
 - The icon comes back when children arrive, or when the node stops being expanded (an attribute set to false) while `canExpand` is still true.
@@ -73,15 +75,15 @@ Spinner condition becomes `isExecuting || (!hasChildren && isDatasourceLoading)`
 
 ### D3: Expanded-state resolution: remembered local state, overlaid by observed attribute changes
 
-There are three sources of a node's state: the attribute (when configured), the remembered per-id state (`statesByIdRef`), and `startExpanded`. The ticket says the attribute takes "precedence over statesByIdRef and startExpanded" and is "applied only on value change." Taken literally, "precedence on every rebuild" breaks the read-only case: the user toggles locally, the attribute stays false (not writable), and the next rebuild (which happens on almost every refresh, see `CONTEXT.md`) would undo the toggle. So precedence is defined as **"the attribute wins whenever its value is new information"**:
+There are three sources of a node's state: the attribute (when configured), the remembered per-id state (`statesByIdRef`), and `startExpanded`. The ticket says the attribute takes "precedence over statesByIdRef and startExpanded" and is "applied only on value change." Taken literally, "precedence on every rebuild" breaks the case where the app does not store toggles: the user toggles locally, the attribute stays false (the widget cannot write it), and the next rebuild (which happens on almost every refresh, see `CONTEXT.md`) would undo the toggle. So precedence is defined as **"the attribute wins whenever its value is new information"**:
 
 1. New `observedExpandedByIdRef: Map<string, boolean | undefined>` ref in `useIncrementalTreeData`. It holds the attribute value the widget last _read from the data_. Like `statesByIdRef`, it survives rebuilds and is never pruned.
 2. **Node creation:** `state = statesByIdRef.get(id) ?? fromAttribute(value) ?? (startExpanded ? EXPANDED : COLLAPSED_WITH_JS)`. A node seen for the first time takes the attribute value directly, so there is no flash of the default.
 3. **Every delivery, for every known node:** read `value = expandedAttribute.get(item).value`. If `value !== observedExpandedByIdRef.get(id)`, record it, and if it is a boolean, apply it:
     - `true` → `EXPANDED`
     - `false` → `COLLAPSED_WITH_CSS` if the node was ever rendered expanded, otherwise `COLLAPSED_WITH_JS`. This matches what a click does today, so `deriveDesiredParentIds` sees the same states it would after a click.
-4. **User toggle:** update the node state and call `setValue(newState)` when the attribute is writable. **Do not** touch `observedExpandedByIdRef`. The new value is observed on the next delivery and applied as a no-op (it already matches). A stale delivery that still carries the old value equals `observedExpandedByIdRef`, so it is ignored. This is how "a stale refresh doesn't overwrite a click in flight" is met without timing assumptions.
-5. **Read-only attribute** (`readOnly`, no edit access): the toggle works locally, `setValue` is skipped, and nothing is logged or shown. The attribute value never changes, so step 3 never fires, and the local toggle survives rebuilds through `statesByIdRef`.
+4. **User toggle:** update the node state; never write the attribute (the client API makes every `ListAttributeValue` read-only; confirmed live, WC-3636 QA issue 1). **Do not** touch `observedExpandedByIdRef`. When the app stores the toggle from "On change", the new value is observed on the next delivery and applied as a no-op (it already matches). A stale delivery that still carries the old value equals `observedExpandedByIdRef`, so it is ignored. This is how "a stale refresh doesn't overwrite a click in flight" is met without timing assumptions.
+5. **App does not store toggles:** the toggle works locally. The attribute value never changes, so step 3 never fires, and the local toggle survives rebuilds through `statesByIdRef`. Accepted limit (WC-3636 QA issue 3): a microflow that sets a value the attribute already holds changes nothing observable, so "Collapse all" skips a node the user opened and "Expand all" skips one they closed.
 6. `value === undefined` (attribute not available yet, or empty) is recorded but never applied.
 
 The attribute is read by the same effect that builds the tree. A change to an object's attribute value hands the widget a new `expandedAttribute` instance, so that instance goes into the effect's inputs. It must **not** go into `isConfigChanged`, which would turn every toggle into a rebuild. The rebuild is non-destructive, but it costs a full re-placement and it is not a config change.
@@ -96,8 +98,8 @@ Collapse never touches descendants, either in state or in the attribute. Re-expa
 
 `onNodeClick` is reached only from the header/icon click handlers and `onKeyDownHandler` (Enter, Space, ArrowRight, ArrowLeft), so it is by construction the user-interaction path. The order inside it is:
 
-1. Compute `next = !isExpanded`. Set `treeNodeState` (the existing logic). If the node is not expandable (a header click on a leaf), stop here: the stored state still flips as in 3.11.x, but no attribute is written and no action runs.
-2. `expandedAttribute.get(item)`: if `!readOnly`, call `setValue(next)`. The object is not committed.
+1. Compute `next = !isExpanded`. Set `treeNodeState` (the existing logic). If the node is not expandable (a header click on a leaf), stop here: the stored state still flips as in 3.11.x, but no action runs.
+2. Record the node in `openedByUserIdsRef` on expand, remove it on collapse (D2).
 3. When expanding, call `syncPreloadFilter()` (unchanged).
 4. `const action = onChange?.get(item)`. If `action?.canExecute`, call `action.execute({ expanded: next })` and start tracking it (D5).
 5. `forceRender`.

@@ -94,20 +94,23 @@ export interface ExpandabilityFacts {
     hasChildren: boolean;
     canExpand: boolean;
     isExpanded: boolean;
+    isOpenedByUser: boolean;
     isExecuting: boolean;
     isDatasourceLoading: boolean;
 }
 
 /**
- * A node declared expandable through "Can expand" stops being expandable once it is open, its action
- * has finished, the datasource has settled, and it still has no children. Decided from current facts
- * only, never stored, so it cannot get stuck. See `design.md` D2 of `add-tree-node-expand-control`.
+ * A node declared expandable through "Can expand" stops being expandable once the user has opened it,
+ * its action has finished, the datasource has settled, and it still has no children. A node opened by
+ * its attribute or by "Start expanded" ran no action, so nothing has asked for its children yet: it
+ * stays expandable, and the user can collapse and reopen it to load them. See `design.md` D2 of
+ * `add-tree-node-expand-control`.
  */
 export function isNodeExpandable(facts: ExpandabilityFacts): boolean {
     if (facts.hasChildren) {
         return true;
     }
-    const isSettledEmpty = facts.isExpanded && !facts.isExecuting && !facts.isDatasourceLoading;
+    const isSettledEmpty = facts.isExpanded && facts.isOpenedByUser && !facts.isExecuting && !facts.isDatasourceLoading;
     return facts.canExpand && !isSettledEmpty;
 }
 

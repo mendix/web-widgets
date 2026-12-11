@@ -24,7 +24,7 @@
 
 ## 4. User toggle and "On change" (D4)
 
-- [x] 4.1 In `onNodeClick`: set the state, call `setValue(next)` when the attribute is not `readOnly`, call `syncPreloadFilter()` on expand, then `onChange.get(item).execute({ expanded: next })` when `canExecute`. Do not update `observedExpandedByIdRef`.
+- [x] 4.1 In `onNodeClick`: set the state, call `syncPreloadFilter()` on expand, then `onChange.get(item).execute({ expanded: next })` when `canExecute`. Do not update `observedExpandedByIdRef`.
 - [x] 4.2 Confirm no other path (attribute sync, rebuild, init) can reach `execute`.
 
 ## 5. Reload after the action (D5)
@@ -38,10 +38,10 @@
 - [x] 6.2 Spinner: shown while the clicked node's `isExecuting` is true, and not on a sibling. Cleared when execution ends and the data source is not loading.
 - [x] 6.3 Reload: `reload` not called while executing, called exactly once after `isExecuting` goes false, called once when two nodes finish in the same render, and never called without a user toggle.
 - [x] 6.4 `canExpand`: true on a childless node → icon, `aria-expanded="false"`, keyboard and click expand. Expanded + settled + empty → no icon and no `aria-expanded`. Children arriving → affordance back. Not configured → identical to the existing specs (they stay green unchanged).
-- [x] 6.5 Attribute: initial state follows the value. A changed value expands or collapses with no action executed. An unchanged value after a click does not undo it. A stale delivery with the old value does not undo it. Toggle calls `setValue(next)`. Read-only → no `setValue`, the toggle works, the action still runs, and the toggle survives a rebuild.
+- [x] 6.5 Attribute: initial state follows the value. A changed value expands or collapses with no action executed. An unchanged value after a click does not undo it. A stale delivery with the old value does not undo it. A toggle never writes the attribute. Without write-back from the app, the toggle works, the action still runs, and the toggle survives a rebuild. With write-back, a later "Expand all" applies.
 - [x] 6.6 Attribute true under a collapsed ancestor: the node's children are not requested in `setFilter` until the ancestor is expanded, then the node renders expanded.
 - [x] 6.7 Regression: all existing v2 specs (`TreeNodeV2.spec.tsx`, `useIncrementalTreeData.spec.ts`, `useInfiniteTreeNode.spec.ts`, `helpers.spec.ts`) pass unchanged. The WC-3564 refresh and re-sort cases still keep expand state.
-- [x] 6.8 Each new test passes the "break the behavior" check: run it once against a deliberately broken implementation (for example execute twice, or skip `setValue`) and confirm it fails.
+- [x] 6.8 Each new test passes the "break the behavior" check: run it once against a deliberately broken implementation (for example execute twice, or skip the reload) and confirm it fails.
 
 ## 7. Test project `tree-node-web/v2-atlas4` (via `mxcli`)
 
@@ -69,3 +69,10 @@
 - [x] 10.3 `CONTEXT.md`: sections on expandability with "Can expand" (the settled-empty fallback), the attribute's "last observed value" rule, and the reload edge detector. Add a decisions log entry.
 - [ ] 10.4 Docs page in `gjulivan_docs` (Tree Node): the new properties, plus how-tos for lazy loading and controlled state.
 - [ ] 10.5 On merge: archive this change and sync the specs into `openspec/specs/`.
+
+## 8. QA round 1 (WC-3636, 2026-12-10)
+
+- [x] 8.1 Issue 1: remove the attribute write on a user toggle (datasource-linked attributes are read-only in the client API); document that the app stores toggles from "On change" (XML description, changelog, `CONTEXT.md`).
+- [x] 8.2 Issue 2: limit the empty-node fallback to nodes the user opened, so a node opened by its attribute or "Start expanded" keeps its icon and can be closed and reopened by click, icon click and keyboard.
+- [x] 8.3 Unit tests for 8.1 and 8.2, checked against the previous implementation (8 fail there).
+- [x] 8.4 Live check in `SampleProject/TreeNodeExpandControl` (`verify/qa-repro.cjs`, 24 checks; the unfixed build fails all 9 issue 2 checks).

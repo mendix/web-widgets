@@ -2,7 +2,7 @@
 
 ### Requirement: Expand affordance visibility is driven by known children, not by a load-timing-sensitive stored state
 
-The v2 Tree Node widget SHALL determine whether a node is expandable, and therefore whether it shows an expand affordance (chevron/icon), `aria-expanded`, a clickable header or icon, and keyboard expand/collapse, on every render from current facts only. A node is expandable when it currently has at least one child placed under it (`node.children.length > 0`). When "Can expand" is configured, a node is also expandable when "Can expand" evaluates to true for its object, unless the node is expanded, has no children, its "On change" action is not executing, and the data source is not loading (the expandable-but-empty fallback). Expandability MUST NOT be derived from the `hasChildren` widget property, which is unavailable in v2's configuration mode (`parentAssociation` set). It MUST NOT be derived from a stored per-node flag that a later, unrelated data source delivery could incorrectly mutate.
+The v2 Tree Node widget SHALL determine whether a node is expandable, and therefore whether it shows an expand affordance (chevron/icon), `aria-expanded`, a clickable header or icon, and keyboard expand/collapse, on every render from current facts only. A node is expandable when it currently has at least one child placed under it (`node.children.length > 0`). When "Can expand" is configured, a node is also expandable when "Can expand" evaluates to true for its object, unless the user expanded the node (and has not collapsed it since), the node is expanded, has no children, its "On change" action is not executing, and the data source is not loading (the expandable-but-empty fallback). Expandability MUST NOT be derived from the `hasChildren` widget property, which is unavailable in v2's configuration mode (`parentAssociation` set). It MUST NOT be derived from a stored per-node flag that a later, unrelated data source delivery could incorrectly mutate.
 
 #### Scenario: A node with children shows an expand affordance
 
@@ -26,8 +26,13 @@ The v2 Tree Node widget SHALL determine whether a node is expandable, and theref
 
 #### Scenario: A node declared expandable that turns out to be empty loses its affordance
 
-- **WHEN** a node declared expandable was expanded, its "On change" action (if any) has finished, the data source is no longer loading, and the node still has no children
+- **WHEN** the user expanded a node declared expandable, its "On change" action (if any) has finished, the data source is no longer loading, and the node still has no children
 - **THEN** the node shows neither an expand icon nor a spinner, and has no `aria-expanded` attribute
+
+#### Scenario: A node opened by its attribute keeps its affordance
+
+- **WHEN** "Can expand" evaluates to true for a node with no children, and the node is expanded by its expanded attribute or by "Start expanded" rather than by the user
+- **THEN** the node shows its expand icon with `aria-expanded="true"`, collapses on click, icon click, Enter, Space or ArrowLeft (running "On change" with `false`), and on the next expand runs "On change" with `true`
 
 #### Scenario: The affordance comes back when children arrive
 
@@ -97,7 +102,7 @@ The v2 Tree Node widget SHALL remember each node's expanded/collapsed state by i
 - **WHEN** an item id appears that has no remembered state and "Expanded attribute" is not configured (a genuinely new node)
 - **THEN** that node is created directly in the state `startExpanded` dictates (`EXPANDED` or `COLLAPSED_WITH_JS`), never in a stored `LOADING` state
 
-#### Scenario: A local toggle on a read-only attribute survives a rebuild
+#### Scenario: A local toggle the app does not store survives a rebuild
 
-- **WHEN** "Expanded attribute" is configured but read-only, the user expands a node whose attribute is false, and a later refresh rebuilds the node map
+- **WHEN** "Expanded attribute" is configured, the app does not set it from "On change", the user expands a node whose attribute is false, and a later refresh rebuilds the node map
 - **THEN** the node comes back expanded, because the attribute's value did not change

@@ -105,19 +105,19 @@ When "Expanded attribute" is configured and the value the widget reads for a loa
 - **WHEN** a node with expanded descendants is collapsed, by the user or through its attribute
 - **THEN** the descendants' attribute values are unchanged, and re-expanding the node shows its subtree as it was
 
-### Requirement: A user toggle writes the new state to the expanded attribute when it is editable
+### Requirement: A user toggle does not write the expanded attribute; the app stores it from "On change"
 
-When "Expanded attribute" is configured, the v2 Tree Node widget SHALL set the toggled node's attribute to the new state on every user toggle, without committing the object. When the attribute is read-only for that object, the widget SHALL still toggle the node locally, SHALL NOT write the attribute, SHALL NOT show an error, and SHALL still run "On change".
+The client API makes every attribute linked to a data source read-only for the widget. The v2 Tree Node widget SHALL NOT write the expanded attribute. On a user toggle it SHALL toggle the node locally and run "On change" with the new state, so the app can store that state in the attribute. When the app stores it, a later change of the attribute by the app SHALL apply as for any other change.
 
-#### Scenario: Toggle writes the attribute
+#### Scenario: Toggle does not write the attribute
 
-- **WHEN** the user expands a node whose attribute is editable and false
-- **THEN** the widget sets the attribute to true, and does not commit the object
+- **WHEN** the user toggles a node and "Expanded attribute" is configured
+- **THEN** the node toggles, the widget does not write the attribute, no error is shown, and "On change" runs with the new state
 
-#### Scenario: Read-only attribute
+#### Scenario: The app stores the toggle, then changes it again
 
-- **WHEN** the user toggles a node whose attribute is read-only
-- **THEN** the node toggles, the attribute value is unchanged, no error is shown, and "On change" runs with the new state
+- **WHEN** the user collapses a node, "On change" sets its attribute to false, and a microflow later sets it to true
+- **THEN** the node expands
 
 ### Requirement: The new properties are configurable only for the parent-association mode
 

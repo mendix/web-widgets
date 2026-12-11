@@ -117,7 +117,7 @@
                 </property>
                 <property key="expandedAttribute" type="attribute" dataSource="datasource" required="false">
                     <caption>Expanded attribute</caption>
-                    <description>Stores whether each node is expanded. Change the value in a microflow or nanoflow to expand or collapse a node.</description>
+                    <description>Expands or collapses each node. Change the value in a microflow or nanoflow to expand or collapse a node. The widget does not change this attribute itself: to store the user's expand and collapse, set it from the "Expanded" variable in "On change".</description>
                     <attributeTypes>
                         <attributeType name="Boolean" />
                     </attributeTypes>
