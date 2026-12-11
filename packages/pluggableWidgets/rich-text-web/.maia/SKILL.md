@@ -56,6 +56,26 @@ Decide `preset` first.
 - `heightUnit` = `percentageOfWidth` (shown as "Auto" in Studio Pro). The editor grows with the content, but never below 200 pixels.
 - Optional: `minHeightUnit` + `minHeight`, `maxHeightUnit` + `maxHeight`, and `OverflowY` for content taller than the maximum.
 
+### Store images as image objects, not base64
+
+By default an inserted image is embedded in the HTML as base64, which makes the attribute large. With `imageSource` set, the image dialog gets a Media Library tab, and the HTML stores the image's URL instead.
+
+- With File Uploader (recommended): the context entity specializes FileUploader.FileUploadContext. `imageSource` = the association UploadedImage_FileUploadContext to FileUploader.UploadedImage. In `imageSourceContent`, place a File uploader with Upload mode Images, Enable custom buttons Yes, and one custom button with Default file action Yes that calls the selection nanoflow.
+- With another widget: the context entity has an association to System.Image (or a specialization). `imageSource` = that association. In `imageSourceContent`, place any widget that shows those images and can call a nanoflow on one, for example a Gallery with an image and an on click action. It doesn't have to upload.
+- Selection nanoflow: its parameter is the image object. It calls the JavaScript action GetGuid from Nanoflow Commons, then a JavaScript action with one String parameter, "fileGuid", that tells Rich Text which image was picked:
+
+```javascript
+export async function selectImage(fileGuid) {
+    // BEGIN USER CODE
+    const img = { id: fileGuid, url: mx.data.getDocumentUrl(fileGuid, Date.now(), false) };
+    window.getSelection().anchorNode.dispatchEvent(new CustomEvent("imageSelected", { bubbles: true, detail: img }));
+    // END USER CODE
+}
+```
+
+- Tell the user this setup adds a JavaScript action and needs the Nanoflow Commons module. The picked image fills the dialog; the end user then clicks Insert.
+- `enableDefaultUpload` = `true` (default) keeps the Upload tab, which still embeds base64; dropped or pasted images open the dialog on the Media Library tab and go to the uploader in `imageSourceContent`. Set it to `false` so no image is embedded as base64: the Upload tab is hidden and dropping or pasting image files is off.
+
 ### Word or character counter
 
 - `enableStatusBar` = `true`, `statusBarContent` = `wordCount`, `characterCount` or `characterCountHtml`.
@@ -76,6 +96,6 @@ Decide `preset` first.
 - `minHeight` does not apply when `minHeightUnit` = `none`. `maxHeight` and `OverflowY` do not apply when `maxHeightUnit` = `none`.
 - `onChangeType` applies only when `onChange` is set.
 - `statusBarContent` applies only when `enableStatusBar` = `true`.
-- By default, images are embedded in the HTML as base64. To store them as image objects instead, set `imageSource` to the selectable images and place an image selection widget in `imageSourceContent`. This needs a nanoflow that passes the selected image back; see the widget docs ("Image From Entity"). `enableDefaultUpload` applies only when `imageSource` is set.
+- `imageSourceContent` and `enableDefaultUpload` apply only when `imageSource` is set. Without a selection nanoflow that dispatches the "imageSelected" event, the Media Library tab can't insert an image.
 - `customFonts` adds fonts to the font list. Each item has `fontName` (shown in the list) and `fontStyle` (the CSS font-family, which the app theme must already define).
 - `styleDataFormat` = `class` stores formatting as class names instead of inline styles. Use it only when the app runs under a strict Content Security Policy.
