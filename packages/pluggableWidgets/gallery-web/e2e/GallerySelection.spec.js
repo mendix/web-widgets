@@ -5,7 +5,7 @@ import AxeBuilder from "@axe-core/playwright";
 test.describe("gallery-web", () => {
     test.describe("capabilities: selection", () => {
         test("applies single select", async ({ page }) => {
-            await page.goto("/p/single-selection");
+            await page.goto("/p/gallery/single-selection");
             await waitForMendixApp(page);
             await expect(page.locator(".mx-name-gallery1")).toBeVisible();
             await page.locator(".mx-name-image1").first().click();
@@ -14,7 +14,7 @@ test.describe("gallery-web", () => {
         });
 
         test("applies multi select", async ({ page }) => {
-            await page.goto("/p/multi-selection");
+            await page.goto("/p/gallery/multi-selection");
             await waitForMendixApp(page);
             await expect(page.locator(".mx-name-gallery1")).toBeVisible();
             await page.keyboard.down("Shift");
@@ -28,7 +28,7 @@ test.describe("gallery-web", () => {
 
     test.describe("a11y testing:", () => {
         test("checks accessibility violations", async ({ page }) => {
-            await page.goto("/p/multi-selection");
+            await page.goto("/p/gallery/multi-selection");
             await waitForMendixApp(page);
 
             await page.locator(".mx-name-gallery1").waitFor();

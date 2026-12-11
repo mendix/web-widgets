@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 test.describe("datagrid-dropdown-filter-web", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/datagrid-dropdown-filter");
         await waitForMendixApp(page);
     });
 
@@ -70,7 +70,7 @@ test.describe("datagrid-dropdown-filter-web", () => {
 
 test.describe("with Default value", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/p/filter_init_condition");
+        await page.goto("/p/datagrid-dropdown-filter/filter_init_condition");
         await waitForMendixApp(page);
     });
 
@@ -187,7 +187,7 @@ test.describe("with Default value", () => {
 
 test.describe("a11y testing:", () => {
     test("checks accessibility violations", async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/datagrid-dropdown-filter");
         await waitForMendixApp(page);
 
         const accessibilityScanResults = await new AxeBuilder({ page })

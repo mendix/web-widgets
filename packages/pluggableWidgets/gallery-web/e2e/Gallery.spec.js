@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 test.describe("gallery-web", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/gallery");
         await waitForMendixApp(page);
     });
 
@@ -64,7 +64,7 @@ test.describe("gallery-web", () => {
 
     test.describe("capabilities: onClick action", () => {
         test.beforeEach(async ({ page }) => {
-            await page.goto("/");
+            await page.goto("/p/gallery");
         });
 
         test("check the context", async ({ page }) => {
@@ -85,7 +85,7 @@ test.describe("gallery-web", () => {
 
     test.describe("a11y testing:", () => {
         test.beforeEach(async ({ page }) => {
-            await page.goto("/");
+            await page.goto("/p/gallery");
             await waitForMendixApp(page);
         });
 

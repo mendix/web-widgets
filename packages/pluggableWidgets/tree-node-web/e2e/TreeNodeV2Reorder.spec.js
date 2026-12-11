@@ -115,7 +115,7 @@ async function moveFirstToEndAndBack(scope, tree, names, extraAssertions) {
 }
 
 async function openAdvancedPage(page) {
-    await page.goto("/p/treenodev2_advanced");
+    await page.goto("/p/tree-node/treenodev2_advanced");
 
     const gallery = page.locator(".mx-name-gallery1");
     await expect(gallery).toBeVisible();

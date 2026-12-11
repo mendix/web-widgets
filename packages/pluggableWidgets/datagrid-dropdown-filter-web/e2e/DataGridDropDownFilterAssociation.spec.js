@@ -3,7 +3,7 @@ import { waitForMendixApp } from "@mendix/run-e2e/mendix-helpers";
 
 test.describe("datagrid-dropdown-filter-web", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/p/associations-filter");
+        await page.goto("/p/datagrid-dropdown-filter/associations-filter");
         await waitForMendixApp(page);
     });
 

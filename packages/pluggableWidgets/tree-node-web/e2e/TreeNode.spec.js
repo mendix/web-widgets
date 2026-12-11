@@ -3,7 +3,7 @@ import { test, expect } from "@mendix/run-e2e/fixtures";
 import { waitForMendixApp } from "@mendix/run-e2e/mendix-helpers";
 
 async function navigateToV2Page(page) {
-    await page.goto("/");
+    await page.goto("/p/tree-node");
     await waitForMendixApp(page);
     await page.getByRole("menuitem", { name: "Tree Node V2" }).click();
     await waitForMendixApp(page);
@@ -29,7 +29,7 @@ async function toggleNode(item, expanded) {
 
 test.describe("capabilities: expand", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/tree-node");
         await waitForMendixApp(page);
     });
 
@@ -49,7 +49,7 @@ test.describe("capabilities: expand", () => {
 
 test.describe("capabilities: collapse", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/tree-node");
         await waitForMendixApp(page);
     });
 
@@ -194,7 +194,7 @@ test.describe("v2: startExpanded", () => {
 
 test.describe("a11y testing:", () => {
     test("checks accessibility violations", async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/tree-node");
         await waitForMendixApp(page);
 
         await page.locator(".mx-name-treeNode1").waitFor();
