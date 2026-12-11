@@ -26,7 +26,7 @@
 ## 4. Verification
 
 - [x] 4.1 Every commit: `tsc --noEmit`, unit tests, lint 0 errors; DOM snapshots not updated
-- [ ] 4.2 `test:browser` (done locally: 4 passed, 1 expected fail) and the e2e suite in CI
-- [ ] 4.3 The tester's 11.17 project and the Studio Pro preview checked by hand
+- [x] 4.2 `test:browser` and the e2e suite in CI
+- [x] 4.3 The tester's 11.17 project and the Studio Pro preview checked by hand
 
 ## Notes
