@@ -124,6 +124,20 @@ describe("DateInputFilterStore", () => {
             );
         });
 
+        it("uses next local midnight as upper bound when range ends on the day DST ends", () => {
+            store.filterFunction = "between";
+            store.arg1.value = new Date(2026, 9, 19);
+            store.arg2.value = new Date(2026, 9, 25);
+            attr.id = attrId("attr_dst_end");
+            expect(store.condition).toEqual(
+                and(
+                    dayGreaterThanOrEqual(attribute(attr.id), literal(new Date(2026, 9, 19))),
+                    dayLessThan(attribute(attr.id), literal(new Date(2026, 9, 26))),
+                    equals(literal("__RANGE_MARKER__"), literal("__RANGE_MARKER__"))
+                )
+            );
+        });
+
         it("uses 'or' when have multiple attributes", () => {
             const [attr1, attr2] = [listAttribute(() => new Date()), listAttribute(() => new Date())];
             store = new DateInputFilterStore([attr1, attr2], null);
@@ -171,6 +185,18 @@ describe("DateInputFilterStore", () => {
             expect(store.filterFunction).toBe("between");
             expect(store.arg1.value).toEqual(new Date("2024-09-01T00:00:00.000Z"));
             expect(store.arg2.value).toEqual(new Date("2024-09-30T00:00:00.000Z"));
+        });
+
+        it("restores end date of between exp when it is the day DST starts", () => {
+            const exp = and(
+                dayGreaterThanOrEqual(attribute(attrId("attr_dst_start")), literal(new Date(2026, 2, 23))),
+                dayLessThan(attribute(attrId("attr_dst_start")), literal(new Date(2026, 2, 30))),
+                equals(literal("__RANGE_MARKER__"), literal("__RANGE_MARKER__"))
+            );
+            store.fromViewState(exp);
+            expect(store.filterFunction).toBe("between");
+            expect(store.arg1.value).toEqual(new Date(2026, 2, 23));
+            expect(store.arg2.value).toEqual(new Date(2026, 2, 29));
         });
 
         it("restore state between from multi attrs", () => {
