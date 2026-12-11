@@ -41,7 +41,12 @@ export function SingleSelection({ snapshot, keepMenuOpen, className }: Selection
                     />
                     <InputPlaceholder isEmpty={!snapshot.value} type={customContentEverywhere ? "custom" : "text"}>
                         {snapshot.selected ? (
-                            <OptionContent snapshot={snapshot} option={snapshot.selected} placement="selection" />
+                            <OptionContent
+                                option={snapshot.selected}
+                                optionContent={snapshot.slots.optionContent}
+                                customContentType={snapshot.settings.customContentType}
+                                placement="selection"
+                            />
                         ) : (
                             <CaptionContent>{snapshot.placeholder}</CaptionContent>
                         )}

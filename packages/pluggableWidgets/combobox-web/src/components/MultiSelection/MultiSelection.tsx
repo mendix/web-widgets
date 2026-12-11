@@ -54,7 +54,12 @@ export function MultiSelection({ snapshot, keepMenuOpen, className }: SelectionP
                                 key={chip.id}
                                 {...behavior.getChipProps(index)}
                             >
-                                <OptionContent snapshot={snapshot} option={chip} placement="selection" />
+                                <OptionContent
+                                    option={chip}
+                                    optionContent={snapshot.slots.optionContent}
+                                    customContentType={snapshot.settings.customContentType}
+                                    placement="selection"
+                                />
                                 {!snapshot.readOnly && (
                                     <span
                                         className="icon widget-combobox-clear-button"

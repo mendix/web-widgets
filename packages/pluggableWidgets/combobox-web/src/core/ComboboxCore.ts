@@ -11,6 +11,7 @@ import {
     ComboboxSnapshot
 } from "./ComboboxSnapshot";
 import { FilterInputEventService } from "./FilterInputEvent.service";
+import { OptionList } from "./OptionList";
 import { Translate, WidgetStatus } from "./WidgetSnapshot";
 import { MultiSelector, Selector, SingleSelector, Status } from "../helpers/types";
 import { textOrFallback } from "../helpers/utils";
@@ -62,6 +63,9 @@ function settings(config: ComboboxConfig): ComboboxSettings {
  */
 export class ComboboxCore<S extends Selector = Selector> {
     readonly settings: ComboboxSettings;
+    private readonly optionList = new OptionList();
+    private readonly chipList = new OptionList();
+    private readonly selectedList = new OptionList();
     readonly commands: Commands;
     readonly t: Translate<ComboboxTexts>;
 
@@ -165,8 +169,8 @@ export class ComboboxCore<S extends Selector = Selector> {
     private get options(): readonly ComboboxOptionSnapshot[] {
         const { selector, multi } = this;
         const ids = multi ? multi.getOptions() : selector.options.getAll();
-        return ids.map(id =>
-            this.option(id, multi ? (multi.currentId?.includes(id) ?? false) : selector.currentId === id)
+        return this.optionList.share(
+            ids.map(id => this.option(id, multi ? (multi.currentId?.includes(id) ?? false) : selector.currentId === id))
         );
     }
 
@@ -177,15 +181,18 @@ export class ComboboxCore<S extends Selector = Selector> {
             next = {
                 value: multi.currentId,
                 selected: null,
-                chips: (multi.currentId ?? []).map(id => this.option(id, true)),
+                chips: this.chipList.share((multi.currentId ?? []).map(id => this.option(id, true))),
                 placeholder: selector.caption.emptyCaption,
                 allSelected: multi.isOptionsSelected()
             };
         } else {
             const single = selector as SingleSelector;
+            const [selected = null] = this.selectedList.share(
+                single.currentId === null ? [] : [this.option(single.currentId, true)]
+            );
             next = {
                 value: single.currentId,
-                selected: single.currentId === null ? null : this.option(single.currentId, true),
+                selected,
                 chips: [],
                 placeholder: selector.caption.get(null),
                 allSelected: "none"

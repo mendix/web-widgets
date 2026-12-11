@@ -1,18 +1,19 @@
 import { ReactElement } from "react";
-import { ComboboxOptionSnapshot, ComboboxSnapshot } from "../core/ComboboxSnapshot";
+import { ComboboxOptionSnapshot, ComboboxSettings, ComboboxSnapshot } from "../core/ComboboxSnapshot";
 import { CaptionContent } from "../helpers/utils";
 
 interface OptionContentProps {
-    snapshot: ComboboxSnapshot;
     option: ComboboxOptionSnapshot;
+    optionContent: ComboboxSnapshot["slots"]["optionContent"];
+    customContentType: ComboboxSettings["customContentType"];
     /** The menu shows custom content for "yes" and "listItem"; the input area and chips only for "yes". */
     placement: "menu" | "selection";
     htmlFor?: string;
 }
 
-export function OptionContent({ snapshot, option, placement, htmlFor }: OptionContentProps): ReactElement {
-    const { optionContent } = snapshot.slots;
-    const showCustom = placement === "menu" || snapshot.settings.customContentType === "yes";
+export function OptionContent(props: OptionContentProps): ReactElement {
+    const { option, optionContent, customContentType, placement, htmlFor } = props;
+    const showCustom = placement === "menu" || customContentType === "yes";
     const custom = showCustom ? optionContent?.(option.id) : undefined;
     return custom === undefined ? (
         <CaptionContent htmlFor={htmlFor}>{option.caption}</CaptionContent>

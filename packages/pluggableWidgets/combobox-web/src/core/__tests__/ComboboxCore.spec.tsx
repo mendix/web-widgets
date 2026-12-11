@@ -321,6 +321,64 @@ describe("ComboboxCore", () => {
     });
 
     describe("snapshot", () => {
+        it("keeps the options and their array across a props push that changes none of them", () => {
+            const container = createComboboxContainer(associationSingleProps());
+            const core = container.get(CB.core);
+            const before = core.snapshot;
+
+            container.setProps(associationSingleProps({ ds: list(allItems) }));
+
+            expect(core.snapshot.options).toBe(before.options);
+            expect(core.snapshot.selected).toBe(before.selected);
+        });
+
+        it("replaces only the options whose selection changed", () => {
+            const container = createComboboxContainer(associationSingleProps());
+            const core = container.get(CB.core);
+            const before = core.snapshot.options;
+
+            container.setProps(associationSingleProps({ attr: new ReferenceValueBuilder().withValue(itemB).build() }));
+            const after = core.snapshot.options;
+
+            expect(after.map(o => [o.id, o.selected])).toEqual([
+                ["obj_a", false],
+                ["obj_b", true],
+                ["obj_c", false],
+                ["obj_d", false]
+            ]);
+            expect(after.map((o, i) => o === before[i])).toEqual([false, false, true, true]);
+        });
+
+        it("keeps the loaded options when more arrive", () => {
+            const container = createComboboxContainer(associationSingleProps({ ds: list([itemA, itemB]) }));
+            const core = container.get(CB.core);
+            const before = core.snapshot.options;
+
+            container.setProps(associationSingleProps({ ds: list(allItems) }));
+            const after = core.snapshot.options;
+
+            expect(after.map(o => o.id)).toEqual(["obj_a", "obj_b", "obj_c", "obj_d"]);
+            expect(after.slice(0, 2)).toEqual(before);
+            expect(after[0]).toBe(before[0]);
+            expect(after[1]).toBe(before[1]);
+        });
+
+        it("keeps the chips that stay selected", () => {
+            const container = createComboboxContainer(
+                associationMultiProps({ attr: new ReferenceSetValueBuilder().withValue([itemA, itemB]).build() })
+            );
+            const core = container.get(CB.core);
+            const [chipA, chipB] = core.snapshot.chips;
+
+            container.setProps(
+                associationMultiProps({ attr: new ReferenceSetValueBuilder().withValue([itemA, itemB, itemC]).build() })
+            );
+
+            expect(core.snapshot.chips.map(c => c.id)).toEqual(["obj_a", "obj_b", "obj_c"]);
+            expect(core.snapshot.chips[0]).toBe(chipA);
+            expect(core.snapshot.chips[1]).toBe(chipB);
+        });
+
         const customContent = listWidget(i => <b>{`custom ${i.id}`}</b>);
 
         function reactElementPaths(value: unknown, path: string): string[] {

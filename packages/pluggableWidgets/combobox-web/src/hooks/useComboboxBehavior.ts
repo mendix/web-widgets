@@ -364,6 +364,24 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
         // focus the node that is about to unmount.
     }, [selectedItems.length]);
 
+    // Stable, so memoised option rows can take it; a row calls it while it renders, which reads
+    // the props of the same render.
+    const latestOptionsRef = useRef({ getItemProps, snapshot });
+    latestOptionsRef.current = { getItemProps, snapshot };
+    const getOptionProps = useCallback(
+        (index: number) => {
+            const { getItemProps: itemProps, snapshot: current } = latestOptionsRef.current;
+            const option = current.options[index];
+            return {
+                ...itemProps({ index, item: option.id }),
+                // Quirk: in multi mode, while the selector has no value at all (not even an empty
+                // list), options get no aria-selected attribute instead of "false". Kept as released.
+                "aria-selected": multi && current.value === null ? undefined : option.selected
+            };
+        },
+        [multi]
+    );
+
     const { loadMore } = snapshot;
     const setPage = useCallback(() => loadMore(), [loadMore]);
     const [trackScrolling] = useInfiniteControl({
@@ -466,15 +484,7 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
                 },
                 { suppressRefError: true }
             ),
-        getOptionProps: index => {
-            const option = snapshot.options[index];
-            return {
-                ...getItemProps({ index, item: option.id }),
-                // Quirk: in multi mode, while the selector has no value at all (not even an empty
-                // list), options get no aria-selected attribute instead of "false". Kept as released.
-                "aria-selected": multi && snapshot.value === null ? undefined : option.selected
-            };
-        },
+        getOptionProps,
         getChipProps: index =>
             getSelectedItemProps({
                 selectedItem: snapshot.chips[index].id,
