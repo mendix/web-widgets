@@ -36,7 +36,7 @@ Decide `customVisualization` first.
 ### Milestones per month or year
 
 - Same as above, with `groupByKey` = `month` and `groupByMonthOptions` = `monthYear`, or `groupByKey` = `year`.
-- In basic and custom mode, the year in month and year headers is the week-based year. Events in the last days of December can land under the next year, for example 30 Dec 2025 under "Dec 2026". Tell the user when events around the new year matter, or use `groupByKey` = `day`.
+- In basic and custom mode, the year in month and year headers is the week-based year. Events around the new year can land under the wrong year, for example 30 Dec 2025 under "Dec 2026". Tell the user when events around the new year matter, or use `groupByKey` = `day`.
 
 ### One flow without headers
 

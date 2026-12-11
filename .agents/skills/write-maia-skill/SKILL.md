@@ -51,12 +51,12 @@ From `packages/pluggableWidgets/<widget>/`, read in this order:
 
 ### Traps found in testing with Maia
 
-The first files were tested with Maia in Studio Pro 11.17. Most of the wrong rules came from these traps:
+The first files were tested in a Mendix 11.17 app: with `mx check`, the widgets' editor checks and a browser. Most of the wrong rules came from these traps:
 
 - **Hide rules can be per platform.** A `hidePropertiesIn` inside `if (platform === "web")` applies only in Studio (web). In Studio Pro (`desktop`) those properties always show. Don't tell Maia to set a property "so the others show in Studio Pro" unless the hide call runs on both platforms.
 - **A check that exists may not fire.** Before writing "Studio Pro reports …", confirm that the `check()` compares the right key (not a renamed one), handles letter case, and pushes its message on the right property path. If it doesn't, write the rule as something Maia must check itself.
 - **XML defaults apply only when Studio Pro adds the widget.** A widget written by a tool stores no action for an action it omits. In a recipe, set the actions and data sources it relies on explicitly.
-- **File and image values are stored later.** A widget that sets an image or file (cropper, signature, uploader) changes it in the browser. It is stored only when an action on the page commits the object. Name that action in the recipe.
+- **File and image values are stored later.** A widget that sets an image or file (cropper, signature, uploader) changes it in the browser. It is stored only when an action runs on the page, with or without a commit. Name that action in the recipe.
 - **Captions and descriptions are not behavior.** Confirm a count, unit, limit or default in the component code, for example whether a marker count means ticks or intervals.
 - **Expressions follow Mendix syntax.** Write an enumeration value as `Module.Enumeration.Value`, never as a quoted string. A String attribute a user cleared holds `''`, not `empty`.
 
@@ -76,7 +76,7 @@ Start from [template.md](template.md). Then:
 - **Recipes:** title each one with the user's goal ("Pick several associated objects"), then a list of `key` = `value` lines. Write `key` = `value` with both sides in backticks so the check script can validate the value.
 - **Rules:** one rule per line, starting with the condition. Prefer "Set X only when Y" over "X is hidden if not Y".
 - **Expressions and text templates:** say what type the expression must return, and show a literal correctly quoted (`'value'`), since that is a common mistake.
-- **Style:** short sentences, present tense, no marketing words, no "simply" or "just". Keep the file under 150 lines. If a widget truly needs more, put detail in a second file in `.maia/` and link it from `SKILL.md`.
+- **Style:** short sentences, present tense, no marketing words, no "simply" or "just". Keep the file under 200 lines. If a widget truly needs more, put detail in a second file in `.maia/` and link it from `SKILL.md`.
 
 ## 4. Verify
 
