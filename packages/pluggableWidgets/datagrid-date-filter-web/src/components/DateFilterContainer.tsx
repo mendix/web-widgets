@@ -31,7 +31,6 @@ export const DateFilterContainer: (props: ContainerProps) => ReactElement = obse
     return (
         <FilterComponent
             adjustable={props.adjustable}
-            calendarStartDay={staticProps.calendarStartDay}
             class={props.class}
             dateFormat={staticProps.dateFormat}
             disabled={state.disabled}
