@@ -12,8 +12,8 @@ import { SingleSelectionMenu } from "./SingleSelectionMenu";
 
 export function SingleSelection({ snapshot, keepMenuOpen, className }: SelectionProps): ReactElement {
     const behavior = useComboboxBehavior(snapshot);
-    const popover = useComboboxPopover(snapshot, { alwaysOpen: keepMenuOpen });
-    const isOpen = snapshot.isOpen || keepMenuOpen === true;
+    const popover = useComboboxPopover(behavior.isOpen, { alwaysOpen: keepMenuOpen });
+    const isOpen = behavior.isOpen || keepMenuOpen === true;
     const customContentEverywhere = snapshot.settings.customContentType === "yes";
 
     return (

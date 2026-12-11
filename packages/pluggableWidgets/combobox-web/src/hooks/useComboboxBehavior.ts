@@ -26,6 +26,9 @@ import { getInputLabel } from "../helpers/utils";
  * function of the snapshot; the View spreads the result on whichever element plays that part.
  */
 export interface ComboboxBehavior {
+    isOpen: boolean;
+    /** Index into the snapshot's `options`, or -1. */
+    highlightedIndex: number;
     /** Enter and leave detection on the outermost element, through `relatedTarget`. */
     getRootProps(): { onFocus(e: FocusEvent): void; onBlur(e: FocusEvent): void };
     getInputProps(): InputHTMLAttributes<HTMLInputElement> & { ref: Ref<HTMLInputElement> };
@@ -83,9 +86,9 @@ function preventMenuClose(e: MouseEvent): void {
 }
 
 /**
- * Keyboard handling and ARIA for the Atlas View, built on downshift in fully controlled mode:
- * the Core is the source of truth for the open flag, the input text, the highlight and the
- * selection, and downshift reduces DOM events into Core commands. The key handling and the
+ * Keyboard handling and ARIA for the Atlas View, built on downshift. Downshift owns the open
+ * flag, the input text and the highlight; the selection is controlled from the snapshot. Typed
+ * text, a cleared input and an opening menu are reported to the Core. The key handling and the
  * accumulated fixes of the former downshift hooks survive here unchanged.
  */
 export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavior {
@@ -108,7 +111,7 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
         }
         return map;
     }, [snapshot.options, snapshot.chips, snapshot.selected]);
-    const { t, setInputValue, toggleItem, select, deselect, clear, selectAll, open, close, highlight, enter, leave } =
+    const { t, toggleItem, select, deselect, clear, selectAll, search, resetSearch, requestOptions, enter, leave } =
         snapshot;
     const captionOf = useCallback(
         (id: string | null): string => (id === null ? t("emptyOption") : (captions.get(id) ?? "")),
@@ -234,14 +237,22 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
         [multi, ids]
     );
 
-    const { getInputProps, getToggleButtonProps, getMenuProps, getItemProps, selectItem, reset } = useCombobox<string>({
+    const {
+        isOpen,
+        highlightedIndex,
+        getInputProps,
+        getToggleButtonProps,
+        getMenuProps,
+        getItemProps,
+        selectItem,
+        reset,
+        closeMenu,
+        setInputValue
+    } = useCombobox<string>({
         items: ids,
         itemToString: captionOf,
         inputId: snapshot.id,
         labelId: `${snapshot.id}-label`,
-        isOpen: snapshot.isOpen,
-        inputValue: snapshot.inputValue,
-        highlightedIndex: snapshot.highlightedIndex,
         selectedItem: multi ? null : (snapshot.value as string | null),
         // A single-select menu opens on its first option; a multi-select opens with no highlight.
         defaultHighlightedIndex: multi ? undefined : 0,
@@ -281,18 +292,17 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
             }
             return message;
         },
-        onIsOpenChange({ isOpen }) {
-            if (isOpen) {
-                open();
-            } else {
-                close();
+        onIsOpenChange({ isOpen: opened }) {
+            if (opened) {
+                requestOptions();
             }
         },
-        onHighlightedIndexChange({ highlightedIndex }) {
-            highlight(highlightedIndex ?? -1);
-        },
         onInputValueChange({ inputValue, type }: UseComboboxStateChange<string>) {
-            setInputValue(inputValue ?? "", type === useCombobox.stateChangeTypes.InputChange ? "input" : "reset");
+            if (type === useCombobox.stateChangeTypes.InputChange) {
+                search(inputValue ?? "");
+            } else {
+                resetSearch();
+            }
         },
         onSelectedItemChange({ selectedItem }) {
             if (multi) {
@@ -372,16 +382,19 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
             onBlur(e: FocusEvent): void {
                 if (!e.currentTarget?.contains(e.relatedTarget as Node | null)) {
                     leave();
+                    closeMenu();
                 }
             }
         }),
-        [enter, leave]
+        [enter, leave, closeMenu]
     );
 
     const hasLabel = Boolean(getInputLabel(snapshot.id));
     const chipsStyle = snapshot.settings.selectedItemsStyle === "boxes";
 
     return {
+        isOpen,
+        highlightedIndex,
         getRootProps: () => rootProps,
         getInputProps: () => {
             const ariaProps = {
@@ -390,7 +403,7 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
             };
             const inputProps = multi
                 ? getInputProps({
-                      ...getDropdownProps({ preventKeyAction: snapshot.isOpen }, { suppressRefError: true }),
+                      ...getDropdownProps({ preventKeyAction: isOpen }, { suppressRefError: true }),
                       ref: inputRef,
                       onKeyDown: (event: KeyboardEvent) => {
                           if (
@@ -400,11 +413,11 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
                               setActiveIndex(selectedItems.length - 1);
                           }
                           if (event.key === " ") {
-                              if (snapshot.highlightedIndex >= 0) {
-                                  const id = ids[snapshot.highlightedIndex];
+                              if (highlightedIndex >= 0) {
+                                  const id = ids[highlightedIndex];
                                   if (id) {
                                       toggleItem(id);
-                                      setInputValue("", "reset");
+                                      setInputValue("");
                                   }
                                   event.preventDefault();
                                   event.stopPropagation();

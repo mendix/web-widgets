@@ -13,7 +13,6 @@ export interface ComboboxOptionSnapshot {
     /** Always present: the caption attribute, expression or static caption. */
     caption: string;
     selected: boolean;
-    highlighted: boolean;
 }
 
 /** Studio Pro settings under their XML names, as the widget applies them. */
@@ -47,9 +46,9 @@ export interface ComboboxLoading {
 }
 
 /**
- * The combobox snapshot. All state lives in the Core, including the open flag, the input text
- * and the highlighted index; a behaviour library such as downshift runs in controlled mode
- * against it.
+ * The combobox snapshot: the widget's state and commands. Interaction state (the open flag, the
+ * input text, the highlighted option) belongs to the View; the View reports what the Core needs
+ * through `search`, `resetSearch` and `requestOptions`.
  */
 export interface ComboboxSnapshot extends WidgetSnapshot<ComboboxSettings, ComboboxTexts> {
     mode: "single" | "multi";
@@ -66,11 +65,8 @@ export interface ComboboxSnapshot extends WidgetSnapshot<ComboboxSettings, Combo
      * display value while no option represents it.
      */
     placeholder: string;
-    /** The filter text typed in the input. Empty while nothing is typed. */
-    inputValue: string;
-    isOpen: boolean;
-    /** Index into `options` of the highlighted option, or -1. */
-    highlightedIndex: number;
+    /** The text the options are narrowed by. Empty while nothing is typed. */
+    searchTerm: string;
     clearable: boolean;
     filterable: boolean;
     /** Multi mode: the select-all control is configured. */
@@ -86,23 +82,20 @@ export interface ComboboxSnapshot extends WidgetSnapshot<ComboboxSettings, Combo
     };
 
     // commands, referentially stable
-    open(): void;
-    close(): void;
-    toggle(): void;
-    highlight(index: number): void;
     select(id: string): void;
     deselect(id: string): void;
     toggleItem(id: string): void;
     clear(): void;
     selectAll(): void;
-    /**
-     * Sets the filter text. `input` is the user typing and also runs the "On change filter input"
-     * action; `reset` is the View clearing the text after a selection or on close and runs nothing.
-     */
-    setInputValue(text: string, reason?: "input" | "reset"): void;
+    /** The user typed: narrows the options and runs the "On change filter input" action. */
+    search(text: string): void;
+    /** The View cleared the input text, after a selection or on close: shows every option and runs nothing. */
+    resetSearch(): void;
+    /** The options are about to be shown: loads the first page when lazy loading. */
+    requestOptions(): void;
     loadMore(): void;
     /** The widget received focus from outside: runs the "On enter" action. */
     enter(): void;
-    /** Focus left the widget: runs the "On leave" action and closes the menu. */
+    /** Focus left the widget: runs the "On leave" action. */
     leave(): void;
 }

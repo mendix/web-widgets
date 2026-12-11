@@ -22,7 +22,8 @@ export function MultiSelectionMenu({
     floatingRef,
     floatingStyles
 }: MultiSelectionMenuProps): ReactElement {
-    const { options, loading, isOpen } = snapshot;
+    const { options, loading } = snapshot;
+    const { isOpen, highlightedIndex } = behavior;
     const withCheckbox = snapshot.settings.selectionMethod === "checkbox";
 
     return (
@@ -30,7 +31,7 @@ export function MultiSelectionMenu({
             floatingRef={floatingRef}
             floatingStyles={floatingStyles}
             menuProps={behavior.getMenuProps()}
-            highlightedIndex={snapshot.highlightedIndex}
+            highlightedIndex={highlightedIndex}
             isEmpty={options.length <= 0}
             isLoading={loading.isLoading}
             isOpen={isOpen}
@@ -55,7 +56,7 @@ export function MultiSelectionMenu({
                     return (
                         <ComboboxOptionWrapper
                             key={option.id}
-                            isHighlighted={option.highlighted}
+                            isHighlighted={highlightedIndex === index}
                             isSelected={optionProps["aria-selected"] as boolean | undefined}
                             optionProps={optionProps}
                         >

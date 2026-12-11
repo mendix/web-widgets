@@ -131,7 +131,7 @@ describe("ComboboxCore", () => {
         it("filters the options when the input value changes", () => {
             const core = createCore(enumerationProps());
 
-            core.snapshot.setInputValue("gree");
+            core.snapshot.search("gree");
 
             expect(core.snapshot.options.map(o => o.id)).toEqual(["green"]);
         });
@@ -141,7 +141,7 @@ describe("ComboboxCore", () => {
             const action = actionValue<NonNullable<ComboboxContainerProps["onChangeFilterInputEvent"]>>();
             const core = createCore(enumerationProps(undefined, { onChangeFilterInputEvent: action }));
 
-            core.snapshot.setInputValue("re");
+            core.snapshot.search("re");
             expect(action.execute).not.toHaveBeenCalled();
 
             jest.advanceTimersByTime(200);
@@ -228,44 +228,28 @@ describe("ComboboxCore", () => {
         );
     });
 
-    describe("ui state", () => {
-        it("opens, closes and toggles the menu", () => {
-            const core = createCore(enumerationProps());
-            expect(core.snapshot.isOpen).toBe(false);
+    describe("search and events", () => {
+        it("holds no interaction state of the View", () => {
+            const snapshot = createCore(enumerationProps()).snapshot;
 
-            core.snapshot.open();
-            expect(core.snapshot.isOpen).toBe(true);
-
-            core.snapshot.toggle();
-            expect(core.snapshot.isOpen).toBe(false);
-
-            core.snapshot.toggle();
-            core.snapshot.close();
-            expect(core.snapshot.isOpen).toBe(false);
+            expect(snapshot).not.toHaveProperty("isOpen");
+            expect(snapshot).not.toHaveProperty("inputValue");
+            expect(snapshot).not.toHaveProperty("highlightedIndex");
+            expect(snapshot.options[0]).toEqual({ id: "red", caption: "Formatted red", selected: false });
+            expect(snapshot.searchTerm).toBe("");
         });
 
-        it("highlights one option at a time", () => {
-            const core = createCore(enumerationProps());
-
-            core.snapshot.highlight(1);
-
-            expect(core.snapshot.highlightedIndex).toBe(1);
-            expect(core.snapshot.options.map(o => o.highlighted)).toEqual([false, true, false]);
-
-            core.snapshot.highlight(-1);
-            expect(core.snapshot.options.every(o => !o.highlighted)).toBe(true);
-        });
-
-        it("exposes the search term as the input value and keeps a reset silent", () => {
+        it("narrows the options by the search, runs the filter input action for it, and resets silently", () => {
             jest.useFakeTimers();
             const action = actionValue<NonNullable<ComboboxContainerProps["onChangeFilterInputEvent"]>>();
             const core = createCore(enumerationProps(undefined, { onChangeFilterInputEvent: action }));
 
-            core.snapshot.setInputValue("gr");
-            expect(core.snapshot.inputValue).toBe("gr");
+            core.snapshot.search("gr");
+            expect(core.snapshot.searchTerm).toBe("gr");
+            expect(core.snapshot.options.map(o => o.id)).toEqual(["green"]);
 
-            core.snapshot.setInputValue("", "reset");
-            expect(core.snapshot.inputValue).toBe("");
+            core.snapshot.resetSearch();
+            expect(core.snapshot.searchTerm).toBe("");
             expect(core.snapshot.options).toHaveLength(3);
 
             jest.advanceTimersByTime(200);
@@ -274,36 +258,21 @@ describe("ComboboxCore", () => {
             jest.useRealTimers();
         });
 
-        it("drops the filter text when a single-select menu closes and keeps it for a multi-select", () => {
-            const single = createCore(enumerationProps());
-            single.snapshot.open();
-            single.snapshot.setInputValue("gr");
-            single.snapshot.close();
-            expect(single.snapshot.inputValue).toBe("");
-
-            const multi = createCore(associationMultiProps());
-            multi.snapshot.open();
-            multi.snapshot.setInputValue("ap");
-            multi.snapshot.close();
-            expect(multi.snapshot.inputValue).toBe("ap");
-        });
-
-        it("runs the enter and leave actions, and leave closes the menu", () => {
+        it("runs the enter and leave actions and nothing else", () => {
             const onEnterEvent = actionValue();
             const onLeaveEvent = actionValue();
             const core = createCore(enumerationProps(undefined, { onEnterEvent, onLeaveEvent }));
+            core.snapshot.search("gr");
 
-            core.snapshot.open();
             core.snapshot.enter();
             expect(onEnterEvent.execute).toHaveBeenCalledTimes(1);
-            expect(core.snapshot.isOpen).toBe(true);
 
             core.snapshot.leave();
             expect(onLeaveEvent.execute).toHaveBeenCalledTimes(1);
-            expect(core.snapshot.isOpen).toBe(false);
+            expect(core.snapshot.searchTerm).toBe("gr");
         });
 
-        it("requests the first page on open when lazy loading, once per datasource filter and read-only state", () => {
+        it("loads the first page on request when lazy loading, once per datasource filter and read-only state", () => {
             const container = createComboboxContainer(
                 associationSingleProps({ lazyLoading: true, captionType: "attribute" })
             );
@@ -311,9 +280,8 @@ describe("ComboboxCore", () => {
             const core = container.get(CB.core);
             const loadMore = jest.spyOn(core.selector.options, "loadMore");
 
-            core.snapshot.open();
-            core.snapshot.close();
-            core.snapshot.open();
+            core.snapshot.requestOptions();
+            core.snapshot.requestOptions();
             expect(loadMore).toHaveBeenCalledTimes(1);
 
             container.setProps(
@@ -323,7 +291,7 @@ describe("ComboboxCore", () => {
                     attr: new ReferenceValueBuilder().isReadOnly().build()
                 })
             );
-            core.snapshot.open();
+            core.snapshot.requestOptions();
             expect(loadMore).toHaveBeenCalledTimes(2);
 
             const filtered = datasource();
@@ -336,17 +304,17 @@ describe("ComboboxCore", () => {
                     ds: filtered
                 })
             );
-            core.snapshot.open();
-            core.snapshot.open();
+            core.snapshot.requestOptions();
+            core.snapshot.requestOptions();
             expect(loadMore).toHaveBeenCalledTimes(3);
             dispose();
         });
 
-        it("does not request a page on open without lazy loading", () => {
+        it("loads no page on request without lazy loading", () => {
             const core = createCore(enumerationProps());
             const loadMore = jest.spyOn(core.selector.options, "loadMore");
 
-            core.snapshot.open();
+            core.snapshot.requestOptions();
 
             expect(loadMore).not.toHaveBeenCalled();
         });
@@ -475,7 +443,7 @@ describe("ComboboxCore", () => {
 
             expect(core.snapshot).toBe(core.snapshot);
 
-            core.snapshot.setInputValue("b");
+            core.snapshot.search("b");
 
             expect(core.snapshot.options.map(o => o.id)).toEqual(["blue"]);
         });
@@ -507,14 +475,14 @@ describe("useComboboxCore", () => {
             },
             { initialProps: enumerationProps() }
         );
-        const { setInputValue } = result.current;
+        const { search } = result.current;
 
         rerender(enumerationProps());
-        expect(result.current.setInputValue).toBe(setInputValue);
+        expect(result.current.search).toBe(search);
         const before = renders;
 
         act(() => {
-            result.current.setInputValue("gree");
+            result.current.search("gree");
         });
 
         expect(renders).toBe(before + 1);

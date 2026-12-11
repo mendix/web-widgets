@@ -52,7 +52,7 @@ export function SingleSelectionMenu({
                 options.map((option, index) => (
                     <ComboboxOptionWrapper
                         key={option.id}
-                        isHighlighted={alwaysOpen ? false : option.highlighted}
+                        isHighlighted={alwaysOpen ? false : behavior.highlightedIndex === index}
                         isSelected={option.selected}
                         optionProps={behavior.getOptionProps(index)}
                     >
