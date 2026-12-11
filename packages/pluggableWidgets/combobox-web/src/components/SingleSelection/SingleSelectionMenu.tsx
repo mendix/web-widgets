@@ -1,9 +1,38 @@
-import { CSSProperties, ReactElement, Ref } from "react";
-import { ComboboxSnapshot } from "../../core/ComboboxSnapshot";
+import { CSSProperties, memo, ReactElement, Ref } from "react";
+import { ComboboxOptionSnapshot, ComboboxSettings, ComboboxSnapshot } from "../../core/ComboboxSnapshot";
 import { ComboboxBehavior } from "../../hooks/useComboboxBehavior";
 import { ComboboxMenuWrapper } from "../ComboboxMenuWrapper";
 import { ComboboxOptionWrapper } from "../ComboboxOptionWrapper";
 import { Loader } from "../Loader";
+import { OptionContent } from "../OptionContent";
+
+interface OptionRowProps {
+    option: ComboboxOptionSnapshot;
+    index: number;
+    highlighted: boolean;
+    getOptionProps: ComboboxBehavior["getOptionProps"];
+    optionContent: ComboboxSnapshot["slots"]["optionContent"];
+    customContentType: ComboboxSettings["customContentType"];
+}
+
+/** Re-renders only when its own option, position or highlight changes. */
+const OptionRow = memo(function OptionRow(props: OptionRowProps): ReactElement {
+    const { option, index, highlighted, getOptionProps, optionContent, customContentType } = props;
+    return (
+        <ComboboxOptionWrapper
+            isHighlighted={highlighted}
+            isSelected={option.selected}
+            optionProps={getOptionProps(index)}
+        >
+            <OptionContent
+                option={option}
+                optionContent={optionContent}
+                customContentType={customContentType}
+                placement="menu"
+            />
+        </ComboboxOptionWrapper>
+    );
+});
 
 interface ComboboxMenuProps {
     snapshot: ComboboxSnapshot;
@@ -39,7 +68,7 @@ export function SingleSelectionMenu({
                     isLoading={loading.isLoading}
                     isOpen={isOpen}
                     lazyLoading={loading.lazy}
-                    loadingType={snapshot.hints.loadingType}
+                    loadingType={snapshot.settings.loadingType}
                     withCheckbox={false}
                     isEmpty={options.length === 0}
                 />
@@ -49,14 +78,15 @@ export function SingleSelectionMenu({
         >
             {isOpen &&
                 options.map((option, index) => (
-                    <ComboboxOptionWrapper
+                    <OptionRow
                         key={option.id}
-                        isHighlighted={alwaysOpen ? false : option.highlighted}
-                        isSelected={option.selected}
-                        optionProps={behavior.getOptionProps(index)}
-                    >
-                        {option.content}
-                    </ComboboxOptionWrapper>
+                        option={option}
+                        index={index}
+                        highlighted={alwaysOpen ? false : behavior.highlightedIndex === index}
+                        getOptionProps={behavior.getOptionProps}
+                        optionContent={snapshot.slots.optionContent}
+                        customContentType={snapshot.settings.customContentType}
+                    />
                 ))}
         </ComboboxMenuWrapper>
     );

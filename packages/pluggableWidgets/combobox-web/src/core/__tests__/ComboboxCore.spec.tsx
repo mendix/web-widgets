@@ -1,10 +1,13 @@
-import { act, renderHook } from "@testing-library/react";
+import "@testing-library/jest-dom";
+import { act, render, renderHook } from "@testing-library/react";
 import { Big } from "big.js";
+import { isValidElement } from "react";
 import {
     actionValue,
     dynamic,
     EditableValueBuilder,
     list,
+    listWidget,
     ReferenceSetValueBuilder,
     ReferenceValueBuilder,
     SelectionSingleValueBuilder
@@ -21,6 +24,7 @@ import {
     itemB,
     itemC,
     itemD,
+    staticEntry,
     staticProps
 } from "../../helpers/__tests__/fixtures";
 import { useComboboxCore } from "../../hooks/useComboboxCore";
@@ -34,7 +38,7 @@ function createCore(props: ComboboxContainerProps): ComboboxCore {
 
 describe("ComboboxCore", () => {
     describe("single mode (enumeration)", () => {
-        it("derives the envelope, flags and hints", () => {
+        it("derives the envelope, flags and settings", () => {
             const snapshot = createCore(enumerationProps()).snapshot;
 
             expect(snapshot).toMatchObject({
@@ -50,12 +54,12 @@ describe("ComboboxCore", () => {
                 allSelected: "none",
                 chips: [],
                 a11y: { label: undefined, required: false, describedBy: undefined },
-                hints: {
+                settings: {
                     readOnlyStyle: "bordered",
                     selectedItemsStyle: "text",
                     selectionMethod: "checkbox",
                     loadingType: "spinner",
-                    customContent: "none"
+                    customContentType: "no"
                 },
                 loading: { lazy: false, isLoading: false, hasMore: false },
                 slots: { menuFooter: undefined }
@@ -127,7 +131,7 @@ describe("ComboboxCore", () => {
         it("filters the options when the input value changes", () => {
             const core = createCore(enumerationProps());
 
-            core.snapshot.setInputValue("gree");
+            core.snapshot.search("gree");
 
             expect(core.snapshot.options.map(o => o.id)).toEqual(["green"]);
         });
@@ -137,7 +141,7 @@ describe("ComboboxCore", () => {
             const action = actionValue<NonNullable<ComboboxContainerProps["onChangeFilterInputEvent"]>>();
             const core = createCore(enumerationProps(undefined, { onChangeFilterInputEvent: action }));
 
-            core.snapshot.setInputValue("re");
+            core.snapshot.search("re");
             expect(action.execute).not.toHaveBeenCalled();
 
             jest.advanceTimersByTime(200);
@@ -168,13 +172,6 @@ describe("ComboboxCore", () => {
             ]);
         });
 
-        it("joins the selected captions for the text style", () => {
-            const attr = new ReferenceSetValueBuilder().withValue([itemA, itemB]).build();
-            const snapshot = createCore(associationMultiProps({ attr })).snapshot;
-
-            expect(snapshot.selectedContent).toBe("Apple, Banana");
-        });
-
         it("adds, removes, toggles, clears and selects all through the association", () => {
             const attr = new ReferenceSetValueBuilder().withValue([itemA]).build();
             const core = createCore(associationMultiProps({ attr }));
@@ -199,54 +196,60 @@ describe("ComboboxCore", () => {
             expect(attr.setValue).toHaveBeenLastCalledWith([]);
         });
 
-        it("reports the forced boxes style as a hint", () => {
+        it("reports the boxes style that custom content everywhere forces", () => {
             const snapshot = createCore(
                 associationMultiProps({ selectedItemsStyle: "text", optionsSourceAssociationCustomContentType: "yes" })
             ).snapshot;
 
-            expect(snapshot.hints.selectedItemsStyle).toBe("boxes");
-            expect(snapshot.hints.customContent).toBe("everywhere");
+            expect(snapshot.settings.selectedItemsStyle).toBe("boxes");
+            expect(snapshot.settings.customContentType).toBe("yes");
         });
+
+        it.each(["no", "yes", "listItem"] as const)(
+            "reports custom content type %s as configured, with the other settings",
+            customContentType => {
+                const snapshot = createCore(
+                    associationMultiProps({
+                        optionsSourceAssociationCustomContentType: customContentType,
+                        readOnlyStyle: "text",
+                        selectionMethod: "rowclick",
+                        loadingType: "skeleton"
+                    })
+                ).snapshot;
+
+                expect(snapshot.settings).toEqual({
+                    readOnlyStyle: "text",
+                    selectedItemsStyle: "boxes",
+                    selectionMethod: "rowclick",
+                    loadingType: "skeleton",
+                    customContentType
+                });
+            }
+        );
     });
 
-    describe("ui state", () => {
-        it("opens, closes and toggles the menu", () => {
-            const core = createCore(enumerationProps());
-            expect(core.snapshot.isOpen).toBe(false);
+    describe("search and events", () => {
+        it("holds no interaction state of the View", () => {
+            const snapshot = createCore(enumerationProps()).snapshot;
 
-            core.snapshot.open();
-            expect(core.snapshot.isOpen).toBe(true);
-
-            core.snapshot.toggle();
-            expect(core.snapshot.isOpen).toBe(false);
-
-            core.snapshot.toggle();
-            core.snapshot.close();
-            expect(core.snapshot.isOpen).toBe(false);
+            expect(snapshot).not.toHaveProperty("isOpen");
+            expect(snapshot).not.toHaveProperty("inputValue");
+            expect(snapshot).not.toHaveProperty("highlightedIndex");
+            expect(snapshot.options[0]).toEqual({ id: "red", caption: "Formatted red", selected: false });
+            expect(snapshot.searchTerm).toBe("");
         });
 
-        it("highlights one option at a time", () => {
-            const core = createCore(enumerationProps());
-
-            core.snapshot.highlight(1);
-
-            expect(core.snapshot.highlightedIndex).toBe(1);
-            expect(core.snapshot.options.map(o => o.highlighted)).toEqual([false, true, false]);
-
-            core.snapshot.highlight(-1);
-            expect(core.snapshot.options.every(o => !o.highlighted)).toBe(true);
-        });
-
-        it("exposes the search term as the input value and keeps a reset silent", () => {
+        it("narrows the options by the search, runs the filter input action for it, and resets silently", () => {
             jest.useFakeTimers();
             const action = actionValue<NonNullable<ComboboxContainerProps["onChangeFilterInputEvent"]>>();
             const core = createCore(enumerationProps(undefined, { onChangeFilterInputEvent: action }));
 
-            core.snapshot.setInputValue("gr");
-            expect(core.snapshot.inputValue).toBe("gr");
+            core.snapshot.search("gr");
+            expect(core.snapshot.searchTerm).toBe("gr");
+            expect(core.snapshot.options.map(o => o.id)).toEqual(["green"]);
 
-            core.snapshot.setInputValue("", "reset");
-            expect(core.snapshot.inputValue).toBe("");
+            core.snapshot.resetSearch();
+            expect(core.snapshot.searchTerm).toBe("");
             expect(core.snapshot.options).toHaveLength(3);
 
             jest.advanceTimersByTime(200);
@@ -255,36 +258,21 @@ describe("ComboboxCore", () => {
             jest.useRealTimers();
         });
 
-        it("drops the filter text when a single-select menu closes and keeps it for a multi-select", () => {
-            const single = createCore(enumerationProps());
-            single.snapshot.open();
-            single.snapshot.setInputValue("gr");
-            single.snapshot.close();
-            expect(single.snapshot.inputValue).toBe("");
-
-            const multi = createCore(associationMultiProps());
-            multi.snapshot.open();
-            multi.snapshot.setInputValue("ap");
-            multi.snapshot.close();
-            expect(multi.snapshot.inputValue).toBe("ap");
-        });
-
-        it("runs the enter and leave actions, and leave closes the menu", () => {
+        it("runs the enter and leave actions and nothing else", () => {
             const onEnterEvent = actionValue();
             const onLeaveEvent = actionValue();
             const core = createCore(enumerationProps(undefined, { onEnterEvent, onLeaveEvent }));
+            core.snapshot.search("gr");
 
-            core.snapshot.open();
             core.snapshot.enter();
             expect(onEnterEvent.execute).toHaveBeenCalledTimes(1);
-            expect(core.snapshot.isOpen).toBe(true);
 
             core.snapshot.leave();
             expect(onLeaveEvent.execute).toHaveBeenCalledTimes(1);
-            expect(core.snapshot.isOpen).toBe(false);
+            expect(core.snapshot.searchTerm).toBe("gr");
         });
 
-        it("requests the first page on open when lazy loading, once per datasource filter and read-only state", () => {
+        it("loads the first page on request when lazy loading, once per datasource filter and read-only state", () => {
             const container = createComboboxContainer(
                 associationSingleProps({ lazyLoading: true, captionType: "attribute" })
             );
@@ -292,9 +280,8 @@ describe("ComboboxCore", () => {
             const core = container.get(CB.core);
             const loadMore = jest.spyOn(core.selector.options, "loadMore");
 
-            core.snapshot.open();
-            core.snapshot.close();
-            core.snapshot.open();
+            core.snapshot.requestOptions();
+            core.snapshot.requestOptions();
             expect(loadMore).toHaveBeenCalledTimes(1);
 
             container.setProps(
@@ -304,7 +291,7 @@ describe("ComboboxCore", () => {
                     attr: new ReferenceValueBuilder().isReadOnly().build()
                 })
             );
-            core.snapshot.open();
+            core.snapshot.requestOptions();
             expect(loadMore).toHaveBeenCalledTimes(2);
 
             const filtered = datasource();
@@ -317,24 +304,173 @@ describe("ComboboxCore", () => {
                     ds: filtered
                 })
             );
-            core.snapshot.open();
-            core.snapshot.open();
+            core.snapshot.requestOptions();
+            core.snapshot.requestOptions();
             expect(loadMore).toHaveBeenCalledTimes(3);
             dispose();
         });
 
-        it("does not request a page on open without lazy loading", () => {
+        it("loads no page on request without lazy loading", () => {
             const core = createCore(enumerationProps());
             const loadMore = jest.spyOn(core.selector.options, "loadMore");
 
-            core.snapshot.open();
+            core.snapshot.requestOptions();
 
             expect(loadMore).not.toHaveBeenCalled();
         });
     });
 
     describe("snapshot", () => {
-        it("keeps the commands, hints and translate function across props pushes", () => {
+        it("keeps the options and their array across a props push that changes none of them", () => {
+            const container = createComboboxContainer(associationSingleProps());
+            const core = container.get(CB.core);
+            const before = core.snapshot;
+
+            container.setProps(associationSingleProps({ ds: list(allItems) }));
+
+            expect(core.snapshot.options).toBe(before.options);
+            expect(core.snapshot.selected).toBe(before.selected);
+        });
+
+        it("replaces only the options whose selection changed", () => {
+            const container = createComboboxContainer(associationSingleProps());
+            const core = container.get(CB.core);
+            const before = core.snapshot.options;
+
+            container.setProps(associationSingleProps({ attr: new ReferenceValueBuilder().withValue(itemB).build() }));
+            const after = core.snapshot.options;
+
+            expect(after.map(o => [o.id, o.selected])).toEqual([
+                ["obj_a", false],
+                ["obj_b", true],
+                ["obj_c", false],
+                ["obj_d", false]
+            ]);
+            expect(after.map((o, i) => o === before[i])).toEqual([false, false, true, true]);
+        });
+
+        it("keeps the loaded options when more arrive", () => {
+            const container = createComboboxContainer(associationSingleProps({ ds: list([itemA, itemB]) }));
+            const core = container.get(CB.core);
+            const before = core.snapshot.options;
+
+            container.setProps(associationSingleProps({ ds: list(allItems) }));
+            const after = core.snapshot.options;
+
+            expect(after.map(o => o.id)).toEqual(["obj_a", "obj_b", "obj_c", "obj_d"]);
+            expect(after.slice(0, 2)).toEqual(before);
+            expect(after[0]).toBe(before[0]);
+            expect(after[1]).toBe(before[1]);
+        });
+
+        it("keeps the chips that stay selected", () => {
+            const container = createComboboxContainer(
+                associationMultiProps({ attr: new ReferenceSetValueBuilder().withValue([itemA, itemB]).build() })
+            );
+            const core = container.get(CB.core);
+            const [chipA, chipB] = core.snapshot.chips;
+
+            container.setProps(
+                associationMultiProps({ attr: new ReferenceSetValueBuilder().withValue([itemA, itemB, itemC]).build() })
+            );
+
+            expect(core.snapshot.chips.map(c => c.id)).toEqual(["obj_a", "obj_b", "obj_c"]);
+            expect(core.snapshot.chips[0]).toBe(chipA);
+            expect(core.snapshot.chips[1]).toBe(chipB);
+        });
+
+        const customContent = listWidget(i => <b>{`custom ${i.id}`}</b>);
+
+        function reactElementPaths(value: unknown, path: string): string[] {
+            if (isValidElement(value)) {
+                return [path];
+            }
+            if (value === null || typeof value !== "object") {
+                return [];
+            }
+            return Object.entries(value).flatMap(([key, child]) => reactElementPaths(child, `${path}.${key}`));
+        }
+
+        it.each([
+            ["enumeration", enumerationProps()],
+            [
+                "static",
+                staticProps(undefined, {
+                    staticDataSourceCustomContentType: "yes",
+                    optionsSourceStaticDataSource: [staticEntry("one", "One", <i>custom</i>)]
+                })
+            ],
+            [
+                "association single",
+                associationSingleProps({
+                    optionsSourceAssociationCustomContentType: "yes",
+                    optionsSourceAssociationCustomContent: customContent
+                })
+            ],
+            [
+                "association multi",
+                associationMultiProps({
+                    optionsSourceAssociationCustomContentType: "yes",
+                    optionsSourceAssociationCustomContent: customContent
+                })
+            ],
+            [
+                "database single",
+                databaseSingleProps({
+                    optionsSourceDatabaseCustomContentType: "yes",
+                    optionsSourceDatabaseCustomContent: customContent
+                })
+            ]
+        ])("holds no React element outside the slots (%s)", (_, props) => {
+            const { slots, ...rest } = createCore({
+                ...props,
+                showFooter: true,
+                menuFooterContent: <i>footer</i>
+            }).snapshot;
+
+            expect(reactElementPaths(rest, "snapshot")).toEqual([]);
+            expect(slots.menuFooter).toBeDefined();
+        });
+
+        it.each([
+            [
+                "association",
+                associationSingleProps({
+                    optionsSourceAssociationCustomContentType: "listItem",
+                    optionsSourceAssociationCustomContent: customContent
+                })
+            ],
+            [
+                "database",
+                databaseSingleProps({
+                    optionsSourceDatabaseCustomContentType: "listItem",
+                    optionsSourceDatabaseCustomContent: customContent
+                })
+            ]
+        ])("hands out an item's custom content through a slot (%s)", (_, props) => {
+            const { optionContent } = createCore(props).snapshot.slots;
+
+            expect(render(<>{optionContent?.("obj_b")}</>).container).toHaveTextContent("custom obj_b");
+            expect(optionContent?.("unknown")).toBeUndefined();
+        });
+
+        it("hands out a static entry's custom content through a slot", () => {
+            const props = staticProps(undefined, {
+                staticDataSourceCustomContentType: "yes",
+                optionsSourceStaticDataSource: [staticEntry("one", "One"), staticEntry("two", "Two", <i>custom</i>)]
+            });
+            const { optionContent } = createCore(props).snapshot.slots;
+
+            expect(render(<>{optionContent?.("1")}</>).container).toHaveTextContent("custom");
+            expect(optionContent?.("0")).toBeUndefined();
+        });
+
+        it("has no option content slot without custom content", () => {
+            expect(createCore(associationSingleProps()).snapshot.slots.optionContent).toBeUndefined();
+            expect(createCore(enumerationProps()).snapshot.slots.optionContent).toBeUndefined();
+        });
+
+        it("keeps the commands, settings and translate function across props pushes", () => {
             const container = createComboboxContainer(enumerationProps());
             const core = container.get(CB.core);
             const before = core.snapshot;
@@ -343,7 +479,7 @@ describe("ComboboxCore", () => {
             const after = core.snapshot;
 
             expect(after).not.toBe(before);
-            expect(after.hints).toBe(before.hints);
+            expect(after.settings).toBe(before.settings);
             expect(after.select).toBe(before.select);
             expect(after.t).toBe(before.t);
         });
@@ -365,7 +501,7 @@ describe("ComboboxCore", () => {
 
             expect(core.snapshot).toBe(core.snapshot);
 
-            core.snapshot.setInputValue("b");
+            core.snapshot.search("b");
 
             expect(core.snapshot.options.map(o => o.id)).toEqual(["blue"]);
         });
@@ -397,14 +533,14 @@ describe("useComboboxCore", () => {
             },
             { initialProps: enumerationProps() }
         );
-        const { setInputValue } = result.current;
+        const { search } = result.current;
 
         rerender(enumerationProps());
-        expect(result.current.setInputValue).toBe(setInputValue);
+        expect(result.current.search).toBe(search);
         const before = renders;
 
         act(() => {
-            result.current.setInputValue("gree");
+            result.current.search("gree");
         });
 
         expect(renders).toBe(before + 1);
