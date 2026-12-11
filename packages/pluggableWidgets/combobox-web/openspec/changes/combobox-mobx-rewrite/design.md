@@ -115,3 +115,4 @@ Not changed on purpose: chip sorting without a datasource sort order is still de
 - brandi rejects a class whose instance has a protected member named `valueOf`, so the database helper is `optionValue`.
 - The Mendix 11 client bundles the widgets at app start: restart the app after rebuilding the MPK before a local E2E run.
 - `pnpm run test <path>` does not filter in this package; use `pnpm run test --testPathPatterns <regex>`.
+- Superseded by `combobox-headless-boundary`: `hints` became `settings`; option content, `selectedContent` and the captions providers' `render` gave way to option data rendered by the views; downshift is no longer fully controlled, and the open flag, the input value and the highlight left the Core.
