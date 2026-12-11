@@ -7,8 +7,6 @@ export const RefreshStatus = observer(function RefreshStatus(): ReactNode {
 
     if (!loaderVM.showRefreshIndicator) return null;
 
-    if (!loaderVM.isRefreshing) return null;
-
     return (
         <div>
             <div className="mx-refresh-container">
