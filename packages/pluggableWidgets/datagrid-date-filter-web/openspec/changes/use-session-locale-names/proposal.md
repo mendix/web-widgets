@@ -7,7 +7,8 @@ Reported case (WC-3515, support ticket 283732, Studio Pro 10.24.15): with an Ara
 ## What Changes
 
 - Build the calendar locale from the session locale's `dates` data: month names, weekday names, eras, and AM/PM labels. Take the first day of the week and the first-week rule from the session too.
-- Use the closest built-in `date-fns` locale only as the base for the parts the session does not provide.
+- Use the closest built-in `date-fns` locale only as the base for the parts the session does not provide. This includes the short weekday names in the calendar header: the session has no names that short, and its short names do not fit the header cells.
+- Parse typed month and weekday names with the session names, so a value the input displays can be typed back.
 - Register the built locale under the full language tag (for example `ar-IQ`), not the bare language (`ar`).
 - If the session locale has no usable `dates` data, keep today's behaviour: built-in locale by language tag.
 - Add an e2e test that opens the calendar in a non-English language and compares its month and weekday names with `mx.session.getConfig().locale.dates`, read live. This test fails when the internal session shape changes.
@@ -25,7 +26,7 @@ None.
 
 ## Out of scope
 
-- **Typed month names.** Parsing still uses the base `date-fns` locale's month matching. The reported bug is about displayed names only. If the app's date pattern contains month-name tokens (`MMM`, `MMMM`), the user may need to type the `date-fns` form. A later change can port the client's month matcher if needed.
+- **Translated day labels for screen readers.** The day label (`Choose …`) uses the base locale's long date pattern and ordinals. For a language with no `date-fns` locale, such as Swahili, the base is English, so the label mixes the session names with an English pattern. Before this change it was all English. Not fixed here.
 - **Date Time Picker widget.** `date-time-picker-web` has an identical `setupLocales` and the same bug. It gets its own ticket.
 - **Forcing Latin month names.** The customer asked to show Latin month names in every language. The platform has no setting for this. It is a separate feature request.
 - **Buddhist calendar year offset.** The client handles it outside the locale object. Not part of this change.
