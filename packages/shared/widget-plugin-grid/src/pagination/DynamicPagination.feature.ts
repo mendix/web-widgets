@@ -1,6 +1,6 @@
 import { Big } from "big.js";
 import { EditableValue } from "mendix";
-import { reaction } from "mobx";
+import { comparer, reaction } from "mobx";
 import {
     ComputedAtom,
     DerivedPropsGate,
@@ -104,17 +104,35 @@ export class DynamicPaginationFeature implements SetupComponent {
     /**
      * Syncs internal currentPage state to the dynamicPage attribute.
      * Converts 0-based internal page to 1-based attribute value for offset pagination.
+     * Also runs when the attribute becomes writable or empty, so an empty attribute gets the current page.
+     * Unless the page changed, it doesn't overwrite a value that syncPageFromAttribute applies.
      */
     private syncCurrentPageToAttribute(): () => void {
         return reaction(
-            () => this.currentPage.get(),
-            page => {
+            () => {
                 const dynamicPage = this.gate.props.dynamicPage;
-                if (!dynamicPage || dynamicPage.readOnly) return;
+                return {
+                    page: this.currentPage.get(),
+                    writable: dynamicPage?.readOnly === false,
+                    empty: dynamicPage?.value === undefined
+                };
+            },
+            ({ page, writable }, prev) => {
+                const dynamicPage = this.gate.props.dynamicPage;
+                if (!writable || !dynamicPage) return;
+                const pageChanged = prev !== undefined && prev.page !== page;
+                if (!pageChanged && this.attributeLeads(prev === undefined)) return;
                 dynamicPage.setValue(new Big(this.config.isLimitBased ? page : page + 1));
             },
-            { name: "[@reaction] syncCurrentPageToAttribute", fireImmediately: true }
+            { name: "[@reaction] syncCurrentPageToAttribute", fireImmediately: true, equals: comparer.structural }
         );
+    }
+
+    /** Whether syncPageFromAttribute applies the attribute's current value; mirrors its guards. */
+    private attributeLeads(isInitial: boolean): boolean {
+        const page = this.dynamicPage.get();
+        if (this.config.isLimitBased) return !isInitial && page >= 1;
+        return page >= 0;
     }
 
     /**
