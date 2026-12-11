@@ -1,10 +1,13 @@
-import { act, renderHook } from "@testing-library/react";
+import "@testing-library/jest-dom";
+import { act, render, renderHook } from "@testing-library/react";
 import { Big } from "big.js";
+import { isValidElement } from "react";
 import {
     actionValue,
     dynamic,
     EditableValueBuilder,
     list,
+    listWidget,
     ReferenceSetValueBuilder,
     ReferenceValueBuilder,
     SelectionSingleValueBuilder
@@ -21,6 +24,7 @@ import {
     itemB,
     itemC,
     itemD,
+    staticEntry,
     staticProps
 } from "../../helpers/__tests__/fixtures";
 import { useComboboxCore } from "../../hooks/useComboboxCore";
@@ -166,13 +170,6 @@ describe("ComboboxCore", () => {
                 ["obj_c", true],
                 ["obj_d", false]
             ]);
-        });
-
-        it("joins the selected captions for the text style", () => {
-            const attr = new ReferenceSetValueBuilder().withValue([itemA, itemB]).build();
-            const snapshot = createCore(associationMultiProps({ attr })).snapshot;
-
-            expect(snapshot.selectedContent).toBe("Apple, Banana");
         });
 
         it("adds, removes, toggles, clears and selects all through the association", () => {
@@ -356,6 +353,97 @@ describe("ComboboxCore", () => {
     });
 
     describe("snapshot", () => {
+        const customContent = listWidget(i => <b>{`custom ${i.id}`}</b>);
+
+        function reactElementPaths(value: unknown, path: string): string[] {
+            if (isValidElement(value)) {
+                return [path];
+            }
+            if (value === null || typeof value !== "object") {
+                return [];
+            }
+            return Object.entries(value).flatMap(([key, child]) => reactElementPaths(child, `${path}.${key}`));
+        }
+
+        it.each([
+            ["enumeration", enumerationProps()],
+            [
+                "static",
+                staticProps(undefined, {
+                    staticDataSourceCustomContentType: "yes",
+                    optionsSourceStaticDataSource: [staticEntry("one", "One", <i>custom</i>)]
+                })
+            ],
+            [
+                "association single",
+                associationSingleProps({
+                    optionsSourceAssociationCustomContentType: "yes",
+                    optionsSourceAssociationCustomContent: customContent
+                })
+            ],
+            [
+                "association multi",
+                associationMultiProps({
+                    optionsSourceAssociationCustomContentType: "yes",
+                    optionsSourceAssociationCustomContent: customContent
+                })
+            ],
+            [
+                "database single",
+                databaseSingleProps({
+                    optionsSourceDatabaseCustomContentType: "yes",
+                    optionsSourceDatabaseCustomContent: customContent
+                })
+            ]
+        ])("holds no React element outside the slots (%s)", (_, props) => {
+            const { slots, ...rest } = createCore({
+                ...props,
+                showFooter: true,
+                menuFooterContent: <i>footer</i>
+            }).snapshot;
+
+            expect(reactElementPaths(rest, "snapshot")).toEqual([]);
+            expect(slots.menuFooter).toBeDefined();
+        });
+
+        it.each([
+            [
+                "association",
+                associationSingleProps({
+                    optionsSourceAssociationCustomContentType: "listItem",
+                    optionsSourceAssociationCustomContent: customContent
+                })
+            ],
+            [
+                "database",
+                databaseSingleProps({
+                    optionsSourceDatabaseCustomContentType: "listItem",
+                    optionsSourceDatabaseCustomContent: customContent
+                })
+            ]
+        ])("hands out an item's custom content through a slot (%s)", (_, props) => {
+            const { optionContent } = createCore(props).snapshot.slots;
+
+            expect(render(<>{optionContent?.("obj_b")}</>).container).toHaveTextContent("custom obj_b");
+            expect(optionContent?.("unknown")).toBeUndefined();
+        });
+
+        it("hands out a static entry's custom content through a slot", () => {
+            const props = staticProps(undefined, {
+                staticDataSourceCustomContentType: "yes",
+                optionsSourceStaticDataSource: [staticEntry("one", "One"), staticEntry("two", "Two", <i>custom</i>)]
+            });
+            const { optionContent } = createCore(props).snapshot.slots;
+
+            expect(render(<>{optionContent?.("1")}</>).container).toHaveTextContent("custom");
+            expect(optionContent?.("0")).toBeUndefined();
+        });
+
+        it("has no option content slot without custom content", () => {
+            expect(createCore(associationSingleProps()).snapshot.slots.optionContent).toBeUndefined();
+            expect(createCore(enumerationProps()).snapshot.slots.optionContent).toBeUndefined();
+        });
+
         it("keeps the commands, settings and translate function across props pushes", () => {
             const container = createComboboxContainer(enumerationProps());
             const core = container.get(CB.core);

@@ -5,6 +5,7 @@ import { getValidationErrorId } from "../../helpers/utils";
 import { useComboboxBehavior } from "../../hooks/useComboboxBehavior";
 import { useComboboxPopover } from "../../hooks/useComboboxPopover";
 import { ComboboxWrapper } from "../ComboboxWrapper";
+import { OptionContent } from "../OptionContent";
 import { InputPlaceholder } from "../Placeholder";
 import { SelectionProps } from "../SelectionProps";
 import { MultiSelectionMenu } from "./MultiSelectionMenu";
@@ -20,6 +21,12 @@ export function MultiSelection({ snapshot, keepMenuOpen, className }: SelectionP
     const popover = useComboboxPopover(snapshot, { alwaysOpen: keepMenuOpen });
     const isSelectedItemsBoxStyle = snapshot.settings.selectedItemsStyle === "boxes";
     const selectAllProps = snapshot.canSelectAll ? behavior.getSelectAllProps() : undefined;
+    const selectionText =
+        snapshot.chips.length === 0
+            ? snapshot.placeholder
+            : isSelectedItemsBoxStyle
+              ? ""
+              : snapshot.chips.map(chip => chip.caption).join(", ");
 
     return (
         <div className={classNames("widget-combobox", className)} {...behavior.getRootProps()}>
@@ -47,7 +54,7 @@ export function MultiSelection({ snapshot, keepMenuOpen, className }: SelectionP
                                 key={chip.id}
                                 {...behavior.getChipProps(index)}
                             >
-                                {chip.content}
+                                <OptionContent snapshot={snapshot} option={chip} placement="selection" />
                                 {!snapshot.readOnly && (
                                     <span
                                         className="icon widget-combobox-clear-button"
@@ -64,7 +71,7 @@ export function MultiSelection({ snapshot, keepMenuOpen, className }: SelectionP
                         })}
                         {...behavior.getInputProps()}
                     />
-                    <InputPlaceholder isEmpty={snapshot.chips.length <= 0}>{snapshot.selectedContent}</InputPlaceholder>
+                    <InputPlaceholder isEmpty={snapshot.chips.length <= 0}>{selectionText}</InputPlaceholder>
                 </div>
 
                 {!snapshot.readOnly && snapshot.clearable && snapshot.value !== null && snapshot.value.length > 0 && (

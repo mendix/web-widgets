@@ -1,10 +1,11 @@
 import classNames from "classnames";
 import { ReactElement } from "react";
 import { ClearButton } from "../../assets/icons";
-import { getValidationErrorId } from "../../helpers/utils";
+import { CaptionContent, getValidationErrorId } from "../../helpers/utils";
 import { useComboboxBehavior } from "../../hooks/useComboboxBehavior";
 import { useComboboxPopover } from "../../hooks/useComboboxPopover";
 import { ComboboxWrapper } from "../ComboboxWrapper";
+import { OptionContent } from "../OptionContent";
 import { InputPlaceholder } from "../Placeholder";
 import { SelectionProps } from "../SelectionProps";
 import { SingleSelectionMenu } from "./SingleSelectionMenu";
@@ -39,7 +40,11 @@ export function SingleSelection({ snapshot, keepMenuOpen, className }: Selection
                         {...behavior.getInputProps()}
                     />
                     <InputPlaceholder isEmpty={!snapshot.value} type={customContentEverywhere ? "custom" : "text"}>
-                        {snapshot.selectedContent}
+                        {snapshot.selected ? (
+                            <OptionContent snapshot={snapshot} option={snapshot.selected} placement="selection" />
+                        ) : (
+                            <CaptionContent>{snapshot.placeholder}</CaptionContent>
+                        )}
                     </InputPlaceholder>
                 </div>
                 {!snapshot.readOnly && snapshot.clearable && snapshot.value !== null && (

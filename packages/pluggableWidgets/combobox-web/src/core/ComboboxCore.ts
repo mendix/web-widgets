@@ -1,5 +1,4 @@
 import { action, computed, makeObservable, observable } from "mobx";
-import { ReactNode } from "react";
 import { DerivedPropsGate } from "@mendix/widget-plugin-mobx-kit/main";
 import { executeAction } from "@mendix/widget-plugin-platform/framework/execute-action";
 import { ComboboxConfig } from "./Combobox.config";
@@ -23,7 +22,7 @@ type Envelope = Pick<
     ComboboxSnapshot,
     "id" | "status" | "readOnly" | "validation" | "a11y" | "tabIndex" | "className" | "style"
 >;
-type Selection = Pick<ComboboxSnapshot, "value" | "selected" | "chips" | "selectedContent" | "allSelected">;
+type Selection = Pick<ComboboxSnapshot, "value" | "selected" | "chips" | "placeholder" | "allSelected">;
 type Input = Pick<ComboboxSnapshot, "inputValue" | "isOpen" | "highlightedIndex">;
 type Flags = Pick<ComboboxSnapshot, "mode" | "clearable" | "filterable" | "canSelectAll">;
 type Commands = Pick<
@@ -183,19 +182,18 @@ export class ComboboxCore<S extends Selector = Selector> {
         };
     }
 
-    private option(id: string, selected: boolean, highlighted: boolean, content: ReactNode): ComboboxOptionSnapshot {
-        return { id, caption: this.selector.caption.get(id), content, selected, highlighted };
+    private option(id: string, selected: boolean, highlighted: boolean): ComboboxOptionSnapshot {
+        return { id, caption: this.selector.caption.get(id), selected, highlighted };
     }
 
     private get options(): readonly ComboboxOptionSnapshot[] {
-        const { selector, multi, config } = this;
+        const { selector, multi } = this;
         const ids = multi ? multi.getOptions() : selector.options.getAll();
         return ids.map((id, index) =>
             this.option(
                 id,
                 multi ? (multi.currentId?.includes(id) ?? false) : selector.currentId === id,
-                index === this.highlightedIndex,
-                selector.caption.render(id, "options", multi ? `${config.id}_${id}` : undefined)
+                index === this.highlightedIndex
             )
         );
     }
@@ -204,36 +202,24 @@ export class ComboboxCore<S extends Selector = Selector> {
         const { selector, multi } = this;
         let next: Selection;
         if (multi) {
-            const ids = multi.currentId ?? [];
-            const chips = ids.map(id => this.option(id, true, false, selector.caption.render(id, "label")));
             next = {
                 value: multi.currentId,
                 selected: null,
-                chips,
-                selectedContent: this.selectedCaptions(ids),
+                chips: (multi.currentId ?? []).map(id => this.option(id, true, false)),
+                placeholder: selector.caption.emptyCaption,
                 allSelected: multi.isOptionsSelected()
             };
         } else {
             const single = selector as SingleSelector;
-            const content = selector.caption.render(single.currentId, "label");
             next = {
                 value: single.currentId,
-                selected: single.currentId === null ? null : this.option(single.currentId, true, false, content),
+                selected: single.currentId === null ? null : this.option(single.currentId, true, false),
                 chips: [],
-                selectedContent: content,
+                placeholder: selector.caption.get(null),
                 allSelected: "none"
             };
         }
         return next;
-    }
-
-    /** What the input area shows for a multi selection: the empty caption, nothing (boxes), or the joined captions. */
-    private selectedCaptions(ids: string[]): string {
-        const { caption } = this.selector;
-        if (ids.length === 0) {
-            return caption.emptyCaption;
-        }
-        return this.config.selectedItemsStyle === "text" ? ids.map(id => caption.get(id)).join(", ") : "";
     }
 
     private get flags(): Flags {
@@ -265,7 +251,10 @@ export class ComboboxCore<S extends Selector = Selector> {
             settings: this.settings,
             options: this.options,
             loading: this.loading,
-            slots: { menuFooter: this.config.showFooter ? this.gate.props.menuFooterContent : undefined },
+            slots: {
+                menuFooter: this.config.showFooter ? this.gate.props.menuFooterContent : undefined,
+                optionContent: this.selector.caption.customContent
+            },
             t: this.t
         };
     }

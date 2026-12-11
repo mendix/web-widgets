@@ -5,6 +5,7 @@ import { ComboboxBehavior } from "../../hooks/useComboboxBehavior";
 import { ComboboxMenuWrapper } from "../ComboboxMenuWrapper";
 import { ComboboxOptionWrapper } from "../ComboboxOptionWrapper";
 import { Loader } from "../Loader";
+import { OptionContent } from "../OptionContent";
 
 interface MultiSelectionMenuProps {
     snapshot: ComboboxSnapshot;
@@ -64,7 +65,12 @@ export function MultiSelectionMenu({
                                     id={`${snapshot.id}_${option.id}`}
                                 />
                             )}
-                            {option.content}
+                            <OptionContent
+                                snapshot={snapshot}
+                                option={option}
+                                placement="menu"
+                                htmlFor={`${snapshot.id}_${option.id}`}
+                            />
                         </ComboboxOptionWrapper>
                     );
                 })}

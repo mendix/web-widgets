@@ -12,12 +12,6 @@ export interface ComboboxOptionSnapshot {
     id: string;
     /** Always present: the caption attribute, expression or static caption. */
     caption: string;
-    /**
-     * What the View places for this option. The captions provider renders it (plain caption markup
-     * or the custom content configured in Studio Pro), so the editor preview keeps its design-mode
-     * overrides.
-     */
-    content: ReactNode;
     selected: boolean;
     highlighted: boolean;
 }
@@ -63,16 +57,15 @@ export interface ComboboxSnapshot extends WidgetSnapshot<ComboboxSettings, Combo
     // state
     options: readonly ComboboxOptionSnapshot[];
     value: string | readonly string[] | null;
-    /** Single mode: the selected option, with its content rendered for the input area. */
+    /** Single mode: the selected option. */
     selected: ComboboxOptionSnapshot | null;
-    /** Multi mode: the selected options in the configured order, content rendered for a chip. */
+    /** Multi mode: the selected options in the configured order. */
     chips: readonly ComboboxOptionSnapshot[];
     /**
-     * What the input area shows when it is not being typed in: the selected caption or custom
-     * content in single mode, the joined captions or an empty string in multi mode, the empty
-     * option text when nothing is selected.
+     * The caption for no selection: the empty option text, or in single mode the bound value's
+     * display value while no option represents it.
      */
-    selectedContent: ReactNode;
+    placeholder: string;
     /** The filter text typed in the input. Empty while nothing is typed. */
     inputValue: string;
     isOpen: boolean;
@@ -85,7 +78,12 @@ export interface ComboboxSnapshot extends WidgetSnapshot<ComboboxSettings, Combo
     /** Multi mode: state of the select-all control. */
     allSelected: "all" | "some" | "none";
     loading: ComboboxLoading;
-    slots: { menuFooter?: ReactNode };
+    /** Widgets configured in Studio Pro, which only React can render. The View decides where they go. */
+    slots: {
+        menuFooter?: ReactNode;
+        /** Present when custom content is configured; undefined for an option without content. */
+        optionContent?: (id: string) => ReactNode;
+    };
 
     // commands, referentially stable
     open(): void;

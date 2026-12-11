@@ -4,6 +4,7 @@ import { ComboboxBehavior } from "../../hooks/useComboboxBehavior";
 import { ComboboxMenuWrapper } from "../ComboboxMenuWrapper";
 import { ComboboxOptionWrapper } from "../ComboboxOptionWrapper";
 import { Loader } from "../Loader";
+import { OptionContent } from "../OptionContent";
 
 interface ComboboxMenuProps {
     snapshot: ComboboxSnapshot;
@@ -55,7 +56,7 @@ export function SingleSelectionMenu({
                         isSelected={option.selected}
                         optionProps={behavior.getOptionProps(index)}
                     >
-                        {option.content}
+                        <OptionContent snapshot={snapshot} option={option} placement="menu" />
                     </ComboboxOptionWrapper>
                 ))}
         </ComboboxMenuWrapper>

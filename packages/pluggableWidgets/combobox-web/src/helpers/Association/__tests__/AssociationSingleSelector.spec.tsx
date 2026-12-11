@@ -1,12 +1,10 @@
-import { render } from "@testing-library/react";
 import { ListValue } from "mendix";
-import { dynamic, list, ListValueBuilder, listWidget, ReferenceValueBuilder } from "@mendix/widget-plugin-test-utils";
+import { dynamic, list, ListValueBuilder, ReferenceValueBuilder } from "@mendix/widget-plugin-test-utils";
 import { ComboboxContainerProps } from "../../../../typings/ComboboxProps";
 import {
     allItems,
     associationSingleProps,
     captionAttributeId,
-    captions,
     itemA,
     itemB,
     itemC,
@@ -141,50 +139,6 @@ describe("AssociationSingleSelector", () => {
             expect(selector.currentId).toBe(itemD.id);
             expect(selector.options.getAll()).toEqual([itemA.id, itemB.id]);
             expect(selector.caption.get(itemD.id)).toBe("Date");
-        });
-
-        it("renders plain text in every placement without custom content", () => {
-            const selector = createSelector(associationSingleProps());
-
-            const label = render(<>{selector.caption.render(itemA.id, "label")}</>);
-            expect(label.container.textContent).toBe("Apple");
-            expect(label.container.querySelector(".widget-combobox-caption-text")).not.toBeNull();
-
-            const option = render(<>{selector.caption.render(itemA.id, "options")}</>);
-            expect(option.container.textContent).toBe("Apple");
-        });
-
-        it("renders custom content in the options only for 'listItem'", () => {
-            const selector = createSelector(
-                associationSingleProps({
-                    optionsSourceAssociationCustomContentType: "listItem",
-                    optionsSourceAssociationCustomContent: listWidget(i => <b>{`custom ${captions[i.id]}`}</b>)
-                })
-            );
-
-            const label = render(<>{selector.caption.render(itemA.id, "label")}</>);
-            expect(label.container.textContent).toBe("Apple");
-
-            const option = render(<>{selector.caption.render(itemA.id, "options")}</>);
-            expect(option.container.textContent).toBe("custom Apple");
-            expect(option.container.querySelector(".widget-combobox-caption-custom")).not.toBeNull();
-        });
-
-        it("renders custom content everywhere for 'yes', except for the empty value", () => {
-            const selector = createSelector(
-                associationSingleProps({
-                    optionsSourceAssociationCustomContentType: "yes",
-                    optionsSourceAssociationCustomContent: listWidget(i => <b>{`custom ${captions[i.id]}`}</b>)
-                })
-            );
-
-            expect(render(<>{selector.caption.render(itemA.id, "label")}</>).container.textContent).toBe(
-                "custom Apple"
-            );
-            expect(render(<>{selector.caption.render(itemA.id, "options")}</>).container.textContent).toBe(
-                "custom Apple"
-            );
-            expect(render(<>{selector.caption.render(null, "label")}</>).container.textContent).toBe("Select...");
         });
     });
 
