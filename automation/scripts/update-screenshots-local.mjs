@@ -31,6 +31,7 @@ import { parseArgs, promisify } from "node:util";
 import { createWriteStream } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { prepareImage } from "../run-e2e/lib/docker-utils.mjs";
+import { defaultAtlasCoreVersion, defaultAtlasThemeTag } from "../run-e2e/lib/config.mjs";
 
 const execAsync = promisify(exec);
 
@@ -187,9 +188,9 @@ const PATHS = {
     deployBundle: path.join(REPO_ROOT, "automation.mda")
 };
 
+// Atlas releases come from the widget's testProject.atlasCoreVersion and testProject.atlasThemeTag,
+// with the same defaults as the e2e runner (automation/run-e2e/lib/update-test-project.mjs).
 const ATLAS = {
-    THEME_TAG: "atlasui-theme-files-2024-01-25",
-    CORE_TAG: "atlas-core-v3.18.1",
     DIRS_TO_REMOVE: [
         "themesource/atlas_ui_resources",
         "themesource/atlas_core",
@@ -443,10 +444,17 @@ async function fetchGitHubRelease(repo, tag) {
     return httpGetJson(url);
 }
 
-async function updateAtlasTheme(testProjectDir, tmpDir) {
-    const spinner = new Spinner("Updating Atlas theme").start();
+function getAtlasReleases(testProject) {
+    return {
+        themeTag: testProject.atlasThemeTag ?? defaultAtlasThemeTag,
+        coreTag: `atlas-core-v${testProject.atlasCoreVersion ?? defaultAtlasCoreVersion}`
+    };
+}
+
+async function updateAtlasTheme(testProjectDir, tmpDir, themeTag) {
+    const spinner = new Spinner(`Updating Atlas theme ${DIM(`(${themeTag})`)}`).start();
     try {
-        const release = await fetchGitHubRelease("mendix/atlas", ATLAS.THEME_TAG);
+        const release = await fetchGitHubRelease("mendix/atlas", themeTag);
         const asset = release.assets.find(a => a.name.endsWith(".zip"));
 
         if (!asset) throw new Error("No .zip asset in Atlas theme release");
@@ -476,10 +484,10 @@ async function updateAtlasTheme(testProjectDir, tmpDir) {
     }
 }
 
-async function updateAtlasThemesource(testProjectDir, tmpDir) {
-    const spinner = new Spinner("Updating Atlas themesource").start();
+async function updateAtlasThemesource(testProjectDir, tmpDir, coreTag) {
+    const spinner = new Spinner(`Updating Atlas themesource ${DIM(`(${coreTag})`)}`).start();
     try {
-        const release = await fetchGitHubRelease("mendix/atlas", ATLAS.CORE_TAG);
+        const release = await fetchGitHubRelease("mendix/atlas", coreTag);
         const asset = release.assets.find(a => a.name.endsWith(".mpk"));
 
         if (!asset) throw new Error("No .mpk asset in Atlas Core release");
@@ -897,8 +905,9 @@ async function cmdUpdate(widgetName) {
     // ── 3. Update Atlas (optional) ────────────────────────────────────────────
 
     if (!SKIP_ATLAS && GH_TOKEN) {
-        await updateAtlasTheme(PATHS.testProject, tmpDir);
-        await updateAtlasThemesource(PATHS.testProject, tmpDir);
+        const { themeTag, coreTag } = getAtlasReleases(widgetPkg.testProject);
+        await updateAtlasTheme(PATHS.testProject, tmpDir, themeTag);
+        await updateAtlasThemesource(PATHS.testProject, tmpDir, coreTag);
     } else if (!SKIP_ATLAS && !GH_TOKEN) {
         log("Skipping Atlas update — no token");
     } else {
