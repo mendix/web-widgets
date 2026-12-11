@@ -53,7 +53,7 @@ class AreaChart {
 
 test.describe("area-chart-web", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/area-chart");
     });
 
     test.describe("data", () => {

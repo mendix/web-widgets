@@ -3,7 +3,7 @@ import { waitForMendixApp } from "@mendix/run-e2e/mendix-helpers";
 
 test.describe("heatmap-chart-web", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/heatmap-chart");
         await waitForMendixApp(page);
     });
 

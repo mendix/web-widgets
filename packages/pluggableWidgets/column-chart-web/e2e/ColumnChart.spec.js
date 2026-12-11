@@ -7,7 +7,7 @@ test.describe.configure({ mode: "default" });
 
 test.describe("column-chart-web", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/column-chart");
         await waitForMendixApp(page);
         await page.locator(".mx-name-actionButton1").click();
         await waitForMendixApp(page);

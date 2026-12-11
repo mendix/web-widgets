@@ -53,6 +53,25 @@ CI splits the packages with e2e tests over up to 8 jobs (chunks), planned by `bi
 node automation/run-e2e/bin/update-e2e-durations.mjs --run <run id>
 ```
 
+### Families: one test project for a module and its widgets
+
+A family is a package, such as a module, that runs the e2e specs of all its widgets against one test project. The project is built and started once instead of once per widget, and it contains the module as it ships: its widgets, styles and JavaScript actions.
+
+The widgets of a family are its `mxpackage.dependencies`. Because the family package depends on them, CI selects it whenever one of them changes, a shared package they use changes, or the module itself changes (for example only its styles). CI then runs the family and leaves out its widgets, so their specs run once.
+
+To make a package a family:
+
+1. Add `e2eTestProject` to its `package.json`, with the same fields as `testProject`. It's separate because a module's `testProject` is the project its release exports the module from.
+2. Add `"e2e": "MODERN_CLIENT=--modern-web-client run-e2e ci --members"` and `@mendix/run-e2e` to its `devDependencies`.
+3. Add an `e2e-update-project` script that builds the whole family into `MX_PROJECT_PATH`, such as `build:include-deps` in `data-widgets`.
+4. In each widget of the family, point `testProject` at the family's test project and set `e2e-update-project` to the family's build. `pnpm run e2e` and `pnpm run e2edev` in a widget then use the family's project and run only that widget's specs.
+
+With `--members`, `run-e2e ci` runs Playwright in the family's own `e2e/` folder, if it has one (it then needs a `playwright.config.cjs` like the widgets have), and in each widget's folder. A failing widget doesn't stop the others.
+
+The pages of each widget are under their own URL prefix in the family's project (`/p/gallery`, `/p/gallery/multi-selection`), so pages of different widgets can't collide.
+
+`run-e2e-in-chunks.mjs --print-packages` lists the packages a run covers, with a family standing in for its widgets; the RC nightly runs those. `pnpm run update-screenshots-local update <family>` (for example `data-widgets`) updates the screenshots of every widget in the family against one runtime; with a widget's name it updates only that widget's, against the family's project.
+
 ## Executing E2E tests locally
 
 Please make sure to follow these steps:

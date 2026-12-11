@@ -43,6 +43,9 @@
         "build:module": "node scripts/build.ts",
         "create-gh-release": "rui-create-gh-release",
         "create-module-mpk": "turbo release:module --filter @mendix/data-widgets",
+        "e2e": "MODERN_CLIENT=--modern-web-client run-e2e ci --members",
+        "e2e-update-project": "pnpm run build:include-deps",
+        "e2edev": "run-e2e dev --with-preps",
         "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
         "lint": "tsc --project scripts/tsconfig.json && eslint . package.json",
         "publish-marketplace": "rui-publish-marketplace",
@@ -67,11 +70,18 @@
         "@mendix/automation-utils": "workspace:*",
         "@mendix/eslint-config-web-widgets": "workspace:*",
         "@mendix/prettier-config-web-widgets": "workspace:*",
+        "@mendix/run-e2e": "workspace:*",
         "@rollup/plugin-node-resolve": "^15.3.1",
         "@rollup/plugin-terser": "^1.0.0",
         "concurrently": "^6.5.1",
         "copy-and-watch": "^0.1.8",
         "rollup": "*",
         "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+    },
+    "e2eTestProject": {
+        "githubUrl": "https://github.com/mendix/testProjects",
+        "branchName": "data-widgets-family-atlas4",
+        "atlasCoreVersion": "4.5.1",
+        "atlasThemeTag": "atlasui-theme-files-2025-10-08"
     }
 }

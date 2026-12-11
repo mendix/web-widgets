@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 test.describe("datagrid-date-filter-web", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/datagrid-date-filter");
         await waitForMendixApp(page);
     });
 
@@ -58,7 +58,7 @@ test.describe("datagrid-date-filter-web", () => {
 
     test.describe("with Default value", () => {
         test("set initial condition (apply filter right after load)", async ({ page }) => {
-            await page.goto("/p/filter_init_condition");
+            await page.goto("/p/datagrid-date-filter/filter_init_condition");
             await waitForMendixApp(page);
             const row1 = page.locator(".mx-name-dataGrid22 [role=row]").nth(1);
             await expect(row1).toHaveText("Chester2/20/2003");
@@ -71,7 +71,7 @@ test.describe("datagrid-date-filter-web", () => {
 
     test.describe("with Default start and Default end dates", () => {
         test("set initial condition (apply filter right after load)", async ({ page }) => {
-            await page.goto("/p/filter_init_condition");
+            await page.goto("/p/datagrid-date-filter/filter_init_condition");
             await waitForMendixApp(page);
             const row1 = page.locator(".mx-name-dataGrid21 [role=row]").nth(1);
             await expect(row1).toHaveText("Jayden4/21/1993");
@@ -84,7 +84,7 @@ test.describe("datagrid-date-filter-web", () => {
 
     test.describe("a11y testing:", () => {
         test("checks accessibility violations", async ({ page }) => {
-            await page.goto("/");
+            await page.goto("/p/datagrid-date-filter");
             await waitForMendixApp(page);
 
             const accessibilityScanResults = await new AxeBuilder({ page })

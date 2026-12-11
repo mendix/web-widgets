@@ -7,7 +7,7 @@ test.describe("datagrid-web filtering multi select", () => {
 
     test.beforeEach(async ({ page }) => {
         grid = new DataGridPage(page, "dataGrid21");
-        await page.goto("/p/filtering-multi");
+        await page.goto("/p/datagrid/filtering-multi");
     });
 
     test("filter rows where enum attribute equal to one of selected values", async ({ page }) => {

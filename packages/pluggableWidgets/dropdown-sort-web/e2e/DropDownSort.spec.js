@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 test.describe("dropdown-sort-web", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/dropdown-sort");
         await waitForMendixApp(page);
     });
 
@@ -26,7 +26,7 @@ test.describe("dropdown-sort-web", () => {
 
 test.describe("a11y testing:", () => {
     test("checks accessibility violations", async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/dropdown-sort");
         await waitForMendixApp(page);
 
         const accessibilityScanResults = await new AxeBuilder({ page })

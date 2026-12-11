@@ -3,7 +3,7 @@ import { waitForMendixApp } from "@mendix/run-e2e/mendix-helpers";
 
 test.describe("bubble-chart-web", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/bubble-chart");
         await waitForMendixApp(page);
     });
 

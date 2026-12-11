@@ -2,7 +2,7 @@ import { test, expect } from "@mendix/run-e2e/fixtures";
 
 test.describe("selection-helper-web", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/selection-helper");
     });
 
     test.describe("check box style in a gallery", () => {

@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 test.describe("datagrid-text-filter-web", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/datagrid-text-filter");
         await waitForMendixApp(page);
     });
 
@@ -44,7 +44,7 @@ test.describe("datagrid-text-filter-web", () => {
             const NBSP = " ";
             const expected = [`First name${NBSP}`, "Betty"];
 
-            await page.goto("/p/filter_init_condition");
+            await page.goto("/p/datagrid-text-filter/filter_init_condition");
             await waitForMendixApp(page);
 
             const rows = await page.locator(".mx-name-dataGrid21 [role=row]");
@@ -59,7 +59,7 @@ test.describe("datagrid-text-filter-web", () => {
 
     test.describe("a11y testing:", () => {
         test("checks accessibility violations", async ({ page }) => {
-            await page.goto("/");
+            await page.goto("/p/datagrid-text-filter");
             await waitForMendixApp(page);
 
             const accessibilityScanResults = await new AxeBuilder({ page })

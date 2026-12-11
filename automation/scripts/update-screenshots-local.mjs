@@ -9,8 +9,9 @@
  *   node automation/scripts/update-screenshots-local.mjs <command> [options]
  *
  * Commands:
- *   list                     List all widgets that have e2e tests
- *   update <widget-name>     Update screenshots for a specific widget
+ *   list                     List all widgets that have e2e tests, and the families
+ *   update <widget-name>     Update screenshots for a specific widget, or for every member of a family
+ *                            (a module with its own test project, such as data-widgets or charts-web)
  *   versions                 List available Mendix runtime versions
  *
  * Examples:
@@ -31,6 +32,7 @@ import { parseArgs, promisify } from "node:util";
 import { createWriteStream } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { prepareImage } from "../run-e2e/lib/docker-utils.mjs";
+import { getAtlasReleaseTags, getE2eTestProject, getFamilySpecDirs, hasE2eSpecs } from "../run-e2e/lib/families.mjs";
 
 const execAsync = promisify(exec);
 
@@ -123,14 +125,17 @@ ${BOLD("USAGE")}
   ${CYAN("node automation/scripts/update-screenshots-local.mjs")} ${YELLOW("<command>")} ${DIM("[options]")}
 
 ${BOLD("COMMANDS")}
-  ${GREEN("list")}                         List all widgets that have e2e tests
-  ${GREEN("update")} ${YELLOW("<widget-name>")}        Update screenshots for a specific widget
+  ${GREEN("list")}                         List all widgets that have e2e tests, and the families
+  ${GREEN("update")} ${YELLOW("<widget-name>")}        Update screenshots for a specific widget, or for every
+                               member of a family ${DIM("(data-widgets, charts-web)")}
   ${GREEN("versions")}                     List available Mendix runtime versions
 
 ${BOLD("OPTIONS  (update command)")}
   ${GREEN("-t, --token")} ${DIM("<token>")}       GitHub token for Atlas downloads (or ${CYAN("GITHUB_TOKEN")} env var)
   ${GREEN("-v, --mendix-version")} ${DIM("<v>")}  Mendix version to use ${DIM("[default: latest]")}
   ${GREEN("-s, --skip-atlas")}             Skip Atlas theme / themesource updates
+  ${GREEN("--test-project")} ${DIM("<dir>")}       Use a local copy of the test project instead of downloading its branch
+                               ${DIM("(to try a test project before pushing it)")}
   ${GREEN("--verbose")}                    Print extra diagnostic information
   ${GREEN("-h, --help")}                   Show this help message
 
@@ -158,6 +163,7 @@ const { values: opts, positionals } = parseArgs({
         token: { type: "string", short: "t" },
         "mendix-version": { type: "string", short: "v" },
         "skip-atlas": { type: "boolean", short: "s", default: false },
+        "test-project": { type: "string" },
         verbose: { type: "boolean", default: false },
         help: { type: "boolean", short: "h", default: false }
     }
@@ -172,6 +178,7 @@ const SUBCOMMAND = positionals[0];
 const GH_TOKEN = opts.token || process.env.GITHUB_TOKEN || "";
 const MENDIX_VERSION_OPT = opts["mendix-version"];
 const SKIP_ATLAS = opts["skip-atlas"];
+const LOCAL_TEST_PROJECT = opts["test-project"] && path.resolve(opts["test-project"]);
 const VERBOSE = opts.verbose;
 
 // ─── Constants ───────────────────────────────────────────────────────────────
@@ -181,15 +188,15 @@ const REPO_ROOT = path.resolve(fileURLToPath(import.meta.url), "../../..");
 const PATHS = {
     mendixVersions: path.join(REPO_ROOT, "automation/run-e2e/mendix-versions.json"),
     pluggableWidgets: path.join(REPO_ROOT, "packages/pluggableWidgets"),
+    modules: path.join(REPO_ROOT, "packages/modules"),
     testsDir: path.join(REPO_ROOT, "tests"),
     testProject: path.join(REPO_ROOT, "tests/testProject"),
     dockerDir: path.join(REPO_ROOT, "automation/run-e2e/docker"),
     deployBundle: path.join(REPO_ROOT, "automation.mda")
 };
 
+// The Atlas releases come from the package's test project, as in CI (getAtlasReleaseTags).
 const ATLAS = {
-    THEME_TAG: "atlasui-theme-files-2024-01-25",
-    CORE_TAG: "atlas-core-v3.18.1",
     DIRS_TO_REMOVE: [
         "themesource/atlas_ui_resources",
         "themesource/atlas_core",
@@ -381,35 +388,31 @@ function loadMendixVersions() {
 
 // ─── Widget discovery ─────────────────────────────────────────────────────────
 
-async function getWidgetsWithE2e() {
-    if (!fs.existsSync(PATHS.pluggableWidgets)) return [];
-
-    const entries = await fsp.readdir(PATHS.pluggableWidgets, { withFileTypes: true });
-    const results = [];
-
-    for (const entry of entries) {
-        if (!entry.isDirectory()) continue;
-        const e2eDir = path.join(PATHS.pluggableWidgets, entry.name, "e2e");
-        if (!fs.existsSync(e2eDir)) continue;
-        try {
-            const files = await fsp.readdir(e2eDir);
-            if (files.some(f => f.endsWith(".spec.js"))) {
-                results.push(entry.name);
+/**
+ * Widgets with e2e specs, and families: packages with an e2eTestProject, which run their members'
+ * specs against one test project. Keyed by folder name, as the update command takes it.
+ */
+async function getPackagesWithE2e() {
+    const results = new Map();
+    for (const root of [PATHS.pluggableWidgets, PATHS.modules]) {
+        if (!fs.existsSync(root)) continue;
+        for (const entry of await fsp.readdir(root, { withFileTypes: true })) {
+            if (!entry.isDirectory()) continue;
+            const dir = path.join(root, entry.name);
+            const pkg = readPackageJson(dir);
+            if (pkg && (pkg.e2eTestProject || hasE2eSpecs(dir))) {
+                results.set(entry.name, { dir, pkg, family: Boolean(pkg.e2eTestProject) });
             }
-        } catch {
-            // skip unreadable dirs
         }
     }
-
     return results;
 }
 
-async function getWidgetPackageJson(widgetName) {
-    const pkgPath = path.join(PATHS.pluggableWidgets, widgetName, "package.json");
+function readPackageJson(dir) {
     try {
-        return JSON.parse(await fsp.readFile(pkgPath, "utf8"));
-    } catch (err) {
-        bail(`Could not read package.json for widget '${widgetName}': ${err.message}`);
+        return JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
+    } catch {
+        return undefined;
     }
 }
 
@@ -443,10 +446,10 @@ async function fetchGitHubRelease(repo, tag) {
     return httpGetJson(url);
 }
 
-async function updateAtlasTheme(testProjectDir, tmpDir) {
-    const spinner = new Spinner("Updating Atlas theme").start();
+async function updateAtlasTheme(testProjectDir, tmpDir, tag) {
+    const spinner = new Spinner(`Updating Atlas theme ${DIM(`(${tag})`)}`).start();
     try {
-        const release = await fetchGitHubRelease("mendix/atlas", ATLAS.THEME_TAG);
+        const release = await fetchGitHubRelease("mendix/atlas", tag);
         const asset = release.assets.find(a => a.name.endsWith(".zip"));
 
         if (!asset) throw new Error("No .zip asset in Atlas theme release");
@@ -476,10 +479,10 @@ async function updateAtlasTheme(testProjectDir, tmpDir) {
     }
 }
 
-async function updateAtlasThemesource(testProjectDir, tmpDir) {
-    const spinner = new Spinner("Updating Atlas themesource").start();
+async function updateAtlasThemesource(testProjectDir, tmpDir, tag) {
+    const spinner = new Spinner(`Updating Atlas themesource ${DIM(`(${tag})`)}`).start();
     try {
-        const release = await fetchGitHubRelease("mendix/atlas", ATLAS.CORE_TAG);
+        const release = await fetchGitHubRelease("mendix/atlas", tag);
         const asset = release.assets.find(a => a.name.endsWith(".mpk"));
 
         if (!asset) throw new Error("No .mpk asset in Atlas Core release");
@@ -511,6 +514,22 @@ async function updateAtlasThemesource(testProjectDir, tmpDir) {
 }
 
 // ─── Test project setup ───────────────────────────────────────────────────────
+
+async function copyLocalTestProject(sourceDir) {
+    const spinner = new Spinner(`Copying test project from ${DIM(sourceDir)}`).start();
+    try {
+        if (!fs.readdirSync(sourceDir).some(f => f.endsWith(".mpr"))) {
+            throw new Error(`No .mpr file found in ${sourceDir}`);
+        }
+        await removeDir(PATHS.testProject);
+        await ensureDir(PATHS.testsDir);
+        await copyDir(sourceDir, PATHS.testProject);
+        spinner.succeed(`Test project ready ${DIM(`(${PATHS.testProject})`)}`);
+    } catch (err) {
+        spinner.fail(`Test project setup failed: ${err.message}`);
+        bail(err.message);
+    }
+}
 
 async function downloadTestProject(testProject, tmpDir) {
     const url = `${testProject.githubUrl}/archive/refs/heads/${testProject.branchName}.zip`;
@@ -546,8 +565,7 @@ async function downloadTestProject(testProject, tmpDir) {
     }
 }
 
-async function buildWidget(widgetName, widgetPkg) {
-    const widgetDir = path.join(PATHS.pluggableWidgets, widgetName);
+async function buildWidget(widgetName, widgetPkg, widgetDir) {
     const spinner = new Spinner(`Building widget ${BOLD(widgetName)}`).start();
 
     try {
@@ -700,7 +718,7 @@ async function waitForRuntime(port) {
 
 // ─── Playwright tests ────────────────────────────────────────────────────────
 
-async function runPlaywrightTests(widgetName, port, tmpDir) {
+async function runPlaywrightTests(widgetName, specDirs, port, tmpDir) {
     const spinner = new Spinner(`Running Playwright screenshot update for ${BOLD(widgetName)}`).start();
 
     // Resolve a routable host IP from inside the Playwright container
@@ -718,24 +736,26 @@ async function runPlaywrightTests(widgetName, port, tmpDir) {
         scriptPath,
         [
             "#!/bin/bash",
-            "set -e",
             "# Use the browsers pre-installed in the Playwright Docker image.",
             "# PLAYWRIGHT_BROWSERS_PATH must match the image's pre-installed browser path.",
             "export CI=true DEBIAN_FRONTEND=noninteractive SHELL=/bin/bash",
             "export PLAYWRIGHT_BROWSERS_PATH=/ms-playwright",
             "",
-            `cd /workspace/packages/pluggableWidgets/${widgetName}`,
-            "",
             `export URL="http://${hostIp}:${port}"`,
             `echo "── Testing connectivity to Mendix runtime at $URL …"`,
             `curl -s --head "$URL" >/dev/null 2>&1 || echo "  ⚠ Warning: could not reach $URL"`,
             "",
-            "echo '── Running Playwright …'",
-            "npx playwright test --update-snapshots --update-source-method=overwrite \\",
-            "  --project=chromium --reporter=list --workers=1 --timeout=30000",
-            "",
-            `SNAP_COUNT=$(find e2e/ -name "*.png" 2>/dev/null | wc -l | tr -d ' ')`,
-            `echo "── Updated $SNAP_COUNT screenshot(s)"`
+            "# A family runs every member's specs; one failing doesn't stop the others.",
+            "status=0",
+            `for dir in ${specDirs.map(dir => `'/workspace/${path.relative(REPO_ROOT, dir)}'`).join(" ")}; do`,
+            '  echo "── Running Playwright in $dir …"',
+            '  cd "$dir"',
+            "  npx playwright test --update-snapshots --update-source-method=overwrite \\",
+            "    --project=chromium --reporter=list --workers=1 --timeout=30000 || status=1",
+            "  SNAP_COUNT=$(find e2e/ -name \"*.png\" 2>/dev/null | wc -l | tr -d ' ')",
+            '  echo "── $SNAP_COUNT screenshot(s) in $dir"',
+            "done",
+            "exit $status"
         ].join("\n"),
         { mode: 0o755 }
     );
@@ -813,11 +833,11 @@ function formatVersion(key, value) {
 
 async function cmdList() {
     const spinner = new Spinner("Scanning for widgets with e2e tests").start();
-    const widgets = await getWidgetsWithE2e();
-    spinner.succeed(`Found ${GREEN(String(widgets.length))} widget(s) with e2e tests`);
+    const packages = await getPackagesWithE2e();
+    spinner.succeed(`Found ${GREEN(String(packages.size))} widget(s) with e2e tests`);
     console.log();
-    for (const w of widgets) {
-        console.log(`  ${CYAN("·")} ${w}`);
+    for (const [name, { family }] of packages) {
+        console.log(`  ${CYAN("·")} ${name}${family ? DIM(" (family: updates every member)") : ""}`);
     }
     console.log();
 }
@@ -875,30 +895,45 @@ async function cmdUpdate(widgetName) {
         bail("Docker is not running. Start Docker Desktop and try again.");
     }
 
-    const allWidgets = await getWidgetsWithE2e();
-    if (!allWidgets.includes(widgetName)) {
+    const target = (await getPackagesWithE2e()).get(widgetName);
+    if (!target) {
         bail(
             `Widget '${widgetName}' not found or has no e2e tests.\n` +
                 `  Run ${CYAN("update-screenshots-local list")} to see available widgets.`
         );
     }
 
-    const widgetPkg = await getWidgetPackageJson(widgetName);
-    if (!widgetPkg.testProject) {
+    const { dir: widgetDir, pkg: widgetPkg } = target;
+    const testProject = getE2eTestProject(widgetPkg);
+    if (!testProject) {
         bail(`Widget '${widgetName}' is missing a ${YELLOW("testProject")} field in its package.json.`);
     }
+    let specDirs = [widgetDir];
+    if (target.family) {
+        try {
+            specDirs = getFamilySpecDirs(widgetDir);
+        } catch (err) {
+            bail(err.message);
+        }
+        info(`Family: specs of ${specDirs.map(dir => path.basename(dir)).join(", ")}`);
+    }
+    const atlas = getAtlasReleaseTags(widgetPkg);
 
     console.log("\n" + divider());
 
     // ── 2. Download test project ──────────────────────────────────────────────
 
-    await downloadTestProject(widgetPkg.testProject, tmpDir);
+    if (LOCAL_TEST_PROJECT) {
+        await copyLocalTestProject(LOCAL_TEST_PROJECT);
+    } else {
+        await downloadTestProject(testProject, tmpDir);
+    }
 
     // ── 3. Update Atlas (optional) ────────────────────────────────────────────
 
     if (!SKIP_ATLAS && GH_TOKEN) {
-        await updateAtlasTheme(PATHS.testProject, tmpDir);
-        await updateAtlasThemesource(PATHS.testProject, tmpDir);
+        await updateAtlasTheme(PATHS.testProject, tmpDir, atlas.themeTag);
+        await updateAtlasThemesource(PATHS.testProject, tmpDir, atlas.coreTag);
     } else if (!SKIP_ATLAS && !GH_TOKEN) {
         log("Skipping Atlas update — no token");
     } else {
@@ -909,7 +944,7 @@ async function cmdUpdate(widgetName) {
 
     // ── 4. Build widget ───────────────────────────────────────────────────────
 
-    await buildWidget(widgetName, widgetPkg);
+    await buildWidget(widgetName, widgetPkg, widgetDir);
 
     // ── 5. Build deployment bundle (mxbuild) ──────────────────────────────────
 
@@ -932,7 +967,7 @@ async function cmdUpdate(widgetName) {
 
     // ── 8. Run Playwright ─────────────────────────────────────────────────────
 
-    await runPlaywrightTests(widgetName, runtime.port, tmpDir);
+    await runPlaywrightTests(widgetName, specDirs, runtime.port, tmpDir);
 
     // ── 9. Cleanup ────────────────────────────────────────────────────────────
 

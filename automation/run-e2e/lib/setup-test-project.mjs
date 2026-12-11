@@ -4,6 +4,7 @@ import { join } from "node:path";
 import crossZip from "cross-zip";
 import { packageMeta, fetchWithReport, usetmp, streamPipe } from "./utils.mjs";
 import * as config from "./config.mjs";
+import { getE2eTestProject } from "./families.mjs";
 
 export async function setupTestProject() {
     console.log("Copying test project from GitHub repository");
@@ -13,10 +14,8 @@ export async function setupTestProject() {
         rmSync(config.testsDir, { recursive: true, force: true });
     }
 
-    const archivePath = await downloadTestProject(
-        packageMeta.testProject.githubUrl,
-        packageMeta.testProject.branchName
-    );
+    const { githubUrl, branchName } = getE2eTestProject(packageMeta);
+    const archivePath = await downloadTestProject(githubUrl, branchName);
 
     try {
         mkdirSync(config.testsDir, { recursive: true });

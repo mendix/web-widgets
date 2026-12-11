@@ -37,7 +37,7 @@ class Playground {
 
 test.describe("chart-playground-web", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/chart-playground");
     });
 
     test.describe("with a chart of the charts module", () => {

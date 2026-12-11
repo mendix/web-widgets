@@ -4,7 +4,7 @@ import { DataGridPage } from "../pages/DataGridPage";
 test("datagrid-web filtering integration", async ({ page }) => {
     const grid = new DataGridPage(page, "dataGrid21");
 
-    await page.goto("/p/filtering-integration");
+    await page.goto("/p/datagrid/filtering-integration");
 
     await expect(grid.rows).toHaveCount(51);
 

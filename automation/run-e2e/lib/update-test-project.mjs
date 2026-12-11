@@ -7,6 +7,7 @@ import { setTimeout } from "node:timers/promises";
 import * as config from "./config.mjs";
 import { fetchGithubRestAPI, fetchWithReport, packageMeta, streamPipe, usetmp } from "./utils.mjs";
 import { atlasCoreReleaseUrl } from "./config.mjs";
+import { getAtlasReleaseTags } from "./families.mjs";
 
 async function getReleaseByTag(tag) {
     const url = `${atlasCoreReleaseUrl}/tags/${tag}`;
@@ -39,8 +40,7 @@ async function downloadAndExtract(url, downloadPath, extractPath) {
 }
 
 async function updateAtlasThemeSource() {
-    const version = packageMeta.testProject?.atlasCoreVersion ?? config.defaultAtlasCoreVersion;
-    const tag = `atlas-core-v${version}`;
+    const tag = getAtlasReleaseTags(packageMeta).coreTag;
     console.log(`Copying Atlas themesource files from Atlas Core release ${tag}`);
 
     for (const dir of config.atlasDirsToRemove) {
@@ -72,7 +72,7 @@ async function updateAtlasThemeSource() {
 }
 
 async function updateAtlasTheme() {
-    const tag = packageMeta.testProject?.atlasThemeTag ?? config.defaultAtlasThemeTag;
+    const tag = getAtlasReleaseTags(packageMeta).themeTag;
     console.log(`Copying Atlas theme files from Atlas UI theme release ${tag}`);
 
     rmSync("tests/testProject/theme", { recursive: true, force: true });

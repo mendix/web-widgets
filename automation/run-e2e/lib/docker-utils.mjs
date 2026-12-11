@@ -208,7 +208,7 @@ export async function startRuntime(mxruntimeImage, mendixVersion, ip, freePort, 
     return runtimeContainerId;
 }
 
-export function startPlaywright(ip, freePort) {
+export function startPlaywright(ip, freePort, cwd = process.cwd()) {
     console.log(`Start e2e tests with Playwright`);
 
     const REPO_ROOT = execSync(`git rev-parse --show-toplevel`).toString().trim();
@@ -216,14 +216,14 @@ export function startPlaywright(ip, freePort) {
     // const headedMode = process.env.HEADED_MODE || "";
     const modernClientMode = process.env.MODERN_CLIENT ? "MODERN_CLIENT=true" : "";
     const baseURL = `URL=http://${ip}:${freePort}`;
-    const startingPoint = p.resolve("/monorepo", p.relative(REPO_ROOT, process.cwd()));
+    const startingPoint = p.resolve("/monorepo", p.relative(REPO_ROOT, cwd));
 
     console.log("Start Playwright in", startingPoint);
 
     const args = [`--project=${browserPlaywright}`];
     const command = [`${modernClientMode} ${baseURL} playwright test`, ...args].join(" ");
 
-    execSync(command, { stdio: "inherit" });
+    execSync(command, { stdio: "inherit", cwd });
 }
 
 export function getContainerId(containerLabel) {

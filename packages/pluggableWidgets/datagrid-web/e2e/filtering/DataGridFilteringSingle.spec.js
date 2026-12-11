@@ -7,7 +7,7 @@ test.describe("datagrid-web filtering single select", () => {
 
     test.beforeEach(async ({ page }) => {
         grid = new DataGridPage(page, "dataGrid21");
-        await page.goto("/p/filtering-single");
+        await page.goto("/p/datagrid/filtering-single");
     });
 
     test("compares with a screenshot baseline and checks if all datagrid and filter elements are rendered as expected", async ({

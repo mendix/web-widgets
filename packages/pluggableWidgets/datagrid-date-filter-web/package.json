@@ -23,7 +23,7 @@
     },
     "testProject": {
         "githubUrl": "https://github.com/mendix/testProjects",
-        "branchName": "datagrid-date-filter-web/data-widgets-3.0-atlas4",
+        "branchName": "data-widgets-family-atlas4",
         "atlasCoreVersion": "4.5.1",
         "atlasThemeTag": "atlasui-theme-files-2025-10-08"
     },
