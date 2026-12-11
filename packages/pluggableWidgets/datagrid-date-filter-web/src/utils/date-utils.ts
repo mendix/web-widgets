@@ -6,6 +6,7 @@ import type {
     LocaleDayPeriod,
     LocaleWidth,
     LocalizeFnOptions,
+    MatchFnResult,
     Month
 } from "date-fns";
 import * as locales from "date-fns/locale";
@@ -63,7 +64,12 @@ interface DateFilterLocale {
     [key: string]: locales.Locale;
 }
 
-type NamesByWidth = { wide: string[] } & Partial<Record<LocaleWidth, string[]>>;
+type NamesByWidth = Partial<Record<LocaleWidth, string[]>>;
+
+interface NameOptions {
+    width?: LocaleWidth;
+    context?: unknown;
+}
 
 const DATE_NAME_COUNTS: Record<keyof MXLocaleDates, number> = {
     months: 12,
@@ -101,9 +107,27 @@ function usableDateNames(dates: unknown): MXLocaleDates | undefined {
     return valid ? (dates as MXLocaleDates) : undefined;
 }
 
-function pickNames(values: NamesByWidth, formattingValues: NamesByWidth, options?: LocalizeFnOptions): string[] {
+function pickNames(
+    values: NamesByWidth,
+    formattingValues: NamesByWidth,
+    options: NameOptions | undefined
+): string[] | undefined {
     const namesByWidth = options?.context === "formatting" ? formattingValues : values;
-    return namesByWidth[options?.width ?? "wide"] ?? namesByWidth.wide;
+    return namesByWidth[options?.width ?? "wide"];
+}
+
+/**
+ * Matches the longest name at the start of the text, so a name that is a prefix of another
+ * (for example "Jun" and "June") does not cut the longer one short.
+ */
+function matchName<Value extends number>(names: string[] | undefined, text: string): MatchFnResult<Value> | null {
+    let match: { value: number; length: number } | undefined;
+    names?.forEach((name, value) => {
+        if (name.length > (match?.length ?? 0) && text.startsWith(name)) {
+            match = { value, length: name.length };
+        }
+    });
+    return match ? { value: match.value as Value, rest: text.slice(match.length) } : null;
 }
 
 function toFirstWeekContainsDate(minimalDaysInFirstWeek: number): FirstWeekContainsDate {
@@ -134,6 +158,13 @@ function withSessionWeekOptions(base: Locale, sessionLocale: MXSessionLocale): L
  * Mirrors the Mendix client's own date-fns locale, so the calendar shows the same names as
  * the rest of the app. The client follows Java naming: `months` holds the standalone names
  * and `shortMonths` the formatting-context names.
+ *
+ * The weekday header asks for short and narrow day names. The session has no names that
+ * short, and its short names do not fit the header cells, so those widths come from the
+ * base locale.
+ *
+ * Typed text is parsed with the session names, so a value the input displays can be typed
+ * back: the picker parses strictly and accepts only text that formats to the same value.
  */
 function createSessionLocale(base: Locale, sessionLocale: MXSessionLocale, dates: MXLocaleDates): Locale {
     const months: NamesByWidth = { narrow: dates.months, abbreviated: dates.abbreviatedMonths, wide: dates.months };
@@ -142,12 +173,7 @@ function createSessionLocale(base: Locale, sessionLocale: MXSessionLocale, dates
         abbreviated: dates.abbreviatedShortMonths,
         wide: dates.shortMonths
     };
-    const days: NamesByWidth = {
-        narrow: dates.shortWeekdays,
-        short: dates.shortWeekdays,
-        abbreviated: dates.shortWeekdays,
-        wide: dates.weekdays
-    };
+    const days: NamesByWidth = { abbreviated: dates.shortWeekdays, wide: dates.weekdays };
     const [am, pm] = dates.dayPeriods;
 
     return {
@@ -155,8 +181,10 @@ function createSessionLocale(base: Locale, sessionLocale: MXSessionLocale, dates
         localize: {
             ...base.localize,
             era: (era: Era) => dates.eras[era],
-            month: (month: Month, options?: LocalizeFnOptions) => pickNames(months, formattingMonths, options)[month],
-            day: (day: Day, options?: LocalizeFnOptions) => pickNames(days, days, options)[day],
+            month: (month: Month, options?: LocalizeFnOptions) =>
+                pickNames(months, formattingMonths, options)?.[month] ?? base.localize.month(month, options),
+            day: (day: Day, options?: LocalizeFnOptions) =>
+                pickNames(days, days, options)?.[day] ?? base.localize.day(day, options),
             dayPeriod: (period: LocaleDayPeriod, options?: LocalizeFnOptions) => {
                 if (period === "am") {
                     return am;
@@ -166,6 +194,13 @@ function createSessionLocale(base: Locale, sessionLocale: MXSessionLocale, dates
                 }
                 return base.localize.dayPeriod(period, options);
             }
+        },
+        match: {
+            ...base.match,
+            month: (text, options) =>
+                matchName<Month>(pickNames(months, formattingMonths, options), text) ?? base.match.month(text, options),
+            day: (text, options) =>
+                matchName<Day>(pickNames(days, days, options), text) ?? base.match.day(text, options)
         }
     };
 }

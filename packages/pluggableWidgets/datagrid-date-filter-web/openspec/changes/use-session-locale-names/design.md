@@ -32,9 +32,9 @@ This shape is internal to the runtime. It is not a public API and can change.
 
 **Non-Goals**
 
-- Parsing typed month names with session names (see proposal, Out of scope).
 - A shared helper for `date-time-picker-web`.
-- Copying the client's full builder (268 lines, including a custom month matcher).
+- Copying the client's full builder (268 lines, including a custom month matcher). D8 adds a smaller matcher.
+- Translating the day label's date pattern for screen readers (see proposal, Out of scope).
 
 ## Decisions
 
@@ -62,15 +62,16 @@ Alternative: port the full client builder, including `match`. Rejected for this 
 
 Map the session arrays the same way the client does, so both produce the same output. The client follows Java naming, not `date-fns` naming:
 
-| `date-fns` call              | Standalone context (`L`)  | Formatting context (`M`)       |
-| ---------------------------- | ------------------------- | ------------------------------ |
-| `month`, width `wide`        | `dates.months`            | `dates.shortMonths`            |
-| `month`, width `abbreviated` | `dates.abbreviatedMonths` | `dates.abbreviatedShortMonths` |
-| `month`, width `narrow`      | `dates.months`            | `dates.shortMonths`            |
-| `day`, width `wide`          | `dates.weekdays`          | same                           |
-| `day`, other widths          | `dates.shortWeekdays`     | same                           |
-| `era`, all widths            | `dates.eras`              | same                           |
-| `dayPeriod` am/pm            | `dates.dayPeriods[0/1]`   | same                           |
+| `date-fns` call               | Standalone context (`L`)  | Formatting context (`M`)       |
+| ----------------------------- | ------------------------- | ------------------------------ |
+| `month`, width `wide`         | `dates.months`            | `dates.shortMonths`            |
+| `month`, width `abbreviated`  | `dates.abbreviatedMonths` | `dates.abbreviatedShortMonths` |
+| `month`, width `narrow`       | `dates.months`            | `dates.shortMonths`            |
+| `day`, width `wide`           | `dates.weekdays`          | same                           |
+| `day`, width `abbreviated`    | `dates.shortWeekdays`     | same                           |
+| `day`, width `short`/`narrow` | base locale (D7)          | same                           |
+| `era`, all widths             | `dates.eras`              | same                           |
+| `dayPeriod` am/pm             | `dates.dayPeriods[0/1]`   | same                           |
 
 The `narrow` width reuses the full names on purpose; the client does the same.
 
@@ -97,10 +98,25 @@ The e2e spec reads `mx.session.getConfig().locale.dates` in the page and compare
 - If the runtime renames or moves the fields, the read fails or the builder falls back. The names then differ and the test fails. This meets the ticket's requirement.
 - The test also asserts that the session names differ from the base `date-fns` names for the chosen language. Without this check, it could pass on a broken build that still shows `date-fns` names.
 
+### D7. Short weekday names come from the base locale
+
+`react-datepicker` renders the weekday header with `EEEEEE` (width `short`), and puts the full name (`EEEE`) in a visually hidden span for screen readers. The client maps every width except `wide` to `dates.shortWeekdays`, which holds names like `Sun`, and full names in Arabic, Swahili and Persian. They overflow the narrow header cells (found in test).
+
+So `short` and `narrow` use the base locale's `localize.day`, as before this change. `wide` and `abbreviated` keep the session names, so the accessible column names still match the app.
+
+Trade-off: a language with no `date-fns` locale, such as Swahili, shows English short names in the header next to session month names. Before this change the whole calendar was English for those languages. Screen readers get the session's full names.
+
+### D8. Parse month and weekday names with the session names
+
+The picker parses with `strictParsing`: it accepts typed text only when it formats back to the same text. With D1's base `match`, a date pattern with `MMM`/`MMMM` displayed session names but parsed only `date-fns` names, so the filter rejected the value it showed itself (found in test with `ar_JO` and `d MMMM yyyy`).
+
+`match.month` and `match.day` look up the names that `localize` returns for the same width and context, and take the longest name at the start of the text, so `Jun` does not cut `June` short. When no session name matches, they fall back to the base `match`, which also covers the day widths from D7. The comparison is case-sensitive, because strict parsing rejects any other case anyway.
+
 ## Risks / Trade-offs
 
 - **Older runtimes.** The widget supports Mendix 9.17 and up. Some of those runtimes may not send every `dates` field. D5 keeps them on today's behaviour. Unverified: which versions send which fields. Dump the session locale in a 10.24 app before implementing.
-- **Typed month names.** In apps whose date pattern includes `MMM` or `MMMM`, the user may need to type the `date-fns` name, while the calendar shows the session name. Accepted. Not reported.
+- **Typed month names.** Covered by D8. A typed `date-fns` name that differs from the session name is no longer accepted, because the input never shows it.
+- **Mixed-language day label.** For a language with no `date-fns` locale, the screen-reader day label is `Choose Jumamosi, Aprili 10th, 2021`: session names in an English pattern. It was all English before. Accepted, see proposal Out of scope.
 - **Drift from the client.** If the client changes its mapping, ours can differ. The e2e test catches a change in names, but not a change in mapping logic alone.
 
 ## Open Questions
