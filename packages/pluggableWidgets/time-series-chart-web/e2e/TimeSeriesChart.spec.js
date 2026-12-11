@@ -3,7 +3,7 @@ import { waitForMendixApp } from "@mendix/run-e2e/mendix-helpers";
 
 test.describe("time-series-chart-web", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/time-series-chart");
         await waitForMendixApp(page);
     });
 
@@ -46,7 +46,7 @@ test.describe("time-series-chart-web", () => {
     });
     test.describe("y axis range", () => {
         test.beforeEach(async ({ page }) => {
-            await page.goto("/");
+            await page.goto("/p/time-series-chart");
             await waitForMendixApp(page);
         });
 

@@ -49,7 +49,7 @@ class BarChart {
 
 test.describe("bar-chart-web", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/bar-chart");
     });
 
     test.describe("data", () => {

@@ -4,7 +4,7 @@ import { waitForMendixApp } from "@mendix/run-e2e/mendix-helpers";
 test.describe("pie-doughnut-chart-web", () => {
     test.describe("pie color", () => {
         test.beforeEach(async ({ page }) => {
-            await page.goto("/");
+            await page.goto("/p/pie-doughnut-chart");
             await waitForMendixApp(page);
         });
 
@@ -23,7 +23,7 @@ test.describe("pie-doughnut-chart-web", () => {
 
     test.describe("column format", () => {
         test.beforeEach(async ({ page }) => {
-            await page.goto("/");
+            await page.goto("/p/pie-doughnut-chart");
             await waitForMendixApp(page);
         });
 

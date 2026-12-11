@@ -2,7 +2,7 @@ import { test, expect } from "@mendix/run-e2e/fixtures";
 
 test.describe("line-chart-web", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/line-chart");
     });
 
     test.describe("line style", () => {

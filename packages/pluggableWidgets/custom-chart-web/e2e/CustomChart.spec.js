@@ -37,7 +37,7 @@ class CustomChart {
 
 test.describe("custom-chart-web", () => {
     test.beforeEach(async ({ page }) => {
-        await page.goto("/");
+        await page.goto("/p/custom-chart");
     });
 
     test.describe("data", () => {

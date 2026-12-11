@@ -23,7 +23,7 @@
     },
     "testProject": {
         "githubUrl": "https://github.com/mendix/testProjects",
-        "branchName": "column-chart-web-atlas4",
+        "branchName": "charts-family-atlas4",
         "atlasCoreVersion": "4.5.1",
         "atlasThemeTag": "atlasui-theme-files-2025-10-08"
     },
@@ -32,6 +32,7 @@
         "create-translation": "rui-create-translation",
         "dev": "pluggable-widgets-tools start:web",
         "e2e": "MODERN_CLIENT=--modern-web-client run-e2e ci",
+        "e2e-update-project": "pnpm --filter @mendix/charts-web run e2e-update-project",
         "e2edev": "run-e2e dev --with-preps",
         "format": "prettier --ignore-path ./node_modules/@mendix/prettier-config-web-widgets/global-prettierignore --write .",
         "lint": "eslint src/ component-tests/ package.json",
