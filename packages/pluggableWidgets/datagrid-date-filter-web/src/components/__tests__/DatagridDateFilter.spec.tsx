@@ -9,7 +9,7 @@ import {
 } from "@mendix/widget-plugin-test-utils";
 import "@testing-library/jest-dom";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { AttributeMetaData } from "mendix";
+import { AttributeMetaData, EditableValue } from "mendix";
 import { createContext } from "react";
 import { DatagridDateFilterContainerProps } from "../../../typings/DatagridDateFilterProps";
 import { MXGlobalObject, MXLocaleDates, MXSessionConfig, MXSessionLocale } from "../../../typings/global";
@@ -407,18 +407,89 @@ describe("Date Filter", () => {
                 expect(getMonthOptions()).toEqual(arIQDates.months);
             });
 
-            it("shows the session weekday names, starting on the session's first day of week", async () => {
+            it("names the weekday columns with the session's full names, starting on the session's first day of week", async () => {
                 window.mx = createMXObjectMock("xx_XX", "xx-XX", 6, undefined, { dates: contextDates });
                 render(<DatagridDateFilter {...commonProps} defaultValue={dynamic.available(new Date(2021, 3, 10))} />);
 
                 await openCalendar();
 
                 const saturdayFirst = (names: string[]): string[] => [names[6], ...names.slice(0, 6)];
-                expect(getShortWeekDays()).toEqual(saturdayFirst(contextDates.shortWeekdays));
                 const columns = screen.getAllByRole("columnheader");
                 saturdayFirst(contextDates.weekdays).forEach((name, index) =>
                     expect(columns[index]).toHaveAccessibleName(name)
                 );
+            });
+
+            it("keeps the date library's short weekday names in the header, which fit the narrow cells", async () => {
+                window.mx = createMXObjectMock("xx_XX", "xx-XX", 6, undefined, { dates: contextDates });
+                render(<DatagridDateFilter {...commonProps} defaultValue={dynamic.available(new Date(2021, 3, 10))} />);
+
+                await openCalendar();
+
+                expect(getShortWeekDays()).toEqual(["Sa", "Su", "Mo", "Tu", "We", "Th", "Fr"]);
+            });
+
+            describe("when typing a date with month names", () => {
+                const arJOPatterns = { date: "d MMMM yyyy", datetime: "", time: "" };
+
+                function renderWithAttribute(): EditableValue<Date> {
+                    const attribute = new EditableValueBuilder<Date>().build();
+                    render(
+                        <DatagridDateFilter
+                            {...commonProps}
+                            valueAttribute={attribute}
+                            defaultValue={dynamic.available(new Date(2021, 3, 10))}
+                        />
+                    );
+                    return attribute;
+                }
+
+                function typeValue(value: string): void {
+                    fireEvent.input(screen.getByRole("textbox"), { target: { value } });
+                }
+
+                it("shows the session month name in the input", () => {
+                    window.mx = createMXObjectMock("ar_JO", "ar-JO", 6, arJOPatterns, { dates: arIQDates });
+                    renderWithAttribute();
+
+                    expect(screen.getByRole("textbox")).toHaveValue("10 نيسان 2021");
+                });
+
+                it("accepts the displayed value with the day edited", () => {
+                    window.mx = createMXObjectMock("ar_JO", "ar-JO", 6, arJOPatterns, { dates: arIQDates });
+                    const attribute = renderWithAttribute();
+
+                    typeValue("11 نيسان 2021");
+
+                    expect(attribute.setValue).toHaveBeenLastCalledWith(new Date(2021, 3, 11));
+                });
+
+                it("accepts a month name made of two words", () => {
+                    window.mx = createMXObjectMock("ar_JO", "ar-JO", 6, arJOPatterns, { dates: arIQDates });
+                    const attribute = renderWithAttribute();
+
+                    typeValue("1 تشرين الثاني 2021");
+
+                    expect(attribute.setValue).toHaveBeenLastCalledWith(new Date(2021, 10, 1));
+                });
+
+                it("matches the longest month name when one name starts with another", () => {
+                    window.mx = createMXObjectMock("xx_XX", "xx-XX", 0, arJOPatterns, { dates: contextDates });
+                    const attribute = renderWithAttribute();
+
+                    typeValue("5 Formatting 12 2021");
+
+                    expect(attribute.setValue).toHaveBeenLastCalledWith(new Date(2021, 11, 5));
+                });
+
+                it("does not accept the date library's month name, which the input never shows", () => {
+                    window.mx = createMXObjectMock("ar_JO", "ar-JO", 6, arJOPatterns, { dates: arIQDates });
+                    const attribute = renderWithAttribute();
+
+                    typeValue("12 أبريل 2021");
+
+                    expect(attribute.setValue).not.toHaveBeenCalledWith(expect.any(Date));
+                });
             });
 
             it("uses formatting-context month names, eras and day periods in the input value", async () => {

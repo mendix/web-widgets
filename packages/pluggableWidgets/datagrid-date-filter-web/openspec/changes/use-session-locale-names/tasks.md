@@ -36,3 +36,10 @@
 
 - [x] 6.1 Add a CHANGELOG entry under Unreleased: "We fixed an issue where the calendar showed month and weekday names that were different from the rest of the app, for example in Arabic."
 - [x] 6.2 Run lint and unit tests in the package.
+
+## 7. Fixes from test
+
+- [x] 7.1 Weekday header: take `short` and `narrow` day names from the base locale (design D7). Unit test: the header shows the base short names, and the columns' accessible names stay the session's full names.
+- [x] 7.2 Typed month names: add `match.month` and `match.day` built from the session names, longest name first, falling back to the base `match` (design D8). Unit tests: editing the day of a displayed `d MMMM yyyy` value, a two-word month name, the longest of two names that share a start, and a `date-fns` name the input never shows.
+- [x] 7.3 Update the e2e spec: the header shows the `date-fns` short names, and the accessible column names are the session's full names.
+- [x] 7.4 Record the mixed-language screen-reader day label as out of scope (proposal, design Risks).
