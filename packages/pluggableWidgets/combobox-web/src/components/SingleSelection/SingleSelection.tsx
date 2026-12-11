@@ -13,7 +13,7 @@ export function SingleSelection({ snapshot, keepMenuOpen, className }: Selection
     const behavior = useComboboxBehavior(snapshot);
     const popover = useComboboxPopover(snapshot, { alwaysOpen: keepMenuOpen });
     const isOpen = snapshot.isOpen || keepMenuOpen === true;
-    const customContentEverywhere = snapshot.hints.customContent === "everywhere";
+    const customContentEverywhere = snapshot.settings.customContentType === "yes";
 
     return (
         <div className={classNames("widget-combobox", className)} {...behavior.getRootProps()}>
@@ -21,7 +21,7 @@ export function SingleSelection({ snapshot, keepMenuOpen, className }: Selection
                 ref={popover.setReference}
                 isOpen={isOpen}
                 readOnly={snapshot.readOnly}
-                readOnlyStyle={snapshot.hints.readOnlyStyle}
+                readOnlyStyle={snapshot.settings.readOnlyStyle}
                 toggleProps={behavior.getToggleProps()}
                 validation={snapshot.validation}
                 isLoading={snapshot.loading.lazy && snapshot.loading.isLoading}

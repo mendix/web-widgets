@@ -34,7 +34,7 @@ function createCore(props: ComboboxContainerProps): ComboboxCore {
 
 describe("ComboboxCore", () => {
     describe("single mode (enumeration)", () => {
-        it("derives the envelope, flags and hints", () => {
+        it("derives the envelope, flags and settings", () => {
             const snapshot = createCore(enumerationProps()).snapshot;
 
             expect(snapshot).toMatchObject({
@@ -50,12 +50,12 @@ describe("ComboboxCore", () => {
                 allSelected: "none",
                 chips: [],
                 a11y: { label: undefined, required: false, describedBy: undefined },
-                hints: {
+                settings: {
                     readOnlyStyle: "bordered",
                     selectedItemsStyle: "text",
                     selectionMethod: "checkbox",
                     loadingType: "spinner",
-                    customContent: "none"
+                    customContentType: "no"
                 },
                 loading: { lazy: false, isLoading: false, hasMore: false },
                 slots: { menuFooter: undefined }
@@ -199,14 +199,36 @@ describe("ComboboxCore", () => {
             expect(attr.setValue).toHaveBeenLastCalledWith([]);
         });
 
-        it("reports the forced boxes style as a hint", () => {
+        it("reports the boxes style that custom content everywhere forces", () => {
             const snapshot = createCore(
                 associationMultiProps({ selectedItemsStyle: "text", optionsSourceAssociationCustomContentType: "yes" })
             ).snapshot;
 
-            expect(snapshot.hints.selectedItemsStyle).toBe("boxes");
-            expect(snapshot.hints.customContent).toBe("everywhere");
+            expect(snapshot.settings.selectedItemsStyle).toBe("boxes");
+            expect(snapshot.settings.customContentType).toBe("yes");
         });
+
+        it.each(["no", "yes", "listItem"] as const)(
+            "reports custom content type %s as configured, with the other settings",
+            customContentType => {
+                const snapshot = createCore(
+                    associationMultiProps({
+                        optionsSourceAssociationCustomContentType: customContentType,
+                        readOnlyStyle: "text",
+                        selectionMethod: "rowclick",
+                        loadingType: "skeleton"
+                    })
+                ).snapshot;
+
+                expect(snapshot.settings).toEqual({
+                    readOnlyStyle: "text",
+                    selectedItemsStyle: "boxes",
+                    selectionMethod: "rowclick",
+                    loadingType: "skeleton",
+                    customContentType
+                });
+            }
+        );
     });
 
     describe("ui state", () => {
@@ -334,7 +356,7 @@ describe("ComboboxCore", () => {
     });
 
     describe("snapshot", () => {
-        it("keeps the commands, hints and translate function across props pushes", () => {
+        it("keeps the commands, settings and translate function across props pushes", () => {
             const container = createComboboxContainer(enumerationProps());
             const core = container.get(CB.core);
             const before = core.snapshot;
@@ -343,7 +365,7 @@ describe("ComboboxCore", () => {
             const after = core.snapshot;
 
             expect(after).not.toBe(before);
-            expect(after.hints).toBe(before.hints);
+            expect(after.settings).toBe(before.settings);
             expect(after.select).toBe(before.select);
             expect(after.t).toBe(before.t);
         });

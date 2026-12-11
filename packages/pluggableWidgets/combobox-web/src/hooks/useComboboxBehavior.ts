@@ -379,7 +379,7 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
     );
 
     const hasLabel = Boolean(getInputLabel(snapshot.id));
-    const chipsStyle = snapshot.hints.selectedItemsStyle === "boxes";
+    const chipsStyle = snapshot.settings.selectedItemsStyle === "boxes";
 
     return {
         getRootProps: () => rootProps,

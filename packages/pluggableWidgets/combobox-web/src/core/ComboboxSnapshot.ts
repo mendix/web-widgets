@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { WidgetSnapshot } from "./WidgetSnapshot";
 import {
     LoadingTypeEnum,
+    OptionsSourceAssociationCustomContentTypeEnum,
     ReadOnlyStyleEnum,
     SelectedItemsStyleEnum,
     SelectionMethodEnum
@@ -21,13 +22,15 @@ export interface ComboboxOptionSnapshot {
     highlighted: boolean;
 }
 
-export interface ComboboxHints {
+/** Studio Pro settings under their XML names, as the widget applies them. */
+export interface ComboboxSettings {
     readOnlyStyle: ReadOnlyStyleEnum;
+    /** Multi-select only; `boxes` when row-click selection or custom content everywhere requires it. */
     selectedItemsStyle: SelectedItemsStyleEnum;
     selectionMethod: SelectionMethodEnum;
     loadingType: LoadingTypeEnum;
-    /** Studio Pro "no" | "yes" | "listItem". */
-    customContent: "none" | "everywhere" | "menuOnly";
+    /** Of the configured options source. */
+    customContentType: OptionsSourceAssociationCustomContentTypeEnum;
 }
 
 export type ComboboxTexts = {
@@ -54,7 +57,7 @@ export interface ComboboxLoading {
  * and the highlighted index; a behaviour library such as downshift runs in controlled mode
  * against it.
  */
-export interface ComboboxSnapshot extends WidgetSnapshot<ComboboxHints, ComboboxTexts> {
+export interface ComboboxSnapshot extends WidgetSnapshot<ComboboxSettings, ComboboxTexts> {
     mode: "single" | "multi";
 
     // state

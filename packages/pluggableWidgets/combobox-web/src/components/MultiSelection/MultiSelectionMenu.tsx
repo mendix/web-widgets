@@ -22,7 +22,7 @@ export function MultiSelectionMenu({
     floatingStyles
 }: MultiSelectionMenuProps): ReactElement {
     const { options, loading, isOpen } = snapshot;
-    const withCheckbox = snapshot.hints.selectionMethod === "checkbox";
+    const withCheckbox = snapshot.settings.selectionMethod === "checkbox";
 
     return (
         <ComboboxMenuWrapper
@@ -40,7 +40,7 @@ export function MultiSelectionMenu({
                     isLoading={loading.isLoading}
                     isOpen={isOpen}
                     lazyLoading={loading.lazy}
-                    loadingType={snapshot.hints.loadingType}
+                    loadingType={snapshot.settings.loadingType}
                     withCheckbox={withCheckbox}
                 />
             }

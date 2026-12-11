@@ -18,7 +18,7 @@ export function MultiSelection({ snapshot, keepMenuOpen, className }: SelectionP
     // preview; this is a defensive guard. The inline always-open branch (alwaysOpen on the menu wrapper)
     // is intentionally not threaded through MultiSelectionMenu because it is unreachable for multi-select.
     const popover = useComboboxPopover(snapshot, { alwaysOpen: keepMenuOpen });
-    const isSelectedItemsBoxStyle = snapshot.hints.selectedItemsStyle === "boxes";
+    const isSelectedItemsBoxStyle = snapshot.settings.selectedItemsStyle === "boxes";
     const selectAllProps = snapshot.canSelectAll ? behavior.getSelectAllProps() : undefined;
 
     return (
@@ -27,7 +27,7 @@ export function MultiSelection({ snapshot, keepMenuOpen, className }: SelectionP
                 ref={popover.setReference}
                 isOpen={snapshot.isOpen}
                 readOnly={snapshot.readOnly}
-                readOnlyStyle={snapshot.hints.readOnlyStyle}
+                readOnlyStyle={snapshot.settings.readOnlyStyle}
                 toggleProps={behavior.getToggleProps()}
                 validation={snapshot.validation}
                 isLoading={snapshot.loading.lazy && snapshot.loading.isLoading}
@@ -37,7 +37,7 @@ export function MultiSelection({ snapshot, keepMenuOpen, className }: SelectionP
                 <div
                     className={classNames(
                         "widget-combobox-selected-items",
-                        `widget-combobox-${snapshot.hints.selectedItemsStyle}`
+                        `widget-combobox-${snapshot.settings.selectedItemsStyle}`
                     )}
                 >
                     {isSelectedItemsBoxStyle &&

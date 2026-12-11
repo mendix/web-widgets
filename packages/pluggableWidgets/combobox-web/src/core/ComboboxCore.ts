@@ -5,7 +5,7 @@ import { executeAction } from "@mendix/widget-plugin-platform/framework/execute-
 import { ComboboxConfig } from "./Combobox.config";
 import { ComboboxGateProps } from "./ComboboxGate";
 import {
-    ComboboxHints,
+    ComboboxSettings,
     ComboboxLoading,
     ComboboxOptionSnapshot,
     ComboboxTexts,
@@ -49,15 +49,14 @@ function toWidgetStatus(status: Status): WidgetStatus {
     return status === "available" ? "ready" : status;
 }
 
-function hints(config: ComboboxConfig): ComboboxHints {
-    const customContent = { no: "none", yes: "everywhere", listItem: "menuOnly" } as const;
-    return {
+function settings(config: ComboboxConfig): ComboboxSettings {
+    return Object.freeze({
         readOnlyStyle: config.readOnlyStyle,
         selectedItemsStyle: config.selectedItemsStyle,
         selectionMethod: config.selectionMethod,
         loadingType: config.loadingType,
-        customContent: customContent[config.customContentType]
-    };
+        customContentType: config.customContentType
+    });
 }
 
 /**
@@ -68,7 +67,7 @@ function hints(config: ComboboxConfig): ComboboxHints {
 export class ComboboxCore<S extends Selector = Selector> {
     isOpen = false;
     highlightedIndex = -1;
-    readonly hints: ComboboxHints;
+    readonly settings: ComboboxSettings;
     readonly commands: Commands;
     readonly t: Translate<ComboboxTexts>;
 
@@ -79,7 +78,7 @@ export class ComboboxCore<S extends Selector = Selector> {
         private readonly gate: DerivedPropsGate<ComboboxGateProps>,
         private readonly filterInputEvent: FilterInputEventService
     ) {
-        this.hints = hints(config);
+        this.settings = settings(config);
         this.t = (key, ...params) => this.translate(key, ...params);
         makeObservable<this, "texts" | "envelope" | "input" | "options" | "selection" | "flags" | "loading">(this, {
             isOpen: observable,
@@ -263,7 +262,7 @@ export class ComboboxCore<S extends Selector = Selector> {
             ...this.selection,
             ...this.input,
             ...this.commands,
-            hints: this.hints,
+            settings: this.settings,
             options: this.options,
             loading: this.loading,
             slots: { menuFooter: this.config.showFooter ? this.gate.props.menuFooterContent : undefined },

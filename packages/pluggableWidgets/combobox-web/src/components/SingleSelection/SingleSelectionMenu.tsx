@@ -39,7 +39,7 @@ export function SingleSelectionMenu({
                     isLoading={loading.isLoading}
                     isOpen={isOpen}
                     lazyLoading={loading.lazy}
-                    loadingType={snapshot.hints.loadingType}
+                    loadingType={snapshot.settings.loadingType}
                     withCheckbox={false}
                     isEmpty={options.length === 0}
                 />
