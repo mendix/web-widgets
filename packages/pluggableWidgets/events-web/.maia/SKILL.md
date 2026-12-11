@@ -51,7 +51,7 @@ Invisible widget that runs an action when it loads (once, after a delay, or repe
 
 - Both events can be configured on one widget. Each one runs only when its action is set.
 - `componentLoadRepeatInterval`, `componentLoadRepeatIntervalParameterType` and `componentLoadRepeatIntervalExpression` apply only when `componentLoadRepeat` = `true`.
-- With a parameter type of `number`, set the fixed value property (`componentLoadDelay`, `componentLoadRepeatInterval`, `onEventChangeDelay`). With `expression`, set the matching `...Expression` property instead.
+- With a parameter type of `number`, set the fixed value property (`componentLoadDelay`, `componentLoadRepeatInterval`). With `expression`, set the matching `...Expression` property instead.
 - Delay and interval expressions must return an Integer in milliseconds. The timer does not start until the expression has a value.
 - When a delay or interval expression changes value, the timer restarts and the load action runs again. Use a fixed number when the action must run only once.
 - With `componentLoadRepeat` = `true`, the next run waits until the previous action has finished.

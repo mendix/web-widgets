@@ -19,7 +19,7 @@ Lets the end user crop, zoom, rotate and turn grayscale an image in the browser.
 
 - Place the widget inside a data view whose object is, or has, an image (an entity that specializes System.Image).
 - `image` = that image. It is both the source and the destination.
-- `onCropAction` = an action that commits the object, for example a nanoflow with a commit. Without it, the crop is stored only when another action on the page commits the object, such as a save button.
+- `onCropAction` = an action that commits the object, for example a nanoflow with a commit. Without it, the crop is stored only when another action runs on the page, such as a save button.
 
 ### Round profile picture
 
@@ -50,5 +50,5 @@ Lets the end user crop, zoom, rotate and turn grayscale an image in the browser.
 - `wheelZoomMode` = `onWithCtrl` (default) keeps page scrolling working. `on` zooms on every wheel move.
 - `outputQuality` applies only when `outputFormat` = `jpeg`. JPEG fills transparent areas with white.
 - `boundaryWidth` and `boundaryHeight` limit the on-screen size in pixels. With `outputSize` = `original` (default) they do not change the saved image.
-- `onCropAction` runs after a crop, not after a rotation or a reset. A rotation still changes the image, so it is stored by the next commit.
+- `onCropAction` runs after a crop, not after a rotation or a reset. A rotation still changes the image, so it is stored by the next action on the page.
 - Caption and label properties apply only when their control is shown: rotate labels with `enableRotation`, grayscale texts with `enableGrayscale`, reset texts with `showResetButton`, zoom texts with `showZoomSlider`.
