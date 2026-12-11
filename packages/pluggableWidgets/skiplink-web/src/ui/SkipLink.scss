@@ -1,34 +1,56 @@
-.widget-skip-link {
+$skp-grey-primary: #ced0d3;
+$skp-brand-primary: #264ae5;
+$skp-focus-ring: #0a0a0a;
+$skp-top: 6px;
+
+.widget-skip-link-container {
     position: absolute;
-    top: 0;
-    left: 0;
-    background: #fff;
-    color: #0078d4;
-    padding: 8px 16px;
+    top: $skp-top;
+    inset-inline-start: var(--widget-skip-link-offset, 116px);
     z-index: 1000;
-    transform: translateY(-120%);
-    transition: transform 0.2s;
-    text-decoration: none;
-    border: 2px solid #0078d4;
+    display: flex;
+    flex-direction: column;
+    max-width: calc(100vw - var(--widget-skip-link-offset, 116px) - #{$skp-top});
+    background: #fff;
+    border: 1px solid var(--grey-primary, $skp-grey-primary);
     border-radius: 4px;
-    font-weight: bold;
+    transform: translateY(calc(-100% - #{$skp-top} - 4px));
+    transition: transform 0.2s;
+
+    &:focus-within {
+        transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+.widget-skip-link {
+    color: var(--brand-primary, $skp-brand-primary);
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--grey-primary, $skp-grey-primary);
+    text-decoration: none;
+
+    &:last-child {
+        border-bottom: none;
+    }
+
+    // The ring sits inside the white container, so it keeps its contrast on any page background.
+    // Atlas 4 draws focus rings from these variables in its own a:focus-visible rule.
+    --focus-outline: 2px solid #{$skp-focus-ring};
+    --focus-outline-offset: -4px;
+
+    &:focus {
+        outline: var(--focus-outline);
+        outline-offset: var(--focus-outline-offset);
+        text-decoration: underline;
+    }
 }
 
 .widget-skip-link-preview {
-    position: absolute;
-    top: 0;
-    left: 0;
-    background: #fff;
-    color: #0078d4;
-    padding: 8px 16px;
-    z-index: 1000;
-    text-decoration: none;
-    border: 2px solid #0078d4;
-    border-radius: 4px;
-    font-weight: bold;
-}
-
-.widget-skip-link:focus {
-    transform: translateY(0);
-    outline: none;
+    position: relative;
+    inset-inline-start: auto;
+    top: auto;
+    transform: none;
 }

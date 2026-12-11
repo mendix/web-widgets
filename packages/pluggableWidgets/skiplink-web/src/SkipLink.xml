@@ -1,20 +1,61 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <widget id="com.mendix.widget.web.skiplink.SkipLink" pluginWidget="true" offlineCapable="true" supportedPlatform="Web" xmlns="http://www.mendix.com/widget/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mendix.com/widget/1.0/ ../../../../node_modules/mendix/custom_widget.xsd">
-    <name>SkipLink</name>
+    <name>Skip link</name>
     <description>A skip link for accessibility, allowing users to jump directly to the main content.</description>
     <studioProCategory>Accessibility</studioProCategory>
     <studioCategory>Accessibility</studioCategory>
     <helpUrl />
     <properties>
         <propertyGroup caption="General">
-            <property key="linkText" type="string" defaultValue="Skip to main content">
-                <caption>Link text</caption>
-                <description>The text displayed in the skip link.</description>
-            </property>
-            <property key="mainContentId" type="string" required="false">
-                <caption>Main content ID</caption>
-                <description>The id of the main content element to jump to, if left empty the skip link widget will search for a main tag on the page.</description>
-            </property>
+            <propertyGroup caption="Main skip link">
+                <property key="linkText" type="textTemplate">
+                    <caption>Link text</caption>
+                    <description>The text displayed in the main skip link (e.g., "main content" results in "Skip to main content").</description>
+                    <translations>
+                        <translation lang="en_US">main content</translation>
+                    </translations>
+                </property>
+                <property key="mainContentId" type="string" required="false">
+                    <caption>Target element ID</caption>
+                    <description>The ID of the element to move focus to (e.g., main). This should match the element's 'id' on the page. If empty, the widget will use the &lt;main&gt; element if available.</description>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Additional skip links">
+                <property key="listContentId" type="object" isList="true" required="false">
+                    <caption>Skip links</caption>
+                    <description>Add additional skip links (e.g., navigation, topbar, bottom bar, etc.)</description>
+                    <properties>
+                        <property key="linkTextInList" type="textTemplate" required="true">
+                            <caption>Link text</caption>
+                            <category>General</category>
+                            <description>The text displayed in the skip link (e.g., "navigation" results in "Skip to navigation").</description>
+                        </property>
+                        <property key="contentIdInList" type="expression" required="true">
+                            <caption>Target element ID</caption>
+                            <category>General</category>
+                            <description>The ID of the element to move focus to. This should match the element's 'id' on the page.</description>
+                            <returnType type="String" />
+                        </property>
+                    </properties>
+                </property>
+            </propertyGroup>
+            <propertyGroup caption="Customization">
+                <property key="skipToPrefix" type="textTemplate">
+                    <caption>Skip to prefix</caption>
+                    <description>This is the text added before each link label (e.g., "Skip to" results in "Skip to main content").</description>
+                    <translations>
+                        <translation lang="en_US">Skip to</translation>
+                    </translations>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Advanced">
+            <propertyGroup caption="Placement">
+                <property key="rootElementId" type="string" required="false" defaultValue="root">
+                    <caption>Root element ID</caption>
+                    <description>The ID of the element the skip links are added to as its first child, so they come first in the tab order. Change it only if your app does not render into the default 'root' element. If empty or not found, the skip links are added to the page body.</description>
+                </property>
+            </propertyGroup>
         </propertyGroup>
     </properties>
 </widget>
