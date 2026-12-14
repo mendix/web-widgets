@@ -19,7 +19,7 @@ function crossesBoundary(e: FocusEvent<HTMLElement>): boolean {
  * The focus boundary of a widget: `enter` when focus comes from outside the element, `leave` when
  * it goes outside, nothing while it moves between the element's descendants. A View spreads the
  * result on whichever element it considers its root; no element is imposed.
- * See docs/design/headless-widgets.md, section 8.5.
+ * See docs/design/swappable-ui-widgets.md, section 8.5.
  */
 export function focusBoundaryProps(vm: FocusBoundaryTarget): FocusBoundaryProps {
     return {

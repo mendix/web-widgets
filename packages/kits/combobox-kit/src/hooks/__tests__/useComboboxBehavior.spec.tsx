@@ -19,7 +19,7 @@ function input(component: RenderResult): HTMLInputElement {
 }
 
 /**
- * The "behaviour that must survive" list of docs/design/headless-combobox.md, section 4, as far as
+ * The "behaviour that must survive" list of docs/design/swappable-ui-combobox.md, section 4, as far as
  * the component specs do not cover it already (chip navigation, focus after chip removal and lazy
  * loading live in the MultiSelection and SingleSelection specs).
  */

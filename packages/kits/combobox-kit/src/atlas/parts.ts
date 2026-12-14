@@ -17,7 +17,7 @@ import { Validation, ValidationProps } from "./parts/Validation";
  * receives the ViewModel and the Behavior props of its element, so a replacement keeps keyboard
  * and ARIA behaviour by spreading the same props. The root element, the input area and the
  * input itself stay in the View: they carry the Behavior wiring and nothing worth replacing.
- * See docs/design/headless-combobox.md, section 7.
+ * See docs/design/swappable-ui-combobox.md, section 7.
  */
 export interface ComboboxParts {
     InputContainer: ComponentType<InputContainerProps>;

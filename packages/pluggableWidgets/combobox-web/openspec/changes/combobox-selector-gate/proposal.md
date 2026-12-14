@@ -1,6 +1,6 @@
 ## Why
 
-The last piece of the model seam that predates the headless design: the selectors took the container props by method call. `Combobox.container` pushed every props object through the gate and through `selector.updateProps` in one action, each selector copied a dozen props into observable fields, and the lazy-loading side effects (datasource limit, filter, selected-value reload, selection sync) ran inside that copy, during render. The data grid and gallery stores derive from the gate instead; the combobox was the exception, deferred from step 2 and step 3 as `combobox-selector-gate`.
+The last piece of the model seam that predates the swappable-UI design: the selectors took the container props by method call. `Combobox.container` pushed every props object through the gate and through `selector.updateProps` in one action, each selector copied a dozen props into observable fields, and the lazy-loading side effects (datasource limit, filter, selected-value reload, selection sync) ran inside that copy, during render. The data grid and gallery stores derive from the gate instead; the combobox was the exception, deferred from step 2 and step 3 as `combobox-selector-gate`.
 
 ## Root Cause
 

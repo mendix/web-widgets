@@ -5,7 +5,7 @@
  * next to `widget-combobox-item-highlighted`; the old modifier classes are still emitted, see
  * legacyModifiers.ts. The View takes overrides per key through its `classes`
  * prop and the parts read the result through `useComboboxClasses`. See
- * docs/design/headless-combobox.md, section 6.
+ * docs/design/swappable-ui-combobox.md, section 6.
  */
 export type ComboboxClassKey =
     | "root"

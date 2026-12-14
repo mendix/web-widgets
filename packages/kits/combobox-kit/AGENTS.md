@@ -1,7 +1,7 @@
 # @mendix/combobox-kit
 
-The headless combo box: `combobox-web` is a thin host over this package. Read
-`docs/design/headless-widgets.md` and `docs/design/headless-combobox.md` first.
+The combo box with a swappable UI: `combobox-web` is a thin host over this package. Read
+`docs/design/swappable-ui-widgets.md` and `docs/design/swappable-ui-combobox.md` first.
 
 ## Entries
 

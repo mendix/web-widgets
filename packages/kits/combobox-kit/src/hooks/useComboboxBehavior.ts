@@ -25,7 +25,7 @@ import { getInputLabel } from "../helpers/utils";
 /**
  * DOM attributes and handlers for the interactive parts of a combobox View. Every getter is a
  * function of the ViewModel; the View spreads the result on whichever element plays that part.
- * See docs/design/headless-combobox.md, section 4.
+ * See docs/design/swappable-ui-combobox.md, section 4.
  */
 export interface ComboboxBehavior {
     /** Enter and leave detection on the outermost element, through `relatedTarget`. */

@@ -20,7 +20,7 @@ Three pieces of the branch went beyond the released widget:
 - The `Deprecated` CHANGELOG entry is dropped. The modifier classes keep being emitted next to the data attributes; the comments in `legacyModifiers.ts` and `classes.ts` no longer promise a removal.
 - `DatabaseSingleSelectionSelector.status` is `"unavailable"` while the datasource loads for the first time, as the released widget's early return left it, and `"loading"` on later reloads. A `when` in `setup` sets an observable `loaded` flag once the datasource has left `"loading"`.
 - CHANGELOG `Fixed` line for behaviour change 3.
-- `docs/design/headless-combobox.md` records the parity-release scope.
+- `docs/design/swappable-ui-combobox.md` records the parity-release scope.
 
 ## Impact
 

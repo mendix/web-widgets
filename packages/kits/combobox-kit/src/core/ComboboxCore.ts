@@ -78,7 +78,7 @@ function hints(config: ComboboxConfig): ComboboxHints {
  * selector's search term) and derives the ViewModel from the selector store, the static config
  * and the props gate as a tree of cached slices. Each slice keeps its reference while its values
  * are unchanged, so a View can memoise on them. MobX never leaves this class; the View reads
- * `viewModel` through a snapshot hook. See docs/design/headless-widgets.md, section 6.
+ * `viewModel` through a snapshot hook. See docs/design/swappable-ui-widgets.md, section 6.
  */
 export class ComboboxCore<S extends Selector = Selector> implements SetupComponent {
     isOpen = false;

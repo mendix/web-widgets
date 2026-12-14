@@ -1,20 +1,20 @@
-# Headless combobox
+# Combobox with a swappable UI
 
-Status: exploration, first target of [headless-widgets.md](./headless-widgets.md). Read that document first; this one only holds what is specific to `combobox-web`.
+Status: exploration, first target of [swappable-ui-widgets.md](./swappable-ui-widgets.md). Read that document first; this one only holds what is specific to `combobox-web`.
 
 ## 1. Where the seam is today
 
-The combobox is closer to the concept than it looks. The `Selector` interface in `src/helpers/types.ts` is already a headless model: options, captions, selection, search term, lazy loading, validation, read-only state, Mendix binding. It knows nothing about HTML.
+The combobox is closer to the concept than it looks. The `Selector` interface in `src/helpers/types.ts` is already a model without UI: options, captions, selection, search term, lazy loading, validation, read-only state, Mendix binding. It knows nothing about HTML.
 
 The other half is tangled into the UI. `SingleSelection.tsx` and `MultiSelection.tsx` each do three jobs at once: wire downshift (keyboard, ARIA, open state), wire floating-ui (positioning), and render Atlas markup with `form-control` classes. So the split is three-way:
 
-| Today                                                           | Becomes                    |
-| --------------------------------------------------------------- | -------------------------- |
-| `helpers/` providers and selectors, `useGetSelector`            | Core store and ViewModel   |
-| `useDownshiftSingleSelectProps`, `useDownshiftMultiSelectProps` | `useComboboxBehavior`      |
-| `useFloatingMenu`                                               | `useComboboxPopover`       |
-| `components/`, `ui/Combobox.scss`                               | Atlas View, parts, classes |
-| `Combobox.tsx`                                                  | Thin wrapper               |
+| Today                                                           | Becomes                  |
+| --------------------------------------------------------------- | ------------------------ |
+| `helpers/` providers and selectors, `useGetSelector`            | Core store and ViewModel |
+| `useDownshiftSingleSelectProps`, `useDownshiftMultiSelectProps` | `useComboboxBehavior`    |
+| `useFloatingMenu`                                               | `useComboboxPopover`     |
+| `components/`, `ui/Combobox.scss`                               | Atlas View and parts     |
+| `Combobox.tsx`                                                  | Thin wrapper             |
 
 `useGetSelector` already hand-rolls a store and forces re-renders with `setInput({})`. Replacing it with a MobX store and the snapshot hook is a small move.
 
@@ -126,7 +126,7 @@ Status 2026-11-10: reverted for the parity release (package change `combobox-par
 
 ## 4. Behavior
 
-The Atlas View's keyboard handling and ARIA: downshift in controlled mode behind prop getters. It ships beside the Atlas View and a raw-markup View may reuse it (level 3a); the contract does not require it, see the generic document, section 4, rule 6.
+The Atlas View's keyboard handling and ARIA: downshift in controlled mode behind prop getters. It ships beside the Atlas View and a raw-markup View may reuse it (level 2a); the contract does not require it, see the generic document, section 4, rule 6.
 
 ```ts
 interface ComboboxBehavior {
@@ -149,9 +149,8 @@ interface ComboboxBehavior {
         "aria-required";
         "aria-label";
         "aria-labelledby";
-        "data-readonly"; // filtering off or read-only; open and disabled are aria-expanded and disabled
     };
-    getToggleProps(): { tabIndex: -1; onClick; onMouseDown; "aria-label"; "data-open" };
+    getToggleProps(): { tabIndex: -1; onClick; onMouseDown; "aria-label" };
     getMenuProps(): {
         id;
         role: "listbox";
@@ -160,8 +159,6 @@ interface ComboboxBehavior {
         onMouseDown;
         onScroll;
         ref;
-        "data-lazy";
-        "data-highlighted";
     };
     getOptionProps(index: number): {
         id;
@@ -169,10 +166,8 @@ interface ComboboxBehavior {
         "aria-selected";
         onClick;
         onMouseMove;
-        "data-highlighted";
-        "data-selected";
     };
-    getChipProps(index: number): { tabIndex; onKeyDown; ref; "data-active" };
+    getChipProps(index: number): { tabIndex; onKeyDown; ref };
     getChipRemoveProps(index: number): { onClick; "aria-label"; tabIndex: -1 };
     getClearProps(): { onClick; "aria-label"; tabIndex };
     getSelectAllProps(): { onClick; "aria-label"; checked: "all" | "some" | "none" };
@@ -198,67 +193,9 @@ function useComboboxPopover(vm: ComboboxViewModel, options?: { alwaysOpen?: bool
 
 Wraps today's `useFloatingMenu`: fixed strategy, bottom-start, flip, size capped at 320px, width matched to the reference. `alwaysOpen` is the editor preview's `keepMenuOpen` and disables floating entirely.
 
-## 6. Classes
+## 6. Styling
 
-```ts
-type ComboboxClassKey =
-    | "root"
-    | "inputContainer"
-    | "selectedItems" // the input area: chips, input and placeholder
-    | "input"
-    | "placeholder" // what the input area shows while nothing is typed
-    | "caption"
-    | "customContent"
-    | "chip"
-    | "chipRemove"
-    | "clear"
-    | "clearIcon"
-    | "toggle"
-    | "toggleIcon"
-    | "icon"
-    | "menu"
-    | "menuHeader"
-    | "selectAll"
-    | "menuList"
-    | "menuItem"
-    | "noOptions"
-    | "menuFooter"
-    | "skeleton"
-    | "skeletonBar"
-    | "spinner"
-    | "spinnerIcon";
-
-function comboboxClasses(prefix = "widget-combobox"): Record<ComboboxClassKey, string>;
-```
-
-The values are the class names the released widget always had (`menuItem` is `widget-combobox-item`, `chip` is `widget-combobox-selected-item`, `toggle` is `widget-combobox-down-arrow`), so app CSS that targets an element keeps matching. Validation is `ValidationAlert` from component-kit with its Atlas classes, and the unavailable placeholder is rendered by the wrapper, not the View; neither is a key.
-
-State is a data attribute on the element, never a modifier class. The attributes that come from the Behavior getters are the state downshift and the Behavior own; the rest are set by the View from the ViewModel and the hints. The released modifier classes are still emitted next to the attributes for one release, from `legacyModifiers.ts` and deprecated in the CHANGELOG, so the step 4 DOM diff is additive and nothing breaks for apps.
-
-| Modifier class before step 4                                                    | Becomes                                            |
-| ------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `widget-combobox-input-container-active`                                        | `inputContainer` + `data-open`                     |
-| `widget-combobox-input-container-disabled`                                      | `inputContainer` + `data-disabled`                 |
-| `widget-combobox-multiselect`                                                   | `inputContainer` + `data-has-selection`            |
-| `widget-combobox-boxes`, `widget-combobox-text`                                 | `selectedItems` + `data-style="boxes" \| "text"`   |
-| `widget-combobox-custom-content`                                                | `selectedItems` + `data-custom`                    |
-| `widget-combobox-input-nofilter`                                                | `input` + `data-readonly` (Behavior)               |
-| `widget-combobox-placeholder-custom`                                            | `placeholder` + `data-custom`                      |
-| `widget-combobox-placeholder-empty`                                             | `placeholder` + `data-empty`                       |
-| `active` on the toggle icon                                                     | `toggle` + `data-open` (Behavior)                  |
-| `widget-combobox-menu-hidden`                                                   | `menu` without `data-open`                         |
-| `widget-combobox-menu-lazy-scroll`                                              | `menuList` + `data-lazy` (Behavior)                |
-| `widget-combobox-menu-highlighted`                                              | `menuList` + `data-highlighted` (Behavior)         |
-| `widget-combobox-item-highlighted`                                              | `menuItem` + `data-highlighted` (Behavior)         |
-| `widget-combobox-item-selected`                                                 | `menuItem` + `data-selected` (Behavior)            |
-| `widget-combobox-menu-header-select-all-button-disabled`                        | `selectAll` + `data-disabled`                      |
-| none                                                                            | `chip` + `data-active` (Behavior)                  |
-| `widget-combobox-spinner-margin`                                                | `spinner` + `data-margins`                         |
-| `widget-combobox-skeleton-loader-small`, `widget-combobox-spinner-loader-small` | `skeletonBar`, `spinnerIcon` + `data-size="small"` |
-
-`form-control` and `form-control-static` are applied by the Atlas View only, from `hints.readOnlyStyle`.
-
-Status 2026-11-02: implemented in the package change `combobox-classes`; `src/components/classes.ts` is the map, and the table above is the one in `Combobox.scss`.
+No class map and no state data attributes for now, see the generic document, section 8.3. The Atlas View renders the class names of the released widget, modifier classes included (`widget-combobox-item-highlighted`, `widget-combobox-item-selected`, `widget-combobox-input-container-active` and the rest), so app CSS keeps matching. `form-control` and `form-control-static` are applied by the Atlas View only, from `hints.readOnlyStyle`. Validation is `ValidationAlert` from component-kit with its Atlas classes, and the unavailable placeholder is rendered by the wrapper, not the View.
 
 ## 7. Parts
 
@@ -278,7 +215,7 @@ interface ComboboxParts {
 }
 ```
 
-Eleven parts, each something a View author would replace as a whole, which is fewer than the class keys on purpose. The root, the input area and the input element stay in the View: they carry the Behavior wiring and nothing worth redoing without redoing the View. The chip remove control, the menu header, list and footer, the icons and the loader rows are elements inside their part and reachable through `classes`. Each part receives the ViewModel where it reads from it, plus the Behavior props of its element (`Option` receives `option`, `index` and `optionProps`; `Chip` receives `chip`, `index`, `chipProps` and `removeProps`). Parts read the resolved class map through `useComboboxClasses()`, a context the View provides, so one `classes` override reaches every element including the captions and icons rendered inside a part. The Atlas View is the composition of these parts and nothing else: one tree for both modes, the chips and the select-all control rendered in multi mode only.
+Eleven parts, each something a View author would replace as a whole. The root, the input area and the input element stay in the View: they carry the Behavior wiring and nothing worth redoing without redoing the View. The chip remove control, the menu header, list and footer, the icons and the loader rows are elements inside their part. Each part receives the ViewModel where it reads from it, plus the Behavior props of its element (`Option` receives `option`, `index` and `optionProps`; `Chip` receives `chip`, `index`, `chipProps` and `removeProps`). The Atlas View is the composition of these parts and nothing else: one tree for both modes, the chips and the select-all control rendered in multi mode only.
 
 Status 2026-11-02: implemented in the package change `combobox-parts`; `src/components/parts.ts` is the map, `src/components/parts/` the components, `src/components/ComboboxView.tsx` the composition.
 
@@ -287,13 +224,12 @@ Status 2026-11-02: implemented in the package change `combobox-parts`; `src/comp
 ```ts
 interface ComboboxViewProps {
     vm: ComboboxViewModel;
-    classes?: Partial<ComboboxClasses>;
     parts?: Partial<ComboboxParts>;
 }
 type ComboboxViewComponent = ComponentType<ComboboxViewProps>;
 ```
 
-`classes` overrides replace the Atlas class of the given keys and leave the others; `parts` replaces the given parts and leaves the others. The View takes the snapshot and the wrapper subscribes (generic document, section 9); the Atlas View additionally takes the editor preview's `keepMenuOpen` and `className`. Every View puts `vm.id` on the combobox input, which is where the Studio Pro label points, spreads the focus boundary on its root and lets that root fill its container.
+`parts` replaces the given parts and leaves the others. The View takes the snapshot and the wrapper subscribes (generic document, section 9); the Atlas View additionally takes the editor preview's `keepMenuOpen` and `className`. Every View puts `vm.id` on the combobox input, which is where the Studio Pro label points, spreads the focus boundary on its root and lets that root fill its container.
 
 ## 9. Examples per customisation level
 
@@ -302,36 +238,15 @@ All of these are files in the app project, see the delivery section of the gener
 ### Level 0: CSS only, no JavaScript
 
 ```css
-.widget-combobox-menu-item[data-highlighted] {
+.widget-combobox-item-highlighted {
     background: var(--brand-50);
 }
-.widget-combobox-menu-item[data-selected] {
+.widget-combobox-item-selected {
     font-weight: 600;
 }
 ```
 
-### Level 1: a few class touches
-
-```tsx
-import { ComboboxView, type ComboboxViewComponent } from "@mendix/combobox-kit";
-
-export const MyCombobox: ComboboxViewComponent = props => (
-    <ComboboxView {...props} classes={{ menuItem: "my-brand-option", toggle: "my-brand-caret" }} />
-);
-```
-
-Tailwind, same file shape:
-
-```tsx
-export const MyCombobox: ComboboxViewComponent = props => (
-    <ComboboxView
-        {...props}
-        classes={{ menuItem: "px-3 py-2 data-[highlighted]:bg-blue-50 data-[selected]:font-semibold" }}
-    />
-);
-```
-
-### Level 2: replace one part
+### Level 1: replace one part
 
 ```tsx
 import { ComboboxView, type ComboboxParts, type ComboboxViewComponent } from "@mendix/combobox-kit";
@@ -346,9 +261,9 @@ const MyOption: ComboboxParts["Option"] = ({ option, optionProps }) => (
 export const MyCombobox: ComboboxViewComponent = props => <ComboboxView {...props} parts={{ Option: MyOption }} />;
 ```
 
-Keyboard and ARIA keep working because `optionProps` still comes from our Behavior. A replaced part brings its own classes; `useComboboxClasses()` is there if it wants ours.
+Keyboard and ARIA keep working because `optionProps` still comes from our Behavior. A replaced part brings its own classes.
 
-### Level 3a: full View with our Behavior (Tailwind, raw markup)
+### Level 2a: full View with our Behavior (Tailwind, raw markup)
 
 ```tsx
 import { useComboboxBehavior, useComboboxPopover, type ComboboxViewComponent } from "@mendix/combobox-kit/atlas";
@@ -365,7 +280,11 @@ export const MyCombobox: ComboboxViewComponent = ({ vm }) => {
             {vm.isOpen && (
                 <ul {...b.getMenuProps()} ref={pop.setFloating} style={pop.styles} className="rounded bg-white shadow">
                     {vm.options.map((o, i) => (
-                        <li key={o.id} {...b.getOptionProps(i)} className="px-3 py-2 data-[highlighted]:bg-blue-50">
+                        <li
+                            key={o.id}
+                            {...b.getOptionProps(i)}
+                            className={i === vm.highlightedIndex ? "px-3 py-2 bg-blue-50" : "px-3 py-2"}
+                        >
                             {o.content ?? o.caption}
                         </li>
                     ))}
@@ -377,7 +296,7 @@ export const MyCombobox: ComboboxViewComponent = ({ vm }) => {
 };
 ```
 
-### Level 3b: full View with a component library (Material UI, no Behavior)
+### Level 2b: full View with a component library (Material UI, no Behavior)
 
 ```tsx
 import Autocomplete from "@mui/material/Autocomplete";
@@ -429,7 +348,7 @@ The wrapper renders no element: the View's root is the View's. The combobox has 
 packages/
   kits/combobox-kit/      @mendix/combobox-kit
     src/main.ts                    ".": ComboboxViewModel and its types, useComboboxCore, createComboboxContainer
-    src/atlas.ts                   "./atlas": ComboboxView, parts, classes, useComboboxBehavior, useComboboxPopover
+    src/atlas.ts                   "./atlas": ComboboxView, parts, useComboboxBehavior, useComboboxPopover
     src/conformance.ts             "./conformance": describeComboboxConformance
     src/preview.ts                 "./preview": createPreviewContainer, the placeholder text for the editor
     src/core/                      ComboboxCore, container, config, gate, services, ViewModel builder
@@ -465,7 +384,7 @@ Rules, in order of application:
 3. **Split the store change from the re-render change.** Convert the store to MobX while keeping the `setInput({})` trigger, verify, then replace the trigger with a reaction in a separate commit. Two small diffs bisect; one large one does not.
 4. **MobX strict mode in tests.** `configure({ enforceActions: "always" })` in the Jest setup, so any mutation outside an action throws in CI instead of showing up as stale UI in Studio Pro.
 5. **Never make Mendix values observable.** `ListValue`, `EditableValue`, `ListWidgetValue` go in as `observable.ref` through a props gate, the pattern `widget-plugin-mobx-kit` and the dropdown-filter stores already use. Wrapping one in `makeAutoObservable` breaks silently.
-6. **E2E is the gate per step.** Visual snapshots stay identical through step 3. Step 4 (classes and data attributes) is the only step that changes the DOM on purpose and the only step where snapshots are updated, with the diff reviewed in the PR.
+6. **E2E is the gate per step.** Visual snapshots stay identical; a step that changes the DOM on purpose updates them, with the diff reviewed in the PR.
 7. **Run the component suite against both paths in step 2.** Keep the Selector path alive behind a test-only switch while the ViewModel path is introduced, parametrise the component tests to run twice, delete the old path once both are green.
 8. **Manual checklist in Studio Pro** on the `combobox-web-atlas4` test project: one page per data source family, plus read-only, validation, custom content, lazy loading, and the onChange flows. Automated tests do not exercise the editor preview, and the preview providers share code with the runtime ones.
 
@@ -476,14 +395,13 @@ Each step keeps the MPK, the XML, and the existing unit and E2E tests green.
 1. **Extract the store.** Precondition: section 11, rules 1 to 5 in place. Move `getSelector`, the providers, and the selectors into a MobX store under a Core. Replace the forced re-render in `useGetSelector` with the snapshot hook. No change to `components/`.
    Status 2026-10-29: done in the package change `combobox-mobx-store` (stacked on the safety-net branch). The selectors and providers are observable, `useObservableSnapshot` replaces the `setState({})` trigger and subscribes to the search term only. The props gate was deferred to step 2 because the `Selector` seam still takes props by method call.
 2. **Build the ViewModel.** Add the computed slices from section 3. Rewrite `SingleSelection` and `MultiSelection` to read from the ViewModel instead of the Selector. Whatever they cannot get from the ViewModel is a gap in the contract; fix the contract, not the View.
-   Status 2026-10-30: done in the package change `combobox-viewmodel`, on the same branch as step 1. `ComboboxCore` derives the ViewModel as cached slices, the two views render from the snapshot only, and `onAfterSearchTermChange` is gone. The Core is assembled by a brandi container (`src/core/Combobox.container.ts`), the composition root pattern of datagrid-web and gallery-web: a frozen config for the static properties, a props gate for the Mendix values, the selector family bound per instance, and a setup host for the debounced filter-input action. `getSelector` and `useGetSelector` are gone with it. Deferred to step 3: `isOpen`, `inputValue`, `highlightedIndex` and `highlighted` per option (downshift still owns them), and the selector reads inside the downshift and lazy-loading hooks. Deferred to step 4: option `content` is still rendered by the captions providers, so the Core does decide the caption markup until then. Additions to the contract found on the way: `selectedContent`, `canSelectAll`, `loading.lazy`, `hints.selectionMethod`, and `tabIndex` on the envelope.
+   Status 2026-10-30: done in the package change `combobox-viewmodel`, on the same branch as step 1. `ComboboxCore` derives the ViewModel as cached slices, the two views render from the snapshot only, and `onAfterSearchTermChange` is gone. The Core is assembled by a brandi container (`src/core/Combobox.container.ts`), the composition root pattern of datagrid-web and gallery-web: a frozen config for the static properties, a props gate for the Mendix values, the selector family bound per instance, and a setup host for the debounced filter-input action. `getSelector` and `useGetSelector` are gone with it. Deferred to step 3: `isOpen`, `inputValue`, `highlightedIndex` and `highlighted` per option (downshift still owns them), and the selector reads inside the downshift and lazy-loading hooks. Deferred: option `content` is still rendered by the captions providers, so the Core does decide the caption markup until then. Additions to the contract found on the way: `selectedContent`, `canSelectAll`, `loading.lazy`, `hints.selectionMethod`, and `tabIndex` on the envelope.
 3. **Extract Behavior and Popover.** Make downshift controlled by the Core. Move `useDownshift*` and `useFloatingMenu` into the two hooks with the getter shapes from sections 4 and 5. Verify every item in the "behaviour that must survive" list.
-   Status 2026-11-02: done in the package change `combobox-behavior`. The Core owns `isOpen` and `highlightedIndex`, `inputValue` is the search term, `enter` and `leave` run the Mendix actions and `leave` closes, the lazy first page is requested by `open()`. `useComboboxBehavior` runs downshift fully controlled and returns the section 4 getters without the data attributes (step 4); `useComboboxPopover` wraps the floating menu. The views take the ViewModel only. Deferred: `a11y.statusMessage` stays composed in the Behavior because the multi-mode text depends on downshift's previous result count; the selectors still take props through `updateProps`, split off as `combobox-selector-gate`.
+   Status 2026-11-02: done in the package change `combobox-behavior`. The Core owns `isOpen` and `highlightedIndex`, `inputValue` is the search term, `enter` and `leave` run the Mendix actions and `leave` closes, the lazy first page is requested by `open()`. `useComboboxBehavior` runs downshift fully controlled and returns the section 4 getters; `useComboboxPopover` wraps the floating menu. The views take the ViewModel only. Deferred: `a11y.statusMessage` stays composed in the Behavior because the multi-mode text depends on downshift's previous result count; the selectors still take props through `updateProps`, split off as `combobox-selector-gate`.
    Status 2026-11-02, later the same day: `combobox-selector-gate` done. The selectors are computeds over the props gate and the frozen config, the way the data grid and gallery models derive from theirs; the datasource limit, filter and selection writes are setup reactions; `container.setProps` is the gate alone. One deliberate fix on the way: a static combo box follows an external clear of its attribute.
-4. **Introduce classes and data attributes.** Replace literal class names with the map and modifier classes with data attributes per the table in section 6. Update `Combobox.scss` and the E2E selectors.
-   Status 2026-11-02: done in the package change `combobox-classes`. `src/components/classes.ts` holds the map with the released class names as values; the Behavior getters carry the state attributes of their element and the View sets the hint-derived ones; `ComboboxOptionVM.content` is the custom content only, `OptionContent` places it per `hints.customContent`, and the captions providers lost `render`; `selectedContent` became `selectedCaption`, kept in the Core because the database selector's empty caption is the attribute's display value. The five DOM snapshots were updated once, on purpose, and the diff is additive: two data attributes next to the classes that were there. The modifier classes stay for one release, deprecated in the CHANGELOG, so app CSS keeps matching. Still deferred: `a11y.statusMessage`, until a View without our Behavior needs it (step 7).
-5. **Split into parts.** Break the Atlas View into one component per class key. Add the `classes` and `parts` props.
-   Status 2026-11-02: done in the package change `combobox-parts`. Eleven parts, not one per class key: a part is something worth replacing as a whole, the rest stays inside its part and is reachable through `classes`. `ComboboxView` is one component for both modes with the `classes` and `parts` props; the parts read the resolved classes through a context hook; `SingleSelection`, `MultiSelection` and the three wrappers are gone. The five DOM snapshots are untouched. Still taking `vm` instead of the Core, until the wrapper of step 6.
+4. **Classes and data attributes: dropped for now.** The class map and the state data attributes were built in the package change `combobox-classes` on the exploration branch and are not part of the plan any more; the Atlas View keeps the released class names (section 6).
+5. **Split into parts.** Break the Atlas View into parts. Add the `parts` prop.
+   Status 2026-11-02: done in the package change `combobox-parts`. Eleven parts: a part is something worth replacing as a whole, the rest stays inside its part. `ComboboxView` is one component for both modes with the `parts` prop; `SingleSelection`, `MultiSelection` and the three wrappers are gone. The five DOM snapshots are untouched. Still taking `vm` instead of the Core, until the wrapper of step 6.
 6. **Move to a package.** Create `packages/kits/combobox-kit`, point the widget at it, reduce `Combobox.tsx` to the wrapper in section 10.
    Status 2026-11-05: done in the package change `combobox-package-move`. Two private workspace packages: `@mendix/widget-kit` holds the envelope, the input facet, `focusBoundaryProps` and `useObservableSnapshot`; `@mendix/combobox-kit` holds the core, helpers, hooks, the Atlas View, the conformance suite, the preview selectors and the sandbox, with the four entries of section 10. The widget keeps the XML, the editor files, the icons, the stylesheet, the wrapper, the trial registry and its three specs, and depends on the package as `workspace:*`; the MPK bundles it and is byte-for-byte the same shape. The Behavior's root props and the bare View use the shared focus helper. 91 files moved with history; the widget's 51 tests and 5 snapshots pass unchanged against `dist`, the package runs 226 and the generic package 3.
 7. **Write the second View.** A throwaway Material UI View in a sandbox, run against the conformance suite. This is the real test of the ViewModel shape.

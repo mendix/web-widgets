@@ -53,7 +53,7 @@ export interface ComboboxLoading {
  * The combobox ViewModel: the envelope, the input facet and the combobox body. All state lives in
  * the Core, including the open flag, the input text and the highlighted index; a behaviour
  * library such as downshift runs in controlled mode against it.
- * See docs/design/headless-combobox.md, section 3.
+ * See docs/design/swappable-ui-combobox.md, section 3.
  */
 export interface ComboboxViewModel extends WidgetViewModel<ComboboxHints, ComboboxTexts>, InputViewModel {
     mode: "single" | "multi";

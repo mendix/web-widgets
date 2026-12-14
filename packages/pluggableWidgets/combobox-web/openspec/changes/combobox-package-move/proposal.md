@@ -1,6 +1,6 @@
 ## Why
 
-Migration step 6 of `docs/design/headless-combobox.md`: the core, the view model, the Atlas view and the conformance suite leave the widget and become packages, so that the widget is the thin host of section 10 and a view can be written against a package instead of against widget internals. Steps 1 to 5 and 7 prepared the code for it; the Studio Pro trial of step 8 (commit `feat(combobox-web): render a view from the app project when the widget name asks for one`) showed the seams hold.
+Migration step 6 of `docs/design/swappable-ui-combobox.md`: the core, the view model, the Atlas view and the conformance suite leave the widget and become packages, so that the widget is the thin host of section 10 and a view can be written against a package instead of against widget internals. Steps 1 to 5 and 7 prepared the code for it; the Studio Pro trial of step 8 (commit `feat(combobox-web): render a view from the app project when the widget name asks for one`) showed the seams hold.
 
 ## Root Cause
 
@@ -21,4 +21,4 @@ Not in this change: publishing, the `uiVariant` property and the real registry (
 - **Behaviour**: none. The MPK bundles the package; the widget's three specs and five snapshots pass unchanged against `dist`.
 - **Apps**: none.
 - **Release**: no CHANGELOG entry.
-- **Dependencies**: no new third-party dependency. `@floating-ui/react`, `brandi`, `classnames`, `downshift`, `match-sorter`, `mobx` and the workspace plugins move from the widget to the package. The headless packages are consumed as `workspace:*`; `pnpm turbo build` and the `test` task's `^build` dependency build them first.
+- **Dependencies**: no new third-party dependency. `@floating-ui/react`, `brandi`, `classnames`, `downshift`, `match-sorter`, `mobx` and the workspace plugins move from the widget to the package. The kit packages are consumed as `workspace:*`; `pnpm turbo build` and the `test` task's `^build` dependency build them first.

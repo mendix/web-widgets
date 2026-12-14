@@ -1,6 +1,6 @@
-# Headless widgets: replaceable UI for pluggable widgets
+# Swappable UI for pluggable widgets
 
-Status: exploration, not yet scheduled. First target: combobox, see [headless-combobox.md](./headless-combobox.md).
+Status: exploration, not yet scheduled. First target: combobox, see [swappable-ui-combobox.md](./swappable-ui-combobox.md).
 
 This document is the widget-agnostic concept. Per-widget documents hold the concrete contract, examples, migration plan, and questions for one widget.
 
@@ -26,17 +26,16 @@ Non-goals for the first iteration:
 
 | Term          | Meaning                                                                                                           |
 | ------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **Core**      | Headless object per widget. Owns all state, the Mendix binding, and the lifecycle. Implemented with MobX.         |
+| **Core**      | Object per widget with no UI. Owns all state, the Mendix binding, and the lifecycle. Implemented with MobX.       |
 | **ViewModel** | Plain, immutable object the Core exposes. State plus stable commands. The only required public contract.          |
 | **View**      | React component that renders a ViewModel. We ship the Atlas View. App developers may ship their own.              |
 | **Behavior**  | Optional hook that turns a ViewModel into DOM prop getters: keyboard handling and ARIA attributes.                |
 | **Popover**   | Optional hook that positions a floating element. Wraps floating-ui.                                               |
-| **Classes**   | Typed map of CSS hook names, one per rendered part. Overridable.                                                  |
 | **Parts**     | Components the Atlas View is assembled from, one per thing worth replacing as a whole. Individually replaceable.  |
 | **Host**      | Whatever creates a Core and mounts a View. The pluggable widget is the host in apps; our test harness is another. |
 | **Variant**   | Free-string name of a View, set per widget instance in Studio Pro through the `uiVariant` property.               |
 
-"Headless" follows the industry use of the word (Headless UI, Radix Primitives, React Aria, Downshift).
+"Swappable UI" names what the app developer gets: the UI of a widget can be swapped while the Core stays ours. The pattern underneath is what the industry calls headless (Headless UI, Radix Primitives, React Aria, Downshift); we do not use that word as the name.
 
 ## 4. Layering
 
@@ -46,7 +45,6 @@ Mendix props ──▶ Core (MobX store, Mendix binding, all state)
                    ├── ViewModel            plain data + stable commands        REQUIRED
                    ├── useXBehavior(vm)      keyboard + ARIA prop getters        optional
                    ├── useXPopover(vm)       floating refs + styles              optional
-                   ├── classes()            CSS hook names                       optional
                    └── parts                one component per replaceable thing  optional
                               │
                               ▼
@@ -58,7 +56,7 @@ Rules that keep the layering honest:
 1. The Core knows nothing about HTML. No class names, no refs, no DOM events.
 2. The ViewModel contains plain data and functions. No MobX observables, no React nodes except where a slot explicitly carries one.
 3. The Atlas View is built only from the ViewModel and the optional helpers. If the Atlas View needs something the ViewModel does not expose, the ViewModel is incomplete.
-4. Behavior, Popover, Classes, and Parts are each a function of the ViewModel. None of them hold model state.
+4. Behavior, Popover and Parts are each a function of the ViewModel. None of them hold model state.
 5. Studio Pro properties that only describe Atlas presentation are exposed as advisory `hints`. A custom View may ignore them.
 6. Behavior and Popover belong to the Atlas View. They are its keyboard handling, ARIA and positioning, shipped beside it and reusable by a raw-markup View, but not part of the contract: a View built on a component library brings its own, and the conformance suite (section 11) pins what the widget promises either way. downshift and floating-ui are therefore dependencies of the Atlas View, never of the Core.
 
@@ -212,7 +210,7 @@ All helpers are functions of the ViewModel. A View picks the subset it needs. Th
 
 ### 8.1 Behavior
 
-Behavior reads ViewModel state, calls ViewModel commands, and returns DOM attributes and handlers for the View to spread onto whichever elements it chooses. The shape is prop getters, the pattern downshift and React Aria use: one `getXProps()` per interactive element, returning `role`, `aria-*`, `id`, event handlers, a `ref` where focus management needs one, and the state data attributes from section 8.3.
+Behavior reads ViewModel state, calls ViewModel commands, and returns DOM attributes and handlers for the View to spread onto whichever elements it chooses. The shape is prop getters, the pattern downshift and React Aria use: one `getXProps()` per interactive element, returning `role`, `aria-*`, `id`, event handlers, and a `ref` where focus management needs one.
 
 It is a hook, not a field on the ViewModel, for three reasons. It needs DOM refs and effects such as restoring focus. It is optional, so a View built on a component library never calls it. Keeping it out of the ViewModel keeps the ViewModel pure data, which is what makes it serializable, loggable, and testable without a DOM.
 
@@ -222,29 +220,13 @@ It ships with the Atlas View (section 4, rule 6). A View that spreads its getter
 
 Positioning is a separate hook from Behavior on purpose. Ant and Material UI bring their own popper but may still want our keyboard handling, or the reverse. The hook returns `setReference`, `setFloating`, `styles`, and `isPositioned`.
 
-### 8.3 Classes and state attributes
+### 8.3 Styling
 
-The Classes map has one key per rendered part. Nothing for colours or sizes. Atlas framework classes such as `form-control` are not in the map; they belong to the Atlas View alone. Published names are API: renaming one is a breaking change of the npm package.
-
-Structural identity goes in classes. State goes in boolean data attributes: `data-open`, `data-highlighted`, `data-selected`, `data-disabled`, `data-loading`, `data-empty`, `data-active`, `data-invalid`. Modifier classes such as `widget-x-item-highlighted` are retired. This is what makes every styling approach work without translation:
-
-```scss
-// Atlas SCSS
-.widget-x-menu-item[data-highlighted] {
-    background: $brand-primary-light;
-}
-```
-
-```html
-<!-- Tailwind -->
-<li class="px-3 py-2 data-[highlighted]:bg-blue-50 data-[selected]:font-semibold"></li>
-```
-
-Overrides replace the default class for that key, they do not append. A Tailwind user does not want the Atlas class left behind dragging Atlas rules with it. Appending is explicit: `menuItem: cx(defaultClasses.menuItem, "extra")`.
+The Atlas View keeps the class names the released widget always had, modifier classes included, and they are what level 0 styles against. Published names are API: renaming one is a breaking change. There is no class map and no state data attributes for now: state shows in the released modifier classes and the ARIA attributes, and a replaced part or a full View brings its own classes. Atlas framework classes such as `form-control` belong to the Atlas View alone.
 
 ### 8.4 Parts
 
-Parts are the components the Atlas View is assembled from, each one something a View author would replace as a whole: fewer than the Classes keys, since an element with nothing to replace on its own (an icon, the input, a wrapper that only carries wiring) stays inside its part and is reachable through Classes. Each receives its slice of the ViewModel plus the matching Behavior props, and spreads them. Replacing one part keeps keyboard and ARIA working because the props still come from our Behavior. Parts read the resolved Classes through a hook provided by the View, so one override reaches nested elements too.
+Parts are the components the Atlas View is assembled from, each one something a View author would replace as a whole: an element with nothing to replace on its own (an icon, the input, a wrapper that only carries wiring) stays inside its part. Each receives its slice of the ViewModel plus the matching Behavior props, and spreads them. Replacing one part keeps keyboard and ARIA working because the props still come from our Behavior.
 
 ### 8.5 Focus boundary
 
@@ -253,24 +235,22 @@ Parts are the components the Atlas View is assembled from, each one something a 
 ## 9. The View contract and the customisation levels
 
 ```ts
-interface WidgetViewProps<ViewModel, Classes, Parts> {
+interface WidgetViewProps<ViewModel, Parts> {
     vm: ViewModel;
-    classes?: Partial<Classes>;
     parts?: Partial<Parts>;
 }
 ```
 
-Every View, ours or theirs, has this signature. That continuity is the point: a View that starts as a two-line class override never has to be thrown away to become a full rewrite.
+Every View, ours or theirs, has this signature. That continuity is the point: a View that starts by replacing one part never has to be thrown away to become a full rewrite.
 
-The View receives the snapshot, not the Core. The host subscribes and re-renders the View with a new `vm` on every change. A View that took the Core would import the snapshot hook, and with it MobX, into its own chunk in the app: a second MobX instance, which does not track observables created by the first, inside the MPK. With the snapshot a level 3b View needs no runtime code from our package at all.
+The View receives the snapshot, not the Core. The host subscribes and re-renders the View with a new `vm` on every change. A View that took the Core would import the snapshot hook, and with it MobX, into its own chunk in the app: a second MobX instance, which does not track observables created by the first, inside the MPK. With the snapshot a level 2b View needs no runtime code from our package at all.
 
 | Level | What the app developer writes                                           | What they keep from us                  |
 | ----- | ----------------------------------------------------------------------- | --------------------------------------- |
-| 0     | CSS against published class names and data attributes. No View file.    | Everything                              |
-| 1     | A View that renders our Atlas View with a `classes` override            | Markup, behaviour, positioning          |
-| 2     | Same, plus one or more `parts` replaced                                 | Behaviour, positioning, remaining parts |
-| 3a    | Their own markup using our Behavior and Popover hooks                   | Keyboard, ARIA, positioning             |
-| 3b    | A component-library widget in controlled mode, using the ViewModel only | Data, Mendix binding, events            |
+| 0     | CSS against the released class names. No View file.                     | Everything                              |
+| 1     | A View that renders our Atlas View with one or more `parts` replaced    | Behaviour, positioning, remaining parts |
+| 2a    | Their own markup using our Behavior and Popover hooks                   | Keyboard, ARIA, positioning             |
+| 2b    | A component-library widget in controlled mode, using the ViewModel only | Data, Mendix binding, events            |
 
 Concrete examples for each level live in the per-widget documents.
 
@@ -302,13 +282,13 @@ A new package type beside `pluggableWidgets` and `shared`:
 
 ```
 packages/
-  kits/widget-kit/      @mendix/widget-kit    what every headless widget shares
+  kits/widget-kit/      @mendix/widget-kit    what every swappable-UI widget shares
     src/WidgetViewModel.ts       the envelope, the input facet, Translate and TextMap
     src/focusBoundaryProps.ts    the focus boundary helper (section 8.5)
     src/useObservableSnapshot.ts the snapshot hook a host uses
   kits/<widget>-kit/    @mendix/<widget>-kit  the widget's package
     src/main.ts                  "."            the contract, useXCore, the container
-    src/atlas.ts                 "./atlas"      XView, parts, classes, useXBehavior, useXPopover
+    src/atlas.ts                 "./atlas"      XView, parts, useXBehavior, useXPopover
     src/conformance.ts           "./conformance" the suite (section 11)
     src/preview.ts               "./preview"    what the editor preview needs
     src/core/                    store, providers, ViewModel builder
@@ -347,7 +327,7 @@ The app developer, and increasingly their AI agent, should concentrate on the UI
 
 - **Types are the documentation.** Every public type has a JSDoc line per member stating what it is and when it changes.
 - **Examples ship in the package.** One View per customisation level. An agent copies the closest one.
-- **An agent-facing guide ships in the package.** Describes the contract, the levels, the rule that `hints` are advisory, and the data-attribute convention.
+- **An agent-facing guide ships in the package.** Describes the contract, the levels, and the rule that `hints` are advisory.
 - **Conformance tests run inside the project.** The suite from section 11 is importable, so a View can be tested locally and by the agent before the app runs.
 - **Optional scaffold command.** Writes the level-1 example and a conformance test file into the project. An agent can do the same from the examples folder.
 
@@ -355,7 +335,7 @@ Success test: an agent with only the package in `node_modules` and a one-line re
 
 ### 10.5 Versioning
 
-Two versions after the split. The npm package follows semver on the ViewModel, the Behavior getters, the Parts props, and the Classes map. The MPK remains a Marketplace artifact that pins a core version. Changelog discipline covers both.
+Two versions after the split. The npm package follows semver on the ViewModel, the Behavior getters, the Parts props, and the class names level 0 styles against. The MPK remains a Marketplace artifact that pins a core version. Changelog discipline covers both.
 
 ## 11. Conformance tests
 
@@ -363,11 +343,11 @@ We cannot guarantee accessibility of a custom View. We can hand the author the t
 
 Status 2026-11-03: the combobox suite exists, `src/conformance/describeComboboxConformance.tsx` in combobox-web, Jest and RTL, sixteen role-based cases that take any component rendering the ViewModel; the Atlas View and a throwaway second View run it. The Playwright half and the import route for app projects wait for the package move.
 
-Status 2026-11-04: five Views ran in Studio Pro over the combobox ViewModel without a change to it (headless-combobox.md, step 8). Two findings for the suite. It needs a split between the cases every View must pass, written against roles and states, and the cases that assume our Behavior, such as the `aria-activedescendant` tracking of the highlight, which a library View fails by design. And chip keyboard navigation is not covered, so two hand-rolled Views shipped without it unnoticed.
+Status 2026-11-04: five Views ran in Studio Pro over the combobox ViewModel without a change to it (swappable-ui-combobox.md, step 8). Two findings for the suite. It needs a split between the cases every View must pass, written against roles and states, and the cases that assume our Behavior, such as the `aria-activedescendant` tracking of the highlight, which a library View fails by design. And chip keyboard navigation is not covered, so two hand-rolled Views shipped without it unnoticed.
 
 ## 12. Rollout order
 
-1. Combobox, internally, with no publishing. Proves Core, ViewModel, Behavior, Popover, Classes, Parts, and the Atlas View split. See [headless-combobox.md](./headless-combobox.md).
+1. Combobox, internally, with no publishing. Proves Core, ViewModel, Behavior, Popover, Parts, and the Atlas View split. See [swappable-ui-combobox.md](./swappable-ui-combobox.md).
 2. A throwaway second View on a component library, run against the conformance suite. The real test of the contract.
    Status 2026-11-03: done for the combobox, before the package move and without a component library: a hand-rolled View over the ViewModel commands exercises the same surface a library View needs. See `combobox-second-view` in the package.
 3. The in-project delivery route, with the hardcoded registry and registration, in a Mendix test project.
@@ -377,10 +357,10 @@ Status 2026-11-04: five Views ran in Studio Pro over the combobox ViewModel with
 
 ## 13. Open questions (generic)
 
-- Does the registry key on widget id, or on a stable headless package name, so that a renamed widget keeps its Views?
+- Does the registry key on widget id, or on a stable package name, so that a renamed widget keeps its Views?
 - Where does `useWidgetView` and the temporary registry live: a new shared plugin package, or inside `widget-plugin-platform`?
 - Which widgets after the range slider? Candidates with small surfaces and clear value: switch, rating, badge button, progress bar.
-- `widget-plugin-dropdown-filter` carries a second, private combobox implementation for the data grid filters. Once the headless combobox exists, should the filter controls become Views over the same Core, or stay separate because their model (filter store, not attribute binding) differs?
+- `widget-plugin-dropdown-filter` carries a second, private combobox implementation for the data grid filters. Once the combobox has a swappable UI, should the filter controls become Views over the same Core, or stay separate because their model (filter store, not attribute binding) differs?
 - How do we test a View in isolation inside this repo before the registry exists: Storybook, a Jest harness hosting the Core with mocked Mendix values from `widget-plugin-test-utils`, or both?
 - The in-project route needs every View specifier as a static string at the widget's build time: the project bundler resolves the dynamic imports the widget bundle left external, so the registry is a fixed list, not an open extension point. A fixed set of named slots, or one conventional app package that exports the variants by name and that `uiVariant` selects among?
 
@@ -400,8 +380,8 @@ Status 2026-11-04: five Views ran in Studio Pro over the combobox ViewModel with
 | 2026-10-28 | All texts, ARIA included, come through a typed `t(key, ...params)` on the envelope, wrapping the upcoming platform system-text API. Mechanics out of scope.                                                                                                                                                                                                                                                           |
 | 2026-10-30 | The Core is composed with a brandi container like the data grid and gallery: config, gate, selector family and setup host as bindings. The container never crosses the package boundary.                                                                                                                                                                                                                              |
 | 2026-11-02 | The model derives from the gate and the config as computeds; Mendix values stay behind plain getters so an in-place change is never hidden; writes to Mendix values are setup reactions.                                                                                                                                                                                                                              |
-| 2026-11-02 | State is a data attribute on the element, never a modifier class; the class map keeps the released names as values and the old modifier classes stay for one release, so the step is additive, not breaking; the Core carries custom content, the View places it through a hint.                                                                                                                                      |
-| 2026-11-02 | A part is something worth replacing as a whole, not one component per class key; parts read the resolved classes through a hook the View provides; the Atlas View is one composition for both modes.                                                                                                                                                                                                                  |
+| 2026-11-02 | The Core carries custom content, the View places it through a hint.                                                                                                                                                                                                                                                                                                                                                   |
+| 2026-11-02 | A part is something worth replacing as a whole, not one component per class key; the Atlas View is one composition for both modes.                                                                                                                                                                                                                                                                                    |
 | 2026-11-03 | The second View comes before the package move and brings its own keyboard handling and ARIA instead of a component library: it exercises the ViewModel command surface a library View needs, adds no dependency and can be deleted. The conformance suite is role-based and takes any component that renders the ViewModel; the live-region text is composed by the Core.                                             |
 | 2026-11-04 | Behavior and Popover are the Atlas View's: downshift and floating-ui are its dependencies, not the Core's. The contract is the ViewModel plus the conformance suite; a library View brings its own keyboard handling and ARIA.                                                                                                                                                                                        |
 | 2026-11-04 | `className` and `style` leave the envelope: a widget with the Label system property never receives them, a widget without it adds them to its own ViewModel. The widget's duty towards the label is `id` on the element the label targets.                                                                                                                                                                            |
@@ -410,3 +390,4 @@ Status 2026-11-04: five Views ran in Studio Pro over the combobox ViewModel with
 | 2026-11-05 | The registry stays in-house for now; the target is a client-resolved View handed to the widget as a prop, behind the same resolving function.                                                                                                                                                                                                                                                                         |
 | 2026-11-05 | One envelope of five fields every widget fills (`id`, `status`, `hints`, `t`, `tabIndex`) and one facet, `InputViewModel`, for Studio Pro's input-widget bundle (`readOnly`, `validation`, `a11y`, `enter`, `leave`). No further facets: a named facet needs shared code that consumes it; a field one widget fills stays in that widget's ViewModel.                                                                 |
 | 2026-11-05 | Step 6 done: `@mendix/widget-kit` (envelope, input facet, focus helper, snapshot hook) and `@mendix/combobox-kit` (core, Atlas View, conformance, preview) as private workspace packages built with `tsc`; the widget is XML, editor files, stylesheet, the wrapper and the trial registry. The generated typings are copied into the package and guarded by a spec; the stylesheet stays with the MPK.               |
+| 2026-12-14 | The name is swappable UI, not headless. No class map and no state data attributes for now: level 0 styles against the released class names, a replaced part brings its own classes, and the customisation levels lose the class-override level.                                                                                                                                                                       |

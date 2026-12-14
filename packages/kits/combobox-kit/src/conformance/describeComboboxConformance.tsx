@@ -54,7 +54,7 @@ function highlighted(input: HTMLInputElement): HTMLElement | null {
  * remove controls, read-only, validation, select-all and the live region. Queries are role-based;
  * nothing here depends on class names, markup or the Behavior. Every case runs against the Atlas
  * View in CI and against any other View that calls this function from a spec.
- * See docs/design/headless-widgets.md, section 11.
+ * See docs/design/swappable-ui-widgets.md, section 11.
  */
 export function describeComboboxConformance(name: string, View: ComboboxConformanceView): void {
     describe(`${name}: combobox conformance`, () => {

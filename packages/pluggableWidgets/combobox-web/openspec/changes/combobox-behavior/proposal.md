@@ -1,6 +1,6 @@
 ## Why
 
-Migration step 3 of `docs/design/headless-combobox.md`: the Core owns the open flag, the input text and the highlighted index, and the keyboard and ARIA handling becomes a function of the ViewModel. After step 2 the views rendered from the snapshot but still took the Core, because the two downshift hooks read the selector directly, assigned a close callback on it, and owned the UI state. A View built on another library could not be written, and the enter, leave and lazy-loading side effects lived in React hooks next to the markup.
+Migration step 3 of `docs/design/swappable-ui-combobox.md`: the Core owns the open flag, the input text and the highlighted index, and the keyboard and ARIA handling becomes a function of the ViewModel. After step 2 the views rendered from the snapshot but still took the Core, because the two downshift hooks read the selector directly, assigned a close callback on it, and owned the UI state. A View built on another library could not be written, and the enter, leave and lazy-loading side effects lived in React hooks next to the markup.
 
 ## Root Cause
 

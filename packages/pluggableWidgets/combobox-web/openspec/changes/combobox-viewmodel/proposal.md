@@ -1,6 +1,6 @@
 ## Why
 
-Migration step 2 of `docs/design/headless-combobox.md`: the views stop reading the selector and render from a ViewModel instead. After step 1 the selector store is observable, but `SingleSelection` and `MultiSelection` still reach into it for captions, options, flags and Mendix-shaped details (`customContentType`, `selectorType`, `attributeType`). Nothing between the store and the markup says what a View is allowed to need. The ViewModel is that contract, and building the Atlas views from it is the test that the contract is complete.
+Migration step 2 of `docs/design/swappable-ui-combobox.md`: the views stop reading the selector and render from a ViewModel instead. After step 1 the selector store is observable, but `SingleSelection` and `MultiSelection` still reach into it for captions, options, flags and Mendix-shaped details (`customContentType`, `selectorType`, `attributeType`). Nothing between the store and the markup says what a View is allowed to need. The ViewModel is that contract, and building the Atlas views from it is the test that the contract is complete.
 
 ## Root Cause
 

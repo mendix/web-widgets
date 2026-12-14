@@ -1,7 +1,7 @@
 {
     "name": "@mendix/combobox-kit",
     "version": "0.1.0",
-    "description": "Headless combo box: the core with the Mendix binding, the view model contract, the Atlas view with its behavior, popover, classes and parts, and the conformance suite.",
+    "description": "Combo box with a swappable UI: the core with the Mendix binding, the view model contract, the Atlas view with its behavior, popover, classes and parts, and the conformance suite.",
     "copyright": "© Mendix Technology BV 2025. All rights reserved.",
     "license": "Apache-2.0",
     "private": true,

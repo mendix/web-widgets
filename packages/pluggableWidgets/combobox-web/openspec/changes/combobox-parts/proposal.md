@@ -1,6 +1,6 @@
 ## Why
 
-Migration step 5 of `docs/design/headless-combobox.md`: the Atlas View becomes a composition of parts, and gains the `classes` and `parts` props that give an app developer the first two customisation levels of the generic design (a class override, a part replaced). After step 4 the class names come from one map and state is a data attribute, but the map is a module constant, so nothing can override it, and the markup lives in two near-identical views (`SingleSelection`, `MultiSelection`) plus three wrappers, so nothing can be replaced on its own.
+Migration step 5 of `docs/design/swappable-ui-combobox.md`: the Atlas View becomes a composition of parts, and gains the `classes` and `parts` props that give an app developer the first two customisation levels of the generic design (a class override, a part replaced). After step 4 the class names come from one map and state is a data attribute, but the map is a module constant, so nothing can override it, and the markup lives in two near-identical views (`SingleSelection`, `MultiSelection`) plus three wrappers, so nothing can be replaced on its own.
 
 ## Root Cause
 

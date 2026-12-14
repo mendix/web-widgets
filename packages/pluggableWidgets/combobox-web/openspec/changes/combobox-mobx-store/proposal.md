@@ -1,6 +1,6 @@
 ## Why
 
-Migration step 1 of `docs/design/headless-combobox.md`: the selector store becomes a MobX store so that step 2 can derive a ViewModel from it. Today the selectors are plain classes mutated in `updateProps`, and the only state change that is not a props update, the search term, reaches React through a callback that calls `setState({})` in `useGetSelector`. Nothing can observe the store, so nothing can be derived from it.
+Migration step 1 of `docs/design/swappable-ui-combobox.md`: the selector store becomes a MobX store so that step 2 can derive a ViewModel from it. Today the selectors are plain classes mutated in `updateProps`, and the only state change that is not a props update, the search term, reaches React through a callback that calls `setState({})` in `useGetSelector`. Nothing can observe the store, so nothing can be derived from it.
 
 ## Root Cause
 

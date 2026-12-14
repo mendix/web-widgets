@@ -1,7 +1,7 @@
 {
     "name": "@mendix/widget-kit",
     "version": "0.1.0",
-    "description": "The envelope every headless widget's view model starts with, the input facet, and the helpers shared by every headless widget package.",
+    "description": "The envelope every swappable-UI widget's view model starts with, the input facet, and the helpers shared by every swappable-UI widget package.",
     "copyright": "© Mendix Technology BV 2025. All rights reserved.",
     "license": "Apache-2.0",
     "private": true,

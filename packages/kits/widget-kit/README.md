@@ -1,7 +1,7 @@
 # @mendix/widget-kit
 
-What every headless widget package shares, and nothing a single widget owns. See
-`docs/design/headless-widgets.md`, sections 7 and 8.5.
+What every swappable-UI widget package shares, and nothing a single widget owns. See
+`docs/design/swappable-ui-widgets.md`, sections 7 and 8.5.
 
 - `WidgetViewModel`: the envelope of five fields every pluggable widget fills; `InputViewModel`: the
   facet of Studio Pro's input widgets; `Translate` and `TextMap` for the typed texts.
