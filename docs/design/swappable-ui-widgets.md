@@ -35,8 +35,6 @@ Non-goals for the first iteration:
 | **Host**      | Whatever creates a Core and mounts a View. The pluggable widget is the host in apps; our test harness is another. |
 | **Variant**   | Free-string name of a View, set per widget instance in Studio Pro through the `uiVariant` property.               |
 
-"Swappable UI" names what the app developer gets: the UI of a widget can be swapped while the Core stays ours. The pattern underneath is what the industry calls headless (Headless UI, Radix Primitives, React Aria, Downshift); we do not use that word as the name.
-
 ## 4. Layering
 
 ```
@@ -390,4 +388,3 @@ Status 2026-11-04: five Views ran in Studio Pro over the combobox ViewModel with
 | 2026-11-05 | The registry stays in-house for now; the target is a client-resolved View handed to the widget as a prop, behind the same resolving function.                                                                                                                                                                                                                                                                         |
 | 2026-11-05 | One envelope of five fields every widget fills (`id`, `status`, `hints`, `t`, `tabIndex`) and one facet, `InputViewModel`, for Studio Pro's input-widget bundle (`readOnly`, `validation`, `a11y`, `enter`, `leave`). No further facets: a named facet needs shared code that consumes it; a field one widget fills stays in that widget's ViewModel.                                                                 |
 | 2026-11-05 | Step 6 done: `@mendix/widget-kit` (envelope, input facet, focus helper, snapshot hook) and `@mendix/combobox-kit` (core, Atlas View, conformance, preview) as private workspace packages built with `tsc`; the widget is XML, editor files, stylesheet, the wrapper and the trial registry. The generated typings are copied into the package and guarded by a spec; the stylesheet stays with the MPK.               |
-| 2026-12-14 | The name is swappable UI, not headless. No class map and no state data attributes for now: level 0 styles against the released class names, a replaced part brings its own classes, and the customisation levels lose the class-override level.                                                                                                                                                                       |
