@@ -48,7 +48,8 @@ describe("Rich Text spell checking", () => {
             customFonts: [],
             enableDefaultUpload: true,
             linkValidation: true,
-            styleDataFormat: "inline"
+            styleDataFormat: "inline",
+            paragraphElement: "p"
         };
     });
 

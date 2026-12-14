@@ -33,6 +33,8 @@ export type StatusBarContentEnum = "wordCount" | "characterCount" | "characterCo
 
 export type StyleDataFormatEnum = "inline" | "class";
 
+export type ParagraphElementEnum = "p" | "div";
+
 export type DialogStyleEnum = "inline" | "focused";
 
 export type ToolbarConfigEnum = "basic" | "advanced";
@@ -119,6 +121,7 @@ export interface RichTextContainerProps {
     enableDefaultUpload: boolean;
     statusBarContent: StatusBarContentEnum;
     styleDataFormat: StyleDataFormatEnum;
+    paragraphElement: ParagraphElementEnum;
     dialogStyle: DialogStyleEnum;
     toolbarConfig: ToolbarConfigEnum;
     history: boolean;
@@ -169,6 +172,7 @@ export interface RichTextPreviewProps {
     enableDefaultUpload: boolean;
     statusBarContent: StatusBarContentEnum;
     styleDataFormat: StyleDataFormatEnum;
+    paragraphElement: ParagraphElementEnum;
     dialogStyle: DialogStyleEnum;
     toolbarConfig: ToolbarConfigEnum;
     history: boolean;
