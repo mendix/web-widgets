@@ -203,4 +203,69 @@ describe("RichText", () => {
         expect(lastLine.top).toBeGreaterThanOrEqual(box.top);
         expect(lastLine.bottom).toBeLessThanOrEqual(box.bottom);
     });
+
+    describe("inside a list item that navigates with the keyboard", () => {
+        const NAVIGATION_KEYS = [
+            "ArrowLeft",
+            "ArrowRight",
+            "ArrowUp",
+            "ArrowDown",
+            "Home",
+            "End",
+            "PageUp",
+            "PageDown"
+        ];
+
+        // Does what a Gallery item does with the keys it receives.
+        async function renderInItem(props: RichTextContainerProps): Promise<{ screen: RenderResult; keys: string[] }> {
+            const keys: string[] = [];
+            const screen = await render(
+                <div
+                    onKeyDown={event => {
+                        keys.push(event.key);
+                        if (NAVIGATION_KEYS.includes(event.key)) {
+                            event.preventDefault();
+                        }
+                    }}
+                >
+                    <RichText {...props} />
+                </div>
+            );
+            await expect.element(editor(screen)).toBeVisible();
+            return { screen, keys };
+        }
+
+        test("moves the cursor with the navigation keys", async () => {
+            const props = richTextProps();
+            const { screen, keys } = await renderInItem(props);
+            await editor(screen).click();
+
+            await userEvent.keyboard("bd{ArrowLeft}c{Home}a{End}e{Enter}g{ArrowUp}{Home}>{ArrowDown}{Home}f");
+
+            await expect.poll(() => written(props)).toBe("<p>&gt;abcde</p><p>fg</p>");
+            expect(keys.filter(key => NAVIGATION_KEYS.includes(key))).toEqual([]);
+        });
+
+        test("passes other keys on to the item", async () => {
+            const { screen, keys } = await renderInItem(richTextProps());
+            await editor(screen).click();
+
+            await userEvent.keyboard("a{Escape}");
+
+            expect(keys).toEqual(["a", "Escape"]);
+        });
+
+        test("passes navigation keys on to the item when read-only", async () => {
+            const stringAttribute = new EditableValueBuilder<string>()
+                .withValue('<p><a href="https://example.com/">link</a></p>')
+                .isReadOnly()
+                .build();
+            const { screen, keys } = await renderInItem(richTextProps({ stringAttribute }));
+            screen.container.querySelector<HTMLElement>(".ProseMirror a")!.focus();
+
+            await userEvent.keyboard("{ArrowDown}");
+
+            expect(keys).toEqual(["ArrowDown"]);
+        });
+    });
 });

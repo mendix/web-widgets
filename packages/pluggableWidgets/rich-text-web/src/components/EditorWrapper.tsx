@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { ReactElement, useRef, useState, useEffect } from "react";
+import { KeyboardEvent, ReactElement, useEffect, useRef, useState } from "react";
 import { RichTextContainerProps } from "typings/RichTextProps";
 import { useDebounceWithStatus } from "@mendix/widget-plugin-hooks/useDebounceWithStatus";
 import { executeAction } from "@mendix/widget-plugin-platform/framework/execute-action";
@@ -9,6 +9,27 @@ import { constructWrapperStyle } from "../utils/helpers";
 
 export interface EditorWrapperProps extends RichTextContainerProps {
     className?: string;
+}
+
+const NAVIGATION_KEYS = new Set([
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "Home",
+    "End",
+    "PageUp",
+    "PageDown"
+]);
+
+/**
+ * Gallery and Data Grid 2 move between their items with these keys and cancel the default action,
+ * also when the key is pressed in a widget inside an item. The cursor would then not move.
+ */
+function keepNavigationKeys(event: KeyboardEvent): void {
+    if (NAVIGATION_KEYS.has(event.key)) {
+        event.stopPropagation();
+    }
 }
 
 function EditorWrapper(props: EditorWrapperProps): ReactElement {
@@ -110,6 +131,7 @@ function EditorWrapper(props: EditorWrapperProps): ReactElement {
                 [`widget-rich-text-readonly-${readOnlyStyle}`]: stringAttribute.readOnly
             })}
             style={{ width: wrapperStyle?.width }}
+            onKeyDown={stringAttribute.readOnly ? undefined : keepNavigationKeys}
         >
             {stringAttribute.status === "available" && (
                 <>

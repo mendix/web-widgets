@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- We fixed an issue where the arrow, Home, End, Page Up and Page Down keys did not move the cursor when the editor was placed in a Gallery or Data Grid 2.
+
 ### Added
 
 - You can now paste an image file into the upload area of the image dialog.
