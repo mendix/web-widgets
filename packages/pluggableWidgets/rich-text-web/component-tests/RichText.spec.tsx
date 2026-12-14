@@ -50,6 +50,7 @@ function richTextProps(overrides: Partial<RichTextContainerProps> = {}): RichTex
         enableDefaultUpload: true,
         linkValidation: true,
         styleDataFormat: "inline",
+        keepNavigationKeys: false,
         ...overrides
     };
 }
@@ -235,8 +236,8 @@ describe("RichText", () => {
             return { screen, keys };
         }
 
-        test("moves the cursor with the navigation keys", async () => {
-            const props = richTextProps();
+        test("moves the cursor with the navigation keys when they are kept in the editor", async () => {
+            const props = richTextProps({ keepNavigationKeys: true });
             const { screen, keys } = await renderInItem(props);
             await editor(screen).click();
 
@@ -246,8 +247,17 @@ describe("RichText", () => {
             expect(keys.filter(key => NAVIGATION_KEYS.includes(key))).toEqual([]);
         });
 
-        test("passes other keys on to the item", async () => {
+        test("passes navigation keys on to the item by default", async () => {
             const { screen, keys } = await renderInItem(richTextProps());
+            await editor(screen).click();
+
+            await userEvent.keyboard(NAVIGATION_KEYS.map(key => `{${key}}`).join(""));
+
+            expect(keys).toEqual(NAVIGATION_KEYS);
+        });
+
+        test("passes other keys on to the item", async () => {
+            const { screen, keys } = await renderInItem(richTextProps({ keepNavigationKeys: true }));
             await editor(screen).click();
 
             await userEvent.keyboard("a{Escape}");
@@ -260,7 +270,7 @@ describe("RichText", () => {
                 .withValue('<p><a href="https://example.com/">link</a></p>')
                 .isReadOnly()
                 .build();
-            const { screen, keys } = await renderInItem(richTextProps({ stringAttribute }));
+            const { screen, keys } = await renderInItem(richTextProps({ stringAttribute, keepNavigationKeys: true }));
             screen.container.querySelector<HTMLElement>(".ProseMirror a")!.focus();
 
             await userEvent.keyboard("{ArrowDown}");

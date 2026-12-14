@@ -26,7 +26,7 @@ const NAVIGATION_KEYS = new Set([
  * Gallery and Data Grid 2 move between their items with these keys and cancel the default action,
  * also when the key is pressed in a widget inside an item. The cursor would then not move.
  */
-function keepNavigationKeys(event: KeyboardEvent): void {
+function stopNavigationKeys(event: KeyboardEvent): void {
     if (NAVIGATION_KEYS.has(event.key)) {
         event.stopPropagation();
     }
@@ -64,6 +64,7 @@ function EditorWrapper(props: EditorWrapperProps): ReactElement {
         toolbarLocation,
         readOnlyStyle,
         spellCheck,
+        keepNavigationKeys,
         onFocus,
         onBlur,
         onLoad,
@@ -131,7 +132,7 @@ function EditorWrapper(props: EditorWrapperProps): ReactElement {
                 [`widget-rich-text-readonly-${readOnlyStyle}`]: stringAttribute.readOnly
             })}
             style={{ width: wrapperStyle?.width }}
-            onKeyDown={stringAttribute.readOnly ? undefined : keepNavigationKeys}
+            onKeyDown={keepNavigationKeys && !stringAttribute.readOnly ? stopNavigationKeys : undefined}
         >
             {stringAttribute.status === "available" && (
                 <>

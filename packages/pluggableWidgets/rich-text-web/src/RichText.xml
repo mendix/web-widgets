@@ -167,6 +167,10 @@
                     <caption>Enable link URL validation</caption>
                     <description>If enabled, only valid URLs will be accepted in links.</description>
                 </property>
+                <property key="keepNavigationKeys" type="boolean" defaultValue="false">
+                    <caption>Keep navigation keys in editor</caption>
+                    <description>Enable this when the editor is placed inside a widget that uses the arrow, Home, End, Page Up and Page Down keys itself, such as Gallery or Data Grid 2. The keys then move the cursor in the editor instead of moving between items.</description>
+                </property>
                 <property key="customFonts" type="object" isList="true" required="false">
                     <caption>Custom fonts</caption>
                     <description />
