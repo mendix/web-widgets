@@ -1,6 +1,6 @@
 ## Why
 
-Migration step 7 of `docs/design/swappable-ui-combobox.md`, taken before step 6 on purpose: a second View over the ViewModel alone, run against a conformance suite, is the real test of the contract, and it is cheaper to fix the contract before the Core moves to its own package than after. Section 11 of the generic design promises a View author the test suite we use ourselves; until now that suite did not exist, the component specs query Atlas class names and could not take another View.
+Migration step 6 of `docs/design/swappable-ui-combobox.md`, taken before step 6 on purpose: a second View over the ViewModel alone, run against a conformance suite, is the real test of the contract, and it is cheaper to fix the contract before the Core moves to its own package than after. Section 11 of the generic design promises a View author the test suite we use ourselves; until now that suite did not exist, the component specs query Atlas class names and could not take another View.
 
 ## Root Cause
 

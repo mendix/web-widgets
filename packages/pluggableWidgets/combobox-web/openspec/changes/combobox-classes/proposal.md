@@ -1,6 +1,6 @@
 ## Why
 
-Migration step 4 of `docs/design/swappable-ui-combobox.md`: the Atlas View stops carrying literal class names and modifier classes, and the Core stops deciding caption markup. After step 3 the views render from the ViewModel through the Behavior, but three things still tie the markup to the Core and to one set of class names:
+A migration step since dropped from `docs/design/swappable-ui-combobox.md`: the Atlas View stops carrying literal class names and modifier classes, and the Core stops deciding caption markup. After step 3 the views render from the ViewModel through the Behavior, but three things still tie the markup to the Core and to one set of class names:
 
 - every element names its own `widget-combobox-*` class inline, and state is expressed as a second class next to it (`widget-combobox-item-highlighted`, `widget-combobox-menu-hidden`), so neither a `classes` override (step 5) nor a custom View with our Behavior has anything to hook into;
 - `ComboboxOptionVM.content` is built by the captions providers, which decide between the plain caption element and the custom-content wrapper per placement, so the Core renders React for the View and the editor preview keeps design-mode overrides in the providers;
