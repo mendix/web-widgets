@@ -195,7 +195,7 @@ Wraps today's `useFloatingMenu`: fixed strategy, bottom-start, flip, size capped
 
 ## 6. Styling
 
-No class map and no state data attributes for now, see the generic document, section 8.3. The Atlas View renders the class names of the released widget, modifier classes included (`widget-combobox-item-highlighted`, `widget-combobox-item-selected`, `widget-combobox-input-container-active` and the rest), so app CSS keeps matching. `form-control` and `form-control-static` are applied by the Atlas View only, from `hints.readOnlyStyle`. Validation is `ValidationAlert` from component-kit with its Atlas classes, and the unavailable placeholder is rendered by the wrapper, not the View.
+See the generic document, section 8.3. The Atlas View renders the class names of the released widget, modifier classes included (`widget-combobox-item-highlighted`, `widget-combobox-item-selected`, `widget-combobox-input-container-active` and the rest), so app CSS keeps matching. `form-control` and `form-control-static` are applied by the Atlas View only, from `hints.readOnlyStyle`. Validation is `ValidationAlert` from component-kit with its Atlas classes, and the unavailable placeholder is rendered by the wrapper, not the View.
 
 ## 7. Parts
 

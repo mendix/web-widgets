@@ -220,7 +220,7 @@ Positioning is a separate hook from Behavior on purpose. Ant and Material UI bri
 
 ### 8.3 Styling
 
-The Atlas View keeps the class names the released widget always had, modifier classes included, and they are what level 0 styles against. Published names are API: renaming one is a breaking change. There is no class map and no state data attributes for now: state shows in the released modifier classes and the ARIA attributes, and a replaced part or a full View brings its own classes. Atlas framework classes such as `form-control` belong to the Atlas View alone.
+The Atlas View keeps the class names the released widget always had, modifier classes included, and they are what level 0 styles against. Published names are API: renaming one is a breaking change. State shows in the released modifier classes and the ARIA attributes, and a replaced part or a full View brings its own classes. Atlas framework classes such as `form-control` belong to the Atlas View alone.
 
 ### 8.4 Parts
 
