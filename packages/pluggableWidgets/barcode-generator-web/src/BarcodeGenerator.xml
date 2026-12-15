@@ -248,18 +248,32 @@
                             <translation lang="nl_NL">Sla code op als bestand</translation>
                         </translations>
                     </text>
+                    <text key="barcodeErrorTitle">
+                        <caption>Barcode error title</caption>
+                        <translations>
+                            <translation lang="en_US">Unable to generate barcode.</translation>
+                            <translation lang="nl_NL">Kan de barcode niet genereren.</translation>
+                        </translations>
+                    </text>
                     <text key="barcodeErrorMessage">
                         <caption>Barcode error message</caption>
                         <translations>
-                            <translation lang="en_US">Unable to generate barcode. Please check the barcode value and format configuration.</translation>
-                            <translation lang="nl_NL">Kan de barcode niet genereren. Controleer de barcodewaarde en de formaatconfiguratie.</translation>
+                            <translation lang="en_US">Please check the barcode value and format configuration.</translation>
+                            <translation lang="nl_NL">Controleer de barcodewaarde en de formaatconfiguratie.</translation>
+                        </translations>
+                    </text>
+                    <text key="dataMatrixErrorTitle">
+                        <caption>Data Matrix error title</caption>
+                        <translations>
+                            <translation lang="en_US">Unable to generate Data Matrix.</translation>
+                            <translation lang="nl_NL">Kan de Data Matrix niet genereren.</translation>
                         </translations>
                     </text>
                     <text key="dataMatrixErrorMessage">
                         <caption>Data Matrix error message</caption>
                         <translations>
-                            <translation lang="en_US">Unable to generate Data Matrix. Please check the value and format configuration.</translation>
-                            <translation lang="nl_NL">Kan de Data Matrix niet genereren. Controleer de waarde en de formaatconfiguratie.</translation>
+                            <translation lang="en_US">Please check the value and format configuration.</translation>
+                            <translation lang="nl_NL">Controleer de waarde en de formaatconfiguratie.</translation>
                         </translations>
                     </text>
                 </systemProperty>

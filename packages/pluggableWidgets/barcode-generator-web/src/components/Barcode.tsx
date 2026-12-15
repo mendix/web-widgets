@@ -18,7 +18,7 @@ export function BarcodeRenderer({ config }: BarcodeRendererProps): ReactElement 
             <div className="barcode-renderer">
                 {config.logLevel !== "None" && (
                     <div className="alert alert-danger" role="alert">
-                        {config.errorMessage}
+                        <strong>{config.errorTitle}</strong> {config.errorMessage}
                     </div>
                 )}
             </div>
