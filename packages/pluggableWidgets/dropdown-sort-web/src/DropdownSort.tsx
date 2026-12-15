@@ -19,7 +19,7 @@ function Container(props: DropdownSortContainerProps & { sortStore: BasicSortSto
     return (
         <SortComponent
             className={props.class}
-            placeholder={texts.emptyOptionCaption}
+            placeholder={texts.placeholder}
             id={id}
             screenReaderButtonCaption={texts.screenReaderButtonCaption}
             screenReaderInputCaption={texts.screenReaderInputCaption}

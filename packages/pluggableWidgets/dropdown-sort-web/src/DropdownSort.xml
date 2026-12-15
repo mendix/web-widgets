@@ -43,11 +43,18 @@
         <propertyGroup caption="Texts">
             <propertyGroup caption="System texts">
                 <systemProperty key="Text">
-                    <text key="emptyOptionCaption">
-                        <caption>Empty option caption</caption>
+                    <text key="placeholder">
+                        <caption>Placeholder</caption>
                         <translations>
                             <translation lang="en_US" />
                             <translation lang="nl_NL" />
+                        </translations>
+                    </text>
+                    <text key="emptyOptionCaption">
+                        <caption>Empty option caption</caption>
+                        <translations>
+                            <translation lang="en_US">Select an attribute</translation>
+                            <translation lang="nl_NL">Attribuut selecteren</translation>
                         </translations>
                     </text>
                     <text key="screenReaderButtonCaption">

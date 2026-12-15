@@ -16,7 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
-- The "Empty option caption", "Sort order button caption" and "Input caption" properties are now system texts. The empty option caption is empty by default, so the input has no placeholder until you set this text. Before, the empty option in the list showed "Select an attribute" when the property was not set.
+- The "Empty option caption", "Sort order button caption" and "Input caption" properties are now system texts. The empty option in the list keeps "Select an attribute" by default.
+
+- The placeholder of the input is now its own system text, "Placeholder", which is empty by default. Before, the "Empty option caption" was also shown as the placeholder, so if you used it for that, set the "Placeholder" text too.
 
 - The drop-down sort now has accessible names by default: "Sort by" for the input and "Sort order" for the sort order button.
 
