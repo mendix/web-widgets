@@ -92,7 +92,7 @@ export function DataMatrixRenderer({ config }: DataMatrixRendererProps): ReactEl
             <div className="barcode-renderer">
                 {error && config.logLevel !== "None" && (
                     <div className="alert alert-danger" role="alert">
-                        {config.errorMessage}
+                        <strong>{config.errorTitle}</strong> {config.errorMessage}
                     </div>
                 )}
             </div>

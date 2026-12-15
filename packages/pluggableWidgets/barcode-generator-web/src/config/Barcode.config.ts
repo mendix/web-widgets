@@ -24,6 +24,7 @@ export interface CodeBaseTypeConfig extends Pick<BarcodeGeneratorContainerProps,
 /** Configuration for barcode (non-QR) rendering */
 export interface BarcodeTypeConfig extends CodeBaseTypeConfig {
     type: "barcode";
+    errorTitle: string;
     errorMessage: string;
     width: number;
     height: number;
@@ -61,6 +62,7 @@ export interface QRCodeTypeConfig extends CodeBaseTypeConfig {
 /** Configuration for Data Matrix rendering */
 export interface DataMatrixTypeConfig extends CodeBaseTypeConfig {
     type: "datamatrix";
+    errorTitle: string;
     errorMessage: string;
     size: number;
     gs1Mode: boolean;
@@ -94,6 +96,7 @@ export function barcodeConfig(props: BarcodeGeneratorContainerProps, texts: Syst
         return {
             type: "datamatrix",
             ...baseConfig,
+            errorTitle: texts.translate("dataMatrixErrorTitle"),
             errorMessage: texts.translate("dataMatrixErrorMessage"),
             size: props.dmSize ?? 128,
             gs1Mode: props.dmGs1Mode ?? false,
@@ -127,6 +130,7 @@ export function barcodeConfig(props: BarcodeGeneratorContainerProps, texts: Syst
     return {
         type: "barcode",
         ...baseConfig,
+        errorTitle: texts.translate("barcodeErrorTitle"),
         errorMessage: texts.translate("barcodeErrorMessage"),
         width: props.codeWidth ?? 128,
         height: props.codeHeight ?? 128,

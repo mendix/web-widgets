@@ -26,7 +26,9 @@ export interface Translations {
     emptyMessage: [];
     downloadButtonCaption: [];
     downloadButtonAriaLabel: [];
+    barcodeErrorTitle: [];
     barcodeErrorMessage: [];
+    dataMatrixErrorTitle: [];
     dataMatrixErrorMessage: [];
 }
 
