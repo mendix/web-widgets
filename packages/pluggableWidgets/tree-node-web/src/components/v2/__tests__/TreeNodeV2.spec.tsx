@@ -10,7 +10,9 @@ import {
     ValueStatus
 } from "mendix";
 import { createElement } from "react";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { TreeNodeContainerProps } from "../../../../typings/TreeNodeProps";
+import { treeNodeTextDefaults } from "../../../texts/system-texts.defaults";
 import { TreeNodeV2 } from "../TreeNode";
 
 jest.mock("mendix/filters/builders", () => ({
@@ -82,7 +84,37 @@ const makeDefaultProps = (startExpanded = false): TreeNodeContainerProps => ({
     openNodeOn: "headerClick",
     animate: false,
     animateIcon: false,
-    startExpanded
+    startExpanded,
+    texts: mockTexts(treeNodeTextDefaults)
+});
+
+describe("TreeNodeV2 - system texts", () => {
+    const dutchTexts = mockTexts(treeNodeTextDefaults, { noDataMessage: "Geen gegevens beschikbaar" });
+
+    it("shows the no data message when the datasource has no items", () => {
+        render(createElement(TreeNodeV2, { ...makeDefaultProps(), datasource: makeListValue([]), texts: dutchTexts }));
+
+        expect(screen.getByText("Geen gegevens beschikbaar")).toBeInTheDocument();
+        expect(screen.queryByRole("tree")).not.toBeInTheDocument();
+    });
+
+    it("doesn't show the no data message when the datasource has items", () => {
+        render(createElement(TreeNodeV2, { ...makeDefaultProps(), texts: dutchTexts }));
+
+        expect(screen.getAllByRole("treeitem").length).toBeGreaterThan(0);
+        expect(screen.queryByText("Geen gegevens beschikbaar")).not.toBeInTheDocument();
+    });
+
+    it("shows the no data message of the new language after a re-render", () => {
+        const props = { ...makeDefaultProps(), datasource: makeListValue([]) };
+        const { rerender } = render(createElement(TreeNodeV2, props));
+        expect(screen.getByText("No data available")).toBeInTheDocument();
+
+        rerender(createElement(TreeNodeV2, { ...props, texts: dutchTexts }));
+
+        expect(screen.getByText("Geen gegevens beschikbaar")).toBeInTheDocument();
+        expect(screen.queryByText("No data available")).not.toBeInTheDocument();
+    });
 });
 
 describe("TreeNodeV2 - Keyboard Navigation", () => {
