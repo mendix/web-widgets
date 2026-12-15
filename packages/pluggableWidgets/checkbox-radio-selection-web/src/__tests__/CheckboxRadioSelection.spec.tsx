@@ -1,8 +1,10 @@
 import { render } from "@testing-library/react";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { CheckboxRadioSelectionContainerProps } from "../../typings/CheckboxRadioSelectionProps";
 import CheckboxRadioSelection from "../CheckboxRadioSelection";
 import { CheckboxSelection } from "../components/CheckboxSelection/CheckboxSelection";
 import { MultiSelector } from "../helpers/types";
+import { optionSelectorTextDefaults } from "../texts/system-texts.defaults";
 
 // Mock the selector to avoid implementation dependencies for basic tests
 jest.mock("../helpers/getSelector", () => ({
@@ -71,7 +73,8 @@ describe("CheckboxRadioSelection", () => {
         readOnlyStyle: "bordered" as const,
         ariaRequired: { status: "available", value: false } as any,
         ariaLabel: { status: "available", value: "" } as any,
-        controlType: "checkbox" as const
+        controlType: "checkbox" as const,
+        texts: mockTexts(optionSelectorTextDefaults)
     };
 
     it("renders without crashing", () => {
