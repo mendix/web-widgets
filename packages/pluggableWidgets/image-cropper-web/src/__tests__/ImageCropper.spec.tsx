@@ -3,6 +3,7 @@ import { Big } from "big.js";
 import { ValueStatus } from "mendix";
 import { Ref } from "react";
 import type { Crop, PixelCrop } from "react-image-crop";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { actionValue, dynamic } from "@mendix/widget-plugin-test-utils";
 import type { ImageCropperContainerProps } from "../../typings/ImageCropperProps";
 
@@ -58,6 +59,7 @@ jest.mock("../components/CropArea", () => ({
 }));
 
 import { ImageCropper } from "../ImageCropper";
+import { imageCropperTextDefaults } from "../texts/system-texts.defaults";
 
 type ImageProp = ImageCropperContainerProps["image"];
 type WebImage = NonNullable<ImageProp["value"]>;
@@ -89,6 +91,7 @@ function makeProps(overrides: Partial<ImageCropperContainerProps> = {}): ImageCr
         aspectRatio: "free",
         customAspectWidth: dynamic.available(new Big(1)),
         customAspectHeight: dynamic.available(new Big(1)),
+        texts: mockTexts(imageCropperTextDefaults),
         boundaryWidth: 300,
         boundaryHeight: 300,
         initialCropSize: 80,
@@ -307,15 +310,17 @@ describe("<ImageCropper>", () => {
         expect(screen.getByRole("button", { name: "Reset crop" })).toBeDisabled();
     });
 
-    test("configured accessibility labels flow through to the toolbar", () => {
+    test("system texts flow through to the toolbar", () => {
         render(
             <ImageCropper
                 {...makeProps({
                     enableRotation: true,
                     showResetButton: true,
-                    resetCaption: dynamic.available("Herstellen"),
-                    resetAriaLabel: dynamic.available("Uitsnede herstellen"),
-                    rotateLeftLabel: dynamic.available("Naar links draaien")
+                    texts: mockTexts(imageCropperTextDefaults, {
+                        resetCaption: "Herstellen",
+                        resetAriaLabel: "Uitsnede herstellen",
+                        rotateLeftLabel: "Naar links draaien"
+                    })
                 })}
             />
         );

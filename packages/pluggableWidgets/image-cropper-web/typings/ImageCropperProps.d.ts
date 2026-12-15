@@ -17,11 +17,26 @@ export type OutputFormatEnum = "png" | "jpeg";
 
 export type OutputSizeEnum = "viewport" | "original";
 
+export interface Translations {
+    grayscaleCaption: [];
+    resetCaption: [];
+    zoomCaption: [];
+    noImageCaption: [];
+    rotateLeftLabel: [];
+    rotateRightLabel: [];
+    grayscaleAriaLabel: [];
+    resetAriaLabel: [];
+    zoomAriaLabel: [];
+}
+
 export interface ImageCropperContainerProps {
     name: string;
     class: string;
     style?: CSSProperties;
     tabIndex?: number;
+    texts: {
+        translate: <K extends keyof Translations>(key: K, ...params: Translations[K]) => string;
+    };
     image: EditableImageValue<WebImage>;
     cropShape: CropShapeEnum;
     aspectRatio: AspectRatioEnum;
@@ -40,15 +55,6 @@ export interface ImageCropperContainerProps {
     wheelZoomMode: WheelZoomModeEnum;
     minZoom: Big;
     maxZoom: Big;
-    grayscaleCaption?: DynamicValue<string>;
-    resetCaption?: DynamicValue<string>;
-    zoomCaption?: DynamicValue<string>;
-    noImageCaption?: DynamicValue<string>;
-    rotateLeftLabel?: DynamicValue<string>;
-    rotateRightLabel?: DynamicValue<string>;
-    grayscaleAriaLabel?: DynamicValue<string>;
-    resetAriaLabel?: DynamicValue<string>;
-    zoomAriaLabel?: DynamicValue<string>;
     outputFormat: OutputFormatEnum;
     outputQuality: Big;
     outputSize: OutputSizeEnum;
@@ -83,15 +89,6 @@ export interface ImageCropperPreviewProps {
     wheelZoomMode: WheelZoomModeEnum;
     minZoom: number | null;
     maxZoom: number | null;
-    grayscaleCaption: string;
-    resetCaption: string;
-    zoomCaption: string;
-    noImageCaption: string;
-    rotateLeftLabel: string;
-    rotateRightLabel: string;
-    grayscaleAriaLabel: string;
-    resetAriaLabel: string;
-    zoomAriaLabel: string;
     outputFormat: OutputFormatEnum;
     outputQuality: number | null;
     outputSize: OutputSizeEnum;
