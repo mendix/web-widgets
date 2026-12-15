@@ -65,6 +65,12 @@ What this means for widget code:
 
 Unit test mocks must behave the same way: give the widget a new object on the next render instead of changing the one it already has.
 
+### Attributes linked to a data source are read-only
+
+An attribute property linked to a data source (`dataSource="..."` in the XML) arrives as a `ListAttributeValue`. The `EditableValue` that `get(item)` returns is always read-only, and its `setValue` throws "This operation is not yet supported on attributes linked to a datasource". This holds in Mendix 10.24 to 11.17 (checked in running apps on 11.15 and 11.17), also for full objects and inside an editable data view, so a widget can't write an attribute of a list item.
+
+Unit test mocks return writable values, so a feature that writes such an attribute passes its unit tests and does nothing in an app. Verify it in a running app (e2e). To change list items, let the user run an action on the item (`ListActionValue`) whose microflow or nanoflow makes the change.
+
 ## Example: DataGrid2 Interaction
 
 - A DataGrid widget receives a ListValue for data.
