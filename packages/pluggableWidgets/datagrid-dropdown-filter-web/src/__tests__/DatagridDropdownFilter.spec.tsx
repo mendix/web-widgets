@@ -11,6 +11,17 @@ import { createContext } from "react";
 import { DatagridDropdownFilterContainerProps } from "../../typings/DatagridDropdownFilterProps";
 import DatagridDropdownFilter from "../DatagridDropdownFilter";
 import { dropdownFilterTextDefaults } from "../texts/system-texts.defaults";
+import { TextsService } from "../texts/Texts.service";
+
+jest.mock("../texts/Texts.service", () => {
+    const actual = jest.requireActual("../texts/Texts.service");
+    return {
+        ...actual,
+        TextsService: jest.fn(
+            (...args: ConstructorParameters<typeof actual.TextsService>) => new actual.TextsService(...args)
+        )
+    };
+});
 
 const commonProps: DatagridDropdownFilterContainerProps = {
     class: "filter-custom-class",
@@ -106,6 +117,30 @@ describe("Dropdown Filter", () => {
 
                     await user.click(screen.getByRole("option", { name: "a" }));
                     expect(screen.getByRole("button", { name: "Selectie wissen" })).toBeInTheDocument();
+                });
+
+                it("shows the texts of the new language after a re-render", async () => {
+                    const { rerender } = render(<DatagridDropdownFilter {...commonProps} texts={dutchTexts} />);
+                    expect(await screen.findByRole("combobox", { name: "Statusfilter" })).toHaveTextContent(
+                        "Selecteer"
+                    );
+
+                    const englishTexts = mockTexts(dropdownFilterTextDefaults, { ariaLabel: "Status filter" });
+                    rerender(<DatagridDropdownFilter {...commonProps} texts={englishTexts} />);
+
+                    const select = await screen.findByRole("combobox", { name: "Status filter" });
+                    expect(select).toHaveTextContent("Select");
+                });
+
+                it("builds the texts service once per widget instance", async () => {
+                    jest.mocked(TextsService).mockClear();
+                    const { rerender } = render(<DatagridDropdownFilter {...commonProps} texts={dutchTexts} />);
+                    await screen.findByRole("combobox", { name: "Statusfilter" });
+
+                    rerender(<DatagridDropdownFilter {...commonProps} texts={dutchTexts} />);
+                    rerender(<DatagridDropdownFilter {...commonProps} clearable texts={dutchTexts} />);
+
+                    expect(TextsService).toHaveBeenCalledTimes(1);
                 });
 
                 it("describes the selected values of the multiselect filter", async () => {
