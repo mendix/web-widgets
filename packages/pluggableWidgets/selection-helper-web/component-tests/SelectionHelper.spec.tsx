@@ -13,7 +13,7 @@ import {
     SelectionMultiValueBuilder
 } from "@mendix/widget-plugin-test-utils";
 import { Gallery } from "../../gallery-web/src/Gallery";
-import { mockContainerProps } from "../../gallery-web/src/utils/mock-container-props";
+import { mockContainerProps, mockTexts } from "../../gallery-web/src/utils/mock-container-props";
 import { SelectionHelper } from "../src/SelectionHelper";
 import type { SelectionHelperContainerProps } from "../typings/SelectionHelperProps";
 
@@ -68,7 +68,7 @@ function GalleryWithSelection(props: { name: string; header: ReactNode }): React
                 {...mockContainerProps()}
                 name={props.name}
                 datasource={datasource}
-                ariaLabelListBox={dynamic.available(props.name)}
+                texts={mockTexts({ ariaLabelListBox: props.name })}
                 itemSelection={itemSelection}
                 itemSelectionMode="toggle"
                 selectionCountPosition="off"

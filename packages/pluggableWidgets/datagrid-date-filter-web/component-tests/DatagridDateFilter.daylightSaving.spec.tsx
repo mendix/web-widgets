@@ -8,8 +8,10 @@ import { FilterAPI, getGlobalFilterContextObject } from "@mendix/widget-plugin-f
 import { value } from "@mendix/widget-plugin-filtering/result-meta";
 import { DateInputFilterStore } from "@mendix/widget-plugin-filtering/stores/input/DateInputFilterStore";
 import { ObservableFilterHost } from "@mendix/widget-plugin-filtering/typings/ObservableFilterHost";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { EditableValueBuilder, ListAttributeValueBuilder } from "@mendix/widget-plugin-test-utils";
 import DatagridDateFilter from "../src/DatagridDateFilter";
+import { dateFilterTextDefaults } from "../src/system-texts.defaults";
 
 const HOUR = 60 * 60 * 1000;
 // The browser runs in Europe/Amsterdam (`componentTests.timezoneId` in package.json), where DST ends on this day.
@@ -40,6 +42,7 @@ async function renderFilter(store: DateInputFilterStore): Promise<RenderResult> 
                     name="dateFilter"
                     class=""
                     tabIndex={0}
+                    texts={mockTexts(dateFilterTextDefaults)}
                     attrChoice="auto"
                     attributes={[]}
                     defaultFilter="between"

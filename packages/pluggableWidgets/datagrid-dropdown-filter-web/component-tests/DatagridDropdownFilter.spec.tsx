@@ -7,8 +7,10 @@ import { EnumFilterStore } from "@mendix/widget-plugin-dropdown-filter/stores/En
 import { FilterAPI, getGlobalFilterContextObject } from "@mendix/widget-plugin-filtering/context";
 import { value } from "@mendix/widget-plugin-filtering/result-meta";
 import { ObservableFilterHost } from "@mendix/widget-plugin-filtering/typings/ObservableFilterHost";
-import { dynamic, ListAttributeValueBuilder } from "@mendix/widget-plugin-test-utils";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
+import { ListAttributeValueBuilder } from "@mendix/widget-plugin-test-utils";
 import DatagridDropdownFilter from "../src/DatagridDropdownFilter";
+import { dropdownFilterTextDefaults } from "../src/texts/system-texts.defaults";
 import type { DatagridDropdownFilterContainerProps } from "../typings/DatagridDropdownFilterProps";
 
 const VIEWPORT = { width: 1280, height: 800 };
@@ -51,10 +53,12 @@ function filterProps(
         clearable: true,
         selectedItemsStyle: "text",
         selectionMethod: "checkbox",
-        ariaLabel: dynamic.available("Country filter"),
-        emptyOptionCaption: dynamic.available("None"),
-        emptySelectionCaption: dynamic.available("Select"),
-        filterInputPlaceholderCaption: dynamic.available("Search"),
+        texts: mockTexts(dropdownFilterTextDefaults, {
+            ariaLabel: "Country filter",
+            emptyOptionCaption: "None",
+            emptySelectionCaption: "Select",
+            filterInputPlaceholderCaption: "Search"
+        }),
         ...overrides
     };
 }
