@@ -113,6 +113,21 @@ describe("Dropdown Sort", () => {
                 ]);
             });
 
+            it("leaves the input and the empty option blank by default", () => {
+                renderWithSortAPI(<DropdownSort {...commonProps} attributes={attributes} />, api);
+
+                const input = screen.getByRole("textbox", { name: "Sort by" });
+                expect(input).toHaveAttribute("placeholder", "");
+
+                fireEvent.click(input);
+
+                expect(screen.getAllByRole("menuitem").map(item => item.textContent)).toEqual([
+                    "",
+                    "Option 1",
+                    "Option 2"
+                ]);
+            });
+
             it("builds its texts once and follows the latest texts prop", () => {
                 jest.mocked(TextsService).mockClear();
                 const SortContext = getGlobalSortContext();
