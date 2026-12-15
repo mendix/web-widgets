@@ -8,6 +8,7 @@ import { onKeyDownHandler } from "./hooks/helpers";
 import { useIncrementalTreeData, TreeNodeV2DataItem } from "./hooks/useIncrementalTreeData";
 import { useInfiniteTreeNodes } from "./hooks/useInfiniteTreeNode";
 import { TreeNodeContainerProps } from "../../../typings/TreeNodeProps";
+import { useTexts } from "../../texts/useTexts";
 
 function renderRecursiveNode(
     node: TreeNodeV2DataItem,
@@ -94,6 +95,7 @@ function renderRecursiveNode(
 
 export function TreeNodeV2(props: TreeNodeContainerProps): ReactElement {
     const [, forceRender] = useState(0);
+    const texts = useTexts(props.texts);
 
     const expandedIcon = props.expandedIcon?.status === ValueStatus.Available ? props.expandedIcon.value : undefined;
     const collapsedIcon = props.collapsedIcon?.status === ValueStatus.Available ? props.collapsedIcon.value : undefined;
@@ -148,7 +150,7 @@ export function TreeNodeV2(props: TreeNodeContainerProps): ReactElement {
     if (treeData.length === 0) {
         return (
             <div className={classNames("widget-tree-node", "widget-tree-node-v2", props.class)} style={props.style}>
-                <div className="widget-tree-node-no-data">{props.noDataMessage?.value ?? "No data available"}</div>
+                <div className="widget-tree-node-no-data">{texts.translate("noDataMessage")}</div>
             </div>
         );
     }

@@ -37,11 +37,8 @@ export function getProperties(
 
     if (values.parentAssociation) {
         hidePropertyIn(defaultProperties, values, "hasChildren");
-    } else {
-        hidePropertyIn(defaultProperties, values, "noDataMessage");
-        if (!values.hasChildren) {
-            hidePropertiesIn(defaultProperties, values, ["startExpanded", "children"]);
-        }
+    } else if (!values.hasChildren) {
+        hidePropertiesIn(defaultProperties, values, ["startExpanded", "children"]);
     }
 
     if (platform === "web") {
