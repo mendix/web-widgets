@@ -246,16 +246,52 @@ const perfMetrics = await page.evaluate(
 );
 ```
 
-**Render count** (add to component temporarily for deep debugging):
+**Render count**: which components React rendered, without changing widget code. It works in the production build a Mendix app runs: it stands in for the React DevTools extension, which React reports every commit to. A component counts as rendered when it got new props or its state changed, so a `memo` component that skipped rendering doesn't count.
 
 ```javascript
-// In browser console after navigating to the page:
-const counts = {};
-document.querySelectorAll("[data-testid]").forEach(el => {
-    counts[el.dataset.testid] = (counts[el.dataset.testid] || 0) + 1;
+// Before the first page.goto()
+await page.addInitScript(() => {
+    const seen = new WeakMap();
+    const renders = (window.__renders = {});
+    const isComponent = f => typeof f.type === "function" || typeof f.type?.render === "function";
+    const nameOf = f => f.type.displayName || f.type.name || f.type.render?.name || "anonymous";
+    window.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {
+        supportsFiber: true,
+        renderers: new Map(),
+        inject: () => 1,
+        checkDCE() {},
+        setStrictMode() {},
+        onScheduleFiberRoot() {},
+        onCommitFiberUnmount() {},
+        onPostCommitFiberRoot() {},
+        onCommitFiberRoot(_rendererId, root) {
+            const stack = [root.current];
+            while (stack.length) {
+                const fiber = stack.pop();
+                if (fiber.sibling) stack.push(fiber.sibling);
+                if (fiber.child) stack.push(fiber.child);
+                if (!isComponent(fiber)) continue;
+                const last = seen.get(fiber) ?? (fiber.alternate && seen.get(fiber.alternate));
+                if (!last || last.props !== fiber.memoizedProps || last.state !== fiber.memoizedState) {
+                    renders[nameOf(fiber)] = (renders[nameOf(fiber)] ?? 0) + 1;
+                }
+                const now = { props: fiber.memoizedProps, state: fiber.memoizedState };
+                seen.set(fiber, now);
+                if (fiber.alternate) seen.set(fiber.alternate, now);
+            }
+        }
+    };
 });
-console.table(counts);
+
+// After an interaction, read and reset the counts:
+const renders = await page.evaluate(() => {
+    const counts = { ...window.__renders };
+    for (const name in window.__renders) delete window.__renders[name];
+    return counts;
+});
 ```
+
+Example result, after moving the highlight in a list of 5 `memo` rows: `{ App: 1, Row: 2 }`. Mendix apps load minified widget code, so component names come out as one or two letters. To count one component, recognise it by its prop names instead, such as `"optionProps" in fiber.memoizedProps`. The browser DevTools React extension shows the same counts by hand ("Highlight updates when components render").
 
 ---
 
