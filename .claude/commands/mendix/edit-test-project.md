@@ -8,6 +8,7 @@ You are helping the developer edit a Mendix test project (.mpr file) to support 
 - The `.mpr` **must be closed in Studio Pro** before mxcli can edit it
 - mxcli is **alpha software** — ensure `.mendix-cache/backup/AppBackup.mpr` exists before bulk edits
 - For Playwright rules that new pages must satisfy, see `mendix:e2e-spec` and `docs/requirements/e2e-test-guidelines.md`
+- Read `automation/mxcli/pitfalls.md` before writing MDL: it lists what mxcli accepts but Mendix rejects, properties mxcli doesn't store, and the fixes
 
 ---
 
@@ -117,9 +118,19 @@ Then navigate directly in the spec:
 await page.goto("/p/my-page-name");
 ```
 
-## Step 5 — Rebuild and validate
+## Step 5 — Verify with Mendix
 
-Continue with `mendix:e2e-workflow` from Phase 4 (build → run → validate).
+`mxcli check` and `exec` accept models that Mendix rejects. Run Mendix's own check on a copy of the project:
+
+```bash
+bash automation/mxcli/mx-testproject.sh verify <widget>
+```
+
+It needs `mx` from a Studio Pro or mxbuild install (set `MX=<install>/modeler/mx` when it isn't on the `PATH`). For CE0463 "The definition of this widget has changed", see `automation/mxcli/pitfalls.md`.
+
+## Step 6 — Rebuild and validate
+
+Continue with `mendix:e2e-workflow` from Phase 4 (build → run → validate). Use `pnpm run e2edev`: `pnpm run e2e` deletes `tests/` and downloads the test project again, so your edits are lost.
 
 ---
 
@@ -150,17 +161,11 @@ Continue with `mendix:e2e-workflow` from Phase 4 (build → run → validate).
 | Validate MDL syntax + refs | `mxcli check changes.mdl -p app.mpr --references`                             |
 | Preview changes as diff    | `mxcli diff -p app.mpr changes.mdl`                                           |
 
-## Pluggable widget limitations
+## Pluggable widgets
 
-mxcli can only create pluggable widget instances (`PLUGGABLEWIDGET '...' name (...)`) when the MPR **already contains an existing instance** of that widget type (Studio Pro registers the BSON template the first time the widget is imported). If no instance exists yet, mxcli fails with `template not found: <widgetname>`.
+mxcli reads each widget's definition from the `.mpk` files in the project's `widgets/` folder, so a widget the project doesn't use yet works as soon as its `.mpk` is there. Run `automation/tools/mxcli widget docs -p <MPR_PATH> <keyword>` for its MDL properties; it writes the docs into `<project>/.claude/skills/widgets/`, so remove that folder afterwards.
 
-**Workaround for a brand-new widget in a new test project:**
-
-1. Create the page with **named containers** and placeholder `DYNAMICTEXT` widgets (these are built-in and always work).
-2. Open the `.mpr` in Studio Pro — it will register the widget type from the `.mpk` in `tests/testProject/widgets/`.
-3. Inside each container, replace the placeholder with the actual pluggable widget instance.
-4. After Studio Pro saves, run `automation/tools/mxcli widget init -p <MPR>` to cache the widget definition.
-5. Future `PLUGGABLEWIDGET` statements for that widget will then work via mxcli.
+When the built-in definition lacks a property (MDL-WIDGET26, for example combo box static values), use the definition extracted from the `.mpk`; see `automation/mxcli/pitfalls.md`.
 
 **Widget management commands:**
 
@@ -168,8 +173,8 @@ mxcli can only create pluggable widget instances (`PLUGGABLEWIDGET '...' name (.
 # Register widget definitions from all .mpk files in the project's widgets/ dir
 automation/tools/mxcli widget init -p <MPR_PATH>
 
-# Extract a .def.json skeleton from a specific .mpk (does not bootstrap the BSON template)
-automation/tools/mxcli widget extract --mpk <path>.mpk
+# Write the full definition of a widget from its .mpk; put the .def.json in <project>/.mxcli/widgets/
+automation/tools/mxcli widget extract --mpk <path>.mpk -o <dir>
 
 # List all registered widget definitions and their MDL keywords
 automation/tools/mxcli widget list -p <MPR_PATH>
@@ -185,5 +190,6 @@ The `widget list` output shows the MDL keyword (e.g. `bubblechart`) needed in `P
 - Do NOT run mxcli while Studio Pro has the project open — check for the lock file (Step 2)
 - New pages need `GRANT VIEW ON PAGE` — missing it causes mxbuild exit code 3
 - `automation/tools/mxcli` is gitignored — run `bash automation/mxcli/setup.sh` on first checkout
-- `PLUGGABLEWIDGET` requires an existing instance in the MPR — use named containers as placeholders for brand-new widgets and configure them in Studio Pro first
+- A pluggable widget needs its `.mpk` in the project's `widgets/` folder; after replacing an `.mpk`, delete `<project>/.mxcli/widgets/` so mxcli doesn't keep the old definition
+- Run `mx-testproject.sh verify <widget>` after every change: mxcli's own check misses errors Mendix reports
 - Test project changes may require updating the `testProjects` repo branch for CI — flag this to the user
