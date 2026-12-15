@@ -4,12 +4,11 @@ enableStaticRendering(true);
 import { ReactElement, useMemo, useRef } from "react";
 import { InputWithFiltersComponent } from "@mendix/widget-plugin-filtering/controls";
 import { InputStore } from "@mendix/widget-plugin-filtering/stores/input/InputStore";
-import { SystemTextsService } from "@mendix/widget-plugin-grid/system-texts/main";
 import { parseStyle } from "@mendix/widget-plugin-platform/preview/parse-style";
-import { textFilterTextDefaults } from "./system-texts.defaults";
-import { DatagridTextFilterPreviewProps, Translations } from "../typings/DatagridTextFilterProps";
+import { TextsService } from "./services/Texts.service";
+import { DatagridTextFilterPreviewProps } from "../typings/DatagridTextFilterProps";
 
-const texts = new SystemTextsService<Translations>({ props: {} }, textFilterTextDefaults);
+const texts = new TextsService({ props: {} });
 
 function Preview(props: DatagridTextFilterPreviewProps): ReactElement {
     const inputStores = useMemo<[InputStore, InputStore]>(
@@ -29,9 +28,9 @@ function Preview(props: DatagridTextFilterPreviewProps): ReactElement {
             onFilterChange={() => {
                 //
             }}
-            placeholder={texts.translate("placeholder")}
-            screenReaderButtonCaption={texts.translate("screenReaderButtonCaption")}
-            screenReaderInputCaption={texts.translate("screenReaderInputCaption")}
+            placeholder={texts.placeholder}
+            screenReaderButtonCaption={texts.screenReaderButtonCaption}
+            screenReaderInputCaption={texts.screenReaderInputCaption}
             styles={parseStyle(props.style)}
         />
     );

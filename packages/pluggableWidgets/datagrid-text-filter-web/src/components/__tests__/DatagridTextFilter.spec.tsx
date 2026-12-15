@@ -18,7 +18,13 @@ import {
 } from "@mendix/widget-plugin-test-utils";
 import { DatagridTextFilterContainerProps } from "../../../typings/DatagridTextFilterProps";
 import DatagridTextFilter from "../../DatagridTextFilter";
+import { TextsService } from "../../services/Texts.service";
 import { textFilterTextDefaults } from "../../system-texts.defaults";
+
+jest.mock("../../services/Texts.service", () => {
+    const actual = jest.requireActual("../../services/Texts.service");
+    return { TextsService: jest.fn(gate => new actual.TextsService(gate)) };
+});
 
 const commonProps: DatagridTextFilterContainerProps = {
     class: "filter-custom-class",
@@ -192,6 +198,21 @@ describe("Text Filter", () => {
                 const { asFragment } = render(<DatagridTextFilter {...commonProps} />);
 
                 expect(asFragment()).toMatchSnapshot();
+            });
+
+            it("builds its texts once and follows the latest texts prop", () => {
+                jest.mocked(TextsService).mockClear();
+                const { rerender } = render(<DatagridTextFilter {...commonProps} />);
+
+                rerender(
+                    <DatagridTextFilter
+                        {...commonProps}
+                        texts={mockTexts(textFilterTextDefaults, { screenReaderInputCaption: "Zoeken" })}
+                    />
+                );
+
+                expect(TextsService).toHaveBeenCalledTimes(1);
+                expect(screen.getByRole("textbox", { name: "Zoeken" })).toBeInTheDocument();
             });
 
             it("labels the controls with the system texts", async () => {

@@ -16,7 +16,13 @@ import { createContext } from "react";
 import { DatagridDateFilterContainerProps } from "../../../typings/DatagridDateFilterProps";
 import { MXGlobalObject, MXSessionConfig } from "../../../typings/global";
 import DatagridDateFilter from "../../DatagridDateFilter";
+import { TextsService } from "../../services/Texts.service";
 import { dateFilterTextDefaults } from "../../system-texts.defaults";
+
+jest.mock("../../services/Texts.service", () => {
+    const actual = jest.requireActual("../../services/Texts.service");
+    return { TextsService: jest.fn(gate => new actual.TextsService(gate)) };
+});
 
 function createMXObjectMock(
     code: string,
@@ -109,6 +115,21 @@ describe("Date Filter", () => {
 
                 expect(action.execute).toHaveBeenCalledTimes(1);
                 expect(attribute.setValue).toHaveBeenCalledTimes(1);
+            });
+
+            it("builds its texts once and follows the latest texts prop", () => {
+                jest.mocked(TextsService).mockClear();
+                const { rerender } = render(<DatagridDateFilter {...commonProps} />);
+
+                rerender(
+                    <DatagridDateFilter
+                        {...commonProps}
+                        texts={mockTexts(dateFilterTextDefaults, { screenReaderInputCaption: "Datumfilter" })}
+                    />
+                );
+
+                expect(TextsService).toHaveBeenCalledTimes(1);
+                expect(screen.getByRole("textbox", { name: "Datumfilter" })).toBeInTheDocument();
             });
 
             it("labels the controls with the system texts", async () => {

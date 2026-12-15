@@ -1241,12 +1241,18 @@ importers:
       '@mendix/widget-plugin-grid':
         specifier: workspace:*
         version: link:../../shared/widget-plugin-grid
+      '@mendix/widget-plugin-mobx-kit':
+        specifier: workspace:^
+        version: link:../../shared/widget-plugin-mobx-kit
       classnames:
         specifier: ^2.5.1
         version: 2.5.1
       date-fns:
         specifier: ^4.1.0
         version: 4.4.0
+      mobx:
+        specifier: 6.12.3
+        version: 6.12.3(patch_hash=39c55279e8f75c9a322eba64dd22e1a398f621c64bbfc3632e55a97f46edfeb9)
       react-datepicker:
         specifier: ^9.1.0
         version: 9.1.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -1339,9 +1345,15 @@ importers:
       '@mendix/widget-plugin-grid':
         specifier: workspace:*
         version: link:../../shared/widget-plugin-grid
+      '@mendix/widget-plugin-mobx-kit':
+        specifier: workspace:^
+        version: link:../../shared/widget-plugin-mobx-kit
       classnames:
         specifier: ^2.5.1
         version: 2.5.1
+      mobx:
+        specifier: 6.12.3
+        version: 6.12.3(patch_hash=39c55279e8f75c9a322eba64dd22e1a398f621c64bbfc3632e55a97f46edfeb9)
     devDependencies:
       '@mendix/automation-utils':
         specifier: workspace:*

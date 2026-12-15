@@ -2,26 +2,13 @@ import { observer } from "mobx-react-lite";
 import { ReactElement, useRef } from "react";
 import { useOnResetValueEvent, useOnSetValueEvent } from "@mendix/widget-plugin-external-events/hooks";
 import { StringFilterController } from "@mendix/widget-plugin-filtering/controllers/input/StringInputController";
-import { filterTypeOptions, InputWithFilters } from "@mendix/widget-plugin-filtering/controls";
+import { InputWithFilters } from "@mendix/widget-plugin-filtering/controls";
 import { useBasicSync } from "@mendix/widget-plugin-filtering/helpers/useBasicSync";
 import { String_InputFilterInterface } from "@mendix/widget-plugin-filtering/typings/InputFilterInterface";
 import { useSetup } from "@mendix/widget-plugin-mobx-kit/react/useSetup";
 import { generateUUID } from "@mendix/widget-plugin-platform/framework/generate-uuid";
-import { DatagridTextFilterContainerProps, DefaultFilterEnum } from "../../typings/DatagridTextFilterProps";
-
-const FILTER_TYPES: readonly DefaultFilterEnum[] = [
-    "contains",
-    "startsWith",
-    "endsWith",
-    "greater",
-    "greaterEqual",
-    "equal",
-    "notEqual",
-    "smaller",
-    "smallerEqual",
-    "empty",
-    "notEmpty"
-];
+import { DatagridTextFilterContainerProps } from "../../typings/DatagridTextFilterProps";
+import { useTextsService } from "../services/useTextsService";
 
 export interface ContainerProps extends DatagridTextFilterContainerProps {
     parentChannelName?: string;
@@ -32,6 +19,7 @@ export const TextFilterContainer: (props: ContainerProps) => ReactElement = obse
     function TextFilterContainer(props) {
         const id = (useRef<string>(undefined).current ??= `TextFilter${generateUUID()}`);
 
+        const texts = useTextsService(props);
         const controller = useSetup(
             () =>
                 new StringFilterController({
@@ -60,15 +48,15 @@ export const TextFilterContainer: (props: ContainerProps) => ReactElement = obse
                 className={props.class}
                 disableInputs={controller.disableInputs}
                 filterFn={controller.selectedFn}
-                filterFnList={filterTypeOptions(FILTER_TYPES, key => props.texts.translate(key))}
+                filterFnList={texts.filterTypeOptions}
                 id={id}
                 inputRef={controller.inputRef}
                 inputStores={controller.inputs}
                 name={props.name}
                 onFilterChange={controller.handleFilterFnChange}
-                placeholder={props.texts.translate("placeholder")}
-                screenReaderButtonCaption={props.texts.translate("screenReaderButtonCaption")}
-                screenReaderInputCaption={props.texts.translate("screenReaderInputCaption")}
+                placeholder={texts.placeholder}
+                screenReaderButtonCaption={texts.screenReaderButtonCaption}
+                screenReaderInputCaption={texts.screenReaderInputCaption}
                 styles={props.style}
                 tabIndex={props.tabIndex}
                 defaultValue={props.defaultValue?.value}
