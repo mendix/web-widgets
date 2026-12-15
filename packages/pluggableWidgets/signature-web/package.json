@@ -50,6 +50,7 @@
     },
     "dependencies": {
         "@mendix/widget-plugin-grid": "workspace:*",
+        "@mendix/widget-plugin-mobx-kit": "workspace:*",
         "classnames": "^2.5.1",
         "signature_pad": "^5.1.3"
     },
