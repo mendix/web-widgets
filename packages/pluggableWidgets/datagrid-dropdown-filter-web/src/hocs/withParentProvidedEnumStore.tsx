@@ -1,4 +1,4 @@
-import { ReactElement, useRef } from "react";
+import { FC, ReactElement, useRef } from "react";
 import { Alert } from "@mendix/widget-plugin-component-kit/Alert";
 import { useFilterAPI } from "@mendix/widget-plugin-filtering/context";
 import { APIError, EMISSINGSTORE, EStoreTypeMisMatch } from "@mendix/widget-plugin-filtering/errors";
@@ -6,7 +6,7 @@ import { error, Result, value } from "@mendix/widget-plugin-filtering/result-met
 import { EnumFilterProps } from "../components/typings";
 
 export function withParentProvidedEnumStore<P extends { filterable: boolean }>(
-    Component: (props: P & EnumFilterProps) => ReactElement
+    Component: FC<P & EnumFilterProps>
 ): (props: P) => ReactElement {
     return function FilterAPIProvider(props: P): ReactElement {
         const api = useEnumFilterAPI();

@@ -3,12 +3,13 @@ import { ReactElement } from "react";
 import { Select } from "@mendix/widget-plugin-dropdown-filter/controls/select/Select";
 import { parseStyle } from "@mendix/widget-plugin-platform/preview/parse-style";
 import { DatagridDropdownFilterPreviewProps } from "../typings/DatagridDropdownFilterProps";
-import { dropdownFilterTexts } from "./texts/dropdownFilterTexts";
+import { TextsService } from "./texts/Texts.service";
 
 enableStaticRendering(true);
 
+const texts = new TextsService({ props: {} });
+
 function Preview(props: DatagridDropdownFilterPreviewProps): ReactElement {
-    const texts = dropdownFilterTexts(undefined);
     return (
         <Select
             className={props.class}
