@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { Big } from "big.js";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import {
     actionValue,
     dynamic,
@@ -26,6 +27,7 @@ import {
 import { useComboboxCore } from "../../hooks/useComboboxCore";
 import { ComboboxCore } from "../ComboboxCore";
 import { createComboboxContainer } from "../createComboboxContainer";
+import { comboboxTextDefaults } from "../system-texts.defaults";
 import { CB_TOKENS as CB } from "../tokens";
 
 function createCore(props: ComboboxContainerProps): ComboboxCore {
@@ -95,9 +97,38 @@ describe("ComboboxCore", () => {
 
             expect(snapshot.t("noOptions")).toBe("No options");
             expect(snapshot.t("clearSelection")).toBe("Clear");
+            expect(snapshot.t("removeSelection")).toBe("Remove");
+            expect(snapshot.t("selectAll")).toBe("Select all");
+            expect(snapshot.t("a11yInstructions")).toBe("Use arrows");
             expect(snapshot.t("a11ySelectedValue", "green")).toBe("Selected value: green");
             expect(snapshot.t("a11yOptionsAvailable", 3)).toBe("Options available: 3");
+            expect(snapshot.t("a11yNoOptionSelected")).toBe("No options selected.");
             expect(snapshot.t("a11yNoOption")).toBe("No options");
+        });
+
+        it("announces the no options system text when the no options text is empty", () => {
+            const props = { ...enumerationProps(), noOptionsText: dynamic.available(" ") };
+
+            expect(createCore(props).snapshot.t("a11yNoOption")).toBe("No options available.");
+        });
+
+        it("puts the parameter where the translation has its placeholder", () => {
+            const texts = mockTexts(comboboxTextDefaults, {
+                a11ySelectedValue: "{1} is geselecteerd",
+                a11yOptionsAvailable: "{1} opties beschikbaar"
+            });
+            const snapshot = createCore({ ...enumerationProps(), texts }).snapshot;
+
+            expect(snapshot.t("a11ySelectedValue", "green")).toBe("green is geselecteerd");
+            expect(snapshot.t("a11yOptionsAvailable", 3)).toBe("3 opties beschikbaar");
+        });
+
+        it("uses the default texts when the runtime provides none, as in design mode", () => {
+            const props = { ...enumerationProps(), texts: undefined } as unknown as ComboboxContainerProps;
+            const snapshot = createCore(props).snapshot;
+
+            expect(snapshot.t("clearSelection")).toBe("Clear selection");
+            expect(snapshot.t("a11yOptionsAvailable", 3)).toBe("Number of options available: 3");
         });
 
         it("points describedBy at the validation message when there is one", () => {

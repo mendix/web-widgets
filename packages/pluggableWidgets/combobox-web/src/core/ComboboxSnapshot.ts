@@ -38,6 +38,7 @@ export type ComboboxTexts = {
     selectAll: [];
     a11ySelectedValue: [caption: string];
     a11yOptionsAvailable: [count: number];
+    a11yNoOptionSelected: [];
     a11yInstructions: [];
     a11yNoOption: [];
 };

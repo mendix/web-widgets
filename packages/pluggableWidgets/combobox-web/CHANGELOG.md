@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The combo box now requires Mendix 11.18 or newer.
+
+- We moved the "Caption for select all", the "Clear selection button" and "Remove value button" aria labels and the accessibility status messages of the combo box to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single combo box. When you update the widget, Studio Pro drops the values you set for these properties, so set them again as system texts or overrides.
+
+- In the "Selected value" and "Options available" status messages, `{1}` now marks where the selected values and the number of options go, for example "Selected value: {1}".
+
+### Changed
+
+- The "No options selected." status message is now a system text, so you can translate it. Before, it was always in English.
+
 ### Fixed
 
 - We fixed an issue where a combo box with static values kept showing its previous selection after the attribute was cleared by a microflow or nanoflow.
