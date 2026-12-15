@@ -50,10 +50,17 @@ export interface OptionsSourceStaticDataSourcePreviewType {
     staticDataSourceCaption: string;
 }
 
+export interface Translations {
+    noOptionsText: [];
+}
+
 export interface CheckboxRadioSelectionContainerProps {
     name: string;
     tabIndex?: number;
     id: string;
+    texts: {
+        translate: <K extends keyof Translations>(key: K, ...params: Translations[K]) => string;
+    };
     source: SourceEnum;
     optionsSourceType: OptionsSourceTypeEnum;
     attributeEnumeration: EditableValue<string>;
@@ -72,7 +79,6 @@ export interface CheckboxRadioSelectionContainerProps {
     optionsSourceDatabaseCaptionExpression?: ListExpressionValue<string>;
     staticAttribute: EditableValue<string | Big | boolean | Date>;
     optionsSourceStaticDataSource: OptionsSourceStaticDataSourceType[];
-    noOptionsText?: DynamicValue<string>;
     optionsSourceCustomContentType: OptionsSourceCustomContentTypeEnum;
     optionsSourceAssociationCustomContent?: ListWidgetValue;
     optionsSourceDatabaseCustomContent?: ListWidgetValue;
@@ -108,7 +114,6 @@ export interface CheckboxRadioSelectionPreviewProps {
     optionsSourceDatabaseCaptionExpression: string;
     staticAttribute: string;
     optionsSourceStaticDataSource: OptionsSourceStaticDataSourcePreviewType[];
-    noOptionsText: string;
     optionsSourceCustomContentType: OptionsSourceCustomContentTypeEnum;
     optionsSourceAssociationCustomContent: {
         widgetCount: number;
