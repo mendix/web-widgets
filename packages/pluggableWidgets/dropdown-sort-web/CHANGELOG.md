@@ -12,6 +12,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - We moved the texts of the drop-down sort to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single drop-down sort. When you update the widget, Studio Pro drops the values you set for the moved text properties, so set them again as system texts or overrides.
 
+- The texts have English and Dutch defaults. If your app uses another language, such as German, translate them in App Explorer > System texts.
+
+### Changed
+
+- The "Empty option caption", "Sort order button caption" and "Input caption" properties are now system texts. The empty option keeps "Select an attribute" by default, and the input now shows this text as its placeholder too.
+
+- The drop-down sort now has accessible names by default: "Sort by" for the input and "Sort order" for the sort order button.
+
 ## [3.11.12] - 2026-12-16
 
 ### Fixed

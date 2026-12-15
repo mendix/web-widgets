@@ -1,15 +1,20 @@
 import { action, computed, makeObservable, observable, reaction } from "mobx";
 import { BasicSortStore, ListAttributeId } from "../types/store";
 
+/** Texts of the sort select. Read on every use, so an observable source keeps the options up to date. */
+export interface SortSelectTexts {
+    readonly emptyOptionCaption: string;
+}
+
 export class SingleSortController {
     private readonly _sortOrderStore: BasicSortStore;
-    private readonly emptyOptionCaption: string;
+    private readonly texts: SortSelectTexts;
 
     direction: "asc" | "desc" = "asc";
 
-    constructor(spec: { store: BasicSortStore; emptyOptionCaption?: string }) {
-        const { store, emptyOptionCaption } = spec;
-        this.emptyOptionCaption = emptyOptionCaption ?? "Select an attribute";
+    constructor(spec: { store: BasicSortStore; texts: SortSelectTexts }) {
+        const { store, texts } = spec;
+        this.texts = texts;
         this._sortOrderStore = store;
 
         const [instruction] = store.sortOrder;
@@ -28,7 +33,7 @@ export class SingleSortController {
     }
 
     get options(): Array<{ caption: string; value: string }> {
-        const empty = { caption: this.emptyOptionCaption, value: "none" };
+        const empty = { caption: this.texts.emptyOptionCaption, value: "none" };
         return [empty, ...this._sortOrderStore.options];
     }
 

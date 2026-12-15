@@ -2,11 +2,13 @@ import { CSSProperties, ReactElement } from "react";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render, RenderResult } from "vitest-browser-react";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { getGlobalSortContext, SortAPI } from "@mendix/widget-plugin-sorting/react/context";
 import { SortStoreHost } from "@mendix/widget-plugin-sorting/stores/SortStoreHost";
 import type { SortInstruction } from "@mendix/widget-plugin-sorting/types/store";
 import { attrId, dynamic, ListAttributeValueBuilder } from "@mendix/widget-plugin-test-utils";
 import { DropdownSort } from "../src/DropdownSort";
+import { dropdownSortTextDefaults } from "../src/system-texts.defaults";
 import type { AttributesType, DropdownSortContainerProps } from "../typings/DropdownSortProps";
 
 const VIEWPORT = { width: 1280, height: 800 };
@@ -23,9 +25,11 @@ function sortProps(): DropdownSortContainerProps {
         name: "dropdownSort1",
         class: "",
         attributes: [attribute("name", "Name"), attribute("city", "City"), attribute("age", "Age")],
-        emptyOptionCaption: dynamic.available("Sort by"),
-        screenReaderButtonCaption: dynamic.available("Sort direction"),
-        screenReaderInputCaption: dynamic.available("Sort attribute")
+        texts: mockTexts(dropdownSortTextDefaults, {
+            emptyOptionCaption: "Sort by",
+            screenReaderButtonCaption: "Sort direction",
+            screenReaderInputCaption: "Sort attribute"
+        })
     };
 }
 
