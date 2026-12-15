@@ -10,7 +10,8 @@ export function ColorPicker(props: ColorPickerContainerProps): ReactElement {
     const texts = useTexts(props.texts);
     const getInvalidFormatMessage = useCallback(
         (sampleFormat: string) => texts.translate("invalidFormatMessage", [sampleFormat]),
-        [texts]
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- the service keeps its identity; props.texts is the new object after a language change
+        [texts, props.texts]
     );
     const onChangeFn = useCallback(() => executeAction(onChange), [onChange]);
     const onColorChange = useCallback((value: string) => props.colorAttribute.setValue(value), [props.colorAttribute]);
