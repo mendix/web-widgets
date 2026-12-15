@@ -22,17 +22,25 @@ export type DmShapeEnum = "square" | "rectangle";
 
 export type LogLevelEnum = "None" | "Info" | "Debug";
 
+export interface Translations {
+    emptyMessage: [];
+    downloadButtonCaption: [];
+    downloadButtonAriaLabel: [];
+    barcodeErrorMessage: [];
+    dataMatrixErrorMessage: [];
+}
+
 export interface BarcodeGeneratorContainerProps {
     name: string;
     class: string;
     style?: CSSProperties;
     tabIndex?: number;
+    texts: {
+        translate: <K extends keyof Translations>(key: K, ...params: Translations[K]) => string;
+    };
     codeValue: DynamicValue<string>;
     codeFormat: CodeFormatEnum;
-    emptyMessage?: DynamicValue<string>;
     allowDownload: boolean;
-    downloadButtonCaption?: DynamicValue<string>;
-    downloadButtonAriaLabel?: DynamicValue<string>;
     downloadFileName?: DynamicValue<string>;
     buttonPosition: ButtonPositionEnum;
     customCodeFormat: CustomCodeFormatEnum;
@@ -82,10 +90,7 @@ export interface BarcodeGeneratorPreviewProps {
     translate: (text: string) => string;
     codeValue: string;
     codeFormat: CodeFormatEnum;
-    emptyMessage: string;
     allowDownload: boolean;
-    downloadButtonCaption: string;
-    downloadButtonAriaLabel: string;
     downloadFileName: string;
     buttonPosition: ButtonPositionEnum;
     customCodeFormat: CustomCodeFormatEnum;

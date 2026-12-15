@@ -6,6 +6,7 @@ import { Big } from "big.js";
 import JsBarcode from "jsbarcode";
 import { WebImage } from "mendix";
 import { forwardRef } from "react";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { dynamic } from "@mendix/widget-plugin-test-utils";
 
 // Mock JsBarcode
@@ -54,6 +55,7 @@ import {
     QrLevelEnum
 } from "../../typings/BarcodeGeneratorProps";
 import BarcodeGenerator from "../BarcodeGenerator";
+import { barcodeGeneratorTextDefaults } from "../texts/system-texts.defaults";
 import { downloadCode } from "../utils/download-code";
 
 const mockJsBarcode = JsBarcode as unknown as jest.Mock;
@@ -76,8 +78,7 @@ const createBarcodeProps = (
     lastChar: "",
     enableMod43: false,
     allowDownload: false,
-    downloadButtonCaption: dynamic.available("Download"),
-    downloadButtonAriaLabel: dynamic.available("Download barcode"),
+    texts: mockTexts(barcodeGeneratorTextDefaults),
     displayValue: false,
     showAsCard: false,
     codeWidth: 2,
@@ -508,7 +509,7 @@ describe("BarcodeGenerator", () => {
         it("renders download button with custom caption", () => {
             const props = createBarcodeProps({
                 allowDownload: true,
-                downloadButtonCaption: dynamic.available("Export Code"),
+                texts: mockTexts(barcodeGeneratorTextDefaults, { downloadButtonCaption: "Export Code" }),
                 codeValue: dynamic.available("test")
             });
 
@@ -520,7 +521,7 @@ describe("BarcodeGenerator", () => {
         it("renders download button with correct aria-label for QR code", () => {
             const props = createBarcodeProps({
                 allowDownload: true,
-                downloadButtonAriaLabel: dynamic.available("Download QR code"),
+                texts: mockTexts(barcodeGeneratorTextDefaults, { downloadButtonAriaLabel: "Download QR code" }),
                 codeFormat: "QRCode" as CodeFormatEnum,
                 codeValue: dynamic.available("test")
             });
@@ -534,7 +535,6 @@ describe("BarcodeGenerator", () => {
             const props = createBarcodeProps({
                 allowDownload: true,
                 buttonPosition: "top" as const,
-                downloadButtonCaption: dynamic.available("Download"),
                 codeValue: dynamic.available("test")
             });
 
@@ -553,7 +553,6 @@ describe("BarcodeGenerator", () => {
             const props = createBarcodeProps({
                 allowDownload: true,
                 buttonPosition: "bottom" as const,
-                downloadButtonCaption: dynamic.available("Download"),
                 codeValue: dynamic.available("test")
             });
 
@@ -568,7 +567,6 @@ describe("BarcodeGenerator", () => {
 
             const props = createBarcodeProps({
                 allowDownload: true,
-                downloadButtonCaption: dynamic.available("Download"),
                 codeFormat: "QRCode" as CodeFormatEnum,
                 codeValue: dynamic.available("test")
             });
@@ -584,7 +582,7 @@ describe("BarcodeGenerator", () => {
         it("renders download button with icon and caption", () => {
             const props = createBarcodeProps({
                 allowDownload: true,
-                downloadButtonCaption: dynamic.available("Save"),
+                texts: mockTexts(barcodeGeneratorTextDefaults, { downloadButtonCaption: "Save" }),
                 codeValue: dynamic.available("test")
             });
 
@@ -936,8 +934,10 @@ describe("BarcodeGenerator", () => {
         it("download button has proper semantics", () => {
             const props = createBarcodeProps({
                 allowDownload: true,
-                downloadButtonCaption: dynamic.available("Download Barcode"),
-                downloadButtonAriaLabel: dynamic.available("Download current barcode as PNG"),
+                texts: mockTexts(barcodeGeneratorTextDefaults, {
+                    downloadButtonCaption: "Download Barcode",
+                    downloadButtonAriaLabel: "Download current barcode as PNG"
+                }),
                 codeValue: dynamic.available("test")
             });
 
@@ -953,7 +953,6 @@ describe("BarcodeGenerator", () => {
 
             const props = createBarcodeProps({
                 allowDownload: true,
-                downloadButtonCaption: dynamic.available("Download"),
                 codeValue: dynamic.available("test")
             });
 
@@ -1004,7 +1003,7 @@ describe("BarcodeGenerator", () => {
                 showTitle: true,
                 qrOverlay: true,
                 qrOverlaySrc: dynamic.available(createMockWebImage()),
-                downloadButtonCaption: dynamic.available("Save QR"),
+                texts: mockTexts(barcodeGeneratorTextDefaults, { downloadButtonCaption: "Save QR" }),
                 codeValue: dynamic.available("secure-data")
             });
 
@@ -1029,7 +1028,7 @@ describe("BarcodeGenerator", () => {
                 enableFlat: true,
                 enableMod43: true,
                 allowDownload: true,
-                downloadButtonCaption: dynamic.available("Export"),
+                texts: mockTexts(barcodeGeneratorTextDefaults, { downloadButtonCaption: "Export" }),
                 codeWidth: 3,
                 codeHeight: 250,
                 codeMargin: 5,
@@ -1117,6 +1116,71 @@ describe("BarcodeGenerator", () => {
 
             expect(screen.getByText(/Unable to generate Data Matrix/)).toBeInTheDocument();
             expect(bwip.gs1datamatrix).not.toHaveBeenCalled();
+        });
+    });
+
+    // ============= System Texts Tests =============
+    describe("system texts", () => {
+        const dutchTexts = mockTexts(barcodeGeneratorTextDefaults, {
+            emptyMessage: "Geen barcodewaarde opgegeven",
+            downloadButtonCaption: "Downloaden",
+            downloadButtonAriaLabel: "Sla code op als bestand",
+            barcodeErrorMessage: "Kan de barcode niet genereren.",
+            dataMatrixErrorMessage: "Kan de Data Matrix niet genereren."
+        });
+
+        it("shows the empty message when there is no value", () => {
+            render(
+                <BarcodeGenerator {...createBarcodeProps({ codeValue: dynamic.available(""), texts: dutchTexts })} />
+            );
+
+            expect(screen.getByText("Geen barcodewaarde opgegeven")).toBeInTheDocument();
+        });
+
+        it.each(["QRCode", "CODE128", "DataMatrix"] as CodeFormatEnum[])(
+            "labels the download button of a %s code",
+            codeFormat => {
+                render(
+                    <BarcodeGenerator {...createBarcodeProps({ codeFormat, allowDownload: true, texts: dutchTexts })} />
+                );
+
+                const button = screen.getByRole("button", { name: "Sla code op als bestand" });
+                expect(button).toHaveTextContent("Downloaden");
+            }
+        );
+
+        it("shows the barcode error message when the barcode can't be rendered", () => {
+            mockJsBarcode.mockImplementation(() => {
+                throw new Error("Invalid barcode");
+            });
+            const props = createBarcodeProps({ codeFormat: "CODE128" as CodeFormatEnum, texts: dutchTexts });
+
+            render(<BarcodeGenerator {...props} />);
+
+            expect(screen.getByRole("alert")).toHaveTextContent("Kan de barcode niet genereren.");
+        });
+
+        it("shows the Data Matrix error message when the value is not valid", () => {
+            const props = createBarcodeProps({
+                codeFormat: "DataMatrix" as CodeFormatEnum,
+                dmGs1Mode: true,
+                codeValue: dynamic.available("not-a-valid-ai"),
+                texts: dutchTexts
+            });
+
+            render(<BarcodeGenerator {...props} />);
+
+            expect(screen.getByRole("alert")).toHaveTextContent("Kan de Data Matrix niet genereren.");
+        });
+
+        it("shows the texts of the new language after a re-render", () => {
+            const props = createBarcodeProps({ allowDownload: true });
+            const { rerender } = render(<BarcodeGenerator {...props} />);
+            expect(screen.getByRole("button", { name: "Download code as file" })).toHaveTextContent("Download");
+
+            rerender(<BarcodeGenerator {...props} texts={dutchTexts} />);
+
+            expect(screen.getByRole("button", { name: "Sla code op als bestand" })).toHaveTextContent("Downloaden");
         });
     });
 });
