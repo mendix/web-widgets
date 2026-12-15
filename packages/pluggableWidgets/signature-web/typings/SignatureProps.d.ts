@@ -18,11 +18,18 @@ export type MaxHeightUnitEnum = "none" | "pixels" | "percentageOfParent" | "perc
 
 export type OverflowYEnum = "auto" | "scroll" | "hidden";
 
+export interface Translations {
+    ariaLabel: [];
+}
+
 export interface SignatureContainerProps {
     name: string;
     class: string;
     style?: CSSProperties;
     tabIndex?: number;
+    texts: {
+        translate: <K extends keyof Translations>(key: K, ...params: Translations[K]) => string;
+    };
     imageSource: EditableImageValue<WebImage>;
     fileName?: DynamicValue<string>;
     hasSignatureAttribute?: EditableValue<boolean>;
@@ -39,7 +46,6 @@ export interface SignatureContainerProps {
     overflowY: OverflowYEnum;
     onSignEndAction?: ActionValue<{ signatureImage: Option<string> }>;
     ariaRequired: DynamicValue<boolean>;
-    ariaLabel?: DynamicValue<string>;
     showGrid: boolean;
     gridBorderColor: string;
     gridCellHeight: number;
@@ -74,7 +80,6 @@ export interface SignaturePreviewProps {
     overflowY: OverflowYEnum;
     onSignEndAction: {} | null;
     ariaRequired: string;
-    ariaLabel: string;
     showGrid: boolean;
     gridBorderColor: string;
     gridCellHeight: number | null;

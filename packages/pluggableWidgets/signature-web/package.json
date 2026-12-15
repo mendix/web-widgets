@@ -20,7 +20,7 @@
     },
     "packagePath": "com.mendix.widget.web",
     "marketplace": {
-        "minimumMXVersion": "11.8.0",
+        "minimumMXVersion": "11.18.0",
         "appNumber": 107984,
         "appName": "Signature",
         "reactReady": true
@@ -49,6 +49,7 @@
         "verify": "rui-verify-package-format"
     },
     "dependencies": {
+        "@mendix/widget-plugin-grid": "workspace:*",
         "classnames": "^2.5.1",
         "signature_pad": "^5.1.3"
     },

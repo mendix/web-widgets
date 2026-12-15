@@ -5,11 +5,13 @@ import { If } from "@mendix/widget-plugin-component-kit/If";
 import { Grid } from "./Grid";
 import { SizeContainer } from "./SizeContainer";
 import { SignatureContainerProps } from "../../typings/SignatureProps";
+import { useTexts } from "../texts/useTexts";
 import { useSignaturePad } from "../utils/useSignaturePad";
 import Utils from "../utils/Utils";
 
 export function SignatureComponent(props: SignatureContainerProps): ReactElement {
-    const { class: className, imageSource, fileName, onSignEndAction, ariaLabel, ariaRequired } = props;
+    const { class: className, imageSource, fileName, onSignEndAction, ariaRequired } = props;
+    const ariaLabel = useTexts(props.texts).translate("ariaLabel");
     const { validation, readOnly } = imageSource;
     const showGrid = props.showGrid && !readOnly;
 
@@ -41,10 +43,10 @@ export function SignatureComponent(props: SignatureContainerProps): ReactElement
             <canvas
                 className="widget-signature-canvas"
                 ref={canvasRef}
-                aria-label={ariaLabel?.value}
+                aria-label={ariaLabel}
                 aria-required={ariaRequired?.value === true ? "true" : undefined}
             >
-                <p>{ariaLabel?.value}</p>
+                <p>{ariaLabel}</p>
             </canvas>
         </SizeContainer>
     );
