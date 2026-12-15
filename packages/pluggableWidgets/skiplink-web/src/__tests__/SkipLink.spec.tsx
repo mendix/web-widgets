@@ -1,7 +1,9 @@
 import "@testing-library/jest-dom";
 import { render } from "@testing-library/react";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { SkipLinkContainerProps } from "../../typings/SkipLinkProps";
 import { SkipLink } from "../SkipLink";
+import { skipLinkTextDefaults } from "../texts/system-texts.defaults";
 
 describe("SkipLink", () => {
     let defaultProps: SkipLinkContainerProps;
@@ -18,7 +20,7 @@ describe("SkipLink", () => {
             name: "SkipLink1",
             class: "mx-skiplink",
             style: {},
-            linkText: "Skip to main content",
+            texts: mockTexts(skipLinkTextDefaults),
             mainContentId: "main-content"
         };
     });
@@ -41,14 +43,24 @@ describe("SkipLink", () => {
         expect(rootElement).toMatchSnapshot();
     });
 
-    it("renders with custom link text", () => {
-        render(<SkipLink {...defaultProps} linkText="Jump to content" />);
+    it("renders the link text from the system texts", () => {
+        const texts = mockTexts(skipLinkTextDefaults, { linkText: "Ga naar de hoofdinhoud" });
+        render(<SkipLink {...defaultProps} texts={texts} />);
 
         const skipLink = rootElement.querySelector(".widget-skip-link") as HTMLAnchorElement;
         expect(skipLink).toBeInTheDocument();
-        expect(skipLink.textContent).toBe("Jump to content");
+        expect(skipLink.textContent).toBe("Ga naar de hoofdinhoud");
 
         expect(rootElement).toMatchSnapshot();
+    });
+
+    it("renders the link text of the new language after a re-render", () => {
+        const { rerender } = render(<SkipLink {...defaultProps} />);
+        expect(rootElement.querySelector(".widget-skip-link")).toHaveTextContent("Skip to main content");
+
+        rerender(<SkipLink {...defaultProps} texts={mockTexts(skipLinkTextDefaults, { linkText: "Naar inhoud" })} />);
+
+        expect(rootElement.querySelector(".widget-skip-link")).toHaveTextContent("Naar inhoud");
     });
 
     it("renders with custom main content id", () => {

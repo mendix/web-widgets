@@ -2,12 +2,14 @@ import { MouseEvent, useState } from "react";
 import { createPortal } from "react-dom";
 import "./ui/SkipLink.scss";
 import { SkipLinkContainerProps } from "typings/SkipLinkProps";
+import { useTexts } from "./texts/useTexts";
 
 /**
  * Inserts a skip link as the first child of the element with ID 'root'.
  * When activated, focus is programmatically set to the main content.
  */
 export function SkipLink(props: SkipLinkContainerProps) {
+    const texts = useTexts(props.texts);
     const [linkRoot] = useState(() => {
         const link = document.createElement("div");
         const root = document.getElementById("root");
@@ -61,7 +63,7 @@ export function SkipLink(props: SkipLinkContainerProps) {
             tabIndex={props.tabIndex}
             onClick={handleClick}
         >
-            {props.linkText}
+            {texts.translate("linkText")}
         </a>,
         linkRoot
     );

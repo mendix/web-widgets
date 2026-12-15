@@ -1,4 +1,4 @@
-import { Problem, Properties } from "@mendix/pluggable-widgets-tools";
+import { Properties } from "@mendix/pluggable-widgets-tools";
 import {
     ContainerProps,
     RowLayoutProps,
@@ -6,24 +6,14 @@ import {
     StructurePreviewProps,
     TextProps
 } from "@mendix/widget-plugin-platform/preview/structure-preview-api";
+import { skipLinkTextDefaults } from "./texts/system-texts.defaults";
 
 export function getProperties(defaultValues: Properties): Properties {
     // No conditional properties for skiplink, but function provided for consistency
     return defaultValues;
 }
 
-export function check(values: any): Problem[] {
-    const errors: Problem[] = [];
-    if (!values.linkText) {
-        errors.push({
-            property: "linkText",
-            message: "Link text is required"
-        });
-    }
-    return errors;
-}
-
-export function getPreview(values: any, isDarkMode: boolean): StructurePreviewProps | null {
+export function getPreview(_values: unknown, isDarkMode: boolean): StructurePreviewProps | null {
     const palette = structurePreviewPalette[isDarkMode ? "dark" : "light"];
     const titleHeader: RowLayoutProps = {
         type: "RowLayout",
@@ -57,7 +47,7 @@ export function getPreview(values: any, isDarkMode: boolean): StructurePreviewPr
                 children: [
                     {
                         type: "Text",
-                        content: values.linkText || "Skip to main content",
+                        content: skipLinkTextDefaults.linkText,
                         fontSize: 14,
                         fontColor: palette.text.primary,
                         bold: true
