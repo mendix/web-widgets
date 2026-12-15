@@ -51,6 +51,7 @@
     },
     "dependencies": {
         "@mendix/widget-plugin-grid": "workspace:*",
+        "@mendix/widget-plugin-mobx-kit": "workspace:*",
         "classnames": "^2.3.2"
     },
     "devDependencies": {
