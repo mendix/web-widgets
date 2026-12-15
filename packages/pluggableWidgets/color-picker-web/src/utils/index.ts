@@ -65,7 +65,7 @@ export function logError(message: string, style?: string, error?: any): void {
 }
 
 export function validateProps(props: ColorPickerProps): string {
-    const { type, defaultColors, invalidFormatMessage, format, id } = props;
+    const { type, defaultColors, getInvalidFormatMessage, format, id } = props;
     const message: string[] = [];
     const supportDefaultColors =
         type === "block" || type === "sketch" || type === "circle" || type === "compact" || type === "twitter";
@@ -73,7 +73,7 @@ export function validateProps(props: ColorPickerProps): string {
         defaultColors.forEach(color => {
             const validFormat = validateColorFormat(color.color, format);
             if (validFormat) {
-                message.push(`${color.color}, ${invalidFormatMessage?.replaceAll(":colors:", validFormat)}`);
+                message.push(`${color.color}, ${getInvalidFormatMessage(validFormat)}`);
             }
         });
     }
