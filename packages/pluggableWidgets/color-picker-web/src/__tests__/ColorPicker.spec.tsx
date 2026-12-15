@@ -7,7 +7,7 @@ import { ColorPicker } from "../ColorPicker";
 import { colorPickerTextDefaults } from "../texts/system-texts.defaults";
 
 const dutchTexts = mockTexts(colorPickerTextDefaults, {
-    invalidFormatMessage: "De opgeven kleur code is incorrect, voorbeeld {1}"
+    invalidFormatMessage: "De opgegeven kleurcode is ongeldig, gebruik bijvoorbeeld {1}"
 });
 
 function makeProps(color: string, overrides: Partial<ColorPickerContainerProps> = {}): ColorPickerContainerProps {
@@ -37,7 +37,9 @@ describe("ColorPicker system texts", () => {
     it("shows the invalid format message with the sample format for a wrong color value", () => {
         render(<ColorPicker {...makeProps("not-a-color", { texts: dutchTexts })} />);
 
-        expect(screen.getByText("De opgeven kleur code is incorrect, voorbeeld '#0d0', '#d0d0d0'")).toBeInTheDocument();
+        expect(
+            screen.getByText("De opgegeven kleurcode is ongeldig, gebruik bijvoorbeeld '#0d0', '#d0d0d0'")
+        ).toBeInTheDocument();
     });
 
     it("puts the sample of the configured format in the message", () => {
@@ -51,7 +53,7 @@ describe("ColorPicker system texts", () => {
     it("shows no message for a valid color value", () => {
         render(<ColorPicker {...makeProps("#ffffff", { texts: dutchTexts })} />);
 
-        expect(screen.queryByText(/De opgeven kleur code is incorrect/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/De opgegeven kleurcode is ongeldig/)).not.toBeInTheDocument();
     });
 
     it("uses the invalid format message for a wrong default color", () => {
@@ -60,7 +62,7 @@ describe("ColorPicker system texts", () => {
 
         expect(
             screen.getByText(
-                "Configuration error in widget colorPicker1: red, De opgeven kleur code is incorrect, voorbeeld '#0d0', '#d0d0d0'"
+                "Configuration error in widget colorPicker1: red, De opgegeven kleurcode is ongeldig, gebruik bijvoorbeeld '#0d0', '#d0d0d0'"
             )
         ).toBeInTheDocument();
     });
@@ -74,6 +76,8 @@ describe("ColorPicker system texts", () => {
 
         rerender(<ColorPicker {...props} texts={dutchTexts} />);
 
-        expect(screen.getByText("De opgeven kleur code is incorrect, voorbeeld '#0d0', '#d0d0d0'")).toBeInTheDocument();
+        expect(
+            screen.getByText("De opgegeven kleurcode is ongeldig, gebruik bijvoorbeeld '#0d0', '#d0d0d0'")
+        ).toBeInTheDocument();
     });
 });

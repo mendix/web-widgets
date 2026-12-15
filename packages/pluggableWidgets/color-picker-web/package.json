@@ -47,6 +47,7 @@
     },
     "dependencies": {
         "@mendix/widget-plugin-grid": "workspace:*",
+        "@mendix/widget-plugin-mobx-kit": "workspace:*",
         "classnames": "^2.5.1",
         "react-color": "^2.19.3"
     },

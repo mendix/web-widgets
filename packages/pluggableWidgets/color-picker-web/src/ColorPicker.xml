@@ -74,7 +74,7 @@
                         <caption>Invalid format message</caption>
                         <translations>
                             <translation lang="en_US">Invalid format, color value should be of format like {1}</translation>
-                            <translation lang="nl_NL">De opgeven kleur code is incorrect, voorbeeld {1}</translation>
+                            <translation lang="nl_NL">De opgegeven kleurcode is ongeldig, gebruik bijvoorbeeld {1}</translation>
                         </translations>
                         <parameters>
                             <parameter caption="Sample format" />
