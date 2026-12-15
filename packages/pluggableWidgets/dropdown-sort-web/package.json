@@ -46,10 +46,13 @@
     "dependencies": {
         "@mendix/widget-plugin-component-kit": "workspace:*",
         "@mendix/widget-plugin-filtering": "workspace:*",
+        "@mendix/widget-plugin-grid": "workspace:*",
         "@mendix/widget-plugin-hooks": "workspace:*",
+        "@mendix/widget-plugin-mobx-kit": "workspace:^",
         "@mendix/widget-plugin-platform": "workspace:*",
         "@mendix/widget-plugin-sorting": "workspace:*",
-        "classnames": "^2.5.1"
+        "classnames": "^2.5.1",
+        "mobx": "6.12.3"
     },
     "devDependencies": {
         "@mendix/automation-utils": "workspace:*",

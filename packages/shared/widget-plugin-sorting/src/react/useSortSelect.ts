@@ -1,9 +1,9 @@
 import { useSetup } from "@mendix/widget-plugin-mobx-kit/react/useSetup";
-import { SingleSortController } from "../controllers/SingleSortController";
+import { SingleSortController, SortSelectTexts } from "../controllers/SingleSortController";
 import { BasicSortStore, SortDirection } from "../types/store";
 
 interface HookProps {
-    emptyOptionCaption?: string;
+    texts: SortSelectTexts;
     sortStore: BasicSortStore;
 }
 
@@ -19,9 +19,7 @@ interface ControlProps {
 }
 
 export function useSortSelect(props: HookProps): ControlProps {
-    const ctrl = useSetup(
-        () => new SingleSortController({ store: props.sortStore, emptyOptionCaption: props.emptyOptionCaption })
-    );
+    const ctrl = useSetup(() => new SingleSortController({ store: props.sortStore, texts: props.texts }));
 
     return {
         value: ctrl.selected,
