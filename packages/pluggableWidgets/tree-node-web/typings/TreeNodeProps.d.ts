@@ -12,11 +12,18 @@ export type OpenNodeOnEnum = "headerClick" | "iconClick";
 
 export type ShowIconEnum = "left" | "right" | "no";
 
+export interface Translations {
+    noDataMessage: [];
+}
+
 export interface TreeNodeContainerProps {
     name: string;
     class: string;
     style?: CSSProperties;
     tabIndex?: number;
+    texts: {
+        translate: <K extends keyof Translations>(key: K, ...params: Translations[K]) => string;
+    };
     advancedMode: boolean;
     datasource: ListValue;
     parentAssociation?: ListReferenceValue;
@@ -32,7 +39,6 @@ export interface TreeNodeContainerProps {
     expandedIcon?: DynamicValue<WebIcon>;
     collapsedIcon?: DynamicValue<WebIcon>;
     animateIcon: boolean;
-    noDataMessage?: DynamicValue<string>;
 }
 
 export interface TreeNodePreviewProps {
@@ -69,5 +75,4 @@ export interface TreeNodePreviewProps {
         | { type: "icon"; iconClass: string }
         | undefined;
     animateIcon: boolean;
-    noDataMessage: string;
 }
