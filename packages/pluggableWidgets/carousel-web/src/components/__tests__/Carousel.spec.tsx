@@ -1,6 +1,8 @@
 import { render } from "@testing-library/react";
 import { GUID } from "mendix";
 import { createElement } from "react";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
+import { carouselTextDefaults } from "../../texts/system-texts.defaults";
 import { Carousel, CarouselProps } from "../Carousel";
 
 jest.mock("swiper/css", () => ({}));
@@ -173,7 +175,8 @@ describe("Carousel", () => {
         delay: 3000,
         loop: true,
         navigation: true,
-        onClick: () => jest.fn()
+        onClick: () => jest.fn(),
+        texts: mockTexts(carouselTextDefaults)
     };
 
     it("renders correctly", () => {
