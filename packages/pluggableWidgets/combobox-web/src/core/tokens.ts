@@ -5,6 +5,7 @@ import { ComboboxCore } from "./ComboboxCore";
 import { ComboboxGateProps } from "./ComboboxGate";
 import { ComboboxSetupService } from "./ComboboxSetup.service";
 import { FilterInputEventService } from "./FilterInputEvent.service";
+import { TextsService } from "./Texts.service";
 import { Selector } from "../helpers/types";
 
 const label = (name: string): string => `Combobox[${name}]`;
@@ -16,6 +17,7 @@ export const CB_TOKENS = {
     gate: token<DerivedPropsGate<ComboboxGateProps>>(label("@gate:mainGate")),
     setupService: token<ComboboxSetupService>(label("@service:setupService")),
     filterInputEvent: token<FilterInputEventService>(label("@service:filterInputEvent")),
+    texts: token<TextsService>(label("@service:texts")),
     /** The selector family picked for this instance: the model seam the core derives from. */
     selector: token<Selector>(label("@store:selector")),
     core: token<ComboboxCore>(label("@core:ComboboxCore"))

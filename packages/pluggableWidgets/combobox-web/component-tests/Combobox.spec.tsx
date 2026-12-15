@@ -2,6 +2,7 @@ import { ReactElement } from "react";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render, RenderResult } from "vitest-browser-react";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import {
     dynamic,
     EditableValueBuilder,
@@ -12,6 +13,7 @@ import {
     ReferenceValueBuilder
 } from "@mendix/widget-plugin-test-utils";
 import Combobox from "../src/Combobox";
+import { comboboxTextDefaults } from "../src/core/system-texts.defaults";
 import type { ComboboxContainerProps } from "../typings/ComboboxProps";
 
 // Mirrors MAX_MENU_HEIGHT and the viewport padding in src/hooks/useFloatingMenu.ts.
@@ -43,14 +45,13 @@ function comboboxProps(optionCount: number): ComboboxContainerProps {
         readOnlyStyle: "bordered",
         lazyLoading: false,
         loadingType: "spinner",
-        clearButtonAriaLabel: dynamic.available("Clear selection"),
-        removeValueAriaLabel: dynamic.available("Remove value"),
-        selectAllButtonCaption: dynamic.available("Select All"),
         selectAllButton: false,
         selectionMethod: "checkbox",
-        a11ySelectedValue: dynamic.available("Selected value:"),
-        a11yOptionsAvailable: dynamic.available("Options available:"),
-        a11yInstructions: dynamic.available("Use the arrow keys to choose an option"),
+        texts: mockTexts(comboboxTextDefaults, {
+            selectAllButtonCaption: "Select All",
+            a11yOptionsAvailable: "Options available: {1}",
+            a11yInstructions: "Use the arrow keys to choose an option"
+        }),
         showFooter: false,
         databaseAttributeString: new EditableValueBuilder<string>().build(),
         optionsSourceDatabaseCaptionType: "attribute",

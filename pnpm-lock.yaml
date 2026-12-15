@@ -1264,6 +1264,9 @@ importers:
       '@floating-ui/react':
         specifier: ^0.26.27
         version: 0.26.28(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@mendix/widget-plugin-grid':
+        specifier: workspace:*
+        version: link:../../shared/widget-plugin-grid
       '@mendix/widget-plugin-mobx-kit':
         specifier: workspace:*
         version: link:../../shared/widget-plugin-mobx-kit
@@ -1307,9 +1310,6 @@ importers:
       '@mendix/widget-plugin-component-kit':
         specifier: workspace:*
         version: link:../../shared/widget-plugin-component-kit
-      '@mendix/widget-plugin-grid':
-        specifier: workspace:*
-        version: link:../../shared/widget-plugin-grid
       '@mendix/widget-plugin-hooks':
         specifier: workspace:*
         version: link:../../shared/widget-plugin-hooks

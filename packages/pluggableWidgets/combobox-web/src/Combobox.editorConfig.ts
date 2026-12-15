@@ -55,7 +55,6 @@ export function getProperties(
                 "selectedItemsStyle",
                 "selectionMethod",
                 "selectAllButton",
-                "selectAllButtonCaption",
                 "selectedItemsSorting",
                 ...ASSOCIATION_SOURCE_CONFIG,
                 ...LAZY_LOADING_CONFIG
@@ -90,10 +89,6 @@ export function getProperties(
             if (values.showFooter === false) {
                 hidePropertiesIn(defaultProperties, values, ["menuFooterContent"]);
             }
-
-            if (values.selectAllButton === false) {
-                hidePropertiesIn(defaultProperties, values, ["selectAllButtonCaption"]);
-            }
         }
     } else if (values.source === "database") {
         hidePropertiesIn(defaultProperties, values, [
@@ -106,7 +101,6 @@ export function getProperties(
             "selectedItemsStyle",
             "selectionMethod",
             "selectAllButton",
-            "selectAllButtonCaption",
             ...ASSOCIATION_SOURCE_CONFIG
         ]);
         if (values.optionsSourceDatabaseDataSource === null) {
@@ -154,7 +148,6 @@ export function getProperties(
             "selectedItemsStyle",
             "selectionMethod",
             "selectAllButton",
-            "selectAllButtonCaption",
             ...ASSOCIATION_SOURCE_CONFIG,
             ...DATABASE_SOURCE_CONFIG,
             ...LAZY_LOADING_CONFIG
