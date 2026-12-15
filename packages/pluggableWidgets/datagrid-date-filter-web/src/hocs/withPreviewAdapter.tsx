@@ -1,11 +1,9 @@
 import { ReactElement, useMemo } from "react";
-import { SystemTextsService } from "@mendix/widget-plugin-grid/system-texts/main";
-import { DatagridDateFilterPreviewProps, Translations } from "../../typings/DatagridDateFilterProps";
+import { DatagridDateFilterPreviewProps } from "../../typings/DatagridDateFilterProps";
 import { FilterComponent } from "../components/FilterComponent";
-import { dateFilterTypeOptions } from "../helpers/filter-type-options";
-import { dateFilterTextDefaults } from "../system-texts.defaults";
+import { TextsService } from "../services/Texts.service";
 
-const texts = new SystemTextsService<Translations>({ props: {} }, dateFilterTextDefaults);
+const texts = new TextsService({ props: {} });
 
 type PreviewAdapter = (props: DatagridDateFilterPreviewProps) => ReactElement;
 
@@ -19,17 +17,17 @@ export function withPreviewAdapter(Component: FilterComponent): PreviewAdapter {
                 key={key}
                 adjustable={props.adjustable}
                 class={props.class}
-                placeholder={texts.translate("placeholder")}
+                placeholder={texts.placeholder}
                 style={props.styleObject}
                 tabIndex={0}
                 onChange={() => {}}
                 onFilterChange={() => {}}
                 expanded={false}
                 filterFn={props.defaultFilter}
-                filterFnList={dateFilterTypeOptions(key => texts.translate(key))}
-                screenReaderButtonCaption={texts.translate("screenReaderButtonCaption")}
-                screenReaderCalendarCaption={texts.translate("screenReaderCalendarCaption")}
-                screenReaderInputCaption={texts.translate("screenReaderInputCaption")}
+                filterFnList={texts.filterTypeOptions}
+                screenReaderButtonCaption={texts.screenReaderButtonCaption}
+                screenReaderCalendarCaption={texts.screenReaderCalendarCaption}
+                screenReaderInputCaption={texts.screenReaderInputCaption}
             />
         );
     };
