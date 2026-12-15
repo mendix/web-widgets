@@ -1,13 +1,15 @@
 import classNames from "classnames";
 import { ReactElement } from "react";
+import { SystemTextsService } from "@mendix/widget-plugin-grid/system-texts/main";
 import { parseStyle } from "@mendix/widget-plugin-platform/preview/parse-style";
-import { BarcodeGeneratorPreviewProps } from "../typings/BarcodeGeneratorProps";
+import { BarcodeGeneratorPreviewProps, Translations } from "../typings/BarcodeGeneratorProps";
 import { DownloadIcon } from "./components/icons/DownloadIcon";
 import { BarcodePreview } from "./components/preview/BarcodePreview";
 import { DataMatrixPreview } from "./components/preview/DataMatrixPreview";
 import { QRCodePreview } from "./components/preview/QRCodePreview";
+import { barcodeGeneratorTextDefaults } from "./texts/system-texts.defaults";
 
-const defaultDownloadCaption = "Download";
+const texts = new SystemTextsService<Translations>({ props: {} }, barcodeGeneratorTextDefaults);
 
 function PreviewDownloadButton(props: BarcodeGeneratorPreviewProps): ReactElement | null {
     if (!props.allowDownload) {
@@ -15,8 +17,8 @@ function PreviewDownloadButton(props: BarcodeGeneratorPreviewProps): ReactElemen
     }
 
     return (
-        <a className="mx-link" role="button" aria-label={props.downloadButtonAriaLabel || undefined} tabIndex={0}>
-            <DownloadIcon /> {props.downloadButtonCaption || defaultDownloadCaption}
+        <a className="mx-link" role="button" aria-label={texts.translate("downloadButtonAriaLabel")} tabIndex={0}>
+            <DownloadIcon /> {texts.translate("downloadButtonCaption")}
         </a>
     );
 }

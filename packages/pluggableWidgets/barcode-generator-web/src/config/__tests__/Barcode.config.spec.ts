@@ -1,7 +1,15 @@
 import { Big } from "big.js";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { dynamic } from "@mendix/widget-plugin-test-utils";
 import { BarcodeGeneratorContainerProps } from "../../../typings/BarcodeGeneratorProps";
-import { barcodeConfig, DataMatrixTypeConfig } from "../Barcode.config";
+import { barcodeGeneratorTextDefaults } from "../../texts/system-texts.defaults";
+import { barcodeConfig as buildBarcodeConfig, BarcodeConfig, DataMatrixTypeConfig } from "../Barcode.config";
+
+const texts = mockTexts(barcodeGeneratorTextDefaults);
+
+function barcodeConfig(containerProps: BarcodeGeneratorContainerProps): BarcodeConfig {
+    return buildBarcodeConfig(containerProps, texts);
+}
 
 function props(overrides: Partial<BarcodeGeneratorContainerProps> = {}): BarcodeGeneratorContainerProps {
     return {

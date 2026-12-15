@@ -1,14 +1,16 @@
+import { SystemTexts } from "@mendix/widget-plugin-grid/system-texts/main";
 import {
     AddonFormatEnum,
     BarcodeGeneratorContainerProps,
     CodeFormatEnum,
     CustomCodeFormatEnum,
-    QrLevelEnum
+    QrLevelEnum,
+    Translations
 } from "../../typings/BarcodeGeneratorProps";
 
 interface DownloadButtonConfig {
-    caption?: string;
-    label?: string;
+    caption: string;
+    label: string;
     fileName?: string;
     buttonPosition: "top" | "bottom";
 }
@@ -22,6 +24,7 @@ export interface CodeBaseTypeConfig extends Pick<BarcodeGeneratorContainerProps,
 /** Configuration for barcode (non-QR) rendering */
 export interface BarcodeTypeConfig extends CodeBaseTypeConfig {
     type: "barcode";
+    errorMessage: string;
     width: number;
     height: number;
     format: CodeFormatEnum | CustomCodeFormatEnum;
@@ -58,6 +61,7 @@ export interface QRCodeTypeConfig extends CodeBaseTypeConfig {
 /** Configuration for Data Matrix rendering */
 export interface DataMatrixTypeConfig extends CodeBaseTypeConfig {
     type: "datamatrix";
+    errorMessage: string;
     size: number;
     gs1Mode: boolean;
     shape: "square" | "rectangle";
@@ -65,14 +69,14 @@ export interface DataMatrixTypeConfig extends CodeBaseTypeConfig {
 
 export type BarcodeConfig = BarcodeTypeConfig | QRCodeTypeConfig | DataMatrixTypeConfig;
 
-export function barcodeConfig(props: BarcodeGeneratorContainerProps): BarcodeConfig {
+export function barcodeConfig(props: BarcodeGeneratorContainerProps, texts: SystemTexts<Translations>): BarcodeConfig {
     const codeValue = props.codeValue?.value ?? "";
     const format = props.codeFormat === "Custom" ? props.customCodeFormat : props.codeFormat;
 
     const downloadButtonConfig = props.allowDownload
         ? {
-              caption: props.downloadButtonCaption?.value,
-              label: props.downloadButtonAriaLabel?.value,
+              caption: texts.translate("downloadButtonCaption"),
+              label: texts.translate("downloadButtonAriaLabel"),
               fileName: getFileName(props.downloadFileName?.value),
               buttonPosition: props.buttonPosition ?? "bottom"
           }
@@ -90,6 +94,7 @@ export function barcodeConfig(props: BarcodeGeneratorContainerProps): BarcodeCon
         return {
             type: "datamatrix",
             ...baseConfig,
+            errorMessage: texts.translate("dataMatrixErrorMessage"),
             size: props.dmSize ?? 128,
             gs1Mode: props.dmGs1Mode ?? false,
             shape: props.dmShape ?? "square"
@@ -122,6 +127,7 @@ export function barcodeConfig(props: BarcodeGeneratorContainerProps): BarcodeCon
     return {
         type: "barcode",
         ...baseConfig,
+        errorMessage: texts.translate("barcodeErrorMessage"),
         width: props.codeWidth ?? 128,
         height: props.codeHeight ?? 128,
         format,

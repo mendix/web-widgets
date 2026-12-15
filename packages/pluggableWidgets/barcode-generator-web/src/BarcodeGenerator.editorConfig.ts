@@ -103,12 +103,7 @@ export function getProperties(values: BarcodeGeneratorPreviewProps, defaultPrope
     }
 
     if (!values.allowDownload) {
-        hidePropertiesIn(defaultProperties, values, [
-            "downloadButtonCaption",
-            "downloadButtonAriaLabel",
-            "downloadFileName",
-            "buttonPosition"
-        ]);
+        hidePropertiesIn(defaultProperties, values, ["downloadFileName", "buttonPosition"]);
     }
 
     return defaultProperties;
