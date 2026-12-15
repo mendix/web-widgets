@@ -6,11 +6,22 @@
 import { ActionValue, ListValue, ListWidgetValue } from "mendix";
 import { ComponentType, CSSProperties, ReactNode } from "react";
 
+export interface Translations {
+    paginationBulletMessage: [params: [slideNumber: string]];
+    prevSlideMessage: [];
+    nextSlideMessage: [];
+    firstSlideMessage: [];
+    lastSlideMessage: [];
+}
+
 export interface CarouselContainerProps {
     name: string;
     class: string;
     style?: CSSProperties;
     tabIndex?: number;
+    texts: {
+        translate: <K extends keyof Translations>(key: K, ...params: Translations[K]) => string;
+    };
     dataSource?: ListValue;
     content?: ListWidgetValue;
     showPagination: boolean;
