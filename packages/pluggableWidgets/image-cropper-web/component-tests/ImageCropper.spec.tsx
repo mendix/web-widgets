@@ -4,8 +4,10 @@ import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render, RenderResult } from "vitest-browser-react";
 import { dragBy } from "@mendix/component-tests/pointer";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { actionValue, dynamic } from "@mendix/widget-plugin-test-utils";
 import { ImageCropper } from "../src/ImageCropper";
+import { imageCropperTextDefaults } from "../src/texts/system-texts.defaults";
 import type { ImageCropperContainerProps } from "../typings/ImageCropperProps";
 
 const NATURAL_WIDTH = 800;
@@ -67,6 +69,7 @@ function cropperProps(patch: Partial<ImageCropperContainerProps> = {}): ImageCro
         aspectRatio: "free",
         customAspectWidth: dynamic.available(new Big(1)),
         customAspectHeight: dynamic.available(new Big(1)),
+        texts: mockTexts(imageCropperTextDefaults),
         initialCropSize: 80,
         onCropAction: actionValue(),
         boundaryWidth: BOUNDARY,
