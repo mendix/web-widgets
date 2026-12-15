@@ -2942,6 +2942,9 @@ importers:
       '@mendix/widget-plugin-grid':
         specifier: workspace:*
         version: link:../../shared/widget-plugin-grid
+      '@mendix/widget-plugin-mobx-kit':
+        specifier: workspace:*
+        version: link:../../shared/widget-plugin-mobx-kit
       classnames:
         specifier: ^2.5.1
         version: 2.5.1
