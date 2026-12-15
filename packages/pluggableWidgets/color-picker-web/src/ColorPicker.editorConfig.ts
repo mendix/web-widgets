@@ -21,9 +21,6 @@ export function getProperties(
     if (!values.advanced) {
         hidePropertiesIn(defaultProperties, values, ["type", "defaultColors", "format"]);
     }
-    if (values.mode === "inline") {
-        hidePropertyIn(defaultProperties, values, "invalidFormatMessage");
-    }
     if (!defaultColorTypes.includes(values.type)) {
         hidePropertyIn(defaultProperties, values, "defaultColors");
     }

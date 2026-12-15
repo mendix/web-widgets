@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The color picker now requires Mendix 11.18 or newer.
+
+- We moved the "Invalid format message" of the color picker to system texts. You translate and change it once for the whole app in the system texts editor, and you can override it for a single color picker. In the message, use `{1}` instead of `:colors:` to show the sample format. When you update the widget, Studio Pro drops the value you set for the "Invalid format message" property, so set it again as a system text or an override.
+
 ## [2.1.8] - 2026-07-17
 
 ### Fixed
