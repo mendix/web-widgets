@@ -15,7 +15,7 @@ export function preview(props: DropdownSortPreviewProps): ReactElement {
             value={null}
             direction="asc"
             className={props.className}
-            placeholder={texts.emptyOptionCaption}
+            placeholder={texts.placeholder}
             options={[{ caption: "optionCaption", value: "option" }]}
             screenReaderButtonCaption={texts.screenReaderButtonCaption}
             screenReaderInputCaption={texts.screenReaderInputCaption}

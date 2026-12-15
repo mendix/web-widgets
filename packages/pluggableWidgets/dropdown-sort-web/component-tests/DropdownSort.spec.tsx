@@ -26,6 +26,7 @@ function sortProps(): DropdownSortContainerProps {
         class: "",
         attributes: [attribute("name", "Name"), attribute("city", "City"), attribute("age", "Age")],
         texts: mockTexts(dropdownSortTextDefaults, {
+            placeholder: "Sort by",
             emptyOptionCaption: "Sort by",
             screenReaderButtonCaption: "Sort direction",
             screenReaderInputCaption: "Sort attribute"
