@@ -51,13 +51,6 @@ function previewGateProps(props: ComboboxPreviewProps): ComboboxGateProps {
         | "ariaRequired"
         | "ariaLabel"
         | "noOptionsText"
-        | "clearButtonAriaLabel"
-        | "removeValueAriaLabel"
-        | "selectAllButtonCaption"
-        | "a11ySelectedValue"
-        | "a11yOptionsAvailable"
-        | "a11yNoOptions"
-        | "a11yInstructions"
         | "menuFooterContent"
         | "onChangeFilterInputEvent"
         | "onEnterEvent"
@@ -66,13 +59,6 @@ function previewGateProps(props: ComboboxPreviewProps): ComboboxGateProps {
         ariaRequired: { status: ValueStatus.Available, value: false },
         ariaLabel: undefined,
         noOptionsText: available(props.noOptionsText),
-        clearButtonAriaLabel: available(props.clearButtonAriaLabel),
-        removeValueAriaLabel: available(props.removeValueAriaLabel),
-        selectAllButtonCaption: available(props.selectAllButtonCaption),
-        a11ySelectedValue: available(props.a11ySelectedValue),
-        a11yOptionsAvailable: available(props.a11yOptionsAvailable),
-        a11yNoOptions: available(props.a11yNoOptions),
-        a11yInstructions: available(props.a11yInstructions),
         menuFooterContent: (
             <props.menuFooterContent.renderer caption="Place footer widget here">
                 <div />

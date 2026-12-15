@@ -2,6 +2,7 @@ import "@testing-library/jest-dom";
 jest.mock("../hooks/useFloatingMenu");
 import { act, fireEvent, render, RenderResult, waitFor } from "@testing-library/react";
 import { resetIdCounter } from "downshift";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import {
     dynamic,
     EditableValueBuilder,
@@ -13,6 +14,7 @@ import {
 } from "@mendix/widget-plugin-test-utils";
 import { ComboboxContainerProps } from "../../typings/ComboboxProps";
 import Combobox from "../Combobox";
+import { comboboxTextDefaults } from "../core/system-texts.defaults";
 
 // function helper to ease DOM changes in development
 async function getToggleButton(component: RenderResult): Promise<Element> {
@@ -66,14 +68,13 @@ describe("Combo box (Static values)", () => {
             readOnlyStyle: "bordered",
             lazyLoading: false,
             loadingType: "spinner",
-            clearButtonAriaLabel: dynamic.available("Clear selection"),
-            removeValueAriaLabel: dynamic.available("Remove value"),
-            selectAllButtonCaption: dynamic.available("Select All"),
             selectAllButton: false,
             selectionMethod: "checkbox",
-            a11ySelectedValue: dynamic.available("Selected value:"),
-            a11yOptionsAvailable: dynamic.available("Options available:"),
-            a11yInstructions: dynamic.available("a11yInstructions"),
+            texts: mockTexts(comboboxTextDefaults, {
+                selectAllButtonCaption: "Select All",
+                a11yOptionsAvailable: "Options available: {1}",
+                a11yInstructions: "a11yInstructions"
+            }),
             showFooter: false,
             databaseAttributeString: new EditableValueBuilder<string | Big>().build(),
             optionsSourceDatabaseCaptionType: "attribute",

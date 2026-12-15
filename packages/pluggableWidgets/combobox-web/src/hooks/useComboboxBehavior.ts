@@ -277,7 +277,7 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
             let message = selectedItem
                 ? current
                     ? `${t("a11ySelectedValue", selectedItem)}. `
-                    : "No options selected."
+                    : t("a11yNoOptionSelected")
                 : "";
             if (!options.isOpen) {
                 return message;

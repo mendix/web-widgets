@@ -12,12 +12,10 @@ import {
 } from "./ComboboxSnapshot";
 import { FilterInputEventService } from "./FilterInputEvent.service";
 import { OptionList } from "./OptionList";
+import { TextsService } from "./Texts.service";
 import { Translate, WidgetStatus } from "./WidgetSnapshot";
 import { MultiSelector, Selector, SingleSelector, Status } from "../helpers/types";
 import { textOrFallback } from "../helpers/utils";
-
-const DEFAULT_CLEAR_SELECTION_LABEL = "Clear selection";
-const DEFAULT_REMOVE_VALUE_LABEL = "Remove value";
 
 type Envelope = Pick<
     ComboboxSnapshot,
@@ -39,8 +37,14 @@ type Commands = Pick<
     | "enter"
     | "leave"
 >;
-/** The raw text per key. `emptyOption` comes from the captions provider, which already handles its status. */
-type TextValues = Record<Exclude<keyof ComboboxTexts, "emptyOption">, string>;
+/**
+ * The text per key without parameters. `emptyOption` comes from the captions provider, which
+ * already handles its status.
+ */
+type TextValues = Record<
+    Exclude<keyof ComboboxTexts, "emptyOption" | "a11ySelectedValue" | "a11yOptionsAvailable">,
+    string
+>;
 
 function toWidgetStatus(status: Status): WidgetStatus {
     return status === "available" ? "ready" : status;
@@ -74,7 +78,8 @@ export class ComboboxCore<S extends Selector = Selector> {
         public readonly selector: S,
         private readonly config: ComboboxConfig,
         private readonly gate: DerivedPropsGate<ComboboxGateProps>,
-        private readonly filterInputEvent: FilterInputEventService
+        private readonly filterInputEvent: FilterInputEventService,
+        private readonly systemTexts: TextsService
     ) {
         this.settings = settings(config);
         this.t = (key, ...params) => this.translate(key, ...params);
@@ -119,16 +124,16 @@ export class ComboboxCore<S extends Selector = Selector> {
     }
 
     private get texts(): TextValues {
-        const props = this.gate.props;
+        const { systemTexts } = this;
+        const noOptions = this.gate.props.noOptionsText?.value;
         return {
-            noOptions: props.noOptionsText?.value ?? "",
-            clearSelection: textOrFallback(props.clearButtonAriaLabel?.value, DEFAULT_CLEAR_SELECTION_LABEL),
-            removeSelection: textOrFallback(props.removeValueAriaLabel?.value, DEFAULT_REMOVE_VALUE_LABEL),
-            selectAll: props.selectAllButtonCaption?.value ?? "",
-            a11ySelectedValue: props.a11ySelectedValue?.value ?? "",
-            a11yOptionsAvailable: props.a11yOptionsAvailable?.value ?? "",
-            a11yInstructions: props.a11yInstructions?.value ?? "",
-            a11yNoOption: textOrFallback(props.noOptionsText?.value, props.a11yNoOptions?.value ?? "")
+            noOptions: noOptions ?? "",
+            clearSelection: systemTexts.translate("clearButtonAriaLabel"),
+            removeSelection: systemTexts.translate("removeValueAriaLabel"),
+            selectAll: systemTexts.translate("selectAllButtonCaption"),
+            a11yInstructions: systemTexts.translate("a11yInstructions"),
+            a11yNoOption: textOrFallback(noOptions, systemTexts.translate("a11yNoOptions")),
+            a11yNoOptionSelected: systemTexts.translate("a11yNoOptionSelected")
         };
     }
 
@@ -138,7 +143,9 @@ export class ComboboxCore<S extends Selector = Selector> {
                 return this.selector.caption.emptyCaption;
             case "a11ySelectedValue":
             case "a11yOptionsAvailable":
-                return `${this.texts[key as "a11ySelectedValue" | "a11yOptionsAvailable"]} ${params[0]}`;
+                return this.systemTexts.translate(key as "a11ySelectedValue" | "a11yOptionsAvailable", [
+                    `${params[0]}`
+                ]);
             default:
                 return this.texts[key as keyof TextValues];
         }
