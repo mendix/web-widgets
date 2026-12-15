@@ -33,7 +33,7 @@ export interface ColorPickerProps {
     defaultColors: DefaultColorsType[];
     format: FormatEnum;
     disabled: boolean;
-    invalidFormatMessage?: string | undefined;
+    getInvalidFormatMessage: (sampleFormat: string) => string;
 }
 
 export type ColorPickerConfigProps =
@@ -61,7 +61,7 @@ export const ColorPicker = (props: ColorPickerProps): ReactElement => {
         defaultColors,
         color,
         format,
-        invalidFormatMessage,
+        getInvalidFormatMessage,
         onColorChange,
         onChange: onColorChangeComplete
     } = props;
@@ -87,11 +87,11 @@ export const ColorPicker = (props: ColorPickerProps): ReactElement => {
         (colorValue: string): void => {
             const message = validateColorFormat(colorValue, format);
             const validProps = validateProps(props);
-            const alertMessage = message ? invalidFormatMessage?.replaceAll(":colors:", message) : undefined;
+            const alertMessage = message ? getInvalidFormatMessage(message) : undefined;
             setAlertMessage(validProps || alertMessage);
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [format, invalidFormatMessage]
+        [format, getInvalidFormatMessage]
     );
 
     const setColorPickerHidden = useCallback(
@@ -177,7 +177,7 @@ export const ColorPicker = (props: ColorPickerProps): ReactElement => {
         if (color) {
             validateColor(color);
         }
-    }, [color]);
+    }, [color, validateColor]);
 
     useEffect(() => {
         if (hidden) {
