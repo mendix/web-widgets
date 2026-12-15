@@ -47,7 +47,9 @@
         "@mendix/widget-plugin-external-events": "workspace:*",
         "@mendix/widget-plugin-filtering": "workspace:*",
         "@mendix/widget-plugin-grid": "workspace:*",
-        "classnames": "^2.5.1"
+        "@mendix/widget-plugin-mobx-kit": "workspace:^",
+        "classnames": "^2.5.1",
+        "mobx": "6.12.3"
     },
     "devDependencies": {
         "@mendix/automation-utils": "workspace:*",
