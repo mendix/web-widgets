@@ -3,8 +3,8 @@ import { DownloadIcon } from "./icons/DownloadIcon";
 
 interface DownloadButtonProps {
     onClick: () => void;
-    ariaLabel?: string;
-    caption?: string;
+    ariaLabel: string;
+    caption: string;
 }
 
 export function DownloadButton({ onClick, ariaLabel, caption }: DownloadButtonProps): ReactElement {

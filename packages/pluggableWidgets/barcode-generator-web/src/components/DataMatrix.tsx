@@ -92,8 +92,7 @@ export function DataMatrixRenderer({ config }: DataMatrixRendererProps): ReactEl
             <div className="barcode-renderer">
                 {error && config.logLevel !== "None" && (
                     <div className="alert alert-danger" role="alert">
-                        <strong>Unable to generate Data Matrix.</strong> Please check the value and format
-                        configuration.
+                        {config.errorMessage}
                     </div>
                 )}
             </div>

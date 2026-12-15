@@ -152,7 +152,7 @@ test.describe("BarcodeGenerator", () => {
  *   - addonBound             EAN-13 with a static value, EAN-5 addon bound to the attribute
  *
  * Static widgets:
- *   - emptyValue             empty value, empty message "Nothing to encode"
+ *   - emptyValue             empty value
  *   - barcodeDownloadTop     CODE128, download button on top, file name "barcode"
  *   - qrDownloadAuto         QR code, download button at the bottom, no file name
  *   - qrTitled               QR code, title "Scan me" shown, level H, size 200, margin 4
@@ -166,7 +166,7 @@ test.describe("BarcodeGenerator", () => {
  *   - dataMatrixGs1Rectangle GS1 Data Matrix, rectangle, size 200, margin 4
  */
 test.describe("BarcodeGenerator scenarios", () => {
-    const emptyMessage = "Nothing to encode";
+    const emptyMessage = "No barcode value provided";
 
     async function setCodeValue(page, value) {
         const input = page.locator(".mx-name-textBoxCodeValue input");
@@ -285,7 +285,7 @@ test.describe("BarcodeGenerator scenarios", () => {
             await expect(widget.locator(".barcode-renderer > svg > g").first()).toBeVisible();
 
             const downloadPromise = page.waitForEvent("download");
-            await widget.getByRole("button", { name: "Download barcode" }).click();
+            await widget.getByRole("button", { name: "Download code as file" }).click();
             const download = await downloadPromise;
 
             expect(download.suggestedFilename()).toBe("barcode.png");
@@ -296,7 +296,7 @@ test.describe("BarcodeGenerator scenarios", () => {
             await expect(widget.locator("svg").first()).toBeVisible();
 
             const downloadPromise = page.waitForEvent("download");
-            await widget.getByRole("button", { name: "Download QR code" }).click();
+            await widget.getByRole("button", { name: "Download code as file" }).click();
             const download = await downloadPromise;
 
             expect(download.suggestedFilename()).toMatch(/^qrcode_[a-z0-9]+_\d{8}_\d{6}\.png$/);
@@ -305,7 +305,7 @@ test.describe("BarcodeGenerator scenarios", () => {
         test("downloads when the button is activated with the keyboard", async ({ page }) => {
             const button = page
                 .locator(".mx-name-barcodeDownloadTop")
-                .getByRole("button", { name: "Download barcode" });
+                .getByRole("button", { name: "Download code as file" });
             await expect(button).toBeVisible();
 
             await button.focus();

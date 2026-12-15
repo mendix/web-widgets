@@ -5,14 +5,16 @@ import { BarcodeRenderer } from "./components/Barcode";
 import { DataMatrixRenderer } from "./components/DataMatrix";
 import { QRCodeRenderer } from "./components/QRCode";
 import { barcodeConfig } from "./config/Barcode.config";
+import { useTexts } from "./texts/useTexts";
 
 import "./ui/BarcodeGenerator.scss";
 
 export default function BarcodeGenerator(props: BarcodeGeneratorContainerProps): ReactElement {
-    const config = barcodeConfig(props);
+    const texts = useTexts(props.texts);
+    const config = barcodeConfig(props, texts);
 
     if (!config.codeValue) {
-        return <span>{props.emptyMessage?.value || "No barcode value provided"}</span>;
+        return <span>{texts.translate("emptyMessage")}</span>;
     }
 
     return (
