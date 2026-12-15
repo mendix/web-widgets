@@ -8,8 +8,10 @@ import { FilterAPI, getGlobalFilterContextObject } from "@mendix/widget-plugin-f
 import { value } from "@mendix/widget-plugin-filtering/result-meta";
 import { NumberInputFilterStore } from "@mendix/widget-plugin-filtering/stores/input/NumberInputFilterStore";
 import { ObservableFilterHost } from "@mendix/widget-plugin-filtering/typings/ObservableFilterHost";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { EditableValueBuilder, ListAttributeValueBuilder } from "@mendix/widget-plugin-test-utils";
 import DatagridNumberFilter from "../src/DatagridNumberFilter";
+import { numberFilterTextDefaults } from "../src/system-texts.defaults";
 import type { DatagridNumberFilterContainerProps } from "../typings/DatagridNumberFilterProps";
 
 const VIEWPORT = { width: 1280, height: 800 };
@@ -41,6 +43,7 @@ function filterProps(overrides: Partial<DatagridNumberFilterContainerProps> = {}
         name: "numberFilter",
         class: "",
         tabIndex: 0,
+        texts: mockTexts(numberFilterTextDefaults),
         attrChoice: "auto",
         attributes: [],
         defaultFilter: "equal",
