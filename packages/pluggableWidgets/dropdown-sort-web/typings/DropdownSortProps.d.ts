@@ -18,6 +18,7 @@ export interface AttributesPreviewType {
 }
 
 export interface Translations {
+    placeholder: [];
     emptyOptionCaption: [];
     screenReaderButtonCaption: [];
     screenReaderInputCaption: [];

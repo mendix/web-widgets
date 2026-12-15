@@ -94,6 +94,7 @@ describe("Dropdown Sort", () => {
 
             it("labels the controls and the empty option with the system texts", () => {
                 const texts = mockTexts(dropdownSortTextDefaults, {
+                    placeholder: "Kies een attribuut",
                     emptyOptionCaption: "Geen sortering",
                     screenReaderButtonCaption: "Sorteervolgorde",
                     screenReaderInputCaption: "Sorteren op"
@@ -101,7 +102,7 @@ describe("Dropdown Sort", () => {
                 renderWithSortAPI(<DropdownSort {...commonProps} attributes={attributes} texts={texts} />, api);
 
                 const input = screen.getByRole("textbox", { name: "Sorteren op" });
-                expect(input).toHaveAttribute("placeholder", "Geen sortering");
+                expect(input).toHaveAttribute("placeholder", "Kies een attribuut");
                 expect(screen.getByRole("button", { name: "Sorteervolgorde" })).toBeInTheDocument();
 
                 fireEvent.click(input);
@@ -113,7 +114,7 @@ describe("Dropdown Sort", () => {
                 ]);
             });
 
-            it("leaves the input and the empty option blank by default", () => {
+            it("leaves the placeholder blank and names the empty option by default", () => {
                 renderWithSortAPI(<DropdownSort {...commonProps} attributes={attributes} />, api);
 
                 const input = screen.getByRole("textbox", { name: "Sort by" });
@@ -122,7 +123,7 @@ describe("Dropdown Sort", () => {
                 fireEvent.click(input);
 
                 expect(screen.getAllByRole("menuitem").map(item => item.textContent)).toEqual([
-                    "",
+                    "Select an attribute",
                     "Option 1",
                     "Option 2"
                 ]);

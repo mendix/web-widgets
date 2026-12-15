@@ -12,6 +12,10 @@ export class TextsService {
         makeAutoObservable(this);
     }
 
+    get placeholder(): string {
+        return this.systemTexts.translate("placeholder");
+    }
+
     get emptyOptionCaption(): string {
         return this.systemTexts.translate("emptyOptionCaption");
     }
