@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom";
 import { act, render, renderHook } from "@testing-library/react";
 import { Big } from "big.js";
+import { ListValue } from "mendix";
 import { isValidElement } from "react";
 import {
     actionValue,
@@ -272,10 +273,10 @@ describe("ComboboxCore", () => {
             expect(core.snapshot.searchTerm).toBe("gr");
         });
 
-        it("loads the first page on request when lazy loading, once per datasource filter and read-only state", () => {
-            const container = createComboboxContainer(
-                associationSingleProps({ lazyLoading: true, captionType: "attribute" })
-            );
+        it("loads the first page on request when lazy loading, once per datasource filter and again after the page was dropped", () => {
+            const props = (ds: ListValue): ComboboxContainerProps =>
+                associationSingleProps({ lazyLoading: true, captionType: "attribute", ds });
+            const container = createComboboxContainer(props(datasource()));
             const dispose = container.get(CB.setupService).setup();
             const core = container.get(CB.core);
             const loadMore = jest.spyOn(core.selector.options, "loadMore");
@@ -284,26 +285,15 @@ describe("ComboboxCore", () => {
             core.snapshot.requestOptions();
             expect(loadMore).toHaveBeenCalledTimes(1);
 
-            container.setProps(
-                associationSingleProps({
-                    lazyLoading: true,
-                    captionType: "attribute",
-                    attr: new ReferenceValueBuilder().isReadOnly().build()
-                })
-            );
+            const dropped = datasource();
+            Object.assign(dropped, { limit: 0 });
+            container.setProps(props(dropped));
             core.snapshot.requestOptions();
             expect(loadMore).toHaveBeenCalledTimes(2);
 
             const filtered = datasource();
             Object.assign(filtered, { filter: { type: "function", name: "contains" } });
-            container.setProps(
-                associationSingleProps({
-                    lazyLoading: true,
-                    captionType: "attribute",
-                    attr: new ReferenceValueBuilder().isReadOnly().build(),
-                    ds: filtered
-                })
-            );
+            container.setProps(props(filtered));
             core.snapshot.requestOptions();
             core.snapshot.requestOptions();
             expect(loadMore).toHaveBeenCalledTimes(3);

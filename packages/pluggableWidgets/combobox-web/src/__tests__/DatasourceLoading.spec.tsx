@@ -174,6 +174,37 @@ describe("Combo box datasource loading", () => {
             expect(component.queryAllByRole("option")).toHaveLength(0);
             expect(shownCaption(component)).toBe("Apple");
         });
+
+        it("loads the options again when it turns editable after being read-only", () => {
+            const ds = server();
+            let readOnly = false;
+            const props = (): ComboboxContainerProps =>
+                databaseSingleProps({
+                    ds: ds.view(),
+                    lazyLoading: true,
+                    databaseAttributeString: boundTo(undefined, { readOnly })
+                });
+            const component = render(<Combobox {...props()} />);
+            settle(component, props);
+            fireEvent.click(input(component));
+            settle(component, props);
+            fireEvent.keyDown(input(component), { key: "Escape" });
+            settle(component, props);
+            readOnly = true;
+            settle(component, props);
+
+            readOnly = false;
+            settle(component, props);
+            fireEvent.click(input(component));
+            settle(component, props);
+
+            expect(component.getAllByRole("option").map(option => option.textContent)).toEqual([
+                "Apple",
+                "Banana",
+                "Cherry",
+                "Date"
+            ]);
+        });
     });
 
     describe("the search term follows the input text", () => {
