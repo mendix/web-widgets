@@ -8,22 +8,21 @@ import { useSortSelect } from "@mendix/widget-plugin-sorting/react/useSortSelect
 import { BasicSortStore } from "@mendix/widget-plugin-sorting/types/store";
 import { DropdownSortContainerProps } from "../typings/DropdownSortProps";
 import { SortComponent } from "./components/SortComponent";
+import { useTextsService } from "./services/useTextsService";
 
 function Container(props: DropdownSortContainerProps & { sortStore: BasicSortStore }): ReactElement {
     const id = useConst(() => `DropdownSort${generateUUID()}`);
+    const texts = useTextsService(props);
 
-    const sortProps = useSortSelect({
-        emptyOptionCaption: props.emptyOptionCaption?.value,
-        sortStore: props.sortStore
-    });
+    const sortProps = useSortSelect({ texts, sortStore: props.sortStore });
 
     return (
         <SortComponent
             className={props.class}
-            placeholder={props.emptyOptionCaption?.value}
+            placeholder={texts.emptyOptionCaption}
             id={id}
-            screenReaderButtonCaption={props.screenReaderButtonCaption?.value}
-            screenReaderInputCaption={props.screenReaderInputCaption?.value}
+            screenReaderButtonCaption={texts.screenReaderButtonCaption}
+            screenReaderInputCaption={texts.screenReaderInputCaption}
             styles={props.style}
             tabIndex={props.tabIndex}
             {...sortProps}

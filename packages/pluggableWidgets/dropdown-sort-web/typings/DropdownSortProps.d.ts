@@ -17,15 +17,21 @@ export interface AttributesPreviewType {
     caption: string;
 }
 
+export interface Translations {
+    emptyOptionCaption: [];
+    screenReaderButtonCaption: [];
+    screenReaderInputCaption: [];
+}
+
 export interface DropdownSortContainerProps {
     name: string;
     class: string;
     style?: CSSProperties;
     tabIndex?: number;
+    texts: {
+        translate: <K extends keyof Translations>(key: K, ...params: Translations[K]) => string;
+    };
     attributes: AttributesType[];
-    emptyOptionCaption?: DynamicValue<string>;
-    screenReaderButtonCaption?: DynamicValue<string>;
-    screenReaderInputCaption?: DynamicValue<string>;
 }
 
 export interface DropdownSortPreviewProps {
@@ -40,7 +46,4 @@ export interface DropdownSortPreviewProps {
     renderMode: "design" | "xray" | "structure";
     translate: (text: string) => string;
     attributes: AttributesPreviewType[];
-    emptyOptionCaption: string;
-    screenReaderButtonCaption: string;
-    screenReaderInputCaption: string;
 }
