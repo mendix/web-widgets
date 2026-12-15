@@ -182,14 +182,6 @@
             <!-- STATIC END-->
             <!-- GENERAL -->
             <propertyGroup caption="General">
-                <property key="noOptionsText" type="textTemplate" required="false">
-                    <caption>No option text</caption>
-                    <description />
-                    <translations>
-                        <translation lang="en_US">No options available</translation>
-                        <translation lang="nl_NL">Geen opties beschikbaar</translation>
-                    </translations>
-                </property>
                 <property key="optionsSourceCustomContentType" type="enumeration" defaultValue="no" required="true">
                     <caption>Custom content</caption>
                     <description />
@@ -259,6 +251,19 @@
             <!-- END SYSTEM PROPS -->
         </propertyGroup>
 
+        <propertyGroup caption="Texts">
+            <propertyGroup caption="System texts">
+                <systemProperty key="Text">
+                    <text key="noOptionsText">
+                        <caption>No option text</caption>
+                        <translations>
+                            <translation lang="en_US">No options available</translation>
+                            <translation lang="nl_NL">Geen opties beschikbaar</translation>
+                        </translations>
+                    </text>
+                </systemProperty>
+            </propertyGroup>
+        </propertyGroup>
         <propertyGroup caption="Events">
             <property key="onChangeEvent" type="action" required="false">
                 <caption>On change action</caption>
