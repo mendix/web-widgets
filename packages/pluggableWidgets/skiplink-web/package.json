@@ -49,6 +49,7 @@
         "@floating-ui/react": "^0.26.27",
         "@mendix/widget-plugin-component-kit": "workspace:*",
         "@mendix/widget-plugin-grid": "workspace:*",
+        "@mendix/widget-plugin-mobx-kit": "workspace:*",
         "classnames": "^2.5.1"
     },
     "devDependencies": {
