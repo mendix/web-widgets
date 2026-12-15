@@ -48,6 +48,7 @@
     "dependencies": {
         "@bwip-js/browser": "^4.11.2",
         "@mendix/widget-plugin-grid": "workspace:*",
+        "@mendix/widget-plugin-mobx-kit": "workspace:*",
         "classnames": "^2.5.1",
         "dompurify": "^3.5.1",
         "jsbarcode": "^3.12.1",

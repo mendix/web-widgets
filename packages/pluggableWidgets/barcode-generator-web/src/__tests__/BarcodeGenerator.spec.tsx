@@ -1125,8 +1125,10 @@ describe("BarcodeGenerator", () => {
             emptyMessage: "Geen barcodewaarde opgegeven",
             downloadButtonCaption: "Downloaden",
             downloadButtonAriaLabel: "Sla code op als bestand",
-            barcodeErrorMessage: "Kan de barcode niet genereren.",
-            dataMatrixErrorMessage: "Kan de Data Matrix niet genereren."
+            barcodeErrorTitle: "Kan de barcode niet genereren.",
+            barcodeErrorMessage: "Controleer de barcodewaarde.",
+            dataMatrixErrorTitle: "Kan de Data Matrix niet genereren.",
+            dataMatrixErrorMessage: "Controleer de waarde."
         });
 
         it("shows the empty message when there is no value", () => {
@@ -1157,7 +1159,9 @@ describe("BarcodeGenerator", () => {
 
             render(<BarcodeGenerator {...props} />);
 
-            expect(screen.getByRole("alert")).toHaveTextContent("Kan de barcode niet genereren.");
+            const alert = screen.getByRole("alert");
+            expect(alert).toHaveTextContent("Kan de barcode niet genereren. Controleer de barcodewaarde.");
+            expect(alert.querySelector("strong")).toHaveTextContent(/^Kan de barcode niet genereren\.$/);
         });
 
         it("shows the Data Matrix error message when the value is not valid", () => {
@@ -1170,7 +1174,9 @@ describe("BarcodeGenerator", () => {
 
             render(<BarcodeGenerator {...props} />);
 
-            expect(screen.getByRole("alert")).toHaveTextContent("Kan de Data Matrix niet genereren.");
+            const alert = screen.getByRole("alert");
+            expect(alert).toHaveTextContent("Kan de Data Matrix niet genereren. Controleer de waarde.");
+            expect(alert.querySelector("strong")).toHaveTextContent(/^Kan de Data Matrix niet genereren\.$/);
         });
 
         it("shows the texts of the new language after a re-render", () => {
