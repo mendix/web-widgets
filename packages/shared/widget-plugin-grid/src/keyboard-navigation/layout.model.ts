@@ -8,5 +8,7 @@ export function layoutAtom(
     columns: ComputedAtom<number>,
     pageSize: ComputedAtom<number>
 ): ComputedAtom<VirtualGridLayout> {
-    return computed(() => new VirtualGridLayout(rows.get(), columns.get(), pageSize.get()));
+    return computed(() => new VirtualGridLayout(rows.get(), columns.get(), pageSize.get()), {
+        name: "[plugin] [@computed] layoutAtom"
+    });
 }

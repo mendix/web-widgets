@@ -19,7 +19,7 @@ export function createFocusController(
             newLayout => {
                 controller.updateGridLayout(newLayout);
             },
-            { name: "[plugin]:@reaction:createFocusController:layoutUpdate" }
+            { name: "[plugin] [@reaction] createFocusController.layoutUpdate" }
         );
     }
 
