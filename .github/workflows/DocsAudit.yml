@@ -17,7 +17,7 @@ on:
 
 env:
     # EU cross-region inference profile — must match the region prefix in AWS_REGION secret (eu-*)
-    CLAUDE_MODEL: eu.anthropic.claude-sonnet-5-5
+    CLAUDE_MODEL: eu.anthropic.claude-opus-5-5
     DOCS_REPO: mendix/docs
     DOCS_BASE: development
     # uicontent's fork: GH_PAT acts as uicontent, which opens PRs in mendix/docs from there
