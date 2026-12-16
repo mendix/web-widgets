@@ -6,6 +6,7 @@ This directory contains all Claude Code skills for the web-widgets repository.
 
 ```
 .agents/skills/
+├── audit-docs/               # Fix mx-docs drift for released widgets (also run by the Docs Audit workflow)
 ├── audit-widget/             # Audit one widget into a report (tests, perf, deps, security, smells, behaviours, docs)
 ├── ci-analysis/              # Explain the PR CI results for the nightly CI dashboard
 ├── code-review/              # PR review skill for Mendix widget conventions
@@ -30,6 +31,7 @@ This directory contains all Claude Code skills for the web-widgets repository.
 
 Skills are automatically loaded by Claude Code. Users can invoke them via slash commands:
 
+- `/audit-docs [widget or package ...]` — Fix mx-docs pages that disagree with released widgets; the Docs Audit workflow runs it in CI
 - `/audit-widget [widget]` — Audit one widget and write the report to its `AUDIT.md`
 - `/code-review` — Review current PR
 - `/debug-widget` — Debug widget runtime issues

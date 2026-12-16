@@ -1,0 +1,280 @@
+name: Docs Audit
+
+# Checks the mx-docs pages of released widgets against their source with Claude, and opens a draft PR
+# in mendix/docs with the fixes. Unreleased changelog entries are ignored. Started by hand only:
+# a full run starts one Claude job per group of about 8 widgets.
+on:
+    workflow_dispatch:
+        inputs:
+            widgets:
+                description: "Widgets or packages to audit, comma-separated (for example combobox-web, data-widgets). Empty: every released widget"
+                type: string
+                default: ""
+            open_pr:
+                description: "Open a draft PR in mendix/docs with the fixes. Off: job summary and patch artifact only"
+                type: boolean
+                default: true
+
+env:
+    # EU cross-region inference profile — must match the region prefix in AWS_REGION secret (eu-*)
+    CLAUDE_MODEL: eu.anthropic.claude-sonnet-5-5
+    DOCS_REPO: mendix/docs
+    DOCS_BASE: development
+    # uicontent's fork: GH_PAT acts as uicontent, which opens PRs in mendix/docs from there
+    DOCS_FORK: uicontent/docs
+
+concurrency:
+    group: docs-audit
+    cancel-in-progress: false
+
+jobs:
+    plan:
+        name: Plan
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: read
+        outputs:
+            matrix: ${{ steps.plan.outputs.matrix }}
+            count: ${{ steps.plan.outputs.count }}
+            docs_sha: ${{ steps.docs.outputs.sha }}
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 1
+                  persist-credentials: false
+            - name: Setup node
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version-file: ".nvmrc"
+            - name: List released widgets
+              id: plan
+              env:
+                  WIDGETS: ${{ inputs.widgets }}
+              run: node automation/scripts/docs-audit-plan.mjs --only "$WIDGETS"
+            # Every job reads the same docs commit, so the patches of all groups apply together
+            - name: Pin the docs commit
+              id: docs
+              run: |
+                  SHA=$(git ls-remote "https://github.com/$DOCS_REPO.git" "refs/heads/$DOCS_BASE" | cut -f1)
+                  if [ -z "$SHA" ]; then
+                    echo "::error::Could not resolve $DOCS_REPO $DOCS_BASE"
+                    exit 1
+                  fi
+                  echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+                  echo "Docs: $DOCS_REPO@$SHA" >> "$GITHUB_STEP_SUMMARY"
+
+    # Claude edits only the docs checkout and has no write access to GitHub. The report job, which has
+    # no AWS access, checks the patches before anything leaves the runner.
+    audit:
+        name: Audit ${{ matrix.group.title }}
+        needs: plan
+        if: needs.plan.outputs.count != '0'
+        runs-on: ubuntu-latest
+        timeout-minutes: 60
+        strategy:
+            fail-fast: false
+            max-parallel: 4
+            matrix:
+                group: ${{ fromJSON(needs.plan.outputs.matrix) }}
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 1
+                  persist-credentials: false
+
+            - name: Checkout docs
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  repository: ${{ env.DOCS_REPO }}
+                  ref: ${{ needs.plan.outputs.docs_sha }}
+                  path: mx-docs
+                  fetch-depth: 1
+                  filter: blob:none
+                  persist-credentials: false
+                  sparse-checkout: |
+                      content/en/docs/marketplace
+                      content/en/docs/community-tools/contribute-to-mendix-docs/style-guide
+
+            - name: Write group
+              env:
+                  GROUP: ${{ toJSON(matrix.group) }}
+              run: |
+                  mkdir .docs-audit
+                  printf '%s\n' "$GROUP" > .docs-audit/group.json
+
+            - name: Configure AWS Credentials (OIDC)
+              uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+              with:
+                  role-to-assume: ${{ secrets.AWS_BEDROCK_ROLE_ARN }}
+                  aws-region: ${{ secrets.AWS_REGION }}
+                  role-duration-seconds: 3600
+
+            # Hooks are off: the repo's format hook would run prettier over the docs pages Claude edits
+            - name: Run Claude docs audit
+              id: audit
+              uses: anthropics/claude-code-action@9f8ede8e419ef9c96137a6e6da7e943d25a08412 # v1.0.292
+              with:
+                  use_bedrock: "true"
+                  # Public repo: keep the transcript out of logs (do not upload the execution file either)
+                  show_full_output: "false"
+                  github_token: ${{ secrets.GITHUB_TOKEN }}
+                  settings: '{"disableAllHooks":true,"permissions":{"blockReadsOutsideWorkingDirectories":true}}'
+                  prompt: |
+                      Read `.agents/skills/audit-docs/SKILL.md` and follow it precisely.
+
+                      The mx-docs checkout is `./mx-docs` (use it as MX_DOCS_PATH). Only its root files and
+                      `content/en/docs/marketplace/` are checked out, plus the style guide that `mx-docs/CLAUDE.md` points to.
+
+                      Audit exactly the widgets listed in `.docs-audit/group.json`, grouped by the package they ship in.
+                      Do not run the plan script. Return the report as structured output.
+                  claude_args: >-
+                      --model ${{ env.CLAUDE_MODEL }} --max-turns 150 --tools "Read,Grep,Glob,Edit" --allowedTools "Read,Grep,Glob,Edit(./mx-docs/content/**)" --disallowedTools "Read(//proc/**),Read(./.git/**),Read(./mx-docs/.git/**)" --json-schema '{"type":"object","properties":{"widgets":{"type":"array","items":{"type":"object","properties":{"widget":{"type":"string"},"page":{"type":"string","description":"Docs page relative to the mx-docs root, empty when none exists"},"findings":{"type":"array","items":{"type":"object","properties":{"severity":{"type":"string","enum":["High","Medium","Low"]},"summary":{"type":"string"},"doc_evidence":{"type":"string"},"source_evidence":{"type":"string"},"fixed":{"type":"boolean"},"note":{"type":"string","description":"For a fix, what changed; otherwise why it was not fixed"}},"required":["severity","summary","doc_evidence","source_evidence","fixed","note"]}}},"required":["widget","page","findings"]}}},"required":["widgets"]}'
+
+            - name: Collect result
+              env:
+                  RESULT: ${{ steps.audit.outputs.structured_output }}
+                  GROUP_ID: ${{ matrix.group.id }}
+              run: |
+                  if [ -z "$RESULT" ]; then
+                    echo "::error::Claude did not return an audit result"
+                    exit 1
+                  fi
+                  OUT="$RUNNER_TEMP/result/$GROUP_ID"
+                  mkdir -p "$OUT"
+                  printf '%s\n' "$RESULT" > "$OUT/findings.json"
+                  git -C mx-docs diff > "$OUT/changes.patch"
+                  git -C mx-docs diff --stat
+
+            - name: Upload result
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: docs-audit-${{ matrix.group.id }}
+                  path: ${{ runner.temp }}/result
+                  retention-days: 14
+
+    report:
+        name: Report and open docs PR
+        needs: [plan, audit]
+        if: ${{ !cancelled() && needs.plan.outputs.count != '0' }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        permissions:
+            contents: read
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 1
+                  persist-credentials: false
+            - name: Setup node
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version-file: ".nvmrc"
+
+            - name: Download results
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  pattern: docs-audit-group-*
+                  path: ${{ runner.temp }}/results
+                  merge-multiple: true
+
+            - name: Checkout docs
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  repository: ${{ env.DOCS_REPO }}
+                  ref: ${{ needs.plan.outputs.docs_sha }}
+                  path: mx-docs
+                  fetch-depth: 1
+                  filter: blob:none
+                  persist-credentials: false
+                  sparse-checkout: |
+                      content/en/docs/marketplace
+
+            - name: Check and apply patches
+              id: apply
+              run: |
+                  shopt -s nullglob
+                  for PATCH in "$RUNNER_TEMP"/results/*/changes.patch; do
+                    [ -s "$PATCH" ] || continue
+                    # Claude may only change Markdown pages under the marketplace docs
+                    BAD=$(grep -E '^(\+\+\+|---) ' "$PATCH" | grep -vE '^(\+\+\+|---) (/dev/null|[ab]/content/en/docs/marketplace/[A-Za-z0-9._/-]+\.md)$' || true)
+                    if [ -n "$BAD" ]; then
+                      echo "::error::$PATCH changes files outside the marketplace docs pages:"
+                      echo "$BAD"
+                      exit 1
+                    fi
+                    if grep -qE 'A(KI|SI)A[0-9A-Z]{16}|gh[opsu]_[A-Za-z0-9]{20,}|github_pat_' "$PATCH"; then
+                      echo "::error::$PATCH contains something that looks like a credential"
+                      exit 1
+                    fi
+                    git -C mx-docs apply "$PATCH"
+                  done
+                  git -C mx-docs diff > "$RUNNER_TEMP/docs-audit.patch"
+                  git -C mx-docs diff --stat
+                  if git -C mx-docs diff --quiet; then
+                    echo "changed=false" >> "$GITHUB_OUTPUT"
+                  else
+                    echo "changed=true" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - name: Write report
+              env:
+                  MATRIX: ${{ needs.plan.outputs.matrix }}
+                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+              run: |
+                  printf '%s\n' "$MATRIX" > "$RUNNER_TEMP/plan.json"
+                  node automation/scripts/docs-audit-report.mjs --plan "$RUNNER_TEMP/plan.json" \
+                    --results "$RUNNER_TEMP/results" --out "$RUNNER_TEMP/report.md" --run-url "$RUN_URL"
+                  cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+            - name: Upload combined patch
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: docs-audit-result
+                  path: |
+                      ${{ runner.temp }}/docs-audit.patch
+                      ${{ runner.temp }}/report.md
+                  retention-days: 30
+
+            # A PAT that acts as uicontent: it pushes to uicontent's fork and opens the PR from there
+            - name: Open draft docs PR
+              if: ${{ inputs.open_pr && steps.apply.outputs.changed == 'true' }}
+              env:
+                  GH_TOKEN: ${{ secrets.GH_PAT }}
+                  GH_PAT: ${{ secrets.GH_PAT }}
+                  GH_NAME: ${{ secrets.GH_NAME }}
+                  GH_EMAIL: ${{ secrets.GH_EMAIL }}
+                  BRANCH: docs-audit/${{ github.run_id }}
+                  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+              run: |
+                  # The fork must hold the pinned docs commit, because the shallow checkout can only push the new one
+                  if ! gh api --method POST "repos/$DOCS_FORK/merge-upstream" -f branch="$DOCS_BASE" --silent; then
+                    echo "::error::Could not sync $DOCS_FORK $DOCS_BASE with $DOCS_REPO. The patch is in the docs-audit-result artifact."
+                    exit 1
+                  fi
+
+                  cd mx-docs
+                  git config user.name "$GH_NAME"
+                  git config user.email "$GH_EMAIL"
+                  git switch --create "$BRANCH"
+                  git commit --all --quiet --file - <<EOF
+                  Update widget docs from the web-widgets docs audit
+
+                  Fixes the drift between the docs pages of released widgets and their source in
+                  mendix/web-widgets main. Generated by the Docs Audit workflow: $RUN_URL
+                  EOF
+
+                  AUTH=$(printf 'x-access-token:%s' "$GH_PAT" | base64 -w0)
+                  echo "::add-mask::$AUTH"
+                  git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+                    push "https://github.com/$DOCS_FORK.git" "HEAD:refs/heads/$BRANCH"
+
+                  PR_URL=$(gh pr create --repo "$DOCS_REPO" --base "$DOCS_BASE" --head "${DOCS_FORK%%/*}:$BRANCH" --draft \
+                    --title "Update widget docs from the web-widgets docs audit" --body-file "$RUNNER_TEMP/report.md")
+                  echo "Docs PR: $PR_URL" >> "$GITHUB_STEP_SUMMARY"
