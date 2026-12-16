@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [3.11.12] - 2026-12-16
+
 ### Fixed
 
 - We fixed an issue where the list of sort attributes was narrower than the input in Chrome 159 and later.

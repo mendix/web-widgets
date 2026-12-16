@@ -6,9 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [3.11.12] - 2026-12-16
+
 ### Fixed
 
 - We fixed an issue where the "Between" filter excluded records on the end date when that date is the day daylight saving time ends.
+
 - We fixed an issue where the calendar showed month and weekday names that were different from the rest of the app, for example in Arabic.
 
 ## [3.11.5] - 2026-09-10
