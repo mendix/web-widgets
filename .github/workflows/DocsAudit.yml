@@ -42,7 +42,8 @@ jobs:
             - name: Checkout repository
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
-                  fetch-depth: 1
+                  # Full history: the plan finds the first release that needed each package's minimum Studio Pro version
+                  fetch-depth: 0
                   persist-credentials: false
             - name: Setup node
               uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -100,6 +101,8 @@ jobs:
                   sparse-checkout: |
                       content/en/docs/marketplace
                       content/en/docs/community-tools/contribute-to-mendix-docs/style-guide
+                      .claude/skills/docs-copyedit
+                      .claude/skills/docs-proofread
 
             - name: Write group
               env:
@@ -129,7 +132,8 @@ jobs:
                       Read `.agents/skills/audit-docs/SKILL.md` and follow it precisely.
 
                       The mx-docs checkout is `./mx-docs` (use it as MX_DOCS_PATH). Only its root files and
-                      `content/en/docs/marketplace/` are checked out, plus the style guide that `mx-docs/CLAUDE.md` points to.
+                      `content/en/docs/marketplace/` are checked out, plus the style guide that `mx-docs/CLAUDE.md` points to
+                      and the `docs-copyedit` and `docs-proofread` skills in `mx-docs/.claude/skills/`.
 
                       Audit exactly the widgets listed in `.docs-audit/group.json`, grouped by the package they ship in.
                       Do not run the plan script. Return the report as structured output.

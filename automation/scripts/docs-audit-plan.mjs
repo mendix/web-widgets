@@ -17,10 +17,14 @@
  *               "combobox-web, data-widgets". Default: every released widget.
  * --group-size: the most widgets per group, for packages that are not split (default 8).
  *
+ * Each package carries `minimumStudioPro` (from `marketplace.minimumMXVersion`) and, when the git
+ * history is there, `minimumStudioProSince`: the first released version that needed that minimum.
+ *
  * Prints the groups as JSON. In GitHub Actions it also sets the `matrix` and `count` outputs
  * and writes the list to the job summary.
  */
 
+import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -56,6 +60,39 @@ function readPackages(dir) {
         });
 }
 
+const git = (...args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+const studioProVersion = version => version?.split(".").slice(0, 3).join(".");
+
+// Docs name the first release that needed the current minimum Studio Pro version, not the latest
+// release. Walks package.json back while the minimum stays the same. Without the history (a
+// shallow clone), returns undefined and the audit leaves the version in the docs as it is.
+function minimumSince(pkg) {
+    const minimum = studioProVersion(pkg.json.marketplace?.minimumMXVersion);
+    if (!minimum || git("rev-parse", "--is-shallow-repository").trim() === "true") {
+        return undefined;
+    }
+    const changelog = readFileSync(join(ROOT, pkg.path, "CHANGELOG.md"), "utf8");
+    const released = version =>
+        new RegExp(`^## \\[${version.replaceAll(".", "\\.")}\\][^\\n]* - \\d{4}-\\d{2}-\\d{2}`, "m").test(changelog);
+    let since;
+    // No --follow: every package.json looks alike, so rename detection jumps to other packages.
+    for (const commit of git("log", "--format=%H", "--", `${pkg.path}/package.json`).split("\n").filter(Boolean)) {
+        let json;
+        try {
+            json = JSON.parse(git("show", `${commit}:${pkg.path}/package.json`));
+        } catch {
+            break;
+        }
+        if (studioProVersion(json.marketplace?.minimumMXVersion) !== minimum) {
+            break;
+        }
+        if (released(json.version)) {
+            since = json.version;
+        }
+    }
+    return since;
+}
+
 const widgets = readPackages("pluggableWidgets");
 const widgetByName = new Map(widgets.map(widget => [widget.json.name, widget]));
 
@@ -76,9 +113,14 @@ const units = [...modules, ...widgets.filter(widget => !bundled.has(widget.folde
         if (pkg.path.startsWith("packages/pluggableWidgets/")) {
             members.unshift(pkg.folder);
         }
-        return { name: pkg.folder, path: pkg.path, version: pkg.json.version, widgets: members };
+        return { name: pkg.folder, path: pkg.path, version: pkg.json.version, pkg, widgets: members };
     })
     .filter(unit => unit.widgets.length > 0)
+    .map(({ pkg, ...unit }) => ({
+        ...unit,
+        minimumStudioPro: studioProVersion(pkg.json.marketplace.minimumMXVersion),
+        minimumStudioProSince: minimumSince(pkg)
+    }))
     .filter(unit => only.size === 0 || only.has(unit.name) || unit.widgets.some(widget => only.has(widget)))
     .map(unit =>
         only.size === 0 || only.has(unit.name)

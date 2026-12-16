@@ -33,7 +33,10 @@ The mx-docs checkout is `$MX_DOCS_PATH`, else `~/Projects/mx-docs`. Locally, use
 
 ## 1. Orient
 
-Read `CLAUDE.md` in the mx-docs root before the first edit. It holds the docs style rules, which win over your habits.
+Before the first edit, read in the mx-docs checkout:
+
+- `CLAUDE.md` in the root. It holds the docs style rules, which win over your habits.
+- The mx-docs writing skills `.claude/skills/docs-copyedit/SKILL.md` and `.claude/skills/docs-proofread/SKILL.md`, and the style guides that docs-copyedit names (`grammar-formatting.md`, `terminology.md` and `product-naming-guide.md` in `content/en/docs/community-tools/contribute-to-mendix-docs/style-guide/`). Step 3 applies them.
 
 For each widget, read:
 
@@ -59,6 +62,8 @@ Do the four walks below for every widget, in this order and to the end. They are
 3. **Every claim outside the properties.** The introduction, the features list, limitations, known issues and alerts. Check each claim against the XML and the code: a feature list item that names a property or option that does not exist is a finding.
 4. **Every external service or library the page names.** An API the widget calls (for example to fetch metadata), a CDN, a library version. Search the widget source for it. A service the code no longer calls, or a library at a different major version, is a finding.
 
+**Version requirements.** A sentence such as "Data Widgets version 3.0.0 and above requires Studio Pro 10.24.0 or above" names the **first** release that needed the minimum Studio Pro version, not the latest release. Take both versions from the plan output: `minimumStudioPro`, and `minimumStudioProSince` for the first release. A newer release with the same minimum is not a finding: never raise the widget version in such a sentence only because a newer version exists. It is a finding when the page's Studio Pro version differs from `minimumStudioPro`, or its widget version differs from `minimumStudioProSince`. Write the fixed sentence as "<Package> version <minimumStudioProSince> and above requires Studio Pro <minimumStudioPro> or above", in the page's own wording where it has one. When the plan output has no `minimumStudioProSince` (no git history), fix only the Studio Pro version and leave the widget version as it is.
+
 Keep a finding only with **two pieces of evidence**: the docs `file:line`, and the source `file:line` it disagrees with. Drop speculative findings. Wording, tone and grammar are not findings.
 
 When a finding depends on code outside the widget (a `@mendix/widget-plugin-*` package or a library in `node_modules`), read that code before you report it. If you cannot, mark it not fixed.
@@ -68,6 +73,8 @@ When a finding depends on code outside the widget (a `@mendix/widget-plugin-*` p
 Fix each finding with the smallest edit that makes the page correct:
 
 - Follow the mx-docs `CLAUDE.md` and the conventions already on the page: bold property captions that match the XML `<caption>`, the tab headings Studio Pro shows, `{{% alert %}}` shortcodes.
+- Write every sentence you add or change to the rules of the mx-docs `docs-copyedit` skill, which include those of `docs-proofread`: correct spelling, grammar and punctuation; active voice; short, plain sentences; no "we", "us" or "our"; no bold, italics or capitals for emphasis; the terminology and product names of the style guides; the Microsoft Writing Style Guide where the Mendix guides say nothing. After your edits, check the text you added or changed against its list again.
+- Apply those skills only to the text you add or change. Do not copyedit or proofread the rest of the page: the change stays about drift, and a whole-page copyedit belongs in its own docs PR. Their scope rules (selections, open files) and their report format do not apply here; the report in step 4 does.
 - Adding a missing property, option or released feature inside the page's existing structure is in scope. So is removing a statement the code proves wrong.
 - Do not add screenshots, rename or move pages, change anchor IDs or URLs, rewrite whole sections, or edit text inside code blocks.
 
