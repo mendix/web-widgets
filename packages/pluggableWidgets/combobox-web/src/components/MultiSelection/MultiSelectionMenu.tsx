@@ -11,8 +11,6 @@ interface OptionRowProps {
     option: ComboboxOptionSnapshot;
     index: number;
     highlighted: boolean;
-    /** Quirk kept as released: while the selector has no value at all, options get no aria-selected. */
-    valueUnset: boolean;
     withCheckbox: boolean;
     widgetId: string;
     getOptionProps: ComboboxBehavior["getOptionProps"];
@@ -22,11 +20,14 @@ interface OptionRowProps {
 
 /** Re-renders only when its own option, position or highlight changes. */
 const OptionRow = memo(function OptionRow(props: OptionRowProps): ReactElement {
-    const { option, index, highlighted, valueUnset, withCheckbox, widgetId, getOptionProps } = props;
-    const selected = valueUnset ? undefined : option.selected;
+    const { option, index, highlighted, withCheckbox, widgetId, getOptionProps } = props;
     return (
-        <ComboboxOptionWrapper isHighlighted={highlighted} isSelected={selected} optionProps={getOptionProps(index)}>
-            {withCheckbox && <Checkbox checked={selected} id={`${widgetId}_${option.id}`} />}
+        <ComboboxOptionWrapper
+            isHighlighted={highlighted}
+            isSelected={option.selected}
+            optionProps={getOptionProps(index)}
+        >
+            {withCheckbox && <Checkbox checked={option.selected} id={`${widgetId}_${option.id}`} />}
             <OptionContent
                 option={option}
                 optionContent={props.optionContent}
@@ -88,7 +89,6 @@ export function MultiSelectionMenu({
                         option={option}
                         index={index}
                         highlighted={highlightedIndex === index}
-                        valueUnset={snapshot.value === null}
                         withCheckbox={withCheckbox}
                         widgetId={snapshot.id}
                         getOptionProps={behavior.getOptionProps}

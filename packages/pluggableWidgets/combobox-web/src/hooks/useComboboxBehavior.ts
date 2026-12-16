@@ -372,19 +372,14 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
     // the props of the same render.
     const latestOptionsRef = useRef({ getItemProps, snapshot });
     latestOptionsRef.current = { getItemProps, snapshot };
-    const getOptionProps = useCallback(
-        (index: number) => {
-            const { getItemProps: itemProps, snapshot: current } = latestOptionsRef.current;
-            const option = current.options[index];
-            return {
-                ...itemProps({ index, item: option.id }),
-                // Quirk: in multi mode, while the selector has no value at all (not even an empty
-                // list), options get no aria-selected attribute instead of "false". Kept as released.
-                "aria-selected": multi && current.value === null ? undefined : option.selected
-            };
-        },
-        [multi]
-    );
+    const getOptionProps = useCallback((index: number) => {
+        const { getItemProps: itemProps, snapshot: current } = latestOptionsRef.current;
+        const option = current.options[index];
+        return {
+            ...itemProps({ index, item: option.id }),
+            "aria-selected": option.selected
+        };
+    }, []);
 
     const { loadMore } = snapshot;
     const setPage = useCallback(() => loadMore(), [loadMore]);
@@ -482,6 +477,7 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
         getMenuProps: () =>
             getMenuProps(
                 {
+                    "aria-multiselectable": multi ? true : undefined,
                     onClick: multi ? () => inputRef.current?.focus() : undefined,
                     onMouseDown: preventMenuClose,
                     onScroll: snapshot.loading.lazy ? trackScrolling : undefined
