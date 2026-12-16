@@ -1,19 +1,20 @@
 import classNames from "classnames";
 import { ReactElement } from "react";
 import { ClearButton } from "../../assets/icons";
-import { getValidationErrorId } from "../../helpers/utils";
+import { CaptionContent, getValidationErrorId } from "../../helpers/utils";
 import { useComboboxBehavior } from "../../hooks/useComboboxBehavior";
 import { useComboboxPopover } from "../../hooks/useComboboxPopover";
 import { ComboboxWrapper } from "../ComboboxWrapper";
+import { OptionContent } from "../OptionContent";
 import { InputPlaceholder } from "../Placeholder";
 import { SelectionProps } from "../SelectionProps";
 import { SingleSelectionMenu } from "./SingleSelectionMenu";
 
 export function SingleSelection({ snapshot, keepMenuOpen, className }: SelectionProps): ReactElement {
     const behavior = useComboboxBehavior(snapshot);
-    const popover = useComboboxPopover(snapshot, { alwaysOpen: keepMenuOpen });
-    const isOpen = snapshot.isOpen || keepMenuOpen === true;
-    const customContentEverywhere = snapshot.hints.customContent === "everywhere";
+    const popover = useComboboxPopover(behavior.isOpen, { alwaysOpen: keepMenuOpen });
+    const isOpen = behavior.isOpen || keepMenuOpen === true;
+    const customContentEverywhere = snapshot.settings.customContentType === "yes";
 
     return (
         <div className={classNames("widget-combobox", className)} {...behavior.getRootProps()}>
@@ -21,7 +22,7 @@ export function SingleSelection({ snapshot, keepMenuOpen, className }: Selection
                 ref={popover.setReference}
                 isOpen={isOpen}
                 readOnly={snapshot.readOnly}
-                readOnlyStyle={snapshot.hints.readOnlyStyle}
+                readOnlyStyle={snapshot.settings.readOnlyStyle}
                 toggleProps={behavior.getToggleProps()}
                 validation={snapshot.validation}
                 isLoading={snapshot.loading.lazy && snapshot.loading.isLoading}
@@ -39,7 +40,16 @@ export function SingleSelection({ snapshot, keepMenuOpen, className }: Selection
                         {...behavior.getInputProps()}
                     />
                     <InputPlaceholder isEmpty={!snapshot.value} type={customContentEverywhere ? "custom" : "text"}>
-                        {snapshot.selectedContent}
+                        {snapshot.selected ? (
+                            <OptionContent
+                                option={snapshot.selected}
+                                optionContent={snapshot.slots.optionContent}
+                                customContentType={snapshot.settings.customContentType}
+                                placement="selection"
+                            />
+                        ) : (
+                            <CaptionContent>{snapshot.placeholder}</CaptionContent>
+                        )}
                     </InputPlaceholder>
                 </div>
                 {!snapshot.readOnly && snapshot.clearable && snapshot.value !== null && (

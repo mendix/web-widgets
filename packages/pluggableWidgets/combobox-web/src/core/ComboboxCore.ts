@@ -1,17 +1,17 @@
-import { action, computed, makeObservable, observable } from "mobx";
-import { ReactNode } from "react";
+import { action, computed, makeObservable } from "mobx";
 import { DerivedPropsGate } from "@mendix/widget-plugin-mobx-kit/main";
 import { executeAction } from "@mendix/widget-plugin-platform/framework/execute-action";
 import { ComboboxConfig } from "./Combobox.config";
 import { ComboboxGateProps } from "./ComboboxGate";
 import {
-    ComboboxHints,
+    ComboboxSettings,
     ComboboxLoading,
     ComboboxOptionSnapshot,
     ComboboxTexts,
     ComboboxSnapshot
 } from "./ComboboxSnapshot";
 import { FilterInputEventService } from "./FilterInputEvent.service";
+import { OptionList } from "./OptionList";
 import { Translate, WidgetStatus } from "./WidgetSnapshot";
 import { MultiSelector, Selector, SingleSelector, Status } from "../helpers/types";
 import { textOrFallback } from "../helpers/utils";
@@ -23,21 +23,18 @@ type Envelope = Pick<
     ComboboxSnapshot,
     "id" | "status" | "readOnly" | "validation" | "a11y" | "tabIndex" | "className" | "style"
 >;
-type Selection = Pick<ComboboxSnapshot, "value" | "selected" | "chips" | "selectedContent" | "allSelected">;
-type Input = Pick<ComboboxSnapshot, "inputValue" | "isOpen" | "highlightedIndex">;
+type Selection = Pick<ComboboxSnapshot, "value" | "selected" | "chips" | "placeholder" | "allSelected">;
 type Flags = Pick<ComboboxSnapshot, "mode" | "clearable" | "filterable" | "canSelectAll">;
 type Commands = Pick<
     ComboboxSnapshot,
-    | "open"
-    | "close"
-    | "toggle"
-    | "highlight"
     | "select"
     | "deselect"
     | "toggleItem"
     | "clear"
     | "selectAll"
-    | "setInputValue"
+    | "search"
+    | "resetSearch"
+    | "requestOptions"
     | "loadMore"
     | "enter"
     | "leave"
@@ -49,26 +46,26 @@ function toWidgetStatus(status: Status): WidgetStatus {
     return status === "available" ? "ready" : status;
 }
 
-function hints(config: ComboboxConfig): ComboboxHints {
-    const customContent = { no: "none", yes: "everywhere", listItem: "menuOnly" } as const;
-    return {
+function settings(config: ComboboxConfig): ComboboxSettings {
+    return Object.freeze({
         readOnlyStyle: config.readOnlyStyle,
         selectedItemsStyle: config.selectedItemsStyle,
         selectionMethod: config.selectionMethod,
         loadingType: config.loadingType,
-        customContent: customContent[config.customContentType]
-    };
+        customContentType: config.customContentType
+    });
 }
 
 /**
- * The combobox Core: owns the UI state (open flag, highlighted index; the input text is the
- * selector's search term) and derives the snapshot from the selector store, the static config
- * and the props gate. The View never sees MobX; it reads `snapshot` through `useSyncExternalStore`.
+ * The combobox Core: derives the snapshot from the selector store, the static config and the
+ * props gate, and turns commands into selector writes and Mendix actions. The View never sees
+ * MobX; it reads `snapshot` through `useSyncExternalStore`.
  */
 export class ComboboxCore<S extends Selector = Selector> {
-    isOpen = false;
-    highlightedIndex = -1;
-    readonly hints: ComboboxHints;
+    readonly settings: ComboboxSettings;
+    private readonly optionList = new OptionList();
+    private readonly chipList = new OptionList();
+    private readonly selectedList = new OptionList();
     readonly commands: Commands;
     readonly t: Translate<ComboboxTexts>;
 
@@ -79,53 +76,42 @@ export class ComboboxCore<S extends Selector = Selector> {
         private readonly gate: DerivedPropsGate<ComboboxGateProps>,
         private readonly filterInputEvent: FilterInputEventService
     ) {
-        this.hints = hints(config);
+        this.settings = settings(config);
         this.t = (key, ...params) => this.translate(key, ...params);
-        makeObservable<this, "texts" | "envelope" | "input" | "options" | "selection" | "flags" | "loading">(this, {
-            isOpen: observable,
-            highlightedIndex: observable,
+        makeObservable<this, "texts" | "envelope" | "options" | "selection" | "flags" | "loading">(this, {
             texts: computed,
             envelope: computed,
-            input: computed,
             options: computed,
             selection: computed,
             flags: computed,
             loading: computed,
             snapshot: computed({ keepAlive: true }),
-            open: action,
-            close: action,
-            toggle: action,
-            highlight: action,
             select: action,
             deselect: action,
             toggleItem: action,
             clear: action,
             selectAll: action,
-            setInputValue: action,
+            search: action,
+            resetSearch: action,
+            requestOptions: action,
             loadMore: action,
             enter: action,
             leave: action
         });
         // Bound after makeObservable, so that the bound functions are the action wrappers.
         this.commands = {
-            open: this.open.bind(this),
-            close: this.close.bind(this),
-            toggle: this.toggle.bind(this),
-            highlight: this.highlight.bind(this),
             select: this.select.bind(this),
             deselect: this.deselect.bind(this),
             toggleItem: this.toggleItem.bind(this),
             clear: this.clear.bind(this),
             selectAll: this.selectAll.bind(this),
-            setInputValue: this.setInputValue.bind(this),
+            search: this.search.bind(this),
+            resetSearch: this.resetSearch.bind(this),
+            requestOptions: this.requestOptions.bind(this),
             loadMore: this.loadMore.bind(this),
             enter: this.enter.bind(this),
             leave: this.leave.bind(this)
         };
-    }
-
-    get inputValue(): string {
-        return this.selector.options.searchTerm;
     }
 
     private get multi(): MultiSelector | null {
@@ -176,28 +162,15 @@ export class ComboboxCore<S extends Selector = Selector> {
         };
     }
 
-    private get input(): Input {
-        return {
-            inputValue: this.inputValue,
-            isOpen: this.isOpen,
-            highlightedIndex: this.highlightedIndex
-        };
-    }
-
-    private option(id: string, selected: boolean, highlighted: boolean, content: ReactNode): ComboboxOptionSnapshot {
-        return { id, caption: this.selector.caption.get(id), content, selected, highlighted };
+    private option(id: string, selected: boolean): ComboboxOptionSnapshot {
+        return { id, caption: this.selector.caption.get(id), selected };
     }
 
     private get options(): readonly ComboboxOptionSnapshot[] {
-        const { selector, multi, config } = this;
+        const { selector, multi } = this;
         const ids = multi ? multi.getOptions() : selector.options.getAll();
-        return ids.map((id, index) =>
-            this.option(
-                id,
-                multi ? (multi.currentId?.includes(id) ?? false) : selector.currentId === id,
-                index === this.highlightedIndex,
-                selector.caption.render(id, "options", multi ? `${config.id}_${id}` : undefined)
-            )
+        return this.optionList.share(
+            ids.map(id => this.option(id, multi ? (multi.currentId?.includes(id) ?? false) : selector.currentId === id))
         );
     }
 
@@ -205,36 +178,27 @@ export class ComboboxCore<S extends Selector = Selector> {
         const { selector, multi } = this;
         let next: Selection;
         if (multi) {
-            const ids = multi.currentId ?? [];
-            const chips = ids.map(id => this.option(id, true, false, selector.caption.render(id, "label")));
             next = {
                 value: multi.currentId,
                 selected: null,
-                chips,
-                selectedContent: this.selectedCaptions(ids),
+                chips: this.chipList.share((multi.currentId ?? []).map(id => this.option(id, true))),
+                placeholder: selector.caption.emptyCaption,
                 allSelected: multi.isOptionsSelected()
             };
         } else {
             const single = selector as SingleSelector;
-            const content = selector.caption.render(single.currentId, "label");
+            const [selected = null] = this.selectedList.share(
+                single.currentId === null ? [] : [this.option(single.currentId, true)]
+            );
             next = {
                 value: single.currentId,
-                selected: single.currentId === null ? null : this.option(single.currentId, true, false, content),
+                selected,
                 chips: [],
-                selectedContent: content,
+                placeholder: selector.caption.get(null),
                 allSelected: "none"
             };
         }
         return next;
-    }
-
-    /** What the input area shows for a multi selection: the empty caption, nothing (boxes), or the joined captions. */
-    private selectedCaptions(ids: string[]): string {
-        const { caption } = this.selector;
-        if (ids.length === 0) {
-            return caption.emptyCaption;
-        }
-        return this.config.selectedItemsStyle === "text" ? ids.map(id => caption.get(id)).join(", ") : "";
     }
 
     private get flags(): Flags {
@@ -261,43 +225,21 @@ export class ComboboxCore<S extends Selector = Selector> {
             ...this.envelope,
             ...this.flags,
             ...this.selection,
-            ...this.input,
             ...this.commands,
-            hints: this.hints,
+            searchTerm: this.selector.options.searchTerm,
+            settings: this.settings,
             options: this.options,
             loading: this.loading,
-            slots: { menuFooter: this.config.showFooter ? this.gate.props.menuFooterContent : undefined },
+            slots: {
+                menuFooter: this.config.showFooter ? this.gate.props.menuFooterContent : undefined,
+                optionContent: this.selector.caption.customContent
+            },
             t: this.t
         };
     }
 
     // Commands. Selection writes go through the selector, which writes to the Mendix value; the
     // new value then arrives through props like any other Mendix change.
-
-    open(): void {
-        this.isOpen = true;
-        this.selector.options.requestFirstPage();
-    }
-
-    /** Closing a single-select menu drops the filter text, so the input shows the selection again. A multi-select keeps it. */
-    close(): void {
-        this.isOpen = false;
-        if (this.config.mode === "single") {
-            this.setInputValue("", "reset");
-        }
-    }
-
-    toggle(): void {
-        if (this.isOpen) {
-            this.close();
-        } else {
-            this.open();
-        }
-    }
-
-    highlight(index: number): void {
-        this.highlightedIndex = index;
-    }
 
     select(id: string): void {
         const { multi } = this;
@@ -344,12 +286,17 @@ export class ComboboxCore<S extends Selector = Selector> {
         this.multi?.setValue(this.selector.options.getAll());
     }
 
-    /** The filter text narrows the options; typed text also runs the "On change filter input" action, debounced. */
-    setInputValue(text: string, reason: "input" | "reset" = "input"): void {
+    search(text: string): void {
         this.selector.options.setSearchTerm(text);
-        if (reason === "input") {
-            this.filterInputEvent.notify(text);
-        }
+        this.filterInputEvent.notify(text);
+    }
+
+    resetSearch(): void {
+        this.selector.options.setSearchTerm("");
+    }
+
+    requestOptions(): void {
+        this.selector.options.requestFirstPage();
     }
 
     loadMore(): void {
@@ -362,6 +309,5 @@ export class ComboboxCore<S extends Selector = Selector> {
 
     leave(): void {
         executeAction(this.gate.props.onLeaveEvent);
-        this.close();
     }
 }

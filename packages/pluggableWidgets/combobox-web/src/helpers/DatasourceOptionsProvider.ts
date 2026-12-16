@@ -41,8 +41,8 @@ export class DatasourceOptionsProvider extends BaseOptionsProvider implements Se
     private loadRequestedOn?: ListValue = undefined;
     /** Lazy loading: the datasource is narrowed to the bound value by `loadSelectedValue`, not to a page. */
     private selectedValueLookup = false;
-    /** Lazy loading: the read-only state and datasource filter the first page was requested for. */
-    private firstPageFor?: { readOnly: boolean; filter: ListValue["filter"] } = undefined;
+    /** Lazy loading: the datasource filter the first page was requested for. */
+    private firstPageFor?: { filter: ListValue["filter"] } = undefined;
     private readonly setFilter: (condition: FilterCondition | undefined) => void;
     private readonly abortFilter: () => void;
 
@@ -87,10 +87,13 @@ export class DatasourceOptionsProvider extends BaseOptionsProvider implements Se
         return ds.items ?? (ds.status === "loading" ? this.lastPage : []);
     }
 
-    /** Lazy loading: the first page is requested once per datasource filter and read-only state. */
+    /**
+     * Lazy loading: the first page is requested once per datasource filter, and again once the
+     * datasource dropped it: read-only and unavailable states set its limit to 0.
+     */
     private get firstPageRequested(): boolean {
         const requested = this.firstPageFor;
-        return requested?.readOnly === this.source.props.readOnly && requested.filter === this.ds.filter;
+        return requested !== undefined && requested.filter === this.ds.filter && this.ds.limit > 0;
     }
 
     private get byId(): Map<string, ObjectItem> {
@@ -141,7 +144,7 @@ export class DatasourceOptionsProvider extends BaseOptionsProvider implements Se
     /** Lazy loading: requests the first page unless it was already requested for this filter. */
     requestFirstPage(): void {
         if (this.config.lazyLoading && !this.firstPageRequested) {
-            this.firstPageFor = { readOnly: this.source.props.readOnly, filter: this.ds.filter };
+            this.firstPageFor = { filter: this.ds.filter };
             this.loadMore();
         }
     }

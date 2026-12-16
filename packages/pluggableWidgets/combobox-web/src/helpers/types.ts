@@ -3,15 +3,17 @@ import { ReactNode } from "react";
 import { ThreeStateCheckBoxEnum } from "@mendix/widget-plugin-component-kit/ThreeStateCheckBox";
 
 export type Status = "unavailable" | "loading" | "available";
-export type CaptionPlacement = "label" | "options";
 export type SelectionType = "single" | "multi";
 export type Selector = SingleSelector | MultiSelector;
 export type SortOrder = "asc" | "desc";
 
+export type OptionContent = (id: string) => ReactNode;
+
 export interface CaptionsProvider {
     get(id: string | null): string;
-    render(id: string | null, placement: CaptionPlacement, htmlFor?: string): ReactNode;
     emptyCaption: string;
+    /** The custom content configured for the options, if any. Returns undefined for an option without it. */
+    customContent?: OptionContent;
 }
 
 /**

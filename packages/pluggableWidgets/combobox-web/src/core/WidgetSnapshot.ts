@@ -23,14 +23,14 @@ export interface WidgetA11y {
  * it. Nothing in a snapshot may mention a behaviour library, a positioning library, Atlas, or
  * class names.
  */
-export interface WidgetSnapshot<Hints = object, Texts extends TextMap = TextMap> {
+export interface WidgetSnapshot<Settings = object, Texts extends TextMap = TextMap> {
     id: string;
     status: WidgetStatus;
     readOnly: boolean;
     validation?: string;
     a11y: WidgetA11y;
-    /** Advisory, Atlas-presentation properties from Studio Pro. A custom View may ignore them. */
-    hints: Hints;
+    /** Presentation settings from Studio Pro. A custom View may ignore them. */
+    settings: Settings;
     /** Every user-facing and ARIA text. */
     t: Translate<Texts>;
     /** Studio Pro "Tab index" system property. */

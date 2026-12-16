@@ -1,6 +1,5 @@
 import { CSSProperties } from "react";
 import { useFloatingMenu } from "./useFloatingMenu";
-import { ComboboxSnapshot } from "../core/ComboboxSnapshot";
 
 export interface ComboboxPopover {
     setReference: (node: HTMLElement | null) => void;
@@ -14,10 +13,7 @@ export interface ComboboxPopover {
  * height capped, width matched to the input. `alwaysOpen` is the editor preview's inline menu
  * and disables positioning entirely.
  */
-export function useComboboxPopover(
-    snapshot: ComboboxSnapshot,
-    options: { alwaysOpen?: boolean } = {}
-): ComboboxPopover {
-    const { refs, floatingStyles, isPositioned } = useFloatingMenu(options.alwaysOpen ? false : snapshot.isOpen);
+export function useComboboxPopover(isOpen: boolean, options: { alwaysOpen?: boolean } = {}): ComboboxPopover {
+    const { refs, floatingStyles, isPositioned } = useFloatingMenu(options.alwaysOpen ? false : isOpen);
     return { setReference: refs.setReference, setFloating: refs.setFloating, styles: floatingStyles, isPositioned };
 }

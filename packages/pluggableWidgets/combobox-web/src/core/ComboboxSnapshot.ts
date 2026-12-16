@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { WidgetSnapshot } from "./WidgetSnapshot";
 import {
     LoadingTypeEnum,
+    OptionsSourceAssociationCustomContentTypeEnum,
     ReadOnlyStyleEnum,
     SelectedItemsStyleEnum,
     SelectionMethodEnum
@@ -11,23 +12,18 @@ export interface ComboboxOptionSnapshot {
     id: string;
     /** Always present: the caption attribute, expression or static caption. */
     caption: string;
-    /**
-     * What the View places for this option. The captions provider renders it (plain caption markup
-     * or the custom content configured in Studio Pro), so the editor preview keeps its design-mode
-     * overrides.
-     */
-    content: ReactNode;
     selected: boolean;
-    highlighted: boolean;
 }
 
-export interface ComboboxHints {
+/** Studio Pro settings under their XML names, as the widget applies them. */
+export interface ComboboxSettings {
     readOnlyStyle: ReadOnlyStyleEnum;
+    /** Multi-select only; `boxes` when row-click selection or custom content everywhere requires it. */
     selectedItemsStyle: SelectedItemsStyleEnum;
     selectionMethod: SelectionMethodEnum;
     loadingType: LoadingTypeEnum;
-    /** Studio Pro "no" | "yes" | "listItem". */
-    customContent: "none" | "everywhere" | "menuOnly";
+    /** Of the configured options source. */
+    customContentType: OptionsSourceAssociationCustomContentTypeEnum;
 }
 
 export type ComboboxTexts = {
@@ -50,31 +46,27 @@ export interface ComboboxLoading {
 }
 
 /**
- * The combobox snapshot. All state lives in the Core, including the open flag, the input text
- * and the highlighted index; a behaviour library such as downshift runs in controlled mode
- * against it.
+ * The combobox snapshot: the widget's state and commands. Interaction state (the open flag, the
+ * input text, the highlighted option) belongs to the View; the View reports what the Core needs
+ * through `search`, `resetSearch` and `requestOptions`.
  */
-export interface ComboboxSnapshot extends WidgetSnapshot<ComboboxHints, ComboboxTexts> {
+export interface ComboboxSnapshot extends WidgetSnapshot<ComboboxSettings, ComboboxTexts> {
     mode: "single" | "multi";
 
     // state
     options: readonly ComboboxOptionSnapshot[];
     value: string | readonly string[] | null;
-    /** Single mode: the selected option, with its content rendered for the input area. */
+    /** Single mode: the selected option. */
     selected: ComboboxOptionSnapshot | null;
-    /** Multi mode: the selected options in the configured order, content rendered for a chip. */
+    /** Multi mode: the selected options in the configured order. */
     chips: readonly ComboboxOptionSnapshot[];
     /**
-     * What the input area shows when it is not being typed in: the selected caption or custom
-     * content in single mode, the joined captions or an empty string in multi mode, the empty
-     * option text when nothing is selected.
+     * The caption for no selection: the empty option text, or in single mode the bound value's
+     * display value while no option represents it.
      */
-    selectedContent: ReactNode;
-    /** The filter text typed in the input. Empty while nothing is typed. */
-    inputValue: string;
-    isOpen: boolean;
-    /** Index into `options` of the highlighted option, or -1. */
-    highlightedIndex: number;
+    placeholder: string;
+    /** The text the options are narrowed by. Empty while nothing is typed. */
+    searchTerm: string;
     clearable: boolean;
     filterable: boolean;
     /** Multi mode: the select-all control is configured. */
@@ -82,26 +74,28 @@ export interface ComboboxSnapshot extends WidgetSnapshot<ComboboxHints, Combobox
     /** Multi mode: state of the select-all control. */
     allSelected: "all" | "some" | "none";
     loading: ComboboxLoading;
-    slots: { menuFooter?: ReactNode };
+    /** Widgets configured in Studio Pro, which only React can render. The View decides where they go. */
+    slots: {
+        menuFooter?: ReactNode;
+        /** Present when custom content is configured; undefined for an option without content. */
+        optionContent?: (id: string) => ReactNode;
+    };
 
     // commands, referentially stable
-    open(): void;
-    close(): void;
-    toggle(): void;
-    highlight(index: number): void;
     select(id: string): void;
     deselect(id: string): void;
     toggleItem(id: string): void;
     clear(): void;
     selectAll(): void;
-    /**
-     * Sets the filter text. `input` is the user typing and also runs the "On change filter input"
-     * action; `reset` is the View clearing the text after a selection or on close and runs nothing.
-     */
-    setInputValue(text: string, reason?: "input" | "reset"): void;
+    /** The user typed: narrows the options and runs the "On change filter input" action. */
+    search(text: string): void;
+    /** The View cleared the input text, after a selection or on close: shows every option and runs nothing. */
+    resetSearch(): void;
+    /** The options are about to be shown: loads the first page when lazy loading. */
+    requestOptions(): void;
     loadMore(): void;
     /** The widget received focus from outside: runs the "On enter" action. */
     enter(): void;
-    /** Focus left the widget: runs the "On leave" action and closes the menu. */
+    /** Focus left the widget: runs the "On leave" action. */
     leave(): void;
 }

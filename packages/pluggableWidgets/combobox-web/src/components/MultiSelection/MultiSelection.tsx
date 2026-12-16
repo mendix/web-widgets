@@ -5,6 +5,7 @@ import { getValidationErrorId } from "../../helpers/utils";
 import { useComboboxBehavior } from "../../hooks/useComboboxBehavior";
 import { useComboboxPopover } from "../../hooks/useComboboxPopover";
 import { ComboboxWrapper } from "../ComboboxWrapper";
+import { OptionContent } from "../OptionContent";
 import { InputPlaceholder } from "../Placeholder";
 import { SelectionProps } from "../SelectionProps";
 import { MultiSelectionMenu } from "./MultiSelectionMenu";
@@ -17,17 +18,23 @@ export function MultiSelection({ snapshot, keepMenuOpen, className }: SelectionP
     // which renders SingleSelection exclusively, so MultiSelection never receives it at runtime or in
     // preview; this is a defensive guard. The inline always-open branch (alwaysOpen on the menu wrapper)
     // is intentionally not threaded through MultiSelectionMenu because it is unreachable for multi-select.
-    const popover = useComboboxPopover(snapshot, { alwaysOpen: keepMenuOpen });
-    const isSelectedItemsBoxStyle = snapshot.hints.selectedItemsStyle === "boxes";
+    const popover = useComboboxPopover(behavior.isOpen, { alwaysOpen: keepMenuOpen });
+    const isSelectedItemsBoxStyle = snapshot.settings.selectedItemsStyle === "boxes";
     const selectAllProps = snapshot.canSelectAll ? behavior.getSelectAllProps() : undefined;
+    const selectionText =
+        snapshot.chips.length === 0
+            ? snapshot.placeholder
+            : isSelectedItemsBoxStyle
+              ? ""
+              : snapshot.chips.map(chip => chip.caption).join(", ");
 
     return (
         <div className={classNames("widget-combobox", className)} {...behavior.getRootProps()}>
             <ComboboxWrapper
                 ref={popover.setReference}
-                isOpen={snapshot.isOpen}
+                isOpen={behavior.isOpen}
                 readOnly={snapshot.readOnly}
-                readOnlyStyle={snapshot.hints.readOnlyStyle}
+                readOnlyStyle={snapshot.settings.readOnlyStyle}
                 toggleProps={behavior.getToggleProps()}
                 validation={snapshot.validation}
                 isLoading={snapshot.loading.lazy && snapshot.loading.isLoading}
@@ -37,7 +44,7 @@ export function MultiSelection({ snapshot, keepMenuOpen, className }: SelectionP
                 <div
                     className={classNames(
                         "widget-combobox-selected-items",
-                        `widget-combobox-${snapshot.hints.selectedItemsStyle}`
+                        `widget-combobox-${snapshot.settings.selectedItemsStyle}`
                     )}
                 >
                     {isSelectedItemsBoxStyle &&
@@ -47,7 +54,12 @@ export function MultiSelection({ snapshot, keepMenuOpen, className }: SelectionP
                                 key={chip.id}
                                 {...behavior.getChipProps(index)}
                             >
-                                {chip.content}
+                                <OptionContent
+                                    option={chip}
+                                    optionContent={snapshot.slots.optionContent}
+                                    customContentType={snapshot.settings.customContentType}
+                                    placement="selection"
+                                />
                                 {!snapshot.readOnly && (
                                     <span
                                         className="icon widget-combobox-clear-button"
@@ -64,7 +76,7 @@ export function MultiSelection({ snapshot, keepMenuOpen, className }: SelectionP
                         })}
                         {...behavior.getInputProps()}
                     />
-                    <InputPlaceholder isEmpty={snapshot.chips.length <= 0}>{snapshot.selectedContent}</InputPlaceholder>
+                    <InputPlaceholder isEmpty={snapshot.chips.length <= 0}>{selectionText}</InputPlaceholder>
                 </div>
 
                 {!snapshot.readOnly && snapshot.clearable && snapshot.value !== null && snapshot.value.length > 0 && (

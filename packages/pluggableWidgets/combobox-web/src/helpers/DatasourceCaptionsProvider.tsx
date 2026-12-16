@@ -1,10 +1,8 @@
 import { Big } from "big.js";
 import { DynamicValue, ListAttributeValue, ListExpressionValue, ListWidgetValue, ObjectItem } from "mendix";
 import { computed, makeObservable } from "mobx";
-import { ReactNode } from "react";
 import { DerivedPropsGate } from "@mendix/widget-plugin-mobx-kit/main";
-import { CaptionPlacement, CaptionsProvider } from "./types";
-import { CaptionContent } from "./utils";
+import { CaptionsProvider, OptionContent } from "./types";
 import { OptionsSourceAssociationCustomContentTypeEnum } from "../../typings/ComboboxProps";
 
 /** What a datasource-backed selector exposes to its captions provider. */
@@ -27,7 +25,7 @@ export class DatasourceCaptionsProvider implements CaptionsProvider {
         private readonly items: { item(id: string | null): ObjectItem | undefined },
         protected readonly customContentType: OptionsSourceAssociationCustomContentTypeEnum
     ) {
-        makeObservable(this, { emptyCaption: computed });
+        makeObservable(this, { emptyCaption: computed, customContent: computed });
     }
 
     get emptyCaption(): string {
@@ -51,18 +49,14 @@ export class DatasourceCaptionsProvider implements CaptionsProvider {
         return !caption || caption.status === "unavailable" ? UNAVAILABLE_CAPTION : (caption.value ?? "");
     }
 
-    getCustomContent(id: string | null): ReactNode {
-        const item = this.items.item(id);
-        return item ? this.source.props.customContent?.get(item) : null;
-    }
-
-    render(id: string | null, placement: CaptionPlacement, htmlFor?: string): ReactNode {
-        const { customContentType } = this;
-        const plain = customContentType === "no" || (placement === "label" && customContentType === "listItem");
-        return plain || id === null ? (
-            <CaptionContent htmlFor={htmlFor}>{this.get(id)}</CaptionContent>
-        ) : (
-            <div className="widget-combobox-caption-custom">{this.getCustomContent(id)}</div>
-        );
+    get customContent(): OptionContent | undefined {
+        const widgets = this.source.props.customContent;
+        if (this.customContentType === "no" || !widgets) {
+            return undefined;
+        }
+        return id => {
+            const item = this.items.item(id);
+            return item ? widgets.get(item) : undefined;
+        };
     }
 }

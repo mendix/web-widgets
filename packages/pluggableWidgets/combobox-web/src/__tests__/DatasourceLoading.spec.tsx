@@ -14,8 +14,10 @@ import { ComboboxContainerProps } from "../../typings/ComboboxProps";
 import Combobox from "../Combobox";
 import {
     allItems,
+    associationMultiProps,
     associationSingleProps,
     captionAttribute,
+    captions,
     captionExpression,
     databaseSingleProps,
     valueAttribute
@@ -171,6 +173,113 @@ describe("Combo box datasource loading", () => {
             expect(ds.limit).toBe(0);
             expect(component.queryAllByRole("option")).toHaveLength(0);
             expect(shownCaption(component)).toBe("Apple");
+        });
+
+        it("loads the options again when it turns editable after being read-only", () => {
+            const ds = server();
+            let readOnly = false;
+            const props = (): ComboboxContainerProps =>
+                databaseSingleProps({
+                    ds: ds.view(),
+                    lazyLoading: true,
+                    databaseAttributeString: boundTo(undefined, { readOnly })
+                });
+            const component = render(<Combobox {...props()} />);
+            settle(component, props);
+            fireEvent.click(input(component));
+            settle(component, props);
+            fireEvent.keyDown(input(component), { key: "Escape" });
+            settle(component, props);
+            readOnly = true;
+            settle(component, props);
+
+            readOnly = false;
+            settle(component, props);
+            fireEvent.click(input(component));
+            settle(component, props);
+
+            expect(component.getAllByRole("option").map(option => option.textContent)).toEqual([
+                "Apple",
+                "Banana",
+                "Cherry",
+                "Date"
+            ]);
+        });
+    });
+
+    describe("the search term follows the input text", () => {
+        beforeEach(() => jest.useFakeTimers());
+        afterEach(() => jest.useRealTimers());
+
+        /** What the datasource filter lets through: the search term the widget applied. */
+        function filtered(ds: ListValueServer): string[] {
+            return ds.matching.map(item => captions[item.id]);
+        }
+
+        function type(component: RenderResult, props: () => ComboboxContainerProps, text: string): void {
+            fireEvent.change(input(component), { target: { value: text } });
+            settle(component, props);
+        }
+
+        const everything = ["Apple", "Banana", "Cherry", "Date"];
+        const withE = ["Apple", "Cherry", "Date"];
+
+        it("in single selection, through typing, selecting, Escape, the toggle button and leaving", () => {
+            const ds = server();
+            const props = (): ComboboxContainerProps => associationSingleProps({ ds: ds.view(), lazyLoading: true });
+            const component = render(<Combobox {...props()} />);
+            settle(component, props);
+            fireEvent.click(input(component));
+            settle(component, props);
+
+            type(component, props, "an");
+            expect([input(component).value, filtered(ds)]).toEqual(["an", ["Banana"]]);
+
+            fireEvent.click(component.getByRole("option", { name: "Banana" }));
+            settle(component, props);
+            expect([input(component).value, filtered(ds)]).toEqual(["", everything]);
+
+            fireEvent.click(input(component));
+            type(component, props, "e");
+            expect([input(component).value, filtered(ds)]).toEqual(["e", withE]);
+            fireEvent.keyDown(input(component), { key: "Escape" });
+            settle(component, props);
+            expect([input(component).value, filtered(ds)]).toEqual(["", everything]);
+
+            type(component, props, "e");
+            fireEvent.click(component.container.querySelector(".widget-combobox-down-arrow")!);
+            settle(component, props);
+            expect([input(component).value, filtered(ds)]).toEqual(["", everything]);
+
+            type(component, props, "e");
+            fireEvent.blur(input(component));
+            settle(component, props);
+            expect([input(component).value, filtered(ds)]).toEqual(["", everything]);
+        });
+
+        it("in multi selection, through typing, selecting, Escape and leaving", () => {
+            const ds = server();
+            const props = (): ComboboxContainerProps => associationMultiProps({ ds: ds.view(), lazyLoading: true });
+            const component = render(<Combobox {...props()} />);
+            settle(component, props);
+            fireEvent.click(input(component));
+            settle(component, props);
+
+            type(component, props, "an");
+            expect([input(component).value, filtered(ds)]).toEqual(["an", ["Banana"]]);
+
+            fireEvent.click(component.getByRole("option", { name: "Banana" }));
+            settle(component, props);
+            expect([input(component).value, filtered(ds)]).toEqual(["", everything]);
+
+            type(component, props, "e");
+            fireEvent.keyDown(input(component), { key: "Escape" });
+            settle(component, props);
+            expect([input(component).value, filtered(ds)]).toEqual(["e", withE]);
+
+            fireEvent.blur(input(component));
+            settle(component, props);
+            expect([input(component).value, filtered(ds)]).toEqual(["e", withE]);
         });
     });
 

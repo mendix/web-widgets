@@ -1,12 +1,10 @@
 import { computed, makeObservable } from "mobx";
-import { ReactNode } from "react";
 import { DerivedPropsGate } from "@mendix/widget-plugin-mobx-kit/main";
 import {
     OptionsSourceAssociationCustomContentTypeEnum,
     OptionsSourceStaticDataSourceType
 } from "../../../typings/ComboboxProps";
-import { CaptionPlacement, CaptionsProvider } from "../types";
-import { CaptionContent } from "../utils";
+import { CaptionsProvider, OptionContent } from "../types";
 import { StaticGateProps } from "./gate";
 
 const UNAVAILABLE_CAPTION = "<...>";
@@ -16,7 +14,7 @@ export class StaticCaptionsProvider implements CaptionsProvider {
         private readonly gate: DerivedPropsGate<StaticGateProps>,
         private readonly customContentType: OptionsSourceAssociationCustomContentTypeEnum
     ) {
-        makeObservable(this, { emptyCaption: computed });
+        makeObservable(this, { emptyCaption: computed, customContent: computed });
     }
 
     get emptyCaption(): string {
@@ -40,13 +38,11 @@ export class StaticCaptionsProvider implements CaptionsProvider {
         return caption.value?.toString() || "";
     }
 
-    render(id: string | null, placement: CaptionPlacement, htmlFor?: string): ReactNode {
-        const { customContentType } = this;
-        const plain = customContentType === "no" || (placement === "label" && customContentType === "listItem");
-        return plain || id === null ? (
-            <CaptionContent htmlFor={htmlFor}>{this.get(id)}</CaptionContent>
-        ) : (
-            <div className="widget-combobox-caption-custom">{this.entry(id)?.staticDataSourceCustomContent}</div>
-        );
+    get customContent(): OptionContent | undefined {
+        if (this.customContentType === "no") {
+            return undefined;
+        }
+        const entries = this.gate.props.optionsSourceStaticDataSource;
+        return id => entries[Number(id)]?.staticDataSourceCustomContent ?? undefined;
     }
 }
