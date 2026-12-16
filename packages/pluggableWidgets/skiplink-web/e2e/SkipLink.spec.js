@@ -48,8 +48,8 @@ test.describe("SkipLink:", function () {
         // Check href attribute
         await expect(skipLink).toHaveAttribute("href", "#");
 
-        // Check CSS class
-        await expect(skipLink).toHaveClass("widget-skip-link mx-name-skipLink1");
+        await expect(skipLink).toHaveClass("widget-skip-link");
+        await expect(page.locator(".widget-skip-link-container")).toHaveClass(/mx-name-skipLink1/);
     });
 
     test("visual comparison", async ({ page }) => {
