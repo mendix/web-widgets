@@ -6,6 +6,7 @@ import { FilterComponent } from "./FilterComponent";
 import { DatagridDateFilterContainerProps } from "../../typings/DatagridDateFilterProps";
 import { useActionEvents } from "../helpers/useActionEvents";
 import { useSetup } from "../helpers/useSetup";
+import { useTextsService } from "../services/useTextsService";
 
 interface ContainerProps extends DatagridDateFilterContainerProps {
     filterStore: Date_InputFilterInterface;
@@ -13,6 +14,7 @@ interface ContainerProps extends DatagridDateFilterContainerProps {
 }
 
 export const DateFilterContainer: (props: ContainerProps) => ReactElement = observer(function Container(props) {
+    const texts = useTextsService(props);
     const staticProps = useSetup({
         defaultEndValue: props.defaultEndDate?.value,
         defaultFilter: props.defaultFilter,
@@ -38,6 +40,7 @@ export const DateFilterContainer: (props: ContainerProps) => ReactElement = obse
             endDate={state.endDate}
             expanded={state.expanded}
             filterFn={state.filterFn}
+            filterFnList={texts.filterTypeOptions}
             id={staticProps.id}
             locale={staticProps.locale}
             onButtonKeyDown={controller.handleButtonKeyDown}
@@ -49,10 +52,10 @@ export const DateFilterContainer: (props: ContainerProps) => ReactElement = obse
             onFilterChange={controller.handleFilterChange}
             onKeyDown={controller.handleKeyDown}
             pickerRef={controller.pickerRef}
-            placeholder={props.placeholder?.value}
-            screenReaderButtonCaption={props.screenReaderButtonCaption?.value}
-            screenReaderCalendarCaption={props.screenReaderCalendarCaption?.value}
-            screenReaderInputCaption={props.screenReaderInputCaption?.value}
+            placeholder={texts.placeholder}
+            screenReaderButtonCaption={texts.screenReaderButtonCaption}
+            screenReaderCalendarCaption={texts.screenReaderCalendarCaption}
+            screenReaderInputCaption={texts.screenReaderInputCaption}
             selected={state.selected}
             selectsRange={state.selectsRange}
             startDate={state.startDate}

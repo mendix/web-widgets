@@ -44,7 +44,7 @@ injected(
 );
 injected(isCurrentPageSelectedAtom, CORE.mainGate);
 injected(selectedCountMultiAtom, CORE.mainGate);
-injected(selectionCounterTextsStore, CORE.mainGate, CORE.selection.selectedCount);
+injected(selectionCounterTextsStore, CORE.texts, CORE.selection.selectedCount);
 injected(PageSizeStore, CORE.initPageSize.optional);
 
 // other

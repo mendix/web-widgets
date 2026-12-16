@@ -1,9 +1,11 @@
 import "@testing-library/jest-dom";
 import { render, screen } from "@testing-library/react";
 import { ReactElement } from "react";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { dynamic } from "@mendix/widget-plugin-test-utils";
 import { SignatureContainerProps } from "../../typings/SignatureProps";
 import Signature from "../Signature";
+import { signatureTextDefaults } from "../texts/system-texts.defaults";
 
 const mockSignatureComponent = jest.fn((_props: unknown) => <div data-testid="signature-component" />);
 
@@ -38,7 +40,8 @@ describe("Signature", () => {
         gridCellHeight: 20,
         gridCellWidth: 20,
         gridBorderWidth: 1,
-        ariaRequired: dynamic.available(false)
+        ariaRequired: dynamic.available(false),
+        texts: mockTexts(signatureTextDefaults)
     };
 
     beforeEach(() => {

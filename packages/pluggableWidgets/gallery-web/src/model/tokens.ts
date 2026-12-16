@@ -7,6 +7,7 @@ import { Serializable } from "@mendix/filter-commons/typings/settings";
 import { FilterAPI } from "@mendix/widget-plugin-filtering/context";
 import { CombinedFilter, CombinedFilterConfig } from "@mendix/widget-plugin-filtering/stores/generic/CombinedFilter";
 import { CustomFilterHost } from "@mendix/widget-plugin-filtering/stores/generic/CustomFilterHost";
+import { ObservableSelectorTexts } from "@mendix/widget-plugin-grid/core/models/selection.model";
 import { ClickActionHelper } from "@mendix/widget-plugin-grid/helpers/ClickActionHelper";
 import { GridPageControl } from "@mendix/widget-plugin-grid/interfaces/GridPageControl";
 import { FocusTargetController } from "@mendix/widget-plugin-grid/keyboard-navigation/FocusTargetController";
@@ -65,10 +66,7 @@ export const CORE_TOKENS = {
         selectedCount: token<ComputedAtom<number>>(label("@computed:selectedCount")),
         isAllItemsSelected: token<ComputedAtom<boolean>>(label("@computed:isAllItemsSelected")),
         isCurrentPageSelected: token<ComputedAtom<boolean>>(label("@computed:isCurrentPageSelected")),
-        selectedCounterTextsStore: token<{
-            clearSelectionButtonLabel: string;
-            selectedCountText: string;
-        }>(label("@store:selectedCounterTextsStore"))
+        selectedCounterTextsStore: token<ObservableSelectorTexts>(label("@store:selectedCounterTextsStore"))
     },
 
     // pagination

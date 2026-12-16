@@ -20,11 +20,7 @@ export function getProperties(values: GalleryPreviewProps, defaultProperties: Pr
     }
 
     if (values.itemSelection !== "Multi") {
-        hidePropertiesIn(defaultProperties, values, [
-            "keepSelection",
-            "selectionCountPosition",
-            "clearSelectionButtonLabel"
-        ]);
+        hidePropertiesIn(defaultProperties, values, ["keepSelection", "selectionCountPosition"]);
     }
 
     const usePersonalization = values.storeFilters || values.storeSort;
@@ -46,10 +42,6 @@ export function getProperties(values: GalleryPreviewProps, defaultProperties: Pr
         }
 
         hidePropertiesIn(defaultProperties, values, ["useCustomPagination", "customPagination"]);
-    }
-
-    if (values.pagination !== "loadMore") {
-        hidePropertyIn(defaultProperties, values, "loadMoreButtonCaption");
     }
 
     return defaultProperties;

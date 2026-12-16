@@ -13,7 +13,7 @@ const chevronDownIconDark = `<?xml version="1.0" encoding="UTF-8"?><svg width="3
 import AscIconDark from "./assets/asc-dark.svg";
 import AscIcon from "./assets/asc.svg";
 
-export const getPreview = (values: DropdownSortPreviewProps, isDarkMode: boolean): StructurePreviewProps => {
+export const getPreview = (_values: DropdownSortPreviewProps, isDarkMode: boolean): StructurePreviewProps => {
     const palette = structurePreviewPalette[isDarkMode ? "dark" : "light"];
     return {
         type: "RowLayout",
@@ -34,7 +34,7 @@ export const getPreview = (values: DropdownSortPreviewProps, isDarkMode: boolean
                             text({
                                 fontColor: palette.text.secondary,
                                 italic: true
-                            })(values.emptyOptionCaption || " ")
+                            })(" ")
                         ],
                         grow: 1
                     } as ContainerProps,

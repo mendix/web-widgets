@@ -9,6 +9,7 @@ import {
     SelectionMultiValue,
     SelectionSingleValue
 } from "mendix";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import {
     attrId,
     dynamic,
@@ -22,6 +23,7 @@ import {
     SelectionSingleValueBuilder
 } from "@mendix/widget-plugin-test-utils";
 import { ComboboxContainerProps, OptionsSourceStaticDataSourceType } from "../../../typings/ComboboxProps";
+import { comboboxTextDefaults } from "../../core/system-texts.defaults";
 
 /**
  * Complete, valid ComboboxContainerProps. Every static prop has a value, so a test only
@@ -64,7 +66,6 @@ export function baseProps(overrides: Partial<ComboboxContainerProps> = {}): Comb
         selectionMethod: "checkbox",
         selectedItemsStyle: "text",
         selectAllButton: false,
-        selectAllButtonCaption: dynamic.available("Select all"),
         customEditability: "default",
         customEditabilityExpression: dynamic.available(true),
         readOnlyStyle: "bordered",
@@ -73,11 +74,12 @@ export function baseProps(overrides: Partial<ComboboxContainerProps> = {}): Comb
         onChangeFilterInputEvent: undefined,
         ariaRequired: dynamic.available(false),
         ariaLabel: undefined,
-        clearButtonAriaLabel: dynamic.available("Clear"),
-        removeValueAriaLabel: dynamic.available("Remove"),
-        a11ySelectedValue: dynamic.available("Selected value:"),
-        a11yOptionsAvailable: dynamic.available("Options available:"),
-        a11yInstructions: dynamic.available("Use arrows"),
+        texts: mockTexts(comboboxTextDefaults, {
+            clearButtonAriaLabel: "Clear",
+            removeValueAriaLabel: "Remove",
+            a11yOptionsAvailable: "Options available: {1}",
+            a11yInstructions: "Use arrows"
+        }),
         lazyLoading: false,
         loadingType: "spinner",
         selectedItemsSorting: "none",

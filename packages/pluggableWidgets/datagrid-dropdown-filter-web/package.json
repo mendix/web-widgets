@@ -18,7 +18,7 @@
     },
     "packagePath": "com.mendix.widget.web",
     "marketplace": {
-        "minimumMXVersion": "9.17.0",
+        "minimumMXVersion": "11.18.0",
         "appName": "Drop-down Filter"
     },
     "testProject": {
@@ -47,6 +47,7 @@
         "@mendix/widget-plugin-dropdown-filter": "workspace:^",
         "@mendix/widget-plugin-external-events": "workspace:*",
         "@mendix/widget-plugin-filtering": "workspace:*",
+        "@mendix/widget-plugin-grid": "workspace:*",
         "classnames": "^2.5.1"
     },
     "devDependencies": {

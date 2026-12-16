@@ -57,5 +57,49 @@
                 </property>
             </propertyGroup>
         </propertyGroup>
+        <propertyGroup caption="Texts">
+            <propertyGroup caption="System texts">
+                <systemProperty key="Text">
+                    <text key="paginationBulletMessage">
+                        <caption>Pagination bullet label</caption>
+                        <translations>
+                            <translation lang="en_US">Go to slide {1}</translation>
+                            <translation lang="nl_NL">Ga naar dia {1}</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Slide number" />
+                        </parameters>
+                    </text>
+                    <text key="prevSlideMessage">
+                        <caption>Previous slide label</caption>
+                        <translations>
+                            <translation lang="en_US">Previous slide</translation>
+                            <translation lang="nl_NL">Vorige dia</translation>
+                        </translations>
+                    </text>
+                    <text key="nextSlideMessage">
+                        <caption>Next slide label</caption>
+                        <translations>
+                            <translation lang="en_US">Next slide</translation>
+                            <translation lang="nl_NL">Volgende dia</translation>
+                        </translations>
+                    </text>
+                    <text key="firstSlideMessage">
+                        <caption>First slide message</caption>
+                        <translations>
+                            <translation lang="en_US">This is the first slide</translation>
+                            <translation lang="nl_NL">Dit is de eerste dia</translation>
+                        </translations>
+                    </text>
+                    <text key="lastSlideMessage">
+                        <caption>Last slide message</caption>
+                        <translations>
+                            <translation lang="en_US">This is the last slide</translation>
+                            <translation lang="nl_NL">Dit is de laatste dia</translation>
+                        </translations>
+                    </text>
+                </systemProperty>
+            </propertyGroup>
+        </propertyGroup>
     </properties>
 </widget>

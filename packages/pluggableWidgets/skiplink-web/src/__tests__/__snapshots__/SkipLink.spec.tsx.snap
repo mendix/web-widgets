@@ -15,7 +15,7 @@ exports[`SkipLink renders skiplink widget and adds skip link to DOM 1`] = `
 </div>
 `;
 
-exports[`SkipLink renders with custom link text 1`] = `
+exports[`SkipLink renders the link text from the system texts 1`] = `
 <div
   id="root"
 >
@@ -24,7 +24,7 @@ exports[`SkipLink renders with custom link text 1`] = `
       class="widget-skip-link mx-skiplink"
       href="#main-content"
     >
-      Jump to content
+      Ga naar de hoofdinhoud
     </a>
   </div>
 </div>

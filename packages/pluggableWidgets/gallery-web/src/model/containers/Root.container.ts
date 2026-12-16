@@ -34,7 +34,7 @@ const _01_datasourceBindings: BindingGroup = {
         injected(totalCountAtom, CORE.mainGate);
         injected(isAllItemsPresentAtom, CORE.data.offset, CORE.data.hasMoreItems);
         injected(selectedCountMultiAtom, CORE.mainGate);
-        injected(selectionCounterTextsStore, CORE.mainGate, CORE.selection.selectedCount);
+        injected(selectionCounterTextsStore, CORE.texts, CORE.selection.selectedCount);
     },
     define(container: Container) {
         container.bind(CORE.data.hasMoreItems).toInstance(hasMoreItemsAtom).inTransientScope();

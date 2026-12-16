@@ -1,16 +1,26 @@
-import { fireEvent, render } from "@testing-library/react";
+import "@testing-library/jest-dom";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { ReactElement } from "react";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { getGlobalSortContext, SortAPI } from "@mendix/widget-plugin-sorting/react/context";
 import { SortStoreHost } from "@mendix/widget-plugin-sorting/stores/SortStoreHost";
 import { attrId, dynamic, ListAttributeValueBuilder } from "@mendix/widget-plugin-test-utils";
 import { AttributesType, DropdownSortContainerProps } from "../../../typings/DropdownSortProps";
 import { DropdownSort } from "../../DropdownSort";
+import { TextsService } from "../../services/Texts.service";
+import { dropdownSortTextDefaults } from "../../system-texts.defaults";
+
+jest.mock("../../services/Texts.service", () => {
+    const actual = jest.requireActual("../../services/Texts.service");
+    return { TextsService: jest.fn(gate => new actual.TextsService(gate)) };
+});
 
 const commonProps: DropdownSortContainerProps = {
     class: "filter-custom-class",
     tabIndex: 0,
     name: "test-key",
-    attributes: []
+    attributes: [],
+    texts: mockTexts(dropdownSortTextDefaults)
 };
 
 const createAPI = (observer: SortStoreHost): SortAPI => ({
@@ -71,6 +81,79 @@ describe("Dropdown Sort", () => {
                     api
                 );
                 expect(asFragment()).toMatchSnapshot();
+            });
+        });
+
+        describe("with system texts", () => {
+            let attributes: DropdownSortContainerProps["attributes"];
+            let api: SortAPI;
+            beforeEach(() => {
+                api = createAPI(new SortStoreHost());
+                attributes = mockAttributes();
+            });
+
+            it("labels the controls and the empty option with the system texts", () => {
+                const texts = mockTexts(dropdownSortTextDefaults, {
+                    placeholder: "Kies een attribuut",
+                    emptyOptionCaption: "Geen sortering",
+                    screenReaderButtonCaption: "Sorteervolgorde",
+                    screenReaderInputCaption: "Sorteren op"
+                });
+                renderWithSortAPI(<DropdownSort {...commonProps} attributes={attributes} texts={texts} />, api);
+
+                const input = screen.getByRole("textbox", { name: "Sorteren op" });
+                expect(input).toHaveAttribute("placeholder", "Kies een attribuut");
+                expect(screen.getByRole("button", { name: "Sorteervolgorde" })).toBeInTheDocument();
+
+                fireEvent.click(input);
+
+                expect(screen.getAllByRole("menuitem").map(item => item.textContent)).toEqual([
+                    "Geen sortering",
+                    "Option 1",
+                    "Option 2"
+                ]);
+            });
+
+            it("leaves the placeholder blank and names the empty option by default", () => {
+                renderWithSortAPI(<DropdownSort {...commonProps} attributes={attributes} />, api);
+
+                const input = screen.getByRole("textbox", { name: "Sort by" });
+                expect(input).toHaveAttribute("placeholder", "");
+
+                fireEvent.click(input);
+
+                expect(screen.getAllByRole("menuitem").map(item => item.textContent)).toEqual([
+                    "Select an attribute",
+                    "Option 1",
+                    "Option 2"
+                ]);
+            });
+
+            it("builds its texts once and follows the latest texts prop", () => {
+                jest.mocked(TextsService).mockClear();
+                const SortContext = getGlobalSortContext();
+                const { rerender } = render(
+                    <SortContext.Provider value={api}>
+                        <DropdownSort {...commonProps} attributes={attributes} />
+                    </SortContext.Provider>
+                );
+
+                rerender(
+                    <SortContext.Provider value={api}>
+                        <DropdownSort
+                            {...commonProps}
+                            attributes={attributes}
+                            texts={mockTexts(dropdownSortTextDefaults, {
+                                emptyOptionCaption: "Geen sortering",
+                                screenReaderInputCaption: "Sorteren op"
+                            })}
+                        />
+                    </SortContext.Provider>
+                );
+
+                expect(TextsService).toHaveBeenCalledTimes(1);
+                fireEvent.click(screen.getByRole("textbox", { name: "Sorteren op" }));
+                expect(screen.getAllByRole("menuitem")[0]).toHaveTextContent("Geen sortering");
             });
         });
 

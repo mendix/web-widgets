@@ -3,6 +3,7 @@ import { Big } from "big.js";
 import { ValueStatus } from "mendix";
 import { Ref } from "react";
 import type { Crop, PixelCrop } from "react-image-crop";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { actionValue, dynamic } from "@mendix/widget-plugin-test-utils";
 import type { ImageCropperContainerProps } from "../../typings/ImageCropperProps";
 
@@ -68,6 +69,7 @@ jest.mock("../utils/cropImage", () => ({
 }));
 
 import { ImageCropper } from "../ImageCropper";
+import { imageCropperTextDefaults } from "../texts/system-texts.defaults";
 
 type ImageProp = ImageCropperContainerProps["image"];
 type WebImage = NonNullable<ImageProp["value"]>;
@@ -98,6 +100,7 @@ function makeProps(overrides: Partial<ImageCropperContainerProps> = {}): ImageCr
         aspectRatio: "free",
         customAspectWidth: dynamic.available(new Big(1)),
         customAspectHeight: dynamic.available(new Big(1)),
+        texts: mockTexts(imageCropperTextDefaults),
         boundaryWidth: 300,
         boundaryHeight: 300,
         initialCropSize: 80,

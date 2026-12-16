@@ -7,14 +7,23 @@
     <helpUrl />
     <properties>
         <propertyGroup caption="General">
-            <property key="linkText" type="string" defaultValue="Skip to main content">
-                <caption>Link text</caption>
-                <description>The text displayed in the skip link.</description>
-            </property>
             <property key="mainContentId" type="string" required="false">
                 <caption>Main content ID</caption>
                 <description>The id of the main content element to jump to, if left empty the skip link widget will search for a main tag on the page.</description>
             </property>
+        </propertyGroup>
+        <propertyGroup caption="Texts">
+            <propertyGroup caption="System texts">
+                <systemProperty key="Text">
+                    <text key="linkText">
+                        <caption>Link text</caption>
+                        <translations>
+                            <translation lang="en_US">Skip to main content</translation>
+                            <translation lang="nl_NL">Ga naar de hoofdinhoud</translation>
+                        </translations>
+                    </text>
+                </systemProperty>
+            </propertyGroup>
         </propertyGroup>
     </properties>
 </widget>

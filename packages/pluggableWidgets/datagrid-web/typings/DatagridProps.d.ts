@@ -107,11 +107,43 @@ export interface ColumnsPreviewType {
     wrapText: boolean;
 }
 
+export interface Translations {
+    filterSectionTitle: [];
+    exportDialogLabel: [];
+    cancelExportLabel: [];
+    selectRowLabel: [];
+    selectAllRowsLabel: [];
+    singleSelectionColumnLabel: [];
+    selectingAllLabel: [];
+    cancelSelectionLabel: [];
+    selectedCountTemplateSingular: [params: [count: string]];
+    selectedCountTemplatePlural: [params: [count: string]];
+    selectAllText: [];
+    selectAllTemplate: [params: [count: string]];
+    allSelectedText: [params: [count: string]];
+    clearSelectionButtonLabel: [];
+    loadMoreButtonCaption: [];
+    paginationAriaLabel: [];
+    firstPageAriaLabel: [];
+    previousPageAriaLabel: [];
+    nextPageAriaLabel: [];
+    lastPageAriaLabel: [];
+    pagingStatusRangeWithTotal: [params: [firstItem: string, lastItem: string, totalItems: string]];
+    pagingStatusRange: [params: [firstItem: string, lastItem: string]];
+    pagingStatusCountWithTotal: [params: [itemCount: string, totalItems: string]];
+    pagingStatusAriaLabel: [params: [status: string]];
+    columnSelectorLabel: [];
+    sortColumnAriaLabel: [params: [columnCaption: string]];
+}
+
 export interface DatagridContainerProps {
     name: string;
     class: string;
     style?: CSSProperties;
     tabIndex?: number;
+    texts: {
+        translate: <K extends keyof Translations>(key: K, ...params: Translations[K]) => string;
+    };
     datasource: ListValue;
     refreshInterval: number;
     columns: ColumnsType[];
@@ -156,7 +188,6 @@ export interface DatagridContainerProps {
     showPagingButtons: ShowPagingButtonsEnum;
     showNumberOfRows: boolean;
     pagingPosition: PagingPositionEnum;
-    loadMoreButtonCaption?: DynamicValue<string>;
     dynamicPageSize?: EditableValue<Big>;
     dynamicPage?: EditableValue<Big>;
     totalCountValue?: EditableValue<Big>;
@@ -172,20 +203,6 @@ export interface DatagridContainerProps {
     configurationStorageType: ConfigurationStorageTypeEnum;
     configurationAttribute?: EditableValue<string>;
     storeFiltersInPersonalization: boolean;
-    filterSectionTitle?: DynamicValue<string>;
-    exportDialogLabel?: DynamicValue<string>;
-    cancelExportLabel?: DynamicValue<string>;
-    selectRowLabel?: DynamicValue<string>;
-    selectAllRowsLabel?: DynamicValue<string>;
-    singleSelectionColumnLabel?: DynamicValue<string>;
-    selectingAllLabel?: DynamicValue<string>;
-    cancelSelectionLabel?: DynamicValue<string>;
-    selectedCountTemplateSingular?: DynamicValue<string>;
-    selectedCountTemplatePlural?: DynamicValue<string>;
-    selectAllText: DynamicValue<string>;
-    selectAllTemplate: DynamicValue<string>;
-    allSelectedText: DynamicValue<string>;
-    clearSelectionButtonLabel?: DynamicValue<string>;
 }
 
 export interface DatagridPreviewProps {
@@ -226,7 +243,6 @@ export interface DatagridPreviewProps {
     showPagingButtons: ShowPagingButtonsEnum;
     showNumberOfRows: boolean;
     pagingPosition: PagingPositionEnum;
-    loadMoreButtonCaption: string;
     dynamicPageSize: string;
     dynamicPage: string;
     totalCountValue: string;
@@ -243,18 +259,4 @@ export interface DatagridPreviewProps {
     configurationAttribute: string;
     storeFiltersInPersonalization: boolean;
     onConfigurationChange: {} | null;
-    filterSectionTitle: string;
-    exportDialogLabel: string;
-    cancelExportLabel: string;
-    selectRowLabel: string;
-    selectAllRowsLabel: string;
-    singleSelectionColumnLabel: string;
-    selectingAllLabel: string;
-    cancelSelectionLabel: string;
-    selectedCountTemplateSingular: string;
-    selectedCountTemplatePlural: string;
-    selectAllText: string;
-    selectAllTemplate: string;
-    allSelectedText: string;
-    clearSelectionButtonLabel: string;
 }

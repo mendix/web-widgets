@@ -3,8 +3,11 @@ import { parseStyle } from "@mendix/widget-plugin-platform/preview/parse-style";
 import { withSortAPI } from "@mendix/widget-plugin-sorting/react/hocs/withSortAPI";
 import { DropdownSortPreviewProps } from "../typings/DropdownSortProps";
 import { SortComponent } from "./components/SortComponent";
+import { TextsService } from "./services/Texts.service";
 
 const DropdownPreview = withSortAPI(SortComponent);
+
+const texts = new TextsService({ props: {} });
 
 export function preview(props: DropdownSortPreviewProps): ReactElement {
     return (
@@ -12,10 +15,10 @@ export function preview(props: DropdownSortPreviewProps): ReactElement {
             value={null}
             direction="asc"
             className={props.className}
-            placeholder={props.emptyOptionCaption}
+            placeholder={texts.placeholder}
             options={[{ caption: "optionCaption", value: "option" }]}
-            screenReaderButtonCaption={props.screenReaderButtonCaption}
-            screenReaderInputCaption={props.screenReaderInputCaption}
+            screenReaderButtonCaption={texts.screenReaderButtonCaption}
+            screenReaderInputCaption={texts.screenReaderInputCaption}
             styles={parseStyle(props.style)}
             isPreview
         />

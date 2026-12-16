@@ -18,7 +18,8 @@ describe("ColorPicker", () => {
             onChange: jest.fn(),
             onColorChange: jest.fn(),
             id: "color-picker",
-            name: "color picker"
+            name: "color picker",
+            getInvalidFormatMessage: sampleFormat => `Invalid format, use ${sampleFormat}`
         };
         user = userEvent.setup();
     });

@@ -9,8 +9,8 @@ export interface BaseProps {
     id?: string;
     name: string;
     placeholder?: string;
-    screenReaderButtonCaption?: string;
-    screenReaderInputCaption?: string;
+    screenReaderButtonCaption: string;
+    screenReaderInputCaption: string;
     styles?: CSSProperties;
     tabIndex?: number;
     badge?: string;

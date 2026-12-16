@@ -2,33 +2,13 @@ import { observer } from "mobx-react-lite";
 import { ReactElement, useRef } from "react";
 import { useOnResetValueEvent, useOnSetValueEvent } from "@mendix/widget-plugin-external-events/hooks";
 import { StringFilterController } from "@mendix/widget-plugin-filtering/controllers/input/StringInputController";
-import { FilterFnList, InputWithFilters } from "@mendix/widget-plugin-filtering/controls";
+import { InputWithFilters } from "@mendix/widget-plugin-filtering/controls";
 import { useBasicSync } from "@mendix/widget-plugin-filtering/helpers/useBasicSync";
 import { String_InputFilterInterface } from "@mendix/widget-plugin-filtering/typings/InputFilterInterface";
 import { useSetup } from "@mendix/widget-plugin-mobx-kit/react/useSetup";
 import { generateUUID } from "@mendix/widget-plugin-platform/framework/generate-uuid";
-import { DatagridTextFilterContainerProps, DefaultFilterEnum } from "../../typings/DatagridTextFilterProps";
-
-const filterDefs: Record<DefaultFilterEnum, string> = {
-    contains: "Contains",
-    startsWith: "Starts with",
-    endsWith: "Ends with",
-    greater: "Greater than",
-    greaterEqual: "Greater than or equal",
-    equal: "Equal",
-    notEqual: "Not equal",
-    smaller: "Smaller than",
-    smallerEqual: "Smaller than or equal",
-    empty: "Empty",
-    notEmpty: "Not empty"
-};
-
-const filters: FilterFnList<DefaultFilterEnum> = Object.entries(filterDefs).map(
-    ([value, label]: [DefaultFilterEnum, string]) => ({
-        value,
-        label
-    })
-);
+import { DatagridTextFilterContainerProps } from "../../typings/DatagridTextFilterProps";
+import { useTextsService } from "../services/useTextsService";
 
 export interface ContainerProps extends DatagridTextFilterContainerProps {
     parentChannelName?: string;
@@ -39,6 +19,7 @@ export const TextFilterContainer: (props: ContainerProps) => ReactElement = obse
     function TextFilterContainer(props) {
         const id = (useRef<string>(undefined).current ??= `TextFilter${generateUUID()}`);
 
+        const texts = useTextsService(props);
         const controller = useSetup(
             () =>
                 new StringFilterController({
@@ -67,15 +48,15 @@ export const TextFilterContainer: (props: ContainerProps) => ReactElement = obse
                 className={props.class}
                 disableInputs={controller.disableInputs}
                 filterFn={controller.selectedFn}
-                filterFnList={filters}
+                filterFnList={texts.filterTypeOptions}
                 id={id}
                 inputRef={controller.inputRef}
                 inputStores={controller.inputs}
                 name={props.name}
                 onFilterChange={controller.handleFilterFnChange}
-                placeholder={props.placeholder?.value}
-                screenReaderButtonCaption={props.screenReaderButtonCaption?.value}
-                screenReaderInputCaption={props.screenReaderInputCaption?.value}
+                placeholder={texts.placeholder}
+                screenReaderButtonCaption={texts.screenReaderButtonCaption}
+                screenReaderInputCaption={texts.screenReaderInputCaption}
                 styles={props.style}
                 tabIndex={props.tabIndex}
                 defaultValue={props.defaultValue?.value}

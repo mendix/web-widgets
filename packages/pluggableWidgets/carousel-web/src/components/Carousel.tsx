@@ -6,6 +6,8 @@ import { Swiper, SwiperClass, SwiperSlide } from "swiper/react";
 import { PaginationOptions, SwiperOptions } from "swiper/types";
 import "swiper/css";
 import "swiper/css/bundle";
+import { SystemTexts } from "@mendix/widget-plugin-grid/system-texts/main";
+import { Translations } from "../../typings/CarouselProps";
 
 interface CarouselItem {
     id: GUID;
@@ -30,6 +32,11 @@ export interface CarouselProps {
     tabIndex?: number | undefined;
     onClick?: () => void;
     items: CarouselItem[];
+    texts: SystemTexts<Translations>;
+}
+
+function escapeAttribute(value: string): string {
+    return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 export function Carousel(props: CarouselProps): ReactElement {
@@ -46,7 +53,8 @@ export function Carousel(props: CarouselProps): ReactElement {
         className,
         tabIndex,
         id,
-        onClick
+        onClick,
+        texts
     } = props;
     const [activeIndex, setActiveIndex] = useState<number>(0);
 
@@ -61,9 +69,9 @@ export function Carousel(props: CarouselProps): ReactElement {
         type: "bullets",
         clickable: true,
         renderBullet: (index, className) =>
-            `<span role="button" aria-controls="${getSlideId(
-                items[index]
-            )}" aria-label="Go to slide ${index}" class="${className}"></span>`
+            `<span role="button" aria-controls="${getSlideId(items[index])}" aria-label="${escapeAttribute(
+                texts.translate("paginationBulletMessage", [`${index + 1}`])
+            )}" class="${className}"></span>`
     };
 
     const perView = Math.max(1, slidesPerView ?? 1);
@@ -87,7 +95,13 @@ export function Carousel(props: CarouselProps): ReactElement {
         modules: [A11y, Navigation, Pagination, EffectFade, Autoplay, Keyboard],
         a11y: {
             enabled: true,
-            slideRole: "listitem"
+            slideRole: "listitem",
+            prevSlideMessage: texts.translate("prevSlideMessage"),
+            nextSlideMessage: texts.translate("nextSlideMessage"),
+            firstSlideMessage: texts.translate("firstSlideMessage"),
+            lastSlideMessage: texts.translate("lastSlideMessage"),
+            // Swiper fills in the slide number itself.
+            paginationBulletMessage: texts.translate("paginationBulletMessage", ["{{index}}"])
         },
         keyboard: {
             enabled: true

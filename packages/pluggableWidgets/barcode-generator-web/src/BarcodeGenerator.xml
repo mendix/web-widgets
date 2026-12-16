@@ -23,33 +23,9 @@
                         <enumerationValue key="Custom">Custom</enumerationValue>
                     </enumerationValues>
                 </property>
-                <property key="emptyMessage" type="textTemplate" required="false">
-                    <caption>Empty message</caption>
-                    <description />
-                    <translations>
-                        <translation lang="en_US">No barcode value provided</translation>
-                        <translation lang="nl_NL">Geen barcodewaarde opgegeven</translation>
-                    </translations>
-                </property>
                 <property key="allowDownload" type="boolean" defaultValue="false">
                     <caption>Allow download</caption>
                     <description>Adds a download button</description>
-                </property>
-                <property key="downloadButtonCaption" type="textTemplate" required="false">
-                    <caption>Button text</caption>
-                    <description />
-                    <translations>
-                        <translation lang="en_US">Download</translation>
-                        <translation lang="nl_NL">Downloaden</translation>
-                    </translations>
-                </property>
-                <property key="downloadButtonAriaLabel" type="textTemplate" required="false">
-                    <caption>Button aria-label</caption>
-                    <description />
-                    <translations>
-                        <translation lang="en_US">Download code as file</translation>
-                        <translation lang="nl_NL">Sla code op als bestand</translation>
-                    </translations>
                 </property>
                 <property key="downloadFileName" type="textTemplate" required="false">
                     <caption>File name</caption>
@@ -246,6 +222,61 @@
                     <caption>Excavate background</caption>
                     <description>Remove QR code dots behind the image</description>
                 </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Texts">
+            <propertyGroup caption="System texts">
+                <systemProperty key="Text">
+                    <text key="emptyMessage">
+                        <caption>Empty message</caption>
+                        <translations>
+                            <translation lang="en_US">No barcode value provided</translation>
+                            <translation lang="nl_NL">Geen barcodewaarde opgegeven</translation>
+                        </translations>
+                    </text>
+                    <text key="downloadButtonCaption">
+                        <caption>Download button text</caption>
+                        <translations>
+                            <translation lang="en_US">Download</translation>
+                            <translation lang="nl_NL">Downloaden</translation>
+                        </translations>
+                    </text>
+                    <text key="downloadButtonAriaLabel">
+                        <caption>Download button aria-label</caption>
+                        <translations>
+                            <translation lang="en_US">Download code as file</translation>
+                            <translation lang="nl_NL">Sla code op als bestand</translation>
+                        </translations>
+                    </text>
+                    <text key="barcodeErrorTitle">
+                        <caption>Barcode error title</caption>
+                        <translations>
+                            <translation lang="en_US">Unable to generate barcode.</translation>
+                            <translation lang="nl_NL">Kan de barcode niet genereren.</translation>
+                        </translations>
+                    </text>
+                    <text key="barcodeErrorMessage">
+                        <caption>Barcode error message</caption>
+                        <translations>
+                            <translation lang="en_US">Please check the barcode value and format configuration.</translation>
+                            <translation lang="nl_NL">Controleer de barcodewaarde en de formaatconfiguratie.</translation>
+                        </translations>
+                    </text>
+                    <text key="dataMatrixErrorTitle">
+                        <caption>Data Matrix error title</caption>
+                        <translations>
+                            <translation lang="en_US">Unable to generate Data Matrix.</translation>
+                            <translation lang="nl_NL">Kan de Data Matrix niet genereren.</translation>
+                        </translations>
+                    </text>
+                    <text key="dataMatrixErrorMessage">
+                        <caption>Data Matrix error message</caption>
+                        <translations>
+                            <translation lang="en_US">Please check the value and format configuration.</translation>
+                            <translation lang="nl_NL">Controleer de waarde en de formaatconfiguratie.</translation>
+                        </translations>
+                    </text>
+                </systemProperty>
             </propertyGroup>
         </propertyGroup>
     </properties>

@@ -18,7 +18,7 @@
     },
     "packagePath": "com.mendix.widget.web",
     "marketplace": {
-        "minimumMXVersion": "9.17.0",
+        "minimumMXVersion": "11.18.0",
         "appName": "Tree Node"
     },
     "testProject": {
@@ -45,6 +45,8 @@
     },
     "dependencies": {
         "@mendix/widget-plugin-component-kit": "workspace:*",
+        "@mendix/widget-plugin-grid": "workspace:*",
+        "@mendix/widget-plugin-mobx-kit": "workspace:*",
         "classnames": "^2.5.1"
     },
     "devDependencies": {

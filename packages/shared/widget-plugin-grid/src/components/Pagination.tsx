@@ -1,5 +1,6 @@
 import { Dispatch, Fragment, HTMLAttributes, ReactElement, SetStateAction } from "react";
 import ControlIcon from "../internal/ControlIcon.js";
+import { SystemTextDefaults, SystemTexts } from "../system-texts/system-texts.model.js";
 
 // copied from DatagridProps.d.ts
 type PaginationEnum = "buttons" | "virtualScrolling" | "loadMore";
@@ -16,14 +17,35 @@ export interface PaginationProps {
     previousPage: () => void;
     setPaginationIndex?: Dispatch<SetStateAction<number>>;
     showPagingButtons?: ShowPagingButtonsEnum;
-    labelNextPage?: string;
-    labelPreviousPage?: string;
-    labelFirstPage?: string;
-    labelLastPage?: string;
-    labelPagination?: string;
-    labelPagingStatus?: string;
     pagination: PaginationEnum;
+    texts: SystemTexts<PaginationTranslations>;
 }
+
+/** System texts that a widget must declare to render `Pagination`. */
+export interface PaginationTranslations {
+    paginationAriaLabel: [];
+    firstPageAriaLabel: [];
+    previousPageAriaLabel: [];
+    nextPageAriaLabel: [];
+    lastPageAriaLabel: [];
+    pagingStatusRangeWithTotal: [params: [firstItem: string, lastItem: string, totalItems: string]];
+    pagingStatusRange: [params: [firstItem: string, lastItem: string]];
+    pagingStatusCountWithTotal: [params: [itemCount: string, totalItems: string]];
+    pagingStatusAriaLabel: [params: [status: string]];
+}
+
+/** The en_US translations of `PaginationTranslations`, as widgets declare them in their XML. */
+export const paginationTextDefaults: SystemTextDefaults<PaginationTranslations> = {
+    paginationAriaLabel: "Pagination",
+    firstPageAriaLabel: "Go to first page",
+    previousPageAriaLabel: "Go to previous page",
+    nextPageAriaLabel: "Go to next page",
+    lastPageAriaLabel: "Go to last page",
+    pagingStatusRangeWithTotal: "{1} to {2} of {3}",
+    pagingStatusRange: "{1} to {2}",
+    pagingStatusCountWithTotal: "{1} of {2}",
+    pagingStatusAriaLabel: "Currently showing {1}"
+};
 
 export function Pagination(props: PaginationProps): ReactElement | null {
     const numberOfPages =
@@ -47,12 +69,12 @@ export function Pagination(props: PaginationProps): ReactElement | null {
         return null;
     }
 
-    const pagingStatus = `${showControls ? `${initialItem} to ${lastItem}` : lastItem} ${
-        hasLastPage ? `of ${props.numberOfItems ?? (numberOfPages ?? 1) * props.pageSize}` : ""
-    }`;
+    const { texts } = props;
+    const totalItems = hasLastPage ? (props.numberOfItems ?? (numberOfPages ?? 1) * props.pageSize) : undefined;
+    const pagingStatus = getPagingStatus(texts, showControls, initialItem, lastItem, totalItems);
 
     return (
-        <div aria-label={props.labelPagination ?? "Pagination"} className="pagination-bar">
+        <div aria-label={texts.translate("paginationAriaLabel")} className="pagination-bar">
             {showControls && (
                 <Fragment>
                     <button
@@ -62,7 +84,7 @@ export function Pagination(props: PaginationProps): ReactElement | null {
                             props.gotoPage(0);
                             setPageIndex(0);
                         })}
-                        aria-label={props.labelFirstPage ?? "Go to first page"}
+                        aria-label={texts.translate("firstPageAriaLabel")}
                     >
                         <ControlIcon direction="step-backward" />
                     </button>
@@ -73,14 +95,14 @@ export function Pagination(props: PaginationProps): ReactElement | null {
                             props.previousPage();
                             setPageIndex(props.page - 1);
                         })}
-                        aria-label={props.labelPreviousPage ?? "Go to previous page"}
+                        aria-label={texts.translate("previousPageAriaLabel")}
                     >
                         <ControlIcon direction="backward" />
                     </button>
                 </Fragment>
             )}
             <span className="sr-only sr-only-focusable">
-                {props.labelPagingStatus ?? "Currently showing"} {pagingStatus}
+                {texts.translate("pagingStatusAriaLabel", [pagingStatus])}
             </span>
             <div aria-hidden className="paging-status">
                 {pagingStatus}
@@ -88,7 +110,7 @@ export function Pagination(props: PaginationProps): ReactElement | null {
             {showControls && (
                 <Fragment>
                     <button
-                        aria-label={props.labelNextPage ?? "Go to next page"}
+                        aria-label={texts.translate("nextPageAriaLabel")}
                         className="btn pagination-button"
                         disabled={!props.canNextPage}
                         {...getEvents(() => {
@@ -100,7 +122,7 @@ export function Pagination(props: PaginationProps): ReactElement | null {
                     </button>
                     {hasLastPage && (
                         <button
-                            aria-label={props.labelLastPage ?? "Go to last page"}
+                            aria-label={texts.translate("lastPageAriaLabel")}
                             className="btn pagination-button"
                             disabled={props.page === lastPage || props.numberOfItems === 0}
                             {...getEvents(() => {
@@ -115,6 +137,23 @@ export function Pagination(props: PaginationProps): ReactElement | null {
             )}
         </div>
     );
+}
+
+function getPagingStatus(
+    texts: SystemTexts<PaginationTranslations>,
+    showRange: boolean,
+    firstItem: number,
+    lastItem: number,
+    totalItems: number | undefined
+): string {
+    const [first, last] = [String(firstItem), String(lastItem)];
+    if (totalItems === undefined) {
+        return showRange ? texts.translate("pagingStatusRange", [first, last]) : last;
+    }
+    const total = String(totalItems);
+    return showRange
+        ? texts.translate("pagingStatusRangeWithTotal", [first, last, total])
+        : texts.translate("pagingStatusCountWithTotal", [last, total]);
 }
 
 function getEvents(action: () => void): Partial<HTMLAttributes<HTMLButtonElement>> {

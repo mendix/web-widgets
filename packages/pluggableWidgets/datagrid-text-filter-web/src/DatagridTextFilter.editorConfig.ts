@@ -34,10 +34,6 @@ import {
 import { DatagridTextFilterPreviewProps, DefaultFilterEnum } from "../typings/DatagridTextFilterProps";
 
 export function getProperties(values: DatagridTextFilterPreviewProps, defaultProperties: Properties): Properties {
-    if (!values.adjustable) {
-        hidePropertyIn(defaultProperties, values, "screenReaderButtonCaption");
-    }
-
     if (values.attrChoice === "auto") {
         hidePropertyIn(defaultProperties, values, "attributes");
     }
@@ -90,7 +86,7 @@ export const getPreview = (values: DatagridTextFilterPreviewProps, isDarkMode: b
                             text({
                                 fontColor: palette.text.secondary,
                                 italic: true
-                            })(values.placeholder || " ")
+                            })(" ")
                         ],
                         grow: 1
                     } as ContainerProps

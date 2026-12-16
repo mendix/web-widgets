@@ -138,8 +138,8 @@ const _04_sortBindings: BindingGroup = {
 const _05_viewBindings: BindingGroup = {
     inject() {
         injected(GalleryRootViewModel, CORE.mainGate);
-        injected(GalleryItemViewModel, CORE.mainGate);
-        injected(EmptyPlaceholderViewModel, CORE.mainGate, CORE.data.itemCount);
+        injected(GalleryItemViewModel, CORE.mainGate, CORE.texts);
+        injected(EmptyPlaceholderViewModel, CORE.mainGate, CORE.data.itemCount, CORE.texts);
     },
     define(container) {
         container.bind(GY.galleryRootVM).toInstance(GalleryRootViewModel).inTransientScope();
