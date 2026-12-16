@@ -59,13 +59,28 @@ begin
 end;
 
 /**
- * After-startup microflow: seeds the test data once.
+ * The EmployeeDB module's snapshot choice (its README: change this microflow to pick a size). The module ships it
+ * returning the large snapshot; the small one (50 employees) keeps startup fast.
+ * @returns the small snapshot's JSON
+ */
+create or modify microflow EmployeeDB.ARG_Snapshot ()
+returns string
+folder 'public/api'
+begin
+  $Snapshot = call microflow EmployeeDB.JSON_SNAPSHOT_SMALL();
+  return $Snapshot;
+end;
+
+/**
+ * After-startup microflow: seeds the test data once and loads the EmployeeDB snapshot (the module's own setup,
+ * which does nothing when that snapshot is already loaded).
  * @returns true
  */
 create microflow RuntimeTests.ASu_Startup ()
 returns boolean
 begin
   $Seeded = call microflow RuntimeTests.SUB_SeedData();
+  call microflow EmployeeDB.AC_SetupEmployeeDB();
   return $Seeded;
 end;
 
@@ -391,6 +406,28 @@ create page RuntimeTests.DatasourceHarnessPageSize5
   }
 };
 
+create page RuntimeTests.EmployeeHarness
+(
+  title: 'Datasource harness, EmployeeDB employees',
+  layout: Atlas_Core.Atlas_Default,
+  url: 'employee-harness'
+)
+{
+  datasourceharness harness (
+    harnessName: 'employees',
+    datasource: database EmployeeDB.Employee sort by _id asc,
+    itemName: first_name,
+    itemAmount: children,
+    selectAllText: 'Select all rows in the data source',
+    selectAllTemplate: 'Select all %d rows in the data source',
+    allSelectedText: 'All %d rows selected.',
+    pageSize: 10,
+    pagination: 'buttons',
+    showPagingButtons: 'always',
+    showNumberOfRows: true
+  )
+};
+
 create page RuntimeTests.ValueHarness
 (
   title: 'Value harness',
@@ -428,10 +465,11 @@ create page RuntimeTests.ValueHarness
 
 -- The runtime refuses security level Off outside development (DTAPMode T in m2ee.yml), so the app
 -- uses production security with guest access: every visitor is an anonymous user with full rights
--- on the test data. Strict mode is off so specs can read and change data from the page with mx.data
--- (strict mode answers mx.data.get with "mx.data.get is disabled").
+-- on the test data (the EmployeeDB module grants its own role, EmployeeDB.User, access to its entities).
+-- Strict mode is off so specs can read and change data from the page with mx.data (strict mode answers
+-- mx.data.get with "mx.data.get is disabled").
 create module role RuntimeTests.User;
-create user role Anonymous ( ModuleRoles: (RuntimeTests.User, System.User) );
+create user role Anonymous ( ModuleRoles: (RuntimeTests.User, EmployeeDB.User, System.User) );
 alter app security ( SecurityLevel: production );
 alter app security ( EnableGuestAccess: true, GuestUserRole: Anonymous, StrictMode: false );
 grant create, delete, read *, write * on entity RuntimeTests.Item to RuntimeTests.User;
@@ -457,3 +495,4 @@ grant execute on microflow RuntimeTests.DS_PagingStatePageSize5 to RuntimeTests.
 grant execute on microflow RuntimeTests.ACT_PagingState_SetPageSize5 to RuntimeTests.User;
 grant view on page RuntimeTests.DatasourceHarnessPageSize to RuntimeTests.User;
 grant view on page RuntimeTests.DatasourceHarnessPageSize5 to RuntimeTests.User;
+grant view on page RuntimeTests.EmployeeHarness to RuntimeTests.User;
