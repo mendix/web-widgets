@@ -57,5 +57,6 @@ Decide `type` first. The current, minimum and maximum values all come from the s
 - At runtime the bar shows an error when the current value is below the minimum or above the maximum, or when the maximum is below the minimum.
 - `labelType`, `labelText` and `customLabel` apply only when `showLabel` = `true`. `labelText` applies only to `labelType` = `text`, `customLabel` only to `labelType` = `custom`.
 - When the Size design property (Appearance) is Small, text and percentage labels show as a tooltip and `customLabel` is ignored.
+- Set `ariaLabel` to what the bar measures, for example `Upload progress`. Screen readers use it as the name of the bar. It defaults to `Progress`; don't leave it empty.
 - `onClick` makes the bar clickable. Leave it empty for a display-only bar.
 - Bar color, striped bar and size are Appearance design properties, not widget properties.

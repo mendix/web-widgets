@@ -31,6 +31,7 @@ export interface ProgressBarContainerProps {
     labelType: LabelTypeEnum;
     labelText?: DynamicValue<string>;
     customLabel?: ReactNode;
+    ariaLabel?: DynamicValue<string>;
 }
 
 export interface ProgressBarPreviewProps {
@@ -59,4 +60,5 @@ export interface ProgressBarPreviewProps {
     labelType: LabelTypeEnum;
     labelText: string;
     customLabel: { widgetCount: number; renderer: ComponentType<{ children: ReactNode; caption?: string }> };
+    ariaLabel: string;
 }
