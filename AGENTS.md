@@ -37,6 +37,8 @@ Judge each test against two imaginary edits:
 - **Break the behavior** (a wrong value, an action skipped or run twice). The test must fail. If it still passes, it proves nothing. The usual causes are a loose assertion, an expected value computed by the code under test, or an assertion on data the test built itself.
 - **Change only the internals** and keep every observable result. The test must still pass. If it fails, it's pinned to the implementation.
 
+For ARIA, assert what the widget's WAI-ARIA pattern requires in every mode its settings allow, not a snapshot of the markup.
+
 Drive components through RTL queries and user events. Derive expected values from the requirement. Pair "this never happens" with a case where it does.
 
 Mock Mendix values the way the client delivers them: after `setValue` or any other change, re-render with a new object from the builder (`builder.build()`) and assert the value passed to `setValue`, not `.value` on the old object.

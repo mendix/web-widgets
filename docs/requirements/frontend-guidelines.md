@@ -45,6 +45,8 @@ This guide provides best practices for front-end development in Mendix pluggable
 ## Accessibility Requirements
 
 - Follow WCAG 2.2 AA standards
+- **Name the pattern, check every mode.** An interactive widget implements a WAI-ARIA Authoring Practices pattern (combobox, listbox, tabs, dialog, grid…). Name it, then check the rendered roles, states and properties against it in every mode the widget can be configured in: each selection mode, read-only, empty, loading, error. A setting that changes behavior usually changes what the pattern requires.
+- **axe passing isn't conformance.** axe reports ARIA that is invalid, not a pattern that is incomplete.
 - **Prefer semantic HTML over ARIA** - use native elements (`<button>`, `<nav>`, `<dialog>`) before adding ARIA attributes
     - First rule of ARIA: don't use ARIA if semantic HTML achieves the same result
     - Only add ARIA when the native element doesn't convey the right semantics (e.g., `role="menu"` for dropdown menus vs navigation links)
