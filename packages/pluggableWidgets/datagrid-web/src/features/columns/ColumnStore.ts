@@ -9,12 +9,12 @@ import {
     ValueStatus
 } from "mendix";
 import { action, computed, makeObservable, observable } from "mobx";
-import { ComponentPropsWithoutRef, KeyboardEvent, ReactElement, ReactNode } from "react";
+import { ReactNode } from "react";
 import { BaseColumnInfo } from "./BaseColumnInfo";
 import { ColumnPersonalizationSettings } from "./column-settings";
 import { ColumnsSortingStore } from "./ColumnsSortingStore";
 import { ColumnId, GridColumn, SortDirection } from "./GridColumn";
-import { AlignmentEnum, ColumnsType } from "../../../typings/DatagridProps";
+import { AlignmentEnum, ColumnsType, ShowContentAsEnum } from "../../../typings/DatagridProps";
 
 export interface IColumnParentStore {
     isLastVisible(column: ColumnStore): boolean;
@@ -195,28 +195,26 @@ export class ColumnStore implements GridColumn {
         }
     }
 
-    renderCellContent(item: ObjectItem): ReactElement {
-        switch (this.baseInfo.showContentAs) {
-            case "attribute":
-            case "dynamicText": {
-                return (
-                    <span className="td-text" title={this._tooltip?.get(item)?.value}>
-                        {this.baseInfo.showContentAs === "attribute"
-                            ? this._attribute?.get(item)?.displayValue
-                            : this._dynamicText?.get(item)?.value}
-                    </span>
-                );
-            }
-            case "customContent": {
-                return (
-                    <CustomContent allowEventPropagation={this.baseInfo.allowEventPropagation}>
-                        {this._content?.get(item)}
-                    </CustomContent>
-                );
-            }
-            default:
-                throw new Error(`Unknown content type: ${this.baseInfo.showContentAs}`);
-        }
+    get showContentAs(): ShowContentAsEnum {
+        return this.baseInfo.showContentAs;
+    }
+
+    get allowEventPropagation(): boolean {
+        return this.baseInfo.allowEventPropagation;
+    }
+
+    displayValue(item: ObjectItem): string | undefined {
+        return this.baseInfo.showContentAs === "attribute"
+            ? this._attribute?.get(item)?.displayValue
+            : this._dynamicText?.get(item)?.value;
+    }
+
+    tooltip(item: ObjectItem): string | undefined {
+        return this._tooltip?.get(item)?.value;
+    }
+
+    content(item: ObjectItem): ReactNode {
+        return this._content?.get(item);
     }
 
     columnClass(item: ObjectItem): string | undefined {
@@ -251,38 +249,4 @@ export class ColumnStore implements GridColumn {
         }
         this.orderWeight = conf.orderWeight * 10;
     }
-}
-
-const stopPropagation = (event: { stopPropagation(): void }): void => {
-    event.stopPropagation();
-};
-
-const onKeyDown = (event: KeyboardEvent): void => {
-    if (event.code === "Tab") {
-        return;
-    }
-
-    event.stopPropagation();
-};
-
-function CustomContent({
-    children,
-    allowEventPropagation
-}: {
-    children: ReactNode;
-    allowEventPropagation: boolean;
-}): ReactElement {
-    const wrapperProps: ComponentPropsWithoutRef<"div"> = allowEventPropagation
-        ? {}
-        : {
-              onClick: stopPropagation,
-              onKeyUp: stopPropagation,
-              onKeyDown
-          };
-
-    return (
-        <div className="td-custom-content" {...wrapperProps}>
-            {children}
-        </div>
-    );
 }
