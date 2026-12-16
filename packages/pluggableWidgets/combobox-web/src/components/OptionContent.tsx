@@ -1,6 +1,6 @@
 import { ReactElement } from "react";
+import { CaptionContent } from "./CaptionContent";
 import { ComboboxOptionSnapshot, ComboboxSettings, ComboboxSnapshot } from "../core/ComboboxSnapshot";
-import { CaptionContent } from "../helpers/utils";
 
 interface OptionContentProps {
     option: ComboboxOptionSnapshot;

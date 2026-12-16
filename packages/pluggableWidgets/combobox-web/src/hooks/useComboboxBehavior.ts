@@ -19,7 +19,6 @@ import {
 } from "react";
 import { useInfiniteControl } from "@mendix/widget-plugin-grid/components/InfiniteBody";
 import { ComboboxSnapshot } from "../core/ComboboxSnapshot";
-import { getInputLabel } from "../helpers/utils";
 
 /**
  * DOM attributes and handlers for the interactive parts of a combobox View. Every getter is a
@@ -412,7 +411,7 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
         [enter, leave, closeMenu]
     );
 
-    const hasLabel = Boolean(getInputLabel(snapshot.id));
+    const hasLabel = document.querySelector(`label[for="${snapshot.id}"]`) !== null;
     const chipsStyle = snapshot.settings.selectedItemsStyle === "boxes";
 
     return {
