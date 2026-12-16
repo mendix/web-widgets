@@ -237,6 +237,8 @@ jobs:
         # when no package with e2e specs is affected.
         if: ${{ needs.e2e-plan.outputs.chunks != '' && needs.e2e-plan.outputs.chunks != '0' }}
         runs-on: ubuntu-latest
+        # A chunk takes up to ~13 minutes; without a limit a hung runner keeps the PR waiting for GitHub's 6 hours.
+        timeout-minutes: 30
         permissions:
             packages: read
             contents: read
