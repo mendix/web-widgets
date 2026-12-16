@@ -1,7 +1,7 @@
 import classNames from "classnames";
 import { ReactElement } from "react";
+import { getValidationErrorId } from "@mendix/widget-plugin-component-kit/Alert";
 import { ClearButton } from "../../assets/icons";
-import { getValidationErrorId } from "../../helpers/utils";
 import { useComboboxBehavior } from "../../hooks/useComboboxBehavior";
 import { useComboboxPopover } from "../../hooks/useComboboxPopover";
 import { ComboboxWrapper } from "../ComboboxWrapper";

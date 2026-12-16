@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- When both bounds have a validation message, the widget now shows them together in one validation message.
+
+### Fixed
+
+- We fixed an issue where screen readers did not announce the validation message when a slider handle was focused.
+
 ## [3.0.3] - 2026-07-17
 
 ### Fixed

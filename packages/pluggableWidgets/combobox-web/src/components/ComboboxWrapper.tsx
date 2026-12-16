@@ -14,7 +14,7 @@ interface ComboboxWrapperProps extends PropsWithChildren {
     validation?: string;
     isLoading: boolean;
     isMultiselectActive?: boolean;
-    errorId?: string;
+    errorId: string;
 }
 export const ComboboxWrapper = forwardRef((props: ComboboxWrapperProps, ref: Ref<HTMLDivElement>): ReactElement => {
     const {

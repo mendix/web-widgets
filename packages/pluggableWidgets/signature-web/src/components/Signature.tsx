@@ -1,6 +1,6 @@
 import classNames from "classnames";
-import { ReactElement } from "react";
-import { ValidationAlert } from "@mendix/widget-plugin-component-kit/Alert";
+import { ReactElement, useId } from "react";
+import { getValidationErrorId, ValidationAlert } from "@mendix/widget-plugin-component-kit/Alert";
 import { If } from "@mendix/widget-plugin-component-kit/If";
 import { Grid } from "./Grid";
 import { SizeContainer } from "./SizeContainer";
@@ -12,6 +12,8 @@ export function SignatureComponent(props: SignatureContainerProps): ReactElement
     const { class: className, imageSource, fileName, onSignEndAction, ariaLabel, ariaRequired } = props;
     const { validation, readOnly } = imageSource;
     const showGrid = props.showGrid && !readOnly;
+    // Signature has no Label system property, so the runtime passes no widget id.
+    const validationMessageId = getValidationErrorId(useId());
 
     const handleSignEnd = (imageDataUrl?: string): void => {
         if (imageDataUrl && !readOnly) {
@@ -34,7 +36,7 @@ export function SignatureComponent(props: SignatureContainerProps): ReactElement
             className={classNames("widget-signature", className)}
             readOnly={readOnly}
         >
-            {validation && <ValidationAlert>{validation}</ValidationAlert>}
+            {validation && <ValidationAlert id={validationMessageId}>{validation}</ValidationAlert>}
             <If condition={showGrid}>
                 <Grid {...props} />
             </If>
@@ -43,6 +45,7 @@ export function SignatureComponent(props: SignatureContainerProps): ReactElement
                 ref={canvasRef}
                 aria-label={ariaLabel?.value}
                 aria-required={ariaRequired?.value === true ? "true" : undefined}
+                aria-describedby={validation ? validationMessageId : undefined}
             >
                 <p>{ariaLabel?.value}</p>
             </canvas>

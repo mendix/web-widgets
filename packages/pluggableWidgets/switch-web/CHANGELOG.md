@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The validation message now has the same style as the validation messages of other input widgets.
+
+### Fixed
+
+- We fixed an issue where screen readers did not announce the validation message when the switch was focused.
+
 ## [4.3.0] - 2025-10-17
 
 ### Fixed

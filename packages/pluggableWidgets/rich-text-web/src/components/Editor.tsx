@@ -79,6 +79,7 @@ export interface EditorProps extends Pick<
     className?: string;
     toolbarGroups?: ToolbarGroupsConfig;
     style?: CSSProperties;
+    validationMessageId?: string;
 }
 
 export interface EditorHandle {
@@ -230,6 +231,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>((props, ref) => {
         enableDefaultUpload,
         dialogStyle = "inline",
         spellCheck,
+        validationMessageId,
         ...others
     } = props;
     const actionRef = useMemo(
@@ -376,7 +378,11 @@ const Editor = forwardRef<EditorHandle, EditorProps>((props, ref) => {
             editorProps: {
                 // Tiptap only adds `role="textbox"` when the view is created; re-renders
                 // apply these attributes as-is, so keep the role here to not lose it.
-                attributes: { role: "textbox", spellcheck: String(spellCheck) }
+                attributes: {
+                    role: "textbox",
+                    spellcheck: String(spellCheck),
+                    ...(validationMessageId && { "aria-describedby": validationMessageId, "aria-invalid": "true" })
+                }
             },
             onUpdate: ({ editor }) => {
                 isDirtyRef.current = true;

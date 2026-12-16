@@ -1,6 +1,6 @@
 import classNames from "classnames";
 import { KeyboardEvent, MouseEvent, ReactElement } from "react";
-import { Alert } from "@mendix/widget-plugin-component-kit/Alert";
+import { getValidationErrorId, ValidationAlert } from "@mendix/widget-plugin-component-kit/Alert";
 import { SwitchContainerProps } from "../../typings/SwitchProps";
 
 export interface SwitchProps extends Pick<SwitchContainerProps, "id" | "tabIndex"> {
@@ -12,6 +12,7 @@ export interface SwitchProps extends Pick<SwitchContainerProps, "id" | "tabIndex
 }
 
 export default function Switch(props: SwitchProps): ReactElement {
+    const validationMessageId = getValidationErrorId(props.id);
     return (
         <div className="widget-switch">
             <input
@@ -39,6 +40,8 @@ export default function Switch(props: SwitchProps): ReactElement {
                 aria-checked={props.isChecked}
                 aria-labelledby={`${props.id}-label`}
                 aria-disabled={!props.editable}
+                aria-describedby={props.validation ? validationMessageId : undefined}
+                aria-invalid={props.validation ? true : undefined}
             >
                 <div
                     className={classNames("widget-switch-btn", {
@@ -47,7 +50,7 @@ export default function Switch(props: SwitchProps): ReactElement {
                     })}
                 />
             </div>
-            <Alert bootstrapStyle={"danger"}>{props.validation}</Alert>
+            <ValidationAlert id={validationMessageId}>{props.validation}</ValidationAlert>
         </div>
     );
 }

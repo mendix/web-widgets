@@ -1,5 +1,7 @@
 import { NumberFormatter } from "mendix";
 import { ReactElement, useMemo, useRef } from "react";
+import { getValidationErrorId } from "@mendix/widget-plugin-component-kit/Alert";
+import { connectHandleToValidation } from "@mendix/widget-plugin-component-kit/SliderHandleValidation";
 import { useScheduleUpdateOnce } from "@mendix/widget-plugin-hooks/useScheduleUpdateOnce";
 import { createValueFormatter } from "@mendix/widget-plugin-platform/utils/number-formatter";
 import { RangeSlider as RangeComponent } from "./RangeSlider";
@@ -63,6 +65,9 @@ function InnerContainer(props: InnerContainerProps): ReactElement {
         heightUnit: props.heightUnit
     });
 
+    const validationMessageId =
+        lowerBoundAttribute.validation || upperBoundAttribute.validation ? getValidationErrorId(props.id) : undefined;
+
     const tooltipTypeCheck = [props.tooltipTypeLower, props.tooltipTypeUpper];
     const tooltipValue = [props.tooltipLower, props.tooltipUpper];
 
@@ -93,7 +98,7 @@ function InnerContainer(props: InnerContainerProps): ReactElement {
                         sliderRef={sliderRef}
                         {...props}
                     >
-                        {node}
+                        {connectHandleToValidation(node, validationMessageId)}
                     </HandleTooltip>
                 );
             }}

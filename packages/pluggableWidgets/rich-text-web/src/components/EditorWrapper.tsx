@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import { ReactElement, useRef, useState, useEffect } from "react";
 import { RichTextContainerProps } from "typings/RichTextProps";
+import { getValidationErrorId } from "@mendix/widget-plugin-component-kit/Alert";
 import { useDebounceWithStatus } from "@mendix/widget-plugin-hooks/useDebounceWithStatus";
 import { executeAction } from "@mendix/widget-plugin-platform/framework/execute-action";
 import Editor, { EditorHandle } from "./Editor";
@@ -145,6 +146,7 @@ function EditorWrapper(props: EditorWrapperProps): ReactElement {
                         advancedConfig={advancedConfig}
                         customFonts={customFonts}
                         spellCheck={spellCheck}
+                        validationMessageId={stringAttribute.validation ? getValidationErrorId(props.id) : undefined}
                         toolbarLocation={
                             stringAttribute.readOnly && readOnlyStyle !== "text" ? "hide" : toolbarLocation
                         }

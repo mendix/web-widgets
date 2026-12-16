@@ -12,7 +12,20 @@ export interface AlertProps {
 export interface ValidationAlertProps {
     children?: ReactNode;
     className?: string;
-    id?: string;
+    /**
+     * Required so the input can point at the message with `aria-describedby`.
+     * Build it with {@link getValidationErrorId}.
+     */
+    id: string;
+}
+
+/**
+ * The id of the validation message that belongs to the input with id `inputId`.
+ * Pass it to `ValidationAlert` as `id`, and to the input as `aria-describedby`
+ * (together with `aria-invalid`) while a message is shown.
+ */
+export function getValidationErrorId(inputId: string): string {
+    return `${inputId}-validation-message`;
 }
 
 // cloning from https://gitlab.rnd.mendix.com/appdev/appdev/-/blob/master/client/src/widgets/web/helpers/Alert.tsx

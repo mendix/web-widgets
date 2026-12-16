@@ -1,5 +1,6 @@
 import { action, computed, makeObservable, observable } from "mobx";
 import { ReactNode } from "react";
+import { getValidationErrorId } from "@mendix/widget-plugin-component-kit/Alert";
 import { DerivedPropsGate } from "@mendix/widget-plugin-mobx-kit/main";
 import { executeAction } from "@mendix/widget-plugin-platform/framework/execute-action";
 import { ComboboxConfig } from "./Combobox.config";
@@ -164,7 +165,7 @@ export class ComboboxCore<S extends Selector = Selector> {
         const a11y = {
             label: props.ariaLabel?.value,
             required: props.ariaRequired.value ?? false,
-            describedBy: selector.validation ? `${config.id}-validation-message` : undefined
+            describedBy: selector.validation ? getValidationErrorId(config.id) : undefined
         };
         return {
             id: config.id,

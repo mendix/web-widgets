@@ -2,7 +2,8 @@ import { render } from "@testing-library/react";
 import { CheckboxRadioSelectionContainerProps } from "../../typings/CheckboxRadioSelectionProps";
 import CheckboxRadioSelection from "../CheckboxRadioSelection";
 import { CheckboxSelection } from "../components/CheckboxSelection/CheckboxSelection";
-import { MultiSelector } from "../helpers/types";
+import { RadioSelection } from "../components/RadioSelection/RadioSelection";
+import { MultiSelector, SingleSelector } from "../helpers/types";
 
 // Mock the selector to avoid implementation dependencies for basic tests
 jest.mock("../helpers/getSelector", () => ({
@@ -180,5 +181,105 @@ describe("CheckboxSelection – read-only text mode", () => {
         );
 
         expect(getAllByRole("checkbox")).toHaveLength(3);
+    });
+});
+
+function makeSingleSelector(overrides: Partial<SingleSelector> = {}): SingleSelector {
+    const { getOptions: _, type: __, currentId: ___, setValue: ____, ...shared } = makeMultiSelector();
+    return {
+        ...shared,
+        type: "single",
+        currentId: null,
+        setValue: jest.fn(),
+        controlType: "radio",
+        ...overrides
+    };
+}
+
+const validationMessageId = "test-checkbox-validation-message";
+
+describe("CheckboxSelection – validation", () => {
+    it("connects every checkbox of a group to the message through the group", () => {
+        const selector = makeMultiSelector({ validation: "Pick at least one" });
+        const { getByRole, getAllByRole } = render(
+            <CheckboxSelection {...baseCheckboxProps} selector={selector} readOnlyStyle="bordered" />
+        );
+
+        const group = getByRole("group");
+        expect(group.getAttribute("aria-describedby")).toBe(validationMessageId);
+        expect(document.getElementById(validationMessageId)?.textContent).toBe("Pick at least one");
+        for (const checkbox of getAllByRole("checkbox")) {
+            expect(checkbox.getAttribute("aria-invalid")).toBe("true");
+        }
+    });
+
+    it("connects a single checkbox to the message directly", () => {
+        const selector = makeMultiSelector({ validation: "Required", getOptions: jest.fn(() => ["option1"]) });
+        const { getByRole } = render(
+            <CheckboxSelection {...baseCheckboxProps} selector={selector} readOnlyStyle="bordered" />
+        );
+
+        const checkbox = getByRole("checkbox");
+        expect(checkbox.getAttribute("aria-describedby")).toBe(validationMessageId);
+        expect(checkbox.getAttribute("aria-invalid")).toBe("true");
+        expect(getByRole("group").hasAttribute("aria-describedby")).toBe(false);
+    });
+
+    it("drops the connection once the message is gone", () => {
+        const { getByRole, getAllByRole, queryByRole, rerender } = render(
+            <CheckboxSelection
+                {...baseCheckboxProps}
+                selector={makeMultiSelector({ validation: "Pick at least one" })}
+                readOnlyStyle="bordered"
+            />
+        );
+        rerender(<CheckboxSelection {...baseCheckboxProps} selector={makeMultiSelector()} readOnlyStyle="bordered" />);
+
+        expect(queryByRole("alert")).toBeNull();
+        expect(getByRole("group").hasAttribute("aria-describedby")).toBe(false);
+        for (const checkbox of getAllByRole("checkbox")) {
+            expect(checkbox.hasAttribute("aria-invalid")).toBe(false);
+        }
+    });
+});
+
+describe("RadioSelection – validation", () => {
+    it("marks the radio group invalid and connects it to the message", () => {
+        const selector = makeSingleSelector({ validation: "Choose an option" });
+        const { getByRole, getAllByRole } = render(
+            <RadioSelection {...baseCheckboxProps} selector={selector} readOnlyStyle="bordered" />
+        );
+
+        const group = getByRole("radiogroup");
+        expect(group.getAttribute("aria-describedby")).toBe(validationMessageId);
+        expect(group.getAttribute("aria-invalid")).toBe("true");
+        expect(document.getElementById(validationMessageId)?.textContent).toBe("Choose an option");
+        expect(getAllByRole("radio")).toHaveLength(3);
+    });
+
+    it("leaves the radio group unmarked without a message", () => {
+        const { getByRole } = render(
+            <RadioSelection {...baseCheckboxProps} selector={makeSingleSelector()} readOnlyStyle="bordered" />
+        );
+
+        const group = getByRole("radiogroup");
+        expect(group.hasAttribute("aria-describedby")).toBe(false);
+        expect(group.hasAttribute("aria-invalid")).toBe(false);
+    });
+
+    it("connects a Boolean shown as one checkbox to the message directly", () => {
+        const selector = makeSingleSelector({
+            validation: "Accept the terms",
+            controlType: "checkbox",
+            options: { ...makeMultiSelector().options, getAll: jest.fn(() => ["true", "false"]) }
+        });
+        const { getByRole } = render(
+            <RadioSelection {...baseCheckboxProps} selector={selector} readOnlyStyle="bordered" />
+        );
+
+        const checkbox = getByRole("checkbox");
+        expect(checkbox.getAttribute("aria-describedby")).toBe(validationMessageId);
+        expect(checkbox.getAttribute("aria-invalid")).toBe("true");
+        expect(getByRole("group").hasAttribute("aria-describedby")).toBe(false);
     });
 });

@@ -1,6 +1,6 @@
 import classNames from "classnames";
 import { Fragment, ReactElement } from "react";
-import { ValidationAlert } from "@mendix/widget-plugin-component-kit/Alert";
+import { getValidationErrorId, ValidationAlert } from "@mendix/widget-plugin-component-kit/Alert";
 import { RichTextContainerProps } from "../typings/RichTextProps";
 import EditorWrapper from "./components/EditorWrapper";
 import "./ui/RichText.scss";
@@ -22,7 +22,7 @@ export default function RichText(props: RichTextContainerProps): ReactElement {
                     )}
                 />
             )}
-            <ValidationAlert>{stringAttribute.validation}</ValidationAlert>
+            <ValidationAlert id={getValidationErrorId(props.id)}>{stringAttribute.validation}</ValidationAlert>
         </Fragment>
     );
 }

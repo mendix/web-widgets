@@ -1,9 +1,8 @@
 import classNames from "classnames";
 import { ChangeEvent, MouseEvent, ReactElement } from "react";
-import { ValidationAlert } from "@mendix/widget-plugin-component-kit/Alert";
+import { getValidationErrorId, ValidationAlert } from "@mendix/widget-plugin-component-kit/Alert";
 import { If } from "@mendix/widget-plugin-component-kit/If";
 import { SelectionBaseProps, SingleSelector } from "../../helpers/types";
-import { getValidationErrorId } from "../../helpers/utils";
 import { useWrapperProps } from "../../hooks/useWrapperProps";
 import { CaptionContent } from "../CaptionContent";
 import { Placeholder } from "../Placeholder";
@@ -51,7 +50,8 @@ export function RadioSelection({
                 isCheckbox: asSingleCheckbox,
                 readOnlyStyle,
                 ariaRequired,
-                ariaLabel
+                ariaLabel,
+                validationErrorId: validation && !asSingleCheckbox ? errorId : undefined
             })}
         >
             {options.map((optionId, index) => {
@@ -78,8 +78,8 @@ export function RadioSelection({
                                 disabled={isReadOnly}
                                 tabIndex={tabIndex}
                                 onChange={handleChange}
-                                aria-describedby={asSingleCheckbox && selector.validation ? errorId : undefined}
-                                aria-invalid={asSingleCheckbox && selector.validation ? true : undefined}
+                                aria-describedby={asSingleCheckbox && validation ? errorId : undefined}
+                                aria-invalid={asSingleCheckbox && validation ? true : undefined}
                             />
                         </If>
                         <CaptionContent

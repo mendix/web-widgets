@@ -48,10 +48,30 @@ describe("Switch", () => {
         const props = createProps({
             booleanAttribute: new EditableValueBuilder<boolean>().withValidation("error").withValue(false).build()
         });
-        const { container } = renderSwitch(props);
-        const alertDiv = container.querySelector(".alert.alert-danger");
-        expect(alertDiv).toBeInTheDocument();
-        expect(alertDiv?.textContent).toBe("error");
+        const { getByRole } = renderSwitch(props);
+        const alert = getByRole("alert");
+        expect(alert).toHaveClass("alert", "alert-danger", "mx-validation-message");
+        expect(alert.textContent).toBe("error");
+    });
+
+    it("with validation message connects the switch to it", () => {
+        const props = createProps({
+            booleanAttribute: new EditableValueBuilder<boolean>().withValidation("error").withValue(false).build()
+        });
+        const { getByRole } = renderSwitch(props);
+        const switchEl = getByRole("switch");
+        expect(switchEl).toHaveAttribute("aria-invalid", "true");
+        expect(switchEl).toHaveAttribute("aria-describedby", getByRole("alert").id);
+        expect(getByRole("alert").id).toBe(`${props.id}-validation-message`);
+    });
+
+    it("without validation message leaves the switch unconnected", () => {
+        const props = createProps({
+            booleanAttribute: new EditableValueBuilder<boolean>().withValue(false).build()
+        });
+        const switchEl = renderSwitch(props).getByRole("switch");
+        expect(switchEl).not.toHaveAttribute("aria-invalid");
+        expect(switchEl).not.toHaveAttribute("aria-describedby");
     });
 
     it("when value is false renders with correct attributes", () => {

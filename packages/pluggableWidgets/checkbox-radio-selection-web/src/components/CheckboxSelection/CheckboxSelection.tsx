@@ -1,9 +1,8 @@
 import classNames from "classnames";
 import { MouseEvent, ReactElement } from "react";
-import { ValidationAlert } from "@mendix/widget-plugin-component-kit/Alert";
+import { getValidationErrorId, ValidationAlert } from "@mendix/widget-plugin-component-kit/Alert";
 import { If } from "@mendix/widget-plugin-component-kit/If";
 import { MultiSelector, SelectionBaseProps } from "../../helpers/types";
-import { getValidationErrorId } from "../../helpers/utils";
 import { useWrapperProps } from "../../hooks/useWrapperProps";
 import { CaptionContent } from "../CaptionContent";
 import { Placeholder } from "../Placeholder";
@@ -43,7 +42,8 @@ export function CheckboxSelection({
                 isCheckbox: true,
                 readOnlyStyle,
                 ariaRequired,
-                ariaLabel
+                ariaLabel,
+                validationErrorId: validation && !isSingleCheckbox ? errorId : undefined
             })}
         >
             {options.map((optionId, index) => {
@@ -70,8 +70,8 @@ export function CheckboxSelection({
                                 disabled={isReadOnly}
                                 tabIndex={tabIndex}
                                 onChange={e => handleChange(optionId, e.target.checked)}
-                                aria-describedby={isSingleCheckbox && selector.validation ? errorId : undefined}
-                                aria-invalid={isSingleCheckbox && selector.validation ? true : undefined}
+                                aria-describedby={isSingleCheckbox && validation ? errorId : undefined}
+                                aria-invalid={validation ? true : undefined}
                             />
                         </If>
                         <CaptionContent

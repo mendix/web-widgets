@@ -57,5 +57,6 @@ This guide provides best practices for front-end development in Mendix pluggable
 - For floating elements (menus, tooltips, popovers): use Floating UI's accessibility hooks
     - `useRole`, `useDismiss`, `useListNavigation`, `FloatingFocusManager`
 - Test accessibility changes with unit tests (ARIA attributes, keyboard handlers), component tests where the browser decides the result (focus order, where focus lands, the active option scrolled into view), and E2E tests (navigation flows)
+- **Validation messages** - render them with `ValidationAlert` from `@mendix/widget-plugin-component-kit/Alert`, whose `id` is required. Build the id with `getValidationErrorId(props.id)`. While a message is shown, set `aria-describedby` to that id and `aria-invalid="true"` (where the role supports it) on the element that receives focus; remove both when the message is gone. For rc-slider handles use `connectHandleToValidation` from `@mendix/widget-plugin-component-kit/SliderHandleValidation`
 - **Contrast checking** - Minimum ratios: 4.5:1 for normal text, 3:1 for large text (AA standard) and GUI elements
 - **Less is more** - avoid over-engineering accessibility; focus on what actually improves screen reader and keyboard user experience
