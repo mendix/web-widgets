@@ -90,6 +90,7 @@ Pluggable widgets (`packages/pluggableWidgets/*/CHANGELOG.md`) and modules (`pac
 - `EditableValue`/`DynamicValue`/`ListValue` read without checking `.status` — renders stale or undefined data
 - `ActionValue.execute()` called without checking `.canExecute` first
 - `setValue()` on a read-only `EditableValue`
+- `setValue()` on the value of a `ListAttributeValue` (`attr.get(item).setValue(...)`): attributes linked to a data source are always read-only in the Mendix client, see `docs/requirements/backend-structure.md`
 
 ### React
 

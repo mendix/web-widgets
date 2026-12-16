@@ -3,14 +3,18 @@
 # Usage: bash automation/mxcli/setup.sh [--force]
 set -euo pipefail
 
-MXCLI_VERSION="${MXCLI_VERSION:-v0.34.0}"
+MXCLI_VERSION="${MXCLI_VERSION:-v0.38.0}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TOOLS_DIR="${REPO_ROOT}/automation/tools"
 BINARY="${TOOLS_DIR}/mxcli"
 
 if [[ -x "$BINARY" && "${1:-}" != "--force" ]]; then
-    echo "mxcli already present at ${BINARY}. Use --force to re-download."
-    exit 0
+    INSTALLED="$("$BINARY" --version 2>/dev/null | awk '{print $3}' || true)"
+    if [[ "$INSTALLED" == "$MXCLI_VERSION" ]]; then
+        echo "mxcli ${MXCLI_VERSION} already present at ${BINARY}. Use --force to re-download."
+        exit 0
+    fi
+    echo "Replacing mxcli ${INSTALLED:-(unknown version)} with ${MXCLI_VERSION}."
 fi
 
 OS="$(uname -s | tr '[:upper:]' '[:lower:]')"

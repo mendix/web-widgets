@@ -123,11 +123,13 @@ test.describe("MyWidget", () => {
 
 ## Keyboard Interaction
 
-| Don't                                                | Do Instead                                                   | Why                                                                                                                                      |
-| ---------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `press("Escape")` on a page opened as a popup        | Reach the state another way, or test Escape on a plain page  | The Mendix client closes the popup on Escape — widgets that only `preventDefault()` still let it bubble, so the widget unmounts mid-test |
-| `input.click()` to focus a field that may be empty   | Click a stable sibling that focuses it, or `locator.focus()` | Widgets collapse empty unfocused inputs (e.g. `max-width: 0`), and Playwright cannot click a zero-sized box                              |
-| `container.click()` when children own click handlers | Click a child with no handler of its own                     | Clicks land on the element's centre; a child under that point receives the event instead                                                 |
+| Don't                                                                  | Do Instead                                                                                        | Why                                                                                                                                                                                                       |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `press("Escape")` on a page opened as a popup                          | Reach the state another way, or test Escape on a plain page                                       | The Mendix client closes the popup on Escape — widgets that only `preventDefault()` still let it bubble, so the widget unmounts mid-test                                                                  |
+| `input.click()` to focus a field that may be empty                     | Click a stable sibling that focuses it, or `locator.focus()`                                      | Widgets collapse empty unfocused inputs (e.g. `max-width: 0`), and Playwright cannot click a zero-sized box                                                                                               |
+| `container.click()` when children own click handlers                   | Click a child with no handler of its own                                                          | Clicks land on the element's centre; a child under that point receives the event instead                                                                                                                  |
+| `press("Space")` when the widget moves focus on keydown                | `keyboard.down("Space")`, assert the focus move with `toBeFocused()`, then `keyboard.up("Space")` | `press` sends keyup about 1 ms after keydown, before the widget re-renders. The keyup, which activates buttons and check boxes, lands on the old element, so the test passes where a real key press fails |
+| Clicking a Mendix action button while a widget's menu or popup is open | `button.evaluate(el => { el.focus = () => {}; el.click(); })`                                     | A Mendix action button focuses itself on click, so the widget loses focus and closes the menu before the button's action changes the data                                                                 |
 
 A widget losing focus to `document.body` mid-test looks identical to a locator bug — assert `toBeFocused()` on the expected element after each keystroke so the step that actually broke is named.
 
@@ -136,6 +138,16 @@ A widget losing focus to `document.body` mid-test looks identical to a locator b
 - No per-test `{ threshold: N }` or `{ maxDiffPixels: N }` overrides — use global config (`threshold: 0.1`)
 - Always ensure element is visible before screenshot: `await expect(el).toBeVisible()`
 - Animations disabled globally (`animations: "disabled"` + `reducedMotion: "reduce"`)
+- Never commit baselines from a run on your machine or in a dev container: text renders differently there than on CI. Take them from CI or `update-screenshots-local`, see [Updating the visual screenshots baseline](../../automation/run-e2e/README.md#updating-the-visual-screenshots-baseline)
+
+## Check that the tests run
+
+Some wrappers silently stop tests from running, and the spec still passes:
+
+- `test.skip(condition, () => { ... })` and `test.slow("title", () => { ... })` take the function as a description, so the tests inside it are never registered.
+- `test.describe.skip(condition, () => { ... })` takes the condition as the group's title, so the tests inside it are always skipped.
+
+To skip on a condition, call `test.skip(condition, "reason")` inside the test or the `describe` block. After writing or moving a spec, run it and check that every test is listed as run, not missing or skipped.
 
 ## ESLint Enforcement
 

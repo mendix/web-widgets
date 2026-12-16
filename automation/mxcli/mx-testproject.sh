@@ -13,6 +13,7 @@
 #   report     <widget>                Print a scored best-practices report
 #   diff       <widget> <mdl-file>     Preview MDL changes as a diff (no writes)
 #   check      <widget> <mdl-file>     Validate MDL syntax and references
+#   verify     <widget>                Run Mendix's own `mx check` on a copy of the project
 #   callers    <widget> "<Module.MF>"  Show what calls a microflow
 #   refs       <widget> "<Module.El>"  Show all references to an element
 #   shell      <widget>                Open an interactive mxcli REPL
@@ -26,6 +27,7 @@
 #   bash automation/mxcli/mx-testproject.sh report datagrid-web
 #   bash automation/mxcli/mx-testproject.sh diff datagrid-web changes.mdl
 #   bash automation/mxcli/mx-testproject.sh check datagrid-web changes.mdl
+#   bash automation/mxcli/mx-testproject.sh verify datagrid-web
 #   bash automation/mxcli/mx-testproject.sh callers datagrid-web "DataGrid.ACT_Refresh"
 #   bash automation/mxcli/mx-testproject.sh refs datagrid-web "DataGrid.GridEntity"
 #   bash automation/mxcli/mx-testproject.sh shell datagrid-web
@@ -124,7 +126,7 @@ case "$SUBCOMMAND" in
             echo "Usage: search <widget> \"<keyword>\"" >&2
             exit 1
         fi
-        run_mdl "SEARCH \"${KEYWORD}\""
+        run_mdl "SEARCH '${KEYWORD//\'/\'\'}'"
         ;;
     lint)
         "$MXCLI" lint -p "$MPR"
@@ -148,6 +150,22 @@ case "$SUBCOMMAND" in
         fi
         "$MXCLI" check "$MDL_FILE" -p "$MPR" --references
         ;;
+    verify)
+        # mxcli check passes models that Mendix rejects, so the model is checked with Mendix's own mx.
+        # mx check writes javasource/, deployment/ and other folders next to the .mpr, hence the copy.
+        MX_BIN="${MX:-mx}"
+        if ! command -v "$MX_BIN" >/dev/null 2>&1; then
+            echo "mx not found. Set MX to the mx binary of a Studio Pro or mxbuild install (<install>/modeler/mx)." >&2
+            exit 1
+        fi
+        PROJECT_DIR="$(dirname "$MPR")"
+        COPY="$(mktemp -d)"
+        trap 'rm -rf "$COPY"' EXIT
+        tar -C "$PROJECT_DIR" --exclude=./deployment --exclude=./.mendix-cache -cf - . | tar -C "$COPY" -xf -
+        MPR_VERSION="$(python3 -c 'import sqlite3, sys; print(sqlite3.connect(sys.argv[1]).execute("SELECT _ProductVersion FROM _MetaData").fetchone()[0])' "$COPY/$(basename "$MPR")")"
+        echo "Checking with Mendix ${MENDIX_VERSION:-$MPR_VERSION}..."
+        MENDIX_VERSION="${MENDIX_VERSION:-$MPR_VERSION}" "$MX_BIN" check "$COPY/$(basename "$MPR")"
+        ;;
     callers)
         ELEMENT="${3:-}"
         if [[ -z "$ELEMENT" ]]; then
@@ -170,7 +188,7 @@ case "$SUBCOMMAND" in
         ;;
     *)
         echo "Unknown subcommand: ${SUBCOMMAND}" >&2
-        echo "Valid subcommands: inspect, list-pages, exec, search, lint, report, diff, check, callers, refs, shell" >&2
+        echo "Valid subcommands: inspect, list-pages, exec, search, lint, report, diff, check, verify, callers, refs, shell" >&2
         exit 1
         ;;
 esac

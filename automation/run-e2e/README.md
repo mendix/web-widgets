@@ -169,13 +169,10 @@ To update the test project you can follow the steps below:
 
 ## Updating the visual screenshots baseline
 
-In Github Action, we run the runtime and mxbuild in Docker containers. This means that the visual screenshot test is based on a Linux machine, resulting in differing pixel resolutions when running the `e2e` script on a Windows or Mac machine.
+The baselines (`<snapshotName>-chromium-linux.png`) must match the screenshots CI takes. Text renders differently on other machines, also on Linux machines with other fonts, so a baseline made by running `e2e` or `e2edev` on your machine or in a dev container can fail on CI. Use one of these scripts instead:
 
-Currently, we don't have a script that updates these screenshots independently of your machine, so we have 2 options to address this:
-
-1. Commit your changes to GitHub and wait for the screenshot to fail. This will generate an workflow artifact with the failed screenshot, which you can download following the steps explained [here](https://docs.github.com/en/actions/managing-workflow-runs/downloading-workflow-artifacts). Then, place these image files in the e2e snapshots folders, following the same file name pattern `<snapshotName>-chromium-linux.png`. Commit these files to have a green build.
-
-2. Alternatively, you can use a Linux Virtual Machine locally, using Parallels or Virtual Box. For this, you can use Ubuntu 22.04 and follow the steps described in the "Running E2E locally" guide. The only difference is using the script `e2e` instead of `e2edev`.
+- `pnpm run update-screenshots <run URL>`: after a CI run in which screenshots failed, downloads the screenshots that run took and writes them as the new baselines.
+- `pnpm run update-screenshots-local update <widget>`: runs the widget's e2e tests in the Playwright Docker image, against a Mendix runtime container, and writes the new baselines. It needs Docker.
 
 ## Contributing
 
