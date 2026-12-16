@@ -206,7 +206,9 @@ Full rules are in `docs/requirements/e2e-test-guidelines.md`. Flag only deviatio
 
 ### Accessibility
 
-Full requirements are in `docs/requirements/frontend-guidelines.md`. Flag only deviations:
+Full requirements are in `docs/requirements/frontend-guidelines.md`. Flag only deviations.
+
+When the diff touches roles, ARIA attributes, or the markup of a list, menu, popup, tab set or grid, name the WAI-ARIA pattern the widget implements and check the rendered ARIA in each mode its settings allow. Flag a role or state the pattern requires that is missing in any mode.
 
 - `<div>`/`<span>` with `onClick` instead of `<button>`/`<a>`
 - Icon-only button without `aria-label`

@@ -56,8 +56,8 @@ test("opens the menu below the field", async () => {
 - Measure with `getBoundingClientRect()`. Derive the expected numbers from the requirement (the fixture's page size, the menu's height cap), not from the code under test.
 - Measure what users see: `getBoundingClientRect()` includes borders, `clientHeight` doesn't. When the code under test sizes things from one and you check with the other, say so next to the tolerance.
 - Give geometry a tolerance that matches the requirement: `toBeCloseTo(value, 0)` for "the same width", a range for "inside the line". Fonts differ between macOS and the Linux CI runner, so text widths vary by a few pixels.
-- Check accessibility the way assistive technology reads it: the role, the accessible name, `aria-activedescendant`, `aria-expanded`, `toBeInViewport()`.
-- Run `expectAccessible(element)` from `@mendix/component-tests/a11y` on the widget in each state that renders different markup (empty, filled, open, read-only, error). axe needs the real layout and styles for rules such as color contrast, which is why it belongs in this layer. A violation that is a widget bug is a known bug: `test.fails`, with the rule in the comment.
+- Check accessibility the way assistive technology reads it: the role, the accessible name, `aria-activedescendant`, `aria-expanded`, `toBeInViewport()`. Assert the states the widget's WAI-ARIA pattern requires in each mode it can be configured in, not only the default one.
+- Run `expectAccessible(element)` from `@mendix/component-tests/a11y` on the widget in each state that renders different markup (empty, filled, open, read-only, error). axe needs the real layout and styles for rules such as color contrast, which is why it belongs in this layer. A violation that is a widget bug is a known bug: `test.fails`, with the rule in the comment. axe finds invalid ARIA, not a missing part of the pattern, so it doesn't replace the assertions above.
 - Don't load anything from the network. Stub remote content with `stubRequests` from `@mendix/component-tests/network`.
 - Don't use screenshot comparisons. Baselines differ by OS and font.
 

@@ -248,6 +248,7 @@ Accessibility (WCAG 2.2 AA — `docs/requirements/frontend-guidelines.md`):
 | ARIA added where semantic HTML already conveys it (over-engineering — report as cleanup)                                          | Low      |
 | Contrast below 4.5:1 (normal text) / 3:1 (large text, GUI elements) in the widget's SCSS                                          | Medium   |
 | State change with no screen-reader announcement (`aria-live`, `aria-expanded`, `aria-selected`)                                   | Medium   |
+| Role or state the widget's WAI-ARIA pattern requires is missing in one of the modes its settings allow                            | High     |
 
 ---
 
