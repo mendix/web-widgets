@@ -1,6 +1,6 @@
 import classNames from "classnames";
 import { Fragment, MouseEvent, ReactElement } from "react";
-import { CaptionContent } from "../helpers/utils";
+import { CaptionContent } from "../components/CaptionContent";
 export function ClearButton({ size = 14 }): ReactElement {
     return (
         <span className="widget-combobox-icon-container">

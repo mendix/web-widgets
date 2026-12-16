@@ -1,7 +1,6 @@
 import classNames from "classnames";
 import { ReactElement } from "react";
 import { ClearButton } from "../../assets/icons";
-import { getValidationErrorId } from "../../helpers/utils";
 import { useComboboxBehavior } from "../../hooks/useComboboxBehavior";
 import { useComboboxPopover } from "../../hooks/useComboboxPopover";
 import { ComboboxWrapper } from "../ComboboxWrapper";
@@ -39,7 +38,7 @@ export function MultiSelection({ snapshot, keepMenuOpen, className }: SelectionP
                 validation={snapshot.validation}
                 isLoading={snapshot.loading.lazy && snapshot.loading.isLoading}
                 isMultiselectActive={snapshot.chips.length > 0}
-                errorId={getValidationErrorId(snapshot.id)}
+                errorId={snapshot.a11y.describedBy}
             >
                 <div
                     className={classNames(

@@ -1,9 +1,9 @@
 import classNames from "classnames";
 import { ReactElement } from "react";
 import { ClearButton } from "../../assets/icons";
-import { CaptionContent, getValidationErrorId } from "../../helpers/utils";
 import { useComboboxBehavior } from "../../hooks/useComboboxBehavior";
 import { useComboboxPopover } from "../../hooks/useComboboxPopover";
+import { CaptionContent } from "../CaptionContent";
 import { ComboboxWrapper } from "../ComboboxWrapper";
 import { OptionContent } from "../OptionContent";
 import { InputPlaceholder } from "../Placeholder";
@@ -26,7 +26,7 @@ export function SingleSelection({ snapshot, keepMenuOpen, className }: Selection
                 toggleProps={behavior.getToggleProps()}
                 validation={snapshot.validation}
                 isLoading={snapshot.loading.lazy && snapshot.loading.isLoading}
-                errorId={getValidationErrorId(snapshot.id)}
+                errorId={snapshot.a11y.describedBy}
             >
                 <div
                     className={classNames("widget-combobox-selected-items", {
