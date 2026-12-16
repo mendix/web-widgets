@@ -47,6 +47,18 @@ For each widget, read:
 
 Apply every signal and rule in the `DOCS` section of [../audit-widget/checklists.md](../audit-widget/checklists.md). Read the widget source whenever a page claims a behaviour, a default or a condition.
 
+Do the four walks below for every widget, in this order and to the end. They are not a sample: a widget is done only when every item of every walk has been checked. Do not decide from a quick look that a page has no drift.
+
+1. **Every XML property.** Go through `src/<WidgetName>.xml` from top to bottom, every `<propertyGroup>` including **Development** and other small groups. Include the properties nested in `type="object"` lists (such as columns, groups or menu items) and every `type="widgets"` property (content areas such as **Content** or **Header**), which pages often leave out. Skip only system properties. For each property, find its bold caption on the page, then check:
+    - the caption, the tab it sits under, and its default
+    - its kind: a static value, an expression, a text template, an attribute or an association. A property that takes an expression or an attribute can be bound to data; say so when the page describes it as a fixed value.
+    - for an attribute property: the allowed attribute types, and whether it can be selected through an association
+    - for an enumeration: every option
+    - the hide conditions in `editorConfig.ts`
+2. **Every released changelog entry.** Every `Added`, `Changed`, `Breaking` and `Removed` entry of every dated version, in the widget's changelog and the package's. Find where the page covers it. Behaviour without a property, such as keyboard support, focus handling or a changed default, belongs on the page too.
+3. **Every claim outside the properties.** The introduction, the features list, limitations, known issues and alerts. Check each claim against the XML and the code: a feature list item that names a property or option that does not exist is a finding.
+4. **Every external service or library the page names.** An API the widget calls (for example to fetch metadata), a CDN, a library version. Search the widget source for it. A service the code no longer calls, or a library at a different major version, is a finding.
+
 Keep a finding only with **two pieces of evidence**: the docs `file:line`, and the source `file:line` it disagrees with. Drop speculative findings. Wording, tone and grammar are not findings.
 
 When a finding depends on code outside the widget (a `@mendix/widget-plugin-*` package or a library in `node_modules`), read that code before you report it. If you cannot, mark it not fixed.
