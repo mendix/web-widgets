@@ -18,6 +18,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - The image dialog now accepts only .png, .jpg, .jpeg, .gif, .svg, .webp and .bmp files. Before, any image file was accepted.
 
+### Fixed
+
+- We fixed an issue where screen readers did not announce the validation message when the editor was focused.
+
 ## [5.2.0] - 2026-11-13
 
 ### Breaking changes

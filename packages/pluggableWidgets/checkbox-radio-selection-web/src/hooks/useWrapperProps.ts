@@ -11,10 +11,11 @@ interface WrapperProps {
     readOnlyStyle: ReadOnlyStyleEnum;
     ariaRequired: DynamicValue<boolean>;
     ariaLabel: DynamicValue<string> | undefined;
+    validationErrorId: string | undefined;
 }
 
 export function useWrapperProps(props: WrapperProps): any {
-    const { inputId, isReadOnly, isCheckbox, readOnlyStyle, ariaRequired, ariaLabel } = props;
+    const { inputId, isReadOnly, isCheckbox, readOnlyStyle, ariaRequired, ariaLabel, validationErrorId } = props;
 
     const inputLabel = getInputLabel(inputId);
     const hasLabel = useMemo(() => Boolean(inputLabel), [inputLabel]);
@@ -29,6 +30,9 @@ export function useWrapperProps(props: WrapperProps): any {
         role: isCheckbox ? "group" : "radiogroup",
         "aria-labelledby": hasLabel ? `${inputId}-label` : undefined,
         "aria-required": ariaRequired ? ariaRequired.value : undefined,
-        "aria-label": hasAriaLabel ? ariaLabel?.value : undefined
+        "aria-label": hasAriaLabel ? ariaLabel?.value : undefined,
+        "aria-describedby": validationErrorId,
+        // ARIA 1.2 supports aria-invalid on radiogroup, not on group; checkboxes carry it themselves.
+        "aria-invalid": validationErrorId && !isCheckbox ? true : undefined
     };
 }

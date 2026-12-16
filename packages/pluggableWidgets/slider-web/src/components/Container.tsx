@@ -1,5 +1,8 @@
+import { SliderProps as RcSliderProps } from "@rc-component/slider";
 import { NumberFormatter } from "mendix";
 import { ReactElement, useMemo, useRef } from "react";
+import { getValidationErrorId } from "@mendix/widget-plugin-component-kit/Alert";
+import { connectHandleToValidation } from "@mendix/widget-plugin-component-kit/SliderHandleValidation";
 import { createValueFormatter } from "@mendix/widget-plugin-platform/utils/number-formatter";
 import { Slider as SliderComponent } from "./Slider";
 import { SliderContainerProps } from "../../typings/SliderProps";
@@ -37,19 +40,23 @@ function InnerContainer(props: InnerContainerProps): ReactElement {
         [props.valueAttribute.formatter, props.decimalPlaces]
     );
 
-    const handleRender = useMemo(
-        () =>
-            props.showTooltip
-                ? createHandleRender({
-                      tooltip: props.tooltip,
-                      tooltipType: props.tooltipType,
-                      tooltipAlwaysVisible: props.tooltipAlwaysVisible,
-                      sliderRef,
-                      format
-                  })
-                : undefined,
-        [props.showTooltip, props.tooltip, props.tooltipType, props.tooltipAlwaysVisible, format]
-    );
+    const validationMessageId = props.valueAttribute.validation ? getValidationErrorId(props.id) : undefined;
+    const handleRender = useMemo(() => {
+        const tooltipRender = props.showTooltip
+            ? createHandleRender({
+                  tooltip: props.tooltip,
+                  tooltipType: props.tooltipType,
+                  tooltipAlwaysVisible: props.tooltipAlwaysVisible,
+                  sliderRef,
+                  format
+              })
+            : undefined;
+        const handleRender: RcSliderProps["handleRender"] = (node, info) => {
+            const handle = connectHandleToValidation(node, validationMessageId);
+            return tooltipRender ? tooltipRender(handle, info) : handle;
+        };
+        return handleRender;
+    }, [props.showTooltip, props.tooltip, props.tooltipType, props.tooltipAlwaysVisible, format, validationMessageId]);
 
     const { onChange } = useOnChangeDebounced({ valueAttribute: props.valueAttribute, onChange: props.onChange });
     const marks = useMarks({
