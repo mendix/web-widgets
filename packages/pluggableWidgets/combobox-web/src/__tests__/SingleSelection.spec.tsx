@@ -134,6 +134,12 @@ describe("Combo box (Association)", () => {
         const menu = component.container.querySelector(".widget-combobox-menu") as HTMLElement;
         expect(menu.style.getPropertyValue("--this-is-mocked-from-unit-tests")).toEqual("true");
     });
+    it("does not mark the options list as multi-selectable", async () => {
+        const component = render(<Combobox {...defaultProps} />);
+        fireEvent.click(await getInput(component));
+
+        expect(component.getByRole("listbox")).not.toHaveAttribute("aria-multiselectable");
+    });
     it("sets option to selected item", async () => {
         const component = render(<Combobox {...defaultProps} />);
         const value = await getVisibleValueNode(component);
