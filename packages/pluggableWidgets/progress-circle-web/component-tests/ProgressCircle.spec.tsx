@@ -1,3 +1,4 @@
+import type { DynamicValue } from "mendix";
 import { describe, expect, test, vi } from "vitest";
 import { render, RenderResult } from "vitest-browser-react";
 import { expectAccessible } from "@mendix/component-tests/a11y";
@@ -22,6 +23,7 @@ function circleProps(patch: Partial<ProgressCircleContainerProps> = {}): Progres
         allowValueAboveMax: false,
         showLabel: false,
         labelType: "percentage",
+        ariaLabel: { status: "available", value: "Progress" } as DynamicValue<string>,
         ...patch
     };
 }
@@ -88,13 +90,12 @@ describe("ProgressCircle", () => {
         expect(getComputedStyle(trail).strokeDasharray).toBe("none");
     });
 
-    // The circle has no role="progressbar" and no aria-valuenow/min/max, so assistive technology reads no progress.
-    test.fails("exposes the value to assistive technology as a progressbar", async () => {
+    test("exposes the value to assistive technology as a progressbar", async () => {
         const screen = await renderCircle(
             circleProps({ staticCurrentValue: 70, staticMinValue: 20, staticMaxValue: 220 })
         );
 
-        const circle = screen.getByRole("progressbar").query();
+        const circle = screen.getByRole("progressbar", { name: "Progress" }).query();
         expect(circle).not.toBeNull();
         expect(circle).toHaveAttribute("aria-valuenow", "70");
         expect(circle).toHaveAttribute("aria-valuemin", "20");
