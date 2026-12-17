@@ -1,15 +1,6 @@
 import { Container, injected } from "brandi";
+import { itemCountAtom, totalCountAtom } from "@mendix/widget-plugin-grid/core/models/datasource.model";
 import {
-    hasMoreItemsAtom,
-    isAllItemsPresentAtom,
-    itemCountAtom,
-    limitAtom,
-    offsetAtom,
-    totalCountAtom
-} from "@mendix/widget-plugin-grid/core/models/datasource.model";
-import {
-    isAllItemsSelectedAtom,
-    isCurrentPageSelectedAtom,
     selectedCountMultiAtom,
     selectionCounterTextsStore
 } from "@mendix/widget-plugin-grid/core/models/selection.model";
@@ -27,35 +18,24 @@ interface BindingGroup {
 
 const _01_datasourceBindings: BindingGroup = {
     inject() {
-        injected(hasMoreItemsAtom, CORE.mainGate);
         injected(itemCountAtom, CORE.mainGate);
-        injected(limitAtom, CORE.mainGate);
-        injected(offsetAtom, CORE.mainGate);
         injected(totalCountAtom, CORE.mainGate);
-        injected(isAllItemsPresentAtom, CORE.data.offset, CORE.data.hasMoreItems);
         injected(selectedCountMultiAtom, CORE.mainGate);
         injected(selectionCounterTextsStore, CORE.mainGate, CORE.selection.selectedCount);
     },
     define(container: Container) {
-        container.bind(CORE.data.hasMoreItems).toInstance(hasMoreItemsAtom).inTransientScope();
         container.bind(CORE.data.itemCount).toInstance(itemCountAtom).inTransientScope();
-        container.bind(CORE.data.limit).toInstance(limitAtom).inTransientScope();
-        container.bind(CORE.data.offset).toInstance(offsetAtom).inTransientScope();
         container.bind(CORE.data.totalCount).toInstance(totalCountAtom).inTransientScope();
-        container.bind(CORE.data.isAllItemsPresent).toInstance(isAllItemsPresentAtom).inTransientScope();
-        container.bind(CORE.selection.selectedCount).toInstance(selectedCountMultiAtom).inTransientScope();
     }
 };
 
 const _02_selectionBindings: BindingGroup = {
     define(container: Container) {
         container.bind(CORE.selection.selectedCount).toInstance(selectedCountMultiAtom).inTransientScope();
-        container.bind(CORE.selection.isCurrentPageSelected).toInstance(isCurrentPageSelectedAtom).inTransientScope();
         container
             .bind(CORE.selection.selectedCounterTextsStore)
             .toInstance(selectionCounterTextsStore)
             .inTransientScope();
-        container.bind(CORE.selection.isAllItemsSelected).toInstance(isAllItemsSelectedAtom).inTransientScope();
     }
 };
 
@@ -76,7 +56,6 @@ const _04_textsBindings: BindingGroup = {
 
 const groups = [_01_datasourceBindings, _02_selectionBindings, _03_paginationBindings, _04_textsBindings];
 
-// Inject tokens from groups
 for (const grp of groups) {
     grp.inject?.();
 }
@@ -92,7 +71,6 @@ export class RootContainer extends Container {
     constructor() {
         super();
 
-        // Setup service
         this.bind(CORE.setupService).toInstance(GallerySetupService).inSingletonScope();
 
         for (const grp of groups) {

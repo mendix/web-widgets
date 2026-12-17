@@ -13,8 +13,6 @@ export interface GalleryConfig {
     selectionMode: SelectionMode;
     keepSelection: boolean;
     autoSelect: boolean;
-    // settings
-    settingsStorageEnabled: boolean;
     // grid settings
     desktopItems: number;
     tabletItems: number;
@@ -34,7 +32,6 @@ export function galleryConfig(props: GalleryContainerProps): GalleryConfig {
         selectionMode: props.itemSelectionMode,
         keepSelection: props.keepSelection,
         autoSelect: props.autoSelect,
-        settingsStorageEnabled: false,
         desktopItems: props.desktopItems,
         tabletItems: props.tabletItems,
         phoneItems: props.phoneItems,
