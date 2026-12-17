@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- We fixed an issue where the drop-down filter's options list had no accessible name when the input caption was blank.
+
 ## [3.11.10] - 2026-11-17
 
 ### Fixed

@@ -28,6 +28,7 @@ const cls = classes();
 
 export const Combobox = observer(function Combobox(props: ComboboxProps) {
     const inputRef = useRef<HTMLInputElement>(null);
+    const ariaLabel = props.ariaLabel?.trim() || "filter";
     const { isOpen, highlightedIndex, getInputProps, getToggleButtonProps, getMenuProps, getItemProps } = useCombobox(
         props.useComboboxProps()
     );
@@ -45,7 +46,7 @@ export const Combobox = observer(function Combobox(props: ComboboxProps) {
             <input
                 className={cls.input}
                 {...getInputProps({
-                    "aria-label": props.ariaLabel || "filter",
+                    "aria-label": ariaLabel,
                     ref: inputRef,
                     onBlur: props.onBlur,
                     onFocus: props.onFocus,
@@ -66,7 +67,7 @@ export const Combobox = observer(function Combobox(props: ComboboxProps) {
             </button>
             <OptionsWrapper
                 cls={cls}
-                label={props.ariaLabel}
+                label={ariaLabel}
                 ref={refs.setFloating}
                 style={floatingStyles}
                 onMenuScroll={props.onMenuScroll}
