@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- We added a "Paragraph element" setting. Set it to "Division (div)" to save paragraphs as `<div>` instead of `<p>`, so emails created from the content do not get extra space between lines in Microsoft Outlook.
+
 - You can now paste an image file into the upload area of the image dialog.
 
 ### Changed

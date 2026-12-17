@@ -50,6 +50,7 @@ function richTextProps(overrides: Partial<RichTextContainerProps> = {}): RichTex
         enableDefaultUpload: true,
         linkValidation: true,
         styleDataFormat: "inline",
+        paragraphElement: "p",
         ...overrides
     };
 }
@@ -202,5 +203,30 @@ describe("RichText", () => {
         const box = scroller.getBoundingClientRect();
         expect(lastLine.top).toBeGreaterThanOrEqual(box.top);
         expect(lastLine.bottom).toBeLessThanOrEqual(box.bottom);
+    });
+
+    test("saves typed, cut and pasted lines as div when the paragraph element is div", async () => {
+        const props = richTextProps({ paragraphElement: "div" });
+        const screen = await renderRichText(props);
+        await editor(screen).click();
+        await userEvent.keyboard("one{Enter}two{Enter}{Enter}three");
+
+        const saved = "<div>one</div><div>two</div><div><br></div><div>three</div>";
+        await expect.poll(() => written(props)).toBe(saved);
+
+        await userEvent.keyboard("{ControlOrMeta>}a{/ControlOrMeta}");
+        await userEvent.cut();
+        await expect.poll(() => editor(screen).element().textContent).toBe("");
+        vi.mocked(props.stringAttribute.setValue).mockClear();
+        await userEvent.paste();
+
+        await expect
+            .poll(() => Array.from(writtenHtml(props).body.children, child => [child.tagName, child.textContent]))
+            .toEqual([
+                ["DIV", "one"],
+                ["DIV", "two"],
+                ["DIV", ""],
+                ["DIV", "three"]
+            ]);
     });
 });
