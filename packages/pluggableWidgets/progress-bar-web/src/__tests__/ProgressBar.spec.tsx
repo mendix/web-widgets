@@ -25,6 +25,12 @@ describe("Progress bar container accessibility", () => {
         expect(screen.getByRole("progressbar", { name: "Upload progress" })).toBeInTheDocument();
     });
 
+    it("follows a changed aria label", () => {
+        const { rerender } = render(<ProgressBar {...props({ ariaLabel: dynamic.available("Upload progress") })} />);
+        rerender(<ProgressBar {...props({ ariaLabel: dynamic.available("Download progress") })} />);
+        expect(screen.getByRole("progressbar", { name: "Download progress" })).toBeInTheDocument();
+    });
+
     it("has no name when the aria label is empty", () => {
         render(<ProgressBar {...props({ ariaLabel: dynamic.available("") })} />);
         expect(screen.getByRole("progressbar")).not.toHaveAttribute("aria-label");
@@ -59,6 +65,13 @@ describe("Progress bar container accessibility", () => {
         expect(screen.getByRole("progressbar")).not.toHaveAttribute("aria-valuetext");
 
         rerender(<ProgressBar {...dynamicProps(new EditableValueBuilder<Big>().withValue(new Big(40)))} />);
+        expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "40");
+    });
+
+    it("reports an available expression value", () => {
+        render(
+            <ProgressBar {...props({ type: "expression", expressionCurrentValue: dynamic.available(new Big(40)) })} />
+        );
         expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "40");
     });
 
