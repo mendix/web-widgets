@@ -28,6 +28,7 @@ const cls = classes();
 
 export const Select = observer(function Select(props: SelectProps): ReactElement {
     const { empty: isEmpty, showCheckboxes, clearable } = props;
+    const ariaLabel = props.ariaLabel?.trim() || "filter";
     const { getToggleButtonProps, getMenuProps, getItemProps, isOpen, highlightedIndex } = useSelect(
         props.useSelectProps()
     );
@@ -35,7 +36,7 @@ export const Select = observer(function Select(props: SelectProps): ReactElement
 
     const { refs, floatingStyles } = useFloatingMenu(isOpen);
     const { ref: downshiftRef, ...buttonProps } = getToggleButtonProps({
-        "aria-label": props.ariaLabel || "filter",
+        "aria-label": ariaLabel,
         onFocus: props.onFocus
     }) as ReturnType<typeof getToggleButtonProps> & { ref?: Ref<HTMLDivElement> };
     const setReference = useMergedRefs<HTMLDivElement>(refs.setReference, downshiftRef);
@@ -64,7 +65,7 @@ export const Select = observer(function Select(props: SelectProps): ReactElement
             </div>
             <OptionsWrapper
                 cls={cls}
-                label={props.ariaLabel}
+                label={ariaLabel}
                 ref={refs.setFloating}
                 style={floatingStyles}
                 onMenuScroll={props.onMenuScroll}
