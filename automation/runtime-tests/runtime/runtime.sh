@@ -98,12 +98,13 @@ build_images() {
 # Generates the app inside the mxbuild image: its Linux MxBuild makes the project exactly $MENDIX_VERSION on any
 # host. On macOS, mxcli would otherwise use the Studio Pro installed there, whose build may differ (an alpha, say).
 generate_app() {
-    local mxcli="$1"
+    local mxcli="$1" employee_db="$2"
     docker_cmd run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp/home \
         -e MXCLI=/opt/mxcli/mxcli -e RUNTIME_TESTS_WIDGETS=/widgets -e MENDIX_VERSION="$MENDIX_VERSION" \
-        -e GENERATE_SKIP_FIX=1 \
+        -e GENERATE_SKIP_FIX=1 -e EMPLOYEE_DB_MPR=/employee-db/EmployeeDB_Main.mpr \
         -v "$HERE/../test-app:/test-app:ro" -v "$RUNTIME_TESTS_WIDGETS:/widgets:ro" \
-        -v "$mxcli:/opt/mxcli/mxcli:ro" -v "$RT_DIR/tests:/out" \
+        -v "$mxcli:/opt/mxcli/mxcli:ro" -v "$employee_db:/employee-db/EmployeeDB_Main.mpr:ro" \
+        -v "$RT_DIR/tests:/out" \
         --entrypoint bash "mxbuild:$MENDIX_VERSION" -c '
             set -euo pipefail
             # mxcli looks for MxBuild in ~/.mxcli/mxbuild/<version>; the image has it unpacked in /tmp/mxbuild.
@@ -115,19 +116,19 @@ generate_app() {
 }
 
 # A hash of everything the generated project depends on: the model and the scripts that apply it, the mxcli and
-# Mendix versions, and the harness widgets' XML (their properties decide what the pages can bind). Widget code is
-# not part of it: the fresh MPKs are copied into the project on every start.
+# Mendix versions, the EmployeeDB module version, and the harness widgets' XML (their properties decide what the
+# pages can bind). Widget code is not part of it: the fresh MPKs are copied into the project on every start.
 project_key() {
     local mxcli_version
     mxcli_version="$("$MXCLI_LINUX" --version 2>/dev/null | head -1 || echo unknown)"
-    python3 -I - "$MENDIX_VERSION" "$mxcli_version $MXCLI_LINUX" \
+    python3 -I - "$MENDIX_VERSION" "$mxcli_version $MXCLI_LINUX" "$("$HERE/../test-app/employee-db.sh" version)" \
         "$HERE/../test-app/model.mdl" "$HERE/../test-app/generate.sh" "$HERE/../test-app/fix-association-ref.py" \
         "$REPO"/packages/test-harness/*-harness-web/src/*.xml <<'PY'
 import hashlib, sys
 h = hashlib.sha256()
-for value in sys.argv[1:3]:
+for value in sys.argv[1:4]:
     h.update(value.encode() + b"\0")
-for path in sys.argv[3:]:
+for path in sys.argv[4:]:
     h.update(path.rsplit("/", 1)[-1].encode() + b"\0")
     with open(path, "rb") as f:
         h.update(f.read() + b"\0")
@@ -149,8 +150,10 @@ prepare_project() {
         cp "$RUNTIME_TESTS_WIDGETS"/*.mpk "$PROJECT/widgets/"
         return
     fi
+    local employee_db
+    employee_db="$("$HERE/../test-app/employee-db.sh" fetch)"
     log "generating the app in $PROJECT (in mxbuild:$MENDIX_VERSION)"
-    generate_app "$MXCLI_LINUX" >"$RT_DIR/results/generate.log" 2>&1 ||
+    generate_app "$MXCLI_LINUX" "$employee_db" >"$RT_DIR/results/generate.log" 2>&1 ||
         { tail -30 "$RT_DIR/results/generate.log" >&2; exit 1; }
     rm -rf "$cache_root"
     mkdir -p "$cache_root/$key"

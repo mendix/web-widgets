@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Creates the runtime-tests Mendix app from scratch: a blank 11.15.0 project (`mxcli new`) plus model.mdl.
+# Creates the runtime-tests Mendix app from scratch: a blank 11.15.0 project (`mxcli new`), the EmployeeDB module
+# (employee-db.sh) and model.mdl.
 #
 #   test-app/generate.sh <output-dir>     # <output-dir> must not exist or be empty
 #   test-app/generate.sh --check          # only find (or install) an mxcli that can build the app
 #
 # The pages hold the harness widgets: $RUNTIME_TESTS_WIDGETS must be a folder with their MPKs
 # (runtime/runtime.sh start builds them there). Every *.mpk in it is copied into <output-dir>/widgets.
+# $EMPLOYEE_DB_MPR is the EmployeeDB source project; when unset, employee-db.sh downloads it.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -32,6 +34,18 @@ for mpk in com.mendix.widget.harness.DatasourceHarness.mpk com.mendix.widget.har
         { echo "Missing ${RUNTIME_TESTS_WIDGETS:-\$RUNTIME_TESTS_WIDGETS}/$mpk (runtime/runtime.sh start builds it)" >&2; exit 1; }
 done
 cp "$RUNTIME_TESTS_WIDGETS"/*.mpk "$OUT/widgets/"
+
+# Also before the model: model.mdl uses the module. The source project is Mendix 10.6, and mxcli refuses to export
+# with another version's mx unless --mxbuild-path names it.
+EMPLOYEE_DB_MPR="${EMPLOYEE_DB_MPR:-$("$HERE/employee-db.sh" fetch)}"
+MX_DIR="${MXBUILD_PATH:-$HOME/.mxcli/mxbuild/$MENDIX_VERSION/modeler}"
+EXPORT_DIR="$(mktemp -d)"
+trap 'rm -rf "$EXPORT_DIR"' EXIT
+cp "$EMPLOYEE_DB_MPR" "$EXPORT_DIR/EmployeeDB_Main.mpr"
+"$MX" marketplace package EmployeeDB -q -p "$EXPORT_DIR/EmployeeDB_Main.mpr" --mxbuild-path "$MX_DIR" \
+    --output-dir "$EXPORT_DIR"
+"$MX" marketplace install -q --file "$EXPORT_DIR/EmployeeDB.mpk" -p "$OUT/$APP_NAME.mpr"
+
 "$MX" exec -q "$HERE/model.mdl" -p "$OUT/$APP_NAME.mpr"
 # The mxbuild image has no python3: runtime.sh start sets GENERATE_SKIP_FIX there and runs this step on the host.
 if [[ -z "${GENERATE_SKIP_FIX:-}" ]]; then
