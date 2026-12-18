@@ -1,5 +1,7 @@
 import { fireEvent, render } from "@testing-library/react";
 import { createRef } from "react";
+import { cropAriaLabels } from "../../texts/cropAriaLabels";
+import { imageCropperTextDefaults } from "../../texts/system-texts.defaults";
 import { CropArea, type CropAreaProps } from "../CropArea";
 
 function baseProps(overrides: Partial<CropAreaProps> = {}): CropAreaProps {
@@ -23,6 +25,8 @@ function baseProps(overrides: Partial<CropAreaProps> = {}): CropAreaProps {
         wheelZoomMode: "off" as const,
         grayscale: true,
         imageRef: createRef<HTMLImageElement>(),
+        loadErrorMessage: imageCropperTextDefaults.loadErrorMessage,
+        ariaLabels: cropAriaLabels(key => imageCropperTextDefaults[key]),
         ...overrides
     };
 }

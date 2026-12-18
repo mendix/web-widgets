@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - We moved the toolbar captions, the aria labels and the "No image message" of the image cropper to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single image cropper. When you update the widget, Studio Pro drops the values you set for these properties, so set them again as system texts or overrides.
 
+### Changed
+
+- The message "Could not load this image…" and the screen reader labels of the crop area and its eight drag handles now use system texts, so you can translate them. Before, they were always in English.
+
 ## [1.2.0] - 2026-11-09
 
 ### Added

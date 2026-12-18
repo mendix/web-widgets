@@ -1,6 +1,7 @@
 import { makeAutoObservable } from "mobx";
 import { SystemTexts, SystemTextsService } from "@mendix/widget-plugin-grid/system-texts/main";
 import { DerivedPropsGate } from "@mendix/widget-plugin-mobx-kit/main";
+import { CropAriaLabels, cropAriaLabels } from "./cropAriaLabels";
 import { imageCropperTextDefaults } from "./system-texts.defaults";
 import { Translations } from "../../typings/ImageCropperProps";
 
@@ -46,5 +47,13 @@ export class TextsService {
 
     get zoomAriaLabel(): string {
         return this.systemTexts.translate("zoomAriaLabel");
+    }
+
+    get loadErrorMessage(): string {
+        return this.systemTexts.translate("loadErrorMessage");
+    }
+
+    get cropAriaLabels(): CropAriaLabels {
+        return cropAriaLabels(key => this.systemTexts.translate(key));
     }
 }

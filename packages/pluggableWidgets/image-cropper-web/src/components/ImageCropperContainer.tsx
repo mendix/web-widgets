@@ -99,6 +99,8 @@ export const ImageCropperContainer = observer(function ImageCropperContainer(
                 wheelZoomMode={props.zoomEnabled ? props.wheelZoomMode : "off"}
                 grayscale={store.grayscale}
                 imageRef={imageRef}
+                loadErrorMessage={texts.loadErrorMessage}
+                ariaLabels={texts.cropAriaLabels}
             />
             <CropToolbar
                 showRotation={props.enableRotation}

@@ -11,5 +11,19 @@ export const imageCropperTextDefaults: SystemTextDefaults<Translations> = {
     rotateRightLabel: "Rotate right",
     grayscaleAriaLabel: "Grayscale",
     resetAriaLabel: "Reset crop",
-    zoomAriaLabel: "Zoom"
+    zoomAriaLabel: "Zoom",
+    loadErrorMessage: "Could not load this image. If it is a remote image, the server must allow cross-origin access.",
+    cropAreaAriaLabel: "Use the arrow keys to move the crop selection area",
+    nwDragHandleAriaLabel: "Use the arrow keys to move the north west drag handle to change the crop selection area",
+    nDragHandleAriaLabel:
+        "Use the up and down arrow keys to move the north drag handle to change the crop selection area",
+    neDragHandleAriaLabel: "Use the arrow keys to move the north east drag handle to change the crop selection area",
+    eDragHandleAriaLabel:
+        "Use the up and down arrow keys to move the east drag handle to change the crop selection area",
+    seDragHandleAriaLabel: "Use the arrow keys to move the south east drag handle to change the crop selection area",
+    sDragHandleAriaLabel:
+        "Use the up and down arrow keys to move the south drag handle to change the crop selection area",
+    swDragHandleAriaLabel: "Use the arrow keys to move the south west drag handle to change the crop selection area",
+    wDragHandleAriaLabel:
+        "Use the up and down arrow keys to move the west drag handle to change the crop selection area"
 };

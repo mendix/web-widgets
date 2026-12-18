@@ -27,6 +27,16 @@ export interface Translations {
     grayscaleAriaLabel: [];
     resetAriaLabel: [];
     zoomAriaLabel: [];
+    loadErrorMessage: [];
+    cropAreaAriaLabel: [];
+    nwDragHandleAriaLabel: [];
+    nDragHandleAriaLabel: [];
+    neDragHandleAriaLabel: [];
+    eDragHandleAriaLabel: [];
+    seDragHandleAriaLabel: [];
+    sDragHandleAriaLabel: [];
+    swDragHandleAriaLabel: [];
+    wDragHandleAriaLabel: [];
 }
 
 export interface ImageCropperContainerProps {
