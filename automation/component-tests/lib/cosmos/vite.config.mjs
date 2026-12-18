@@ -47,10 +47,28 @@ const shiftyDefaultImport = {
     }
 };
 
+// The dev server sends no Content-Type for Office files, and widgets such as the document viewer pick their viewer from it.
+const officeTypes = {
+    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+};
+const officeContentTypes = {
+    name: "office-content-types",
+    configureServer(server) {
+        server.middlewares.use((request, response, next) => {
+            const extension = /\.(docx|xlsx)(\?|$)/.exec(request.url ?? "")?.[1];
+            if (extension) {
+                response.setHeader("Content-Type", officeTypes[extension]);
+            }
+            next();
+        });
+    }
+};
+
 export default {
     ...vite,
     ...(existsSync(atlasPublic) && { publicDir: atlasPublic }),
-    plugins: [...vite.plugins, isolateBrandi, shiftyDefaultImport],
+    plugins: [...vite.plugins, isolateBrandi, shiftyDefaultImport, officeContentTypes],
     resolve: {
         ...vite.resolve,
         alias: [
