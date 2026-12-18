@@ -42,6 +42,12 @@ function overviewFirst() {
             row.style.order = Number(folderRow.style.order) + 1;
         }
     });
+    const about = rows.find(
+        row => row.matches(fixtureLinks) && fixtureOf(row).path.split("/").pop().startsWith("About.fixture.")
+    );
+    if (about) {
+        about.style.order = -1;
+    }
 }
 
 // Cosmos keeps the variants of the selected fixture open: its row turns into a plain <span>, followed by one link
@@ -97,6 +103,37 @@ new MutationObserver(records => {
 function overviewLink(folderName) {
     return [...document.querySelectorAll(fixtureLinks)].find(link => overviewFolder(link) === folderName);
 }
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+const folderButton = name => [...document.querySelectorAll("button")].find(button => button.textContent === name);
+
+// A fixture runs in a cross-origin iframe, so it asks for navigation by message. A link exists in the tree only while
+// its folders are expanded, so the folders on the way are opened first.
+async function openFixture(path) {
+    const folders = path.split("/").slice(0, -1);
+    const find = () =>
+        [...document.querySelectorAll(fixtureLinks)].find(link =>
+            `/${fixtureOf(link).path}`.includes(`/${path}.fixture.`)
+        );
+    for (let depth = 0; depth < folders.length && !find(); depth++) {
+        if (!folders[depth + 1] || !folderButton(folders[depth + 1])) {
+            folderButton(folders[depth])?.click();
+        }
+        await sleep(100);
+    }
+    for (let wait = 0; wait < 20 && !find(); wait++) {
+        await sleep(50);
+    }
+    find()?.click();
+}
+
+window.addEventListener("message", event => {
+    const iframe = document.querySelector("iframe");
+    if (event.source === iframe?.contentWindow && event.data?.type === "open-fixture") {
+        openFixture(String(event.data.path));
+    }
+});
 
 // Clicking a folder also opens its Overview page. The link only exists while the folder is expanded: before the
 // click when the click collapses it, after the click when the click expands it.
