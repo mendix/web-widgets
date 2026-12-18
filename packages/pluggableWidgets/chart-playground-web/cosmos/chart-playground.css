@@ -1,0 +1,19 @@
+/* Styles for the Chart playground pages. Keep them to what the pages around the widget need, not the widget itself. */
+.proto-pg {
+    max-width: 760px;
+}
+.proto-pg .proto-idea p {
+    margin: 0 0 8px;
+}
+.proto-pg .proto-idea p:last-child {
+    margin-bottom: 0;
+}
+.proto-pg-code {
+    margin: 12px 0 0;
+    padding: 8px 12px;
+    border: 1px solid #d6d8e0;
+    border-radius: 2px;
+    background: #f7f8fa;
+    font-size: 12px;
+    white-space: pre-wrap;
+}

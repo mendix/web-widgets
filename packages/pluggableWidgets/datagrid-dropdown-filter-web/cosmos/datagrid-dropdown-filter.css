@@ -1,0 +1,7 @@
+/* Styles for the Dropdown filter pages. Keep them to what the pages around the widget need, not the widget itself. */
+.proto-filter-host-open {
+    min-height: 480px;
+}
+.proto-filter-host-gallery {
+    min-height: 520px;
+}

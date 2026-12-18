@@ -1,0 +1,71 @@
+/* The pages around the HTML element: the stage it is drawn on, the actions it ran and the HTML it wrote. */
+.he-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 640px;
+}
+.he-stage {
+    padding: 16px;
+    border: 1px dashed #d6d8e0;
+    border-radius: 2px;
+    background: #fff;
+}
+.he-box {
+    padding: 12px 16px;
+    border: 1px solid #d6d8e0;
+    border-radius: 2px;
+    background: #f7f8fa;
+    font-size: 13px;
+}
+.he-box h4 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #5f6370;
+}
+.he-box p,
+.he-box ol {
+    margin: 0;
+}
+.he-box ol {
+    padding-left: 20px;
+}
+.he-clear {
+    margin-top: 8px;
+}
+.he-markup {
+    margin: 0;
+    padding: 8px 12px;
+    max-height: 240px;
+    overflow: auto;
+    border: 0;
+    background: #fff;
+    font-size: 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.he-keys {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.he-keys th,
+.he-keys td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #d6d8e0;
+    text-align: left;
+}
+.he-card {
+    padding: 12px 16px;
+    border: 1px solid #d6d8e0;
+    border-radius: 2px;
+    background: #fff;
+    cursor: pointer;
+}
+.he-outer {
+    padding: 16px;
+    border: 1px solid #d6d8e0;
+    background: #f7f8fa;
+}

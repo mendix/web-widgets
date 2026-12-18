@@ -1,0 +1,88 @@
+/* Fixture-only styles: the form field around the widget and what the page shows, not the widget itself. */
+.proto-slider-field {
+    max-width: 520px;
+    margin: 0 0 24px;
+}
+.proto-slider-label {
+    display: block;
+    margin: 0 0 8px;
+    font-weight: 600;
+    color: rgb(37, 37, 67);
+}
+/* Room for the tooltip above the handle and for the marks below the track. */
+.proto-slider-stage {
+    padding: 56px 24px 32px;
+    border: 1px solid #d6d8e0;
+    border-radius: 4px;
+    background: #fff;
+}
+.proto-slider-stage-vertical {
+    display: flex;
+    justify-content: center;
+    padding: 32px 72px;
+}
+.proto-slider-hint {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: #5f6370;
+}
+.proto-slider-value {
+    display: block;
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    border: 1px dashed #c4c7d0;
+    background: #f7f8fa;
+    font-size: 12px;
+    color: #3b4251;
+}
+.proto-slider-log {
+    margin: 8px 0 0;
+    padding: 8px 12px 8px 30px;
+    min-height: 40px;
+    border: 1px dashed #c4c7d0;
+    background: #f7f8fa;
+    font-size: 12px;
+    color: #3b4251;
+}
+.proto-slider-log li + li {
+    margin-top: 4px;
+}
+.proto-slider-limits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin: 0 0 16px;
+}
+.proto-slider-limits label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: #3b4251;
+}
+.proto-slider-limits input {
+    width: 96px;
+    padding: 4px 8px;
+    border: 1px solid #ced0d3;
+    border-radius: 4px;
+    font: inherit;
+}
+.proto-slider-keys {
+    border-collapse: collapse;
+    margin: 0 0 24px;
+    font-size: 13px;
+}
+.proto-slider-keys th,
+.proto-slider-keys td {
+    padding: 6px 16px 6px 0;
+    border-bottom: 1px solid #e3e5eb;
+    text-align: left;
+}
+.proto-slider-keys kbd {
+    padding: 1px 6px;
+    border: 1px solid #c4c7d0;
+    border-radius: 3px;
+    background: #f7f8fa;
+    font: inherit;
+    font-size: 12px;
+}

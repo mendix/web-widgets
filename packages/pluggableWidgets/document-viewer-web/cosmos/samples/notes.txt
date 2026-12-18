@@ -1,0 +1,8 @@
+Release notes
+=============
+
+- Added the document viewer page.
+- Fixed the page number box.
+- Zoom now goes from 30% to 1000%.
+
+Thanks to everyone who tested.

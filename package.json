@@ -8,6 +8,7 @@
     },
     "scripts": {
         "build": "turbo run build",
+        "catalogue": "pnpm --filter @mendix/component-tests exec node bin/run-cosmos.mjs catalogue",
         "changelog": "pnpm --filter @mendix/automation-utils run changelog",
         "check-changelogs": "pnpm --filter @mendix/automation-utils run check-changelogs",
         "create-gh-release": "turbo run create-gh-release --concurrency 1",

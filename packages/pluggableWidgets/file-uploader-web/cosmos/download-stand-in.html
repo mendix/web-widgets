@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>File download</title>
+        <style>
+            body {
+                font-family: system-ui, sans-serif;
+                max-width: 520px;
+                margin: 64px auto;
+                padding: 0 24px;
+                color: #3c3f4a;
+            }
+            h1 {
+                font-size: 20px;
+                color: rgb(37, 37, 67);
+            }
+        </style>
+    </head>
+    <body>
+        <h1 id="name">A file</h1>
+        <p id="size"></p>
+        <p>
+            In a Mendix app this tab opens the stored file. The widget catalogue has no file store, so this page stands
+            in for it.
+        </p>
+        <script>
+            const query = new URLSearchParams(location.search);
+            document.getElementById("name").textContent = query.get("name") || "A file";
+            document.getElementById("size").textContent = query.get("size") ? query.get("size") + " bytes" : "";
+        </script>
+    </body>
+</html>

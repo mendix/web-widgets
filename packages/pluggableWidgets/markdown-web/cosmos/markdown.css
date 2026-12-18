@@ -1,0 +1,70 @@
+/* The pages around the Markdown viewer: the box that holds the text, the box that holds the result, and the editor. */
+.markdown-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 980px;
+}
+.markdown-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 16px;
+    align-items: start;
+}
+.markdown-columns.markdown-single {
+    grid-template-columns: minmax(0, 1fr);
+}
+.markdown-box {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #d6d8e0;
+    border-radius: 2px;
+    background: #fff;
+}
+.markdown-box > h4 {
+    margin: 0 0 12px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #5f6370;
+}
+.markdown-box pre.markdown-source {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #3c3f4a;
+}
+.markdown-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.markdown-editor label {
+    font-size: 13px;
+    color: #5f6370;
+}
+.markdown-editor select {
+    align-self: flex-start;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid #ced0d3;
+    border-radius: 2px;
+    background: #fff;
+    font: inherit;
+}
+.markdown-editor textarea {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ced0d3;
+    border-radius: 2px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    resize: vertical;
+}

@@ -1,0 +1,19 @@
+/* Styles for the Area chart pages. Keep them to what the pages around the widget need, not the widget itself. */
+.proto-chart {
+    max-width: 760px;
+}
+.proto-log {
+    max-width: 760px;
+    min-height: 72px;
+    margin: 16px 0 0;
+    padding: 8px 12px 8px 32px;
+    border: 1px solid #d6d8e0;
+    border-radius: 2px;
+    background: #f7f8fa;
+    font-size: 12px;
+}
+.proto-log-empty {
+    color: #5f6370;
+    list-style: none;
+    margin-left: -20px;
+}

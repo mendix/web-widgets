@@ -1,0 +1,20 @@
+/* Fixture-only styles: the custom content a Mendix developer would put in a column. */
+.proto-status {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+.proto-status-active {
+    background: #e1f3e4;
+    color: #1d6a2b;
+}
+.proto-status-remote {
+    background: #e3e8f8;
+    color: #2a3f8f;
+}
+.proto-status-on-leave {
+    background: #fdf0d2;
+    color: #8a5a00;
+}

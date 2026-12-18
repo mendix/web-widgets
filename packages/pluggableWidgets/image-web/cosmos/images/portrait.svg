@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff9d7a"/>
+      <stop offset="1" stop-color="#ffe1c9"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#sky)"/>
+  <circle cx="312" cy="150" r="36" fill="#fff4c2"/>
+  <polygon points="0,600 112,270 220,600" fill="#7d3f2f"/>
+  <polygon points="140,600 272,228 400,600" fill="#57281f"/>
+  <text x="200" y="552" font-family="sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#ffffff">Portrait 400 × 600</text>
+</svg>

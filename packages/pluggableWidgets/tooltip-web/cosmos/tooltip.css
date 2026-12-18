@@ -1,0 +1,79 @@
+/* The pages around the Tooltip: the room it needs, the notes and the live readout. */
+.tooltip-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 720px;
+}
+.tooltip-stage {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+    padding: 72px 96px;
+    border: 1px dashed #d6d8e0;
+    border-radius: 2px;
+    background: #fff;
+}
+/* The trigger is pinned to the top of the window, so there is no room above it. */
+.tooltip-demo-edge {
+    padding-top: 56px;
+}
+.tooltip-stage-top {
+    position: fixed;
+    top: 6px;
+    left: 0;
+    right: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    z-index: 1;
+}
+.tooltip-rich {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 180px;
+    text-align: left;
+}
+.tooltip-rich strong {
+    font-size: 14px;
+}
+.tooltip-rich span {
+    font-weight: normal;
+    font-size: 13px;
+}
+.tooltip-info {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid rgb(37, 37, 67);
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgb(37, 37, 67);
+    cursor: help;
+}
+.tooltip-readout {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid #d6d8e0;
+    border-radius: 2px;
+    background: #f7f8fa;
+    font-size: 13px;
+}
+.tooltip-readout dt {
+    color: #5f6370;
+}
+.tooltip-readout dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}

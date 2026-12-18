@@ -1,0 +1,16 @@
+/* Styles for the Number filter pages. Keep them to what the pages around the widget need, not the widget itself. */
+.proto-event-saved {
+    margin: 12px 0 8px;
+    font-size: 13px;
+}
+.proto-event-log {
+    width: 360px;
+    max-width: 100%;
+    min-height: 72px;
+    margin: 0;
+    padding: 8px 12px 8px 28px;
+    border: 1px solid #d6d8e0;
+    border-radius: 4px;
+    background: #f7f8fa;
+    font-size: 12px;
+}
