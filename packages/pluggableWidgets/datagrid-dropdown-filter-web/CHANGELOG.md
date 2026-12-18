@@ -20,7 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - The "1 item selected (but not applied)" text, which a searchable single-selection filter shows when its selected value isn't among the options, now uses a system text with the number of selected values as `{1}`, so you can translate it. Before, it was always in English.
 
-- The drop-down filter now has the accessible name "Filter" by default.
+- The list of options of the drop-down filter now has an accessible name: the "Input label" text, "filter" by default, the same as the input.
 
 ## [3.11.10] - 2026-11-17
 

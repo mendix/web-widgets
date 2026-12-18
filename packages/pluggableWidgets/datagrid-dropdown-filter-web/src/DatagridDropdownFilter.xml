@@ -164,7 +164,7 @@
                     <text key="ariaLabel">
                         <caption>Input label</caption>
                         <translations>
-                            <translation lang="en_US">Filter</translation>
+                            <translation lang="en_US">filter</translation>
                             <translation lang="nl_NL">Filter</translation>
                         </translations>
                     </text>

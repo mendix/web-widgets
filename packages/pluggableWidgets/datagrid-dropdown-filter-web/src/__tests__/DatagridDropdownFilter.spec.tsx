@@ -94,6 +94,15 @@ describe("Dropdown Filter", () => {
                     expect(screen.getByRole("option", { name: "Niets" })).toBeInTheDocument();
                 });
 
+                it("names the select and its options list 'filter' by default", async () => {
+                    const user = userEvent.setup();
+                    render(<DatagridDropdownFilter {...commonProps} texts={mockTexts(dropdownFilterTextDefaults)} />);
+
+                    const select = await screen.findByRole("combobox", { name: "filter" });
+                    await user.click(select);
+                    expect(screen.getByRole("listbox", { name: "filter" })).toBeInTheDocument();
+                });
+
                 it("labels the clear button of the select", async () => {
                     const user = userEvent.setup();
                     render(<DatagridDropdownFilter {...commonProps} clearable texts={dutchTexts} />);
