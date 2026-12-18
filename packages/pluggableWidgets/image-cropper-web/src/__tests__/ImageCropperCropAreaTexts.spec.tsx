@@ -127,7 +127,12 @@ describe("ImageCropper crop area system texts", () => {
         ).toBeInTheDocument();
         expect(
             screen.getByRole("button", {
-                name: "Use the up and down arrow keys to move the west drag handle to change the crop selection area"
+                name: "Use the left and right arrow keys to move the east drag handle to change the crop selection area"
+            })
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole("button", {
+                name: "Use the left and right arrow keys to move the west drag handle to change the crop selection area"
             })
         ).toBeInTheDocument();
     });
