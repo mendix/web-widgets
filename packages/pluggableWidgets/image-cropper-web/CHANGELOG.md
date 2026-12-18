@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - The message "Could not load this image…" and the screen reader labels of the crop area and its eight drag handles now use system texts, so you can translate them. Before, they were always in English.
 
+- The screen reader labels of the left and right drag handles now say to use the left and right arrow keys. Before, they said to use the up and down arrow keys, which don't move these handles.
+
 ## [1.2.0] - 2026-11-09
 
 ### Added

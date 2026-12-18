@@ -245,7 +245,7 @@
                     <text key="eDragHandleAriaLabel">
                         <caption>East drag handle aria label</caption>
                         <translations>
-                            <translation lang="en_US">Use the up and down arrow keys to move the east drag handle to change the crop selection area</translation>
+                            <translation lang="en_US">Use the left and right arrow keys to move the east drag handle to change the crop selection area</translation>
                             <translation lang="nl_NL">Gebruik de pijltjestoetsen links en rechts om de greep rechts te verplaatsen en het selectiegebied aan te passen</translation>
                         </translations>
                     </text>
@@ -273,7 +273,7 @@
                     <text key="wDragHandleAriaLabel">
                         <caption>West drag handle aria label</caption>
                         <translations>
-                            <translation lang="en_US">Use the up and down arrow keys to move the west drag handle to change the crop selection area</translation>
+                            <translation lang="en_US">Use the left and right arrow keys to move the west drag handle to change the crop selection area</translation>
                             <translation lang="nl_NL">Gebruik de pijltjestoetsen links en rechts om de greep links te verplaatsen en het selectiegebied aan te passen</translation>
                         </translations>
                     </text>
