@@ -204,6 +204,22 @@ describe("Combo box (Association)", () => {
 
             expect(document.getElementById("a11y-status-message")).toHaveTextContent(/^obj_111 has been removed\.$/);
         });
+        it("announces the status when the menu opens after the last value was removed", () => {
+            defaultProps.selectedItemsStyle = "boxes";
+            const component = render(<Combobox {...defaultProps} />);
+            fireEvent.click(component.getByRole("button", { name: "Remove value" }));
+            rerenderWithNewValue(component);
+            act(() => jest.advanceTimersByTime(400));
+            expect(document.getElementById("a11y-status-message")).toHaveTextContent(/^obj_111 has been removed\.$/);
+            act(() => jest.advanceTimersByTime(1000));
+
+            fireEvent.click(component.getByRole("combobox"));
+            act(() => jest.advanceTimersByTime(400));
+
+            expect(document.getElementById("a11y-status-message")).toHaveTextContent(
+                /^Options available: 4\. a11yInstructions$/
+            );
+        });
         it("announces the selected values, separated by a comma and a space, after selecting from the menu", () => {
             defaultProps.selectAllButton = false;
             const component = render(<Combobox {...defaultProps} />);
