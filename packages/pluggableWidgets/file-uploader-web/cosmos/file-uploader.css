@@ -1,0 +1,59 @@
+/* Styles for the File uploader pages. Keep them to what the pages around the widget need, not the widget itself. */
+.fu-demo {
+    display: grid;
+    grid-template-columns: minmax(280px, 480px) minmax(220px, 300px);
+    gap: 32px;
+    align-items: start;
+}
+.fu-widget {
+    max-width: 480px;
+}
+.fu-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid #d6d8e0;
+    border-radius: 2px;
+    background: #fff;
+    font-size: 13px;
+}
+.fu-panel h5 {
+    margin: 0 0 4px;
+    font-weight: 600;
+    color: rgb(37, 37, 67);
+}
+.fu-panel p {
+    margin: 0 0 8px;
+    color: #5f6370;
+}
+.fu-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.fu-modes {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+.fu-modes label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-weight: 400;
+}
+.fu-log {
+    margin: 0;
+    padding-left: 18px;
+    color: #3c3f4a;
+}
+.fu-announcement {
+    margin-top: 16px;
+    padding: 8px 12px;
+    border-left: 3px solid rgb(37, 37, 67);
+    background: #f2f3f7;
+    font-size: 13px;
+}
