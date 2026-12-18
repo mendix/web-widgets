@@ -323,6 +323,13 @@
     color: inherit;
     font: inherit;
 }
+.proto-panel select.proto-field {
+    appearance: none;
+    padding-right: 32px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%236c7180' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
 .proto-panel .proto-field:focus {
     border-color: #264ae5;
     outline: none;
@@ -764,4 +771,156 @@
 .proto-sp .proto-sp-problem-warning {
     background: #fdf1dc;
     color: #8a5a00;
+}
+
+/* About page: the Atlas dashboard layout in the Neutral palette (dark slate, cool gray, square corners). */
+.proto-about {
+    --about-ink: rgb(37, 37, 67);
+    --about-text: #3c3f4a;
+    --about-muted: #5f6370;
+    --about-line: #d6d8e0;
+    --about-soft: #f2f3f7;
+    max-width: 1040px;
+    margin: 0 auto;
+    color: var(--about-text);
+}
+.proto-about h1,
+.proto-about h3,
+.proto-about h4 {
+    margin: 0;
+    font-weight: 600;
+    color: var(--about-ink);
+}
+.proto-about section {
+    margin-top: 48px;
+}
+.proto-about h3 {
+    font-size: 24px;
+    margin-bottom: 16px;
+}
+.proto-about-intro {
+    margin: -8px 0 16px;
+    color: var(--about-muted);
+}
+.proto-about-hero {
+    padding: 48px;
+    border-radius: 2px;
+    background: var(--about-ink);
+    color: #fff;
+}
+.proto-about .proto-about-hero h1 {
+    color: #fff;
+    font-size: 34px;
+    margin-bottom: 16px;
+}
+.proto-about-eyebrow {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+}
+.proto-about-lead {
+    max-width: 720px;
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+}
+.proto-about-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    margin: 32px 0 0;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.24);
+}
+.proto-about-stats div {
+    display: flex;
+    flex-direction: column-reverse;
+}
+.proto-about-stats dt {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.72);
+}
+.proto-about-stats dd {
+    margin: 0;
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+.proto-about-grid {
+    display: grid;
+    gap: 16px;
+}
+.proto-about-grid-4 {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.proto-about-grid-3 {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.proto-about-grid-2 {
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+}
+.proto-about-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 24px;
+    border: 1px solid var(--about-line);
+    border-radius: 2px;
+    background: #fff;
+}
+.proto-about-card h4 {
+    font-size: 16px;
+}
+.proto-about-card p,
+.proto-about-card ul {
+    margin: 0;
+    line-height: 1.6;
+}
+.proto-about-card ul {
+    padding-left: 18px;
+}
+.proto-about-card li + li {
+    margin-top: 8px;
+}
+.proto-about-card-next {
+    background: transparent;
+    border-style: dashed;
+    color: var(--about-muted);
+}
+.proto-about-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    margin-bottom: 8px;
+    padding: 0 6px;
+    border-radius: 2px;
+    background: var(--about-soft);
+    border: 1px solid var(--about-line);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--about-ink);
+}
+.proto-about-open {
+    margin-top: auto;
+    padding: 8px 0 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--about-ink);
+    cursor: pointer;
+}
+.proto-about-open:hover {
+    text-decoration: underline;
+}
+.proto-about-open:focus-visible {
+    outline: 2px solid var(--about-ink);
+    outline-offset: 2px;
 }

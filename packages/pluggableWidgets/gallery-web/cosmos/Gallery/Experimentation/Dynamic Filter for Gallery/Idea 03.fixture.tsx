@@ -1,11 +1,11 @@
 import { ReactElement } from "react";
 import { DynamicFilterIdea } from "./DynamicFilterIdea";
 
-export default function BuiltInButton(): ReactElement {
+export default function DevelopersOwnButton(): ReactElement {
     return (
-        <DynamicFilterIdea trigger="bar" title="Idea 03 · Built-in button above the cards.">
-            When dynamic filtering is on, the Gallery draws one slim row with a Filter button. Rules are field ·
-            operator · value, and active rules show as chips in the same row.
+        <DynamicFilterIdea trigger="own" title="Idea 03 · The developer's own button, anywhere on the page.">
+            The Gallery shows no button. The developer places their own button, here in the page title, and links it to
+            the Gallery by name with an “Open dynamic filter” action. The Gallery still shows that it is filtered.
         </DynamicFilterIdea>
     );
 }
