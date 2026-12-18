@@ -38,7 +38,7 @@ describe("row selection checkbox", () => {
     });
 
     it("puts the row number where the translation places it", () => {
-        renderGrid(mockTexts({ selectRowLabel: "{1}e rij selecteren" }));
+        renderGrid(mockTexts({ selectRowAriaLabel: "{1}e rij selecteren" }));
 
         expect(screen.getByRole("checkbox", { name: "1e rij selecteren" })).toBeInTheDocument();
         expect(screen.getByRole("checkbox", { name: "2e rij selecteren" })).toBeInTheDocument();

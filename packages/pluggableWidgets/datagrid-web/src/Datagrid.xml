@@ -465,7 +465,7 @@
                             <translation lang="nl_NL">Gegevensexport annuleren</translation>
                         </translations>
                     </text>
-                    <text key="selectRowLabel">
+                    <text key="selectRowAriaLabel">
                         <caption>Select row label</caption>
                         <translations>
                             <translation lang="en_US">Select row {1}</translation>

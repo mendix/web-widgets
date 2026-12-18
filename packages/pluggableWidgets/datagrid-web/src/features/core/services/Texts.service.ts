@@ -24,8 +24,8 @@ export class TextsService implements SelectionCounterTexts, SelectAllTexts {
         return this.systemTexts.translate("cancelExportLabel");
     }
 
-    selectRowLabel(rowNumber: number): string {
-        return this.systemTexts.translate("selectRowLabel", [`${rowNumber}`]);
+    selectRowAriaLabel(rowNumber: number): string {
+        return this.systemTexts.translate("selectRowAriaLabel", [`${rowNumber}`]);
     }
 
     get selectAllRowsLabel(): string {
