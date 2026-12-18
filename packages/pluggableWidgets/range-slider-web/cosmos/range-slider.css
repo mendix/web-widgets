@@ -1,0 +1,51 @@
+/* Fixture-only styles: what the page around the widget shows, not the widget itself. */
+.proto-range-demo {
+    max-width: 560px;
+    padding: 36px 16px 8px;
+}
+.proto-range-demo-vertical {
+    display: flex;
+    gap: 48px;
+    align-items: flex-start;
+    padding-top: 16px;
+}
+.proto-readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin: 40px 0 0;
+    padding: 8px 12px;
+    border: 1px dashed #c4c7d0;
+    background: #f7f8fa;
+    color: #3b4251;
+    font-size: 12px;
+}
+.proto-value {
+    margin: 16px 0 0;
+    padding: 12px;
+    border: 1px dashed #c4c7d0;
+    background: #f7f8fa;
+    color: #3b4251;
+    font-size: 12px;
+}
+.proto-value h4 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.proto-log {
+    margin: 0;
+    padding-left: 18px;
+}
+.proto-keys {
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 13px;
+}
+.proto-keys th,
+.proto-keys td {
+    padding: 6px 16px 6px 0;
+    border-bottom: 1px solid #d6d8e0;
+    text-align: left;
+}
