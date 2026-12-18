@@ -31,10 +31,26 @@ const isolateBrandi = {
     }
 };
 
+// shifty is CommonJS with __esModule and no default export. The widget build falls back to the module itself for
+// `import shifty from "shifty"`, the dev server does not, so the default import is read from the namespace instead.
+const shiftyDefaultImport = {
+    name: "shifty-default-import",
+    enforce: "pre",
+    transform(code, id) {
+        if (id.includes("/node_modules/") || !/import\s+\w+\s*,\s*\{[^}]*\}\s*from\s*["']shifty["']/.test(code)) {
+            return null;
+        }
+        return code.replace(
+            /import\s+(\w+)\s*,\s*(\{[^}]*\})\s*from\s*["']shifty["'];?/,
+            'import * as $1 from "shifty"; import $2 from "shifty";'
+        );
+    }
+};
+
 export default {
     ...vite,
     ...(existsSync(atlasPublic) && { publicDir: atlasPublic }),
-    plugins: [...vite.plugins, isolateBrandi],
+    plugins: [...vite.plugins, isolateBrandi, shiftyDefaultImport],
     resolve: {
         ...vite.resolve,
         alias: [
