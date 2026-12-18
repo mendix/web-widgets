@@ -207,6 +207,76 @@
                             <translation lang="nl_NL">Zoomen</translation>
                         </translations>
                     </text>
+                    <text key="loadErrorMessage">
+                        <caption>Load error message</caption>
+                        <translations>
+                            <translation lang="en_US">Could not load this image. If it is a remote image, the server must allow cross-origin access.</translation>
+                            <translation lang="nl_NL">Kan deze afbeelding niet laden. Als het een externe afbeelding is, moet de server cross-origin-toegang toestaan.</translation>
+                        </translations>
+                    </text>
+                    <text key="cropAreaAriaLabel">
+                        <caption>Crop area aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the arrow keys to move the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen om het selectiegebied voor het bijsnijden te verplaatsen</translation>
+                        </translations>
+                    </text>
+                    <text key="nwDragHandleAriaLabel">
+                        <caption>North west drag handle aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the arrow keys to move the north west drag handle to change the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen om de greep linksboven te verplaatsen en het selectiegebied aan te passen</translation>
+                        </translations>
+                    </text>
+                    <text key="nDragHandleAriaLabel">
+                        <caption>North drag handle aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the up and down arrow keys to move the north drag handle to change the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen omhoog en omlaag om de greep boven te verplaatsen en het selectiegebied aan te passen</translation>
+                        </translations>
+                    </text>
+                    <text key="neDragHandleAriaLabel">
+                        <caption>North east drag handle aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the arrow keys to move the north east drag handle to change the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen om de greep rechtsboven te verplaatsen en het selectiegebied aan te passen</translation>
+                        </translations>
+                    </text>
+                    <text key="eDragHandleAriaLabel">
+                        <caption>East drag handle aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the up and down arrow keys to move the east drag handle to change the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen links en rechts om de greep rechts te verplaatsen en het selectiegebied aan te passen</translation>
+                        </translations>
+                    </text>
+                    <text key="seDragHandleAriaLabel">
+                        <caption>South east drag handle aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the arrow keys to move the south east drag handle to change the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen om de greep rechtsonder te verplaatsen en het selectiegebied aan te passen</translation>
+                        </translations>
+                    </text>
+                    <text key="sDragHandleAriaLabel">
+                        <caption>South drag handle aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the up and down arrow keys to move the south drag handle to change the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen omhoog en omlaag om de greep onder te verplaatsen en het selectiegebied aan te passen</translation>
+                        </translations>
+                    </text>
+                    <text key="swDragHandleAriaLabel">
+                        <caption>South west drag handle aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the arrow keys to move the south west drag handle to change the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen om de greep linksonder te verplaatsen en het selectiegebied aan te passen</translation>
+                        </translations>
+                    </text>
+                    <text key="wDragHandleAriaLabel">
+                        <caption>West drag handle aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the up and down arrow keys to move the west drag handle to change the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen links en rechts om de greep links te verplaatsen en het selectiegebied aan te passen</translation>
+                        </translations>
+                    </text>
                 </systemProperty>
             </propertyGroup>
         </propertyGroup>

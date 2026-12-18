@@ -5,6 +5,8 @@ import { parseStyle } from "@mendix/widget-plugin-platform/preview/parse-style";
 import { ImageCropperPreviewProps } from "../typings/ImageCropperProps";
 import CropperPlaceholderIcon from "./assets/cropper-placeholder.svg";
 import { CropArea } from "./components/CropArea";
+import { cropAriaLabels } from "./texts/cropAriaLabels";
+import { imageCropperTextDefaults } from "./texts/system-texts.defaults";
 import { resolveAspectRatio, toCropAspect } from "./utils/aspectRatio";
 import { describeConfig } from "./utils/describeConfig";
 import { DEFAULT_INITIAL_CROP_SIZE } from "./utils/initialCrop";
@@ -61,6 +63,8 @@ function StaticCropPreview(props: { imageUrl: string; values: ImageCropperPrevie
                 wheelZoomMode="off"
                 grayscale={false}
                 imageRef={imageRef}
+                loadErrorMessage={imageCropperTextDefaults.loadErrorMessage}
+                ariaLabels={cropAriaLabels(key => imageCropperTextDefaults[key])}
             />
         </div>
     );
