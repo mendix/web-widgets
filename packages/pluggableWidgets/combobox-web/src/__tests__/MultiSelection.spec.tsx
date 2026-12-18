@@ -193,6 +193,17 @@ describe("Combo box (Association)", () => {
         beforeEach(() => jest.useFakeTimers());
         afterEach(() => jest.useRealTimers());
 
+        it("keeps announcing the removed value while other values stay selected", () => {
+            association = new ReferenceSetValueBuilder().withValue([obj("111"), obj("222")]);
+            defaultProps.attributeAssociation = association.build();
+            defaultProps.selectedItemsStyle = "boxes";
+            const component = render(<Combobox {...defaultProps} />);
+            fireEvent.click(component.getAllByRole("button", { name: "Remove value" })[0]);
+            rerenderWithNewValue(component);
+            act(() => jest.advanceTimersByTime(400));
+
+            expect(document.getElementById("a11y-status-message")).toHaveTextContent(/^obj_111 has been removed\.$/);
+        });
         it("announces the selected values, separated by a comma and a space, after selecting from the menu", () => {
             defaultProps.selectAllButton = false;
             const component = render(<Combobox {...defaultProps} />);
