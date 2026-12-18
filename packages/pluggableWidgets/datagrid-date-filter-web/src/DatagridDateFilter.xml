@@ -131,6 +131,48 @@
                             <translation lang="nl_NL">Datumfilter</translation>
                         </translations>
                     </text>
+                    <text key="screenReaderCalendarDialogCaption">
+                        <caption>Calendar caption</caption>
+                        <translations>
+                            <translation lang="en_US">Choose Date</translation>
+                            <translation lang="nl_NL">Datum kiezen</translation>
+                        </translations>
+                    </text>
+                    <text key="screenReaderPreviousMonthCaption">
+                        <caption>Previous month button caption</caption>
+                        <translations>
+                            <translation lang="en_US">Previous Month</translation>
+                            <translation lang="nl_NL">Vorige maand</translation>
+                        </translations>
+                    </text>
+                    <text key="screenReaderNextMonthCaption">
+                        <caption>Next month button caption</caption>
+                        <translations>
+                            <translation lang="en_US">Next Month</translation>
+                            <translation lang="nl_NL">Volgende maand</translation>
+                        </translations>
+                    </text>
+                    <text key="screenReaderMonthPrefix">
+                        <caption>Month caption prefix</caption>
+                        <translations>
+                            <translation lang="en_US">Month</translation>
+                            <translation lang="nl_NL">Maand</translation>
+                        </translations>
+                    </text>
+                    <text key="screenReaderDayPrefix">
+                        <caption>Day caption prefix</caption>
+                        <translations>
+                            <translation lang="en_US">Choose</translation>
+                            <translation lang="nl_NL">Kies</translation>
+                        </translations>
+                    </text>
+                    <text key="screenReaderClearButtonCaption">
+                        <caption>Clear button caption</caption>
+                        <translations>
+                            <translation lang="en_US">Close</translation>
+                            <translation lang="nl_NL">Sluiten</translation>
+                        </translations>
+                    </text>
                     <text key="filterTypeBetween">
                         <caption>Between option</caption>
                         <translations>

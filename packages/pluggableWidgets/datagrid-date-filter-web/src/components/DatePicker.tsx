@@ -1,25 +1,33 @@
 import classNames from "classnames";
 import {
-    Fragment,
+    createContext,
     KeyboardEvent,
     KeyboardEventHandler,
     MouseEvent,
     MouseEventHandler,
     ReactElement,
     RefObject,
+    useContext,
     useState
 } from "react";
-import ReactDatePicker, { DatePickerProps as RdpDatePickerProps, DatePicker as RdpDatePicker } from "react-datepicker";
+import ReactDatePicker, {
+    CalendarContainer,
+    DatePickerProps as RdpDatePickerProps,
+    DatePicker as RdpDatePicker
+} from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import CalendarIcon from "./CalendarIcon";
 
 type InheritedProps = Pick<
     RdpDatePickerProps,
+    | "ariaLabelClose"
     | "calendarStartDay"
+    | "chooseDayAriaLabelPrefix"
     | "dateFormat"
     | "disabled"
     | "endDate"
     | "locale"
+    | "monthAriaLabelPrefix"
     | "onCalendarClose"
     | "onCalendarOpen"
     | "onChangeRaw"
@@ -44,6 +52,9 @@ export interface DatePickerProps extends InheritedProps {
     id?: string;
     onChange?: PickerChangeHandler;
     placeholder?: string;
+    previousMonthButtonLabel?: string;
+    nextMonthButtonLabel?: string;
+    calendarDialogCaption?: string;
     screenReaderCalendarCaption: string;
     screenReaderInputCaption: string;
     pickerRef?: RefObject<RdpDatePicker | null>;
@@ -52,11 +63,25 @@ export interface DatePickerProps extends InheritedProps {
     onButtonKeyDown?: KeyboardEventHandler<HTMLButtonElement>;
 }
 
+type CalendarContainerProps = Parameters<typeof CalendarContainer>[0];
+
+const CalendarDialogCaptionContext = createContext<string | undefined>(undefined);
+
+// The library container always names the dialog "Choose Date"; it has no prop for the name.
+function CalendarDialog({ className, children }: CalendarContainerProps): ReactElement {
+    const caption = useContext(CalendarDialogCaptionContext);
+    return (
+        <div className={className} aria-label={caption} role="dialog" aria-modal="true" translate="no">
+            {children}
+        </div>
+    );
+}
+
 export function DatePicker(props: DatePickerProps): ReactElement {
     const staticProps = useSetup();
 
     return (
-        <Fragment>
+        <CalendarDialogCaptionContext.Provider value={props.calendarDialogCaption}>
             <div id={staticProps.portalId} className="date-filter-container" />
             <span className="sr-only" id={`${props.id}-label`}>
                 {props.screenReaderInputCaption}
@@ -65,9 +90,12 @@ export function DatePicker(props: DatePickerProps): ReactElement {
                 {...staticProps}
                 popperContainer={({ children }) => (props.expanded ? <div data-overlay-content>{children}</div> : null)}
                 allowSameDay={false}
+                ariaLabelClose={props.ariaLabelClose}
                 ariaLabelledBy={`${props.id}-label`}
                 autoFocus={false}
+                calendarContainer={CalendarDialog}
                 calendarStartDay={props.calendarStartDay}
+                chooseDayAriaLabelPrefix={props.chooseDayAriaLabelPrefix}
                 className={classNames("form-control", { "filter-input": props.adjustable })}
                 dateFormat={props.dateFormat}
                 disabled={props.disabled}
@@ -76,12 +104,17 @@ export function DatePicker(props: DatePickerProps): ReactElement {
                 endDate={props.endDate}
                 isClearable={props.selectsRange}
                 locale={props.locale}
+                monthAriaLabelPrefix={props.monthAriaLabelPrefix}
+                nextMonthAriaLabel={props.nextMonthButtonLabel}
+                nextMonthButtonLabel={props.nextMonthButtonLabel}
                 onCalendarClose={props.onCalendarClose}
                 onCalendarOpen={props.onCalendarOpen}
                 onChange={props.onChange}
                 onChangeRaw={props.onChangeRaw}
                 onKeyDown={props.onKeyDown}
                 placeholderText={props.placeholder}
+                previousMonthAriaLabel={props.previousMonthButtonLabel}
+                previousMonthButtonLabel={props.previousMonthButtonLabel}
                 ref={props.pickerRef}
                 selected={props.selected}
                 // Narrow `boolean` to `true | undefined` so the props union resolves to its
@@ -105,7 +138,7 @@ export function DatePicker(props: DatePickerProps): ReactElement {
             >
                 <CalendarIcon />
             </button>
-        </Fragment>
+        </CalendarDialogCaptionContext.Provider>
     );
 }
 

@@ -33,7 +33,10 @@ export const DateFilterContainer: (props: ContainerProps) => ReactElement = obse
     return (
         <FilterComponent
             adjustable={props.adjustable}
+            ariaLabelClose={texts.screenReaderClearButtonCaption}
+            calendarDialogCaption={texts.screenReaderCalendarDialogCaption}
             calendarStartDay={staticProps.calendarStartDay}
+            chooseDayAriaLabelPrefix={texts.screenReaderDayPrefix}
             class={props.class}
             dateFormat={staticProps.dateFormat}
             disabled={state.disabled}
@@ -43,6 +46,8 @@ export const DateFilterContainer: (props: ContainerProps) => ReactElement = obse
             filterFnList={texts.filterTypeOptions}
             id={staticProps.id}
             locale={staticProps.locale}
+            monthAriaLabelPrefix={texts.screenReaderMonthPrefix}
+            nextMonthButtonLabel={texts.screenReaderNextMonthCaption}
             onButtonKeyDown={controller.handleButtonKeyDown}
             onButtonMouseDown={controller.handleButtonMouseDown}
             onCalendarClose={controller.handleCalendarClose}
@@ -53,6 +58,7 @@ export const DateFilterContainer: (props: ContainerProps) => ReactElement = obse
             onKeyDown={controller.handleKeyDown}
             pickerRef={controller.pickerRef}
             placeholder={texts.placeholder}
+            previousMonthButtonLabel={texts.screenReaderPreviousMonthCaption}
             screenReaderButtonCaption={texts.screenReaderButtonCaption}
             screenReaderCalendarCaption={texts.screenReaderCalendarCaption}
             screenReaderInputCaption={texts.screenReaderInputCaption}

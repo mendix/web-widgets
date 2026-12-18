@@ -351,6 +351,69 @@ describe("Date Filter", () => {
             names.forEach((name, index) => expect(columns[index]).toHaveAccessibleName(name));
         });
 
+        it("names the calendar parts in English by default", async () => {
+            window.mx = createMXObjectMock("en_US", "en-US");
+            render(<DatagridDateFilter {...commonProps} defaultValue={dynamic.available(new Date("2021-12-10"))} />);
+
+            await openCalendar();
+
+            expect(screen.getByRole("dialog", { name: "Choose Date" })).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Previous Month" })).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Next Month" })).toBeInTheDocument();
+            expect(screen.getByRole("rowgroup", { name: "Month December, 2021" })).toBeInTheDocument();
+            expect(screen.getByRole("gridcell", { name: "Choose Friday, December 10th, 2021" })).toBeInTheDocument();
+        });
+
+        it("names the calendar parts with the translated system texts and the session language", async () => {
+            window.mx = createMXObjectMock("nl_NL", "nl-NL", 1, { date: "d-M-yyyy", datetime: "", time: "" });
+            const texts = mockTexts(dateFilterTextDefaults, {
+                screenReaderCalendarDialogCaption: "Datum kiezen",
+                screenReaderPreviousMonthCaption: "Vorige maand",
+                screenReaderNextMonthCaption: "Volgende maand",
+                screenReaderMonthPrefix: "Maand",
+                screenReaderDayPrefix: "Kies"
+            });
+            render(
+                <DatagridDateFilter
+                    {...commonProps}
+                    texts={texts}
+                    defaultValue={dynamic.available(new Date("2021-12-10"))}
+                />
+            );
+
+            await openCalendar();
+
+            expect(screen.getByRole("dialog", { name: "Datum kiezen" })).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Vorige maand" })).toHaveTextContent("Vorige maand");
+            expect(screen.getByRole("button", { name: "Volgende maand" })).toHaveTextContent("Volgende maand");
+            expect(screen.getByRole("rowgroup", { name: "Maand december, 2021" })).toBeInTheDocument();
+            expect(screen.getByRole("gridcell", { name: "Kies vrijdag 10 december 2021" })).toBeInTheDocument();
+        });
+
+        it("names the clear button of a range with the system text", async () => {
+            window.mx = createMXObjectMock("en_US", "en-US");
+            const { rerender } = render(
+                <DatagridDateFilter
+                    {...commonProps}
+                    defaultFilter="between"
+                    defaultStartDate={dynamic.available(new Date("2021-12-10"))}
+                />
+            );
+
+            expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+
+            rerender(
+                <DatagridDateFilter
+                    {...commonProps}
+                    defaultFilter="between"
+                    defaultStartDate={dynamic.available(new Date("2021-12-10"))}
+                    texts={mockTexts(dateFilterTextDefaults, { screenReaderClearButtonCaption: "Sluiten" })}
+                />
+            );
+
+            expect(screen.getByRole("button", { name: "Sluiten" })).toBeInTheDocument();
+        });
+
         it("has correct short week days for en-US and starts week at Monday", async () => {
             window.mx = createMXObjectMock("en_US", "en-US", 1);
             render(<DatagridDateFilter {...commonProps} defaultValue={dynamic.available(new Date("2021-12-10"))} />);
