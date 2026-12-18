@@ -7,7 +7,7 @@ export const datagridTextDefaults: SystemTextDefaults<Translations> = {
     filterSectionTitle: "Filters",
     exportDialogLabel: "Export progress",
     cancelExportLabel: "Cancel data export",
-    selectRowLabel: "Select row {1}",
+    selectRowAriaLabel: "Select row {1}",
     selectAllRowsLabel: "Select all rows",
     singleSelectionColumnLabel: "Select single row",
     selectingAllLabel: "Selecting all items...",

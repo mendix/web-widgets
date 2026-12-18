@@ -22,7 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - The paging buttons, the paging status, the column selector and the sort label of column headers now use system texts, so you can translate them. Before, they were always in English.
 
-- The "Select row label" system text now contains the row number as `{1}`, for example "Select row {1}", so a translation can place the number where its language needs it. Before, the number was always added after the text.
+- The "Select row label" system text now contains the row number as `{1}`, for example "Select row {1}", so a translation can place the number where its language needs it. Before, the number was always added after the text. Its key is now `selectRowAriaLabel`.
 
 ### Fixed
 

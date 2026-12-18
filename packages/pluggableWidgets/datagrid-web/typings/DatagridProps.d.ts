@@ -111,7 +111,7 @@ export interface Translations {
     filterSectionTitle: [];
     exportDialogLabel: [];
     cancelExportLabel: [];
-    selectRowLabel: [params: [rowNumber: string]];
+    selectRowAriaLabel: [params: [rowNumber: string]];
     selectAllRowsLabel: [];
     singleSelectionColumnLabel: [];
     selectingAllLabel: [];
