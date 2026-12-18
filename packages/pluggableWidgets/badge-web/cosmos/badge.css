@@ -1,0 +1,79 @@
+/* The pages around the Badge: its rows, the actions it ran, and the notes on the pages. */
+.badge-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 560px;
+}
+.badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+.badge-rows {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    align-items: center;
+    gap: 12px 24px;
+}
+.badge-rows dt {
+    font-size: 13px;
+    color: #5f6370;
+}
+.badge-rows dd {
+    margin: 0;
+}
+.badge-box {
+    padding: 12px 16px;
+    border: 1px solid #d6d8e0;
+    border-radius: 2px;
+    background: #f7f8fa;
+    font-size: 13px;
+}
+.badge-box h4 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #5f6370;
+}
+.badge-box p,
+.badge-box ol {
+    margin: 0;
+}
+.badge-box ol {
+    padding-left: 20px;
+}
+.badge-keys {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.badge-keys th,
+.badge-keys td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #d6d8e0;
+    text-align: left;
+}
+.badge-context h3,
+.badge-context p,
+.badge-context li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.badge-context h3 {
+    margin: 0 0 12px;
+}
+.badge-context ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.badge-context li {
+    justify-content: space-between;
+    max-width: 260px;
+    padding: 8px 0;
+    border-bottom: 1px solid #d6d8e0;
+}
