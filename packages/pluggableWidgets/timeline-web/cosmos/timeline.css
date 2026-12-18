@@ -1,0 +1,70 @@
+/* The pages around the Timeline: the notes, the log, and the content the pages design for the custom timeline. */
+.timeline-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 640px;
+}
+.timeline-box {
+    padding: 12px 16px;
+    border: 1px solid #d6d8e0;
+    border-radius: 2px;
+    background: #f7f8fa;
+    font-size: 13px;
+}
+.timeline-box h4 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #5f6370;
+}
+.timeline-box p,
+.timeline-box ol {
+    margin: 0;
+}
+.timeline-box ol {
+    padding-left: 18px;
+}
+/* A developer's own content in the custom timeline regions. */
+.timeline-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    background: #5f6370;
+}
+.timeline-avatar-created {
+    background: #1f7eb3;
+}
+.timeline-avatar-progress {
+    background: rgb(37, 37, 67);
+}
+.timeline-avatar-done {
+    background: #1d8a46;
+}
+.timeline-avatar-waiting {
+    background: #b87503;
+}
+.timeline-group-header {
+    font-weight: 600;
+}
+.timeline-time {
+    font-size: 12px;
+    color: #5f6370;
+}
+/* The catalogue replaces Mendix's Icon component with a stand-in that draws one image for every icon. This shows it as
+   a ring where the icon goes. */
+.widget-timeline-icon-wrapper img[src$="mocked/web/icon"] {
+    width: 18px;
+    height: 18px;
+    border: 1px dashed #6c717c;
+    border-radius: 50%;
+    object-fit: none;
+    font-size: 0;
+}
