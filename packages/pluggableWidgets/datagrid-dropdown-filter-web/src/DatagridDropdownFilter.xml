@@ -210,6 +210,16 @@
                             <translation lang="nl_NL">Huidige filterwaarden:</translation>
                         </translations>
                     </text>
+                    <text key="selectionNotAppliedCaption">
+                        <caption>Selection not applied</caption>
+                        <translations>
+                            <translation lang="en_US">{1} item selected (but not applied)</translation>
+                            <translation lang="nl_NL">{1} item geselecteerd (maar niet toegepast)</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Number of selected values" />
+                        </parameters>
+                    </text>
                 </systemProperty>
             </propertyGroup>
         </propertyGroup>

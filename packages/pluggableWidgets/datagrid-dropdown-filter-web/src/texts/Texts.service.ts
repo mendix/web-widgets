@@ -10,7 +10,7 @@ export class TextsService implements DropdownFilterTexts {
 
     constructor(gate: DerivedPropsGate<{ texts?: SystemTexts<Translations> }>) {
         this.systemTexts = new SystemTextsService(gate, dropdownFilterTextDefaults);
-        makeAutoObservable(this);
+        makeAutoObservable(this, { selectionNotAppliedCaption: false });
     }
 
     get ariaLabel(): string {
@@ -40,4 +40,8 @@ export class TextsService implements DropdownFilterTexts {
     get currentFilterValuesLabel(): string {
         return this.systemTexts.translate("currentFilterValuesLabel");
     }
+
+    selectionNotAppliedCaption = (count: number): string => {
+        return this.systemTexts.translate("selectionNotAppliedCaption", [`${count}`]);
+    };
 }

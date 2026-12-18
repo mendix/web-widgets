@@ -9,5 +9,6 @@ export const dropdownFilterTextDefaults: SystemTextDefaults<Translations> = {
     filterInputPlaceholderCaption: "Search",
     clearSelectionButtonLabel: "Clear selection",
     showOptionsButtonLabel: "Show options",
-    currentFilterValuesLabel: "Current filter values:"
+    currentFilterValuesLabel: "Current filter values:",
+    selectionNotAppliedCaption: "{1} item selected (but not applied)"
 };

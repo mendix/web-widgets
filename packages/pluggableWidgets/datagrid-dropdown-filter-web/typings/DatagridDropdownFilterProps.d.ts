@@ -43,6 +43,7 @@ export interface Translations {
     clearSelectionButtonLabel: [];
     showOptionsButtonLabel: [];
     currentFilterValuesLabel: [];
+    selectionNotAppliedCaption: [params: [numberOfSelectedValues: string]];
 }
 
 export interface DatagridDropdownFilterContainerProps {

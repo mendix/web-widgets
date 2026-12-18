@@ -2,7 +2,7 @@ import { EnumFilterStore } from "@mendix/widget-plugin-dropdown-filter/stores/En
 import { FilterAPI } from "@mendix/widget-plugin-filtering/context";
 import { ObservableFilterHost } from "@mendix/widget-plugin-filtering/typings/ObservableFilterHost";
 import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
-import { listAttribute } from "@mendix/widget-plugin-test-utils";
+import { dynamic, listAttribute } from "@mendix/widget-plugin-test-utils";
 import "@testing-library/jest-dom";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -152,6 +152,39 @@ describe("Dropdown Filter", () => {
                     await user.click(screen.getByRole("option", { name: "a" }));
 
                     expect(input).toHaveAccessibleDescription(expect.stringContaining("Huidige filterwaarden:"));
+                });
+            });
+
+            describe("with a default value that is not among the options", () => {
+                const defaultValue = dynamic.available("d");
+
+                it("shows in the input that the selected value is not applied", async () => {
+                    render(<DatagridDropdownFilter {...commonProps} filterable defaultValue={defaultValue} />);
+
+                    const input = await screen.findByRole("combobox", { name: "AriaLabel" });
+                    expect(input).toHaveValue("1 item selected (but not applied)");
+                });
+
+                it("puts the number of selected values where the translation places it", async () => {
+                    const texts = mockTexts(dropdownFilterTextDefaults, {
+                        ariaLabel: "Statusfilter",
+                        selectionNotAppliedCaption: "Niet toegepast: {1} geselecteerd item"
+                    });
+                    render(
+                        <DatagridDropdownFilter {...commonProps} filterable defaultValue={defaultValue} texts={texts} />
+                    );
+
+                    const input = await screen.findByRole("combobox", { name: "Statusfilter" });
+                    expect(input).toHaveValue("Niet toegepast: 1 geselecteerd item");
+                });
+
+                it("shows the caption of a default value that is among the options", async () => {
+                    render(
+                        <DatagridDropdownFilter {...commonProps} filterable defaultValue={dynamic.available("b")} />
+                    );
+
+                    const input = await screen.findByRole("combobox", { name: "AriaLabel" });
+                    expect(input).toHaveValue("b");
                 });
             });
 

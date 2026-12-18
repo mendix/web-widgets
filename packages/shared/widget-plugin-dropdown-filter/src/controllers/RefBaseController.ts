@@ -32,4 +32,5 @@ export interface RefBaseControllerProps {
     emptySelectionCaption: string;
     placeholder: string;
     ariaLabel: string;
+    selectionNotAppliedCaption: (count: number) => string;
 }
