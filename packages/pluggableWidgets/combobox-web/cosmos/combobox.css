@@ -1,0 +1,88 @@
+/* Fixture-only styles: the form around the widget and the custom content a Mendix developer would put in it. */
+.proto-field-block {
+    width: 360px;
+    max-width: 100%;
+    margin-bottom: 24px;
+}
+.proto-field-label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+.proto-field-hint {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #5f6370;
+}
+.proto-field-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 32px;
+}
+.proto-country {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.proto-country-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 24px;
+    border-radius: 3px;
+    background: #e8eaf3;
+    color: #2a3050;
+    font-size: 11px;
+    font-weight: 700;
+}
+.proto-country-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+.proto-country-text small {
+    color: #5f6370;
+}
+.proto-menu-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border-top: 1px solid #d6d8e0;
+    font-size: 12px;
+    color: #5f6370;
+}
+.proto-menu-footer .proto-menu-footer-add {
+    font-weight: 600;
+    color: rgb(37, 37, 67);
+    text-decoration: none;
+    white-space: nowrap;
+}
+.proto-menu-footer .proto-menu-footer-add:hover {
+    text-decoration: underline;
+}
+.proto-menu-footer .proto-menu-footer-add:focus-visible {
+    outline: 2px solid rgb(37, 37, 67);
+    outline-offset: 2px;
+}
+.proto-log {
+    width: 360px;
+    max-width: 100%;
+    min-height: 96px;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid #d6d8e0;
+    border-radius: 4px;
+    background: #f7f8fa;
+    font-size: 12px;
+    list-style: none;
+}
+.proto-log li + li {
+    margin-top: 2px;
+}
+/* The menu floats below the field; leave room for it so the page shows it whole. */
+.proto-field-open {
+    min-height: 430px;
+}
