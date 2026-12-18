@@ -1,0 +1,33 @@
+/* Styles for the Dropdown sort pages. Keep them to what the pages around the widget need, not the widget itself. */
+.proto-sort-readout {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 16px;
+    margin: 24px 0 0;
+    padding: 12px 16px;
+    border: 1px solid #d6d8e0;
+    border-radius: 2px;
+    background: #fff;
+}
+.proto-sort-readout dt {
+    font-weight: 600;
+}
+.proto-sort-readout dd {
+    margin: 0;
+}
+.proto-sort-keys {
+    margin-top: 24px;
+    border-collapse: collapse;
+    background: #fff;
+}
+.proto-sort-keys caption {
+    padding-bottom: 8px;
+    text-align: left;
+    font-weight: 600;
+}
+.proto-sort-keys th,
+.proto-sort-keys td {
+    padding: 8px 12px;
+    border: 1px solid #d6d8e0;
+    text-align: left;
+}
