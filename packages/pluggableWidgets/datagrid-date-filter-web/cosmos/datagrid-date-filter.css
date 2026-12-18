@@ -1,0 +1,31 @@
+/* Fixture-only styles: what a page shows around the filter to read what it did, and an item for the Gallery. */
+.proto-date-log {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 420px;
+    max-width: 100%;
+    margin-top: 16px;
+    padding: 8px 12px;
+    border: 1px solid #d6d8e0;
+    border-radius: 4px;
+    background: #f7f8fa;
+    font-size: 12px;
+    color: #3c3f4a;
+}
+.proto-date-log strong {
+    color: rgb(37, 37, 67);
+}
+.proto-date-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 100%;
+    padding: 12px;
+    border: 1px solid #d6d8e0;
+    border-radius: 4px;
+}
+.proto-date-card span {
+    font-size: 12px;
+    color: #5f6370;
+}
