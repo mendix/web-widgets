@@ -192,6 +192,41 @@ describe("Combo box (Association)", () => {
             expect(document.getElementById("a11y-status-message")).toHaveTextContent("No options available.");
         });
     });
+    it.each([
+        ["no label, with the Aria label", false, "Countries"],
+        ["a label", true, "Country"]
+    ])("names the options list after %s", async (_, withLabel, name) => {
+        defaultProps.ariaLabel = dynamic.available("Countries");
+        const component = render(
+            <div>
+                {withLabel && (
+                    <label id="comboBox1-label" htmlFor="comboBox1">
+                        Country
+                    </label>
+                )}
+                <Combobox {...defaultProps} />
+            </div>
+        );
+        fireEvent.click(await getInput(component));
+
+        expect(component.getByRole("listbox", { name })).toBeInTheDocument();
+    });
+    it("marks the options list as multi-selectable", async () => {
+        const component = render(<Combobox {...defaultProps} />);
+        fireEvent.click(await getInput(component));
+
+        expect(component.getByRole("listbox")).toHaveAttribute("aria-multiselectable", "true");
+    });
+    it.each([
+        ["one option is selected", [obj("111")], ["true", "false", "false", "false"]],
+        ["the association has no value", undefined, ["false", "false", "false", "false"]]
+    ])("tells for every option whether it is selected when %s", async (_, value, expected) => {
+        defaultProps.attributeAssociation = new ReferenceSetValueBuilder().withValue(value).build();
+        const component = render(<Combobox {...defaultProps} />);
+        fireEvent.click(await getInput(component));
+
+        expect(component.getAllByRole("option").map(option => option.getAttribute("aria-selected"))).toEqual(expected);
+    });
     it("selects all items with the Select All button", async () => {
         const component = render(<Combobox {...defaultProps} />);
         const input = await getInput(component);

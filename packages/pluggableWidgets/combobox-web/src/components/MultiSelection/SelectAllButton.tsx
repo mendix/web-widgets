@@ -1,7 +1,7 @@
 import classNames from "classnames";
 import { Fragment, ReactElement } from "react";
 import { ThreeStateCheckBox, ThreeStateCheckBoxEnum } from "@mendix/widget-plugin-component-kit/ThreeStateCheckBox";
-import { CaptionContent } from "../../helpers/utils";
+import { CaptionContent } from "../CaptionContent";
 
 interface SelectAllButtonProps {
     id?: string;

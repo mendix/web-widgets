@@ -1,6 +1,11 @@
 import classNames from "classnames";
-import { Fragment, MouseEvent, ReactElement } from "react";
-import { CaptionContent } from "../helpers/utils";
+import { Fragment, MouseEvent, ReactElement, version as reactVersion } from "react";
+import { CaptionContent } from "../components/CaptionContent";
+
+// The option carries the selected state, so its checkbox must be neither focusable nor exposed: aria-hidden alone
+// leaves the input focusable, which still nests a control in the option. React 19 renders `inert` for `true`,
+// React 18 only for a string.
+const inertProps = (parseInt(reactVersion, 10) >= 19 ? { inert: true } : { inert: "" }) as { inert?: boolean };
 export function ClearButton({ size = 14 }): ReactElement {
     return (
         <span className="widget-combobox-icon-container">
@@ -61,6 +66,8 @@ export function Checkbox({ checked, id, focusable, onClick, ariaLabel }: Checkbo
                     checked={checked}
                     id={id}
                     role="presentation"
+                    aria-hidden
+                    {...inertProps}
                     onClick={
                         onClick
                             ? onClick
