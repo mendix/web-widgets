@@ -41,6 +41,30 @@ export class TextsService {
         return this.systemTexts.translate("screenReaderCalendarCaption");
     }
 
+    get screenReaderCalendarDialogCaption(): string {
+        return this.systemTexts.translate("screenReaderCalendarDialogCaption");
+    }
+
+    get screenReaderPreviousMonthCaption(): string {
+        return this.systemTexts.translate("screenReaderPreviousMonthCaption");
+    }
+
+    get screenReaderNextMonthCaption(): string {
+        return this.systemTexts.translate("screenReaderNextMonthCaption");
+    }
+
+    get screenReaderMonthPrefix(): string {
+        return this.systemTexts.translate("screenReaderMonthPrefix");
+    }
+
+    get screenReaderDayPrefix(): string {
+        return this.systemTexts.translate("screenReaderDayPrefix");
+    }
+
+    get screenReaderClearButtonCaption(): string {
+        return this.systemTexts.translate("screenReaderClearButtonCaption");
+    }
+
     get filterTypeOptions(): FilterFnList<DefaultFilterEnum> {
         return filterTypeOptions(FILTER_TYPES, key => this.systemTexts.translate(key));
     }

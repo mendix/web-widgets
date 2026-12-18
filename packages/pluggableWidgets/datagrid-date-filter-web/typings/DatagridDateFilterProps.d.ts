@@ -24,6 +24,12 @@ export interface Translations {
     screenReaderButtonCaption: [];
     screenReaderCalendarCaption: [];
     screenReaderInputCaption: [];
+    screenReaderCalendarDialogCaption: [];
+    screenReaderPreviousMonthCaption: [];
+    screenReaderNextMonthCaption: [];
+    screenReaderMonthPrefix: [];
+    screenReaderDayPrefix: [];
+    screenReaderClearButtonCaption: [];
     filterTypeBetween: [];
     filterTypeGreaterThan: [];
     filterTypeGreaterThanOrEqual: [];

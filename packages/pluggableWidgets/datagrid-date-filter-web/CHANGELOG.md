@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - The filter types in the comparison menu ("Between", "Greater than", "Equal", "Empty" and the other options) now use system texts, so you can translate them. Before, they were always in English.
 
+- The screen reader labels of the calendar now use system texts, so you can translate them: the calendar ("Choose Date"), the previous and next month buttons, the month ("Month December, 2026"), the days ("Choose Friday, December 18th, 2026") and the clear button of a date range ("Close"). Before, they were always in English.
+
 ## [3.11.12] - 2026-12-16
 
 ### Fixed
