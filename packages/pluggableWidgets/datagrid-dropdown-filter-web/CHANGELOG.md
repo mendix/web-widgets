@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - The labels of the clear button and the show options button, and the screen reader text for the selected values, now use system texts, so you can translate them. Before, they were always in English.
 
+- The "1 item selected (but not applied)" text, which a searchable single-selection filter shows when its selected value isn't among the options, now uses a system text with the number of selected values as `{1}`, so you can translate it. Before, it was always in English.
+
 - The drop-down filter now has the accessible name "Filter" by default.
 
 ## [3.11.10] - 2026-11-17

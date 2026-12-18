@@ -57,6 +57,7 @@ export interface EnumBaseControllerProps {
     emptySelectionCaption: string;
     placeholder: string;
     ariaLabel: string;
+    selectionNotAppliedCaption: (count: number) => string;
 }
 
 export interface CustomOption<T> {

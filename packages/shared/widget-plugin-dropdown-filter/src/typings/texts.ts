@@ -7,4 +7,5 @@ export interface DropdownFilterTexts {
     clearSelectionButtonLabel: string;
     showOptionsButtonLabel: string;
     currentFilterValuesLabel: string;
+    selectionNotAppliedCaption: (count: number) => string;
 }

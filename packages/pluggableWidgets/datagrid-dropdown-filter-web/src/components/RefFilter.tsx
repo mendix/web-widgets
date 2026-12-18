@@ -21,6 +21,7 @@ const Connector = observer(function Connector(
             clearSelectionButtonLabel={texts.clearSelectionButtonLabel}
             showOptionsButtonLabel={texts.showOptionsButtonLabel}
             currentFilterValuesLabel={texts.currentFilterValuesLabel}
+            selectionNotAppliedCaption={texts.selectionNotAppliedCaption}
             multiselect={props.multiSelect}
             className={props.class}
             styles={props.style}

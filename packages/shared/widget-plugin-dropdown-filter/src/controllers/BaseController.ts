@@ -24,6 +24,7 @@ export interface BaseControllerProps<S extends FilterStore> {
     emptyOptionCaption: string;
     ariaLabel: string;
     placeholder: string;
+    selectionNotAppliedCaption: (count: number) => string;
 }
 
 type Gate<S extends FilterStore> = DerivedPropsGate<BaseControllerProps<S>>;
@@ -66,6 +67,10 @@ export class BaseController<S extends FilterStore> implements IJSActionsControll
 
     get inputPlaceholder(): string {
         return this.gate.props.placeholder;
+    }
+
+    selectionNotAppliedCaption(count: number): string {
+        return this.gate.props.selectionNotAppliedCaption(count);
     }
 
     parseDefaultValue = (value: string | undefined): Iterable<string> | undefined => {
