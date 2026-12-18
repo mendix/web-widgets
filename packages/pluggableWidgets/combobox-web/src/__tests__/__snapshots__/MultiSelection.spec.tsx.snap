@@ -104,7 +104,6 @@ exports[`Combo box (Association) renders combobox widget 1`] = `
         </label>
       </div>
       <ul
-        aria-labelledby="comboBox1-label"
         aria-multiselectable="true"
         class="widget-combobox-menu-list"
         id="downshift-0-menu"
@@ -219,7 +218,6 @@ exports[`Combo box (Association) toggles combobox menu on: input CLICK(focus) / 
         </label>
       </div>
       <ul
-        aria-labelledby="comboBox1-label"
         aria-multiselectable="true"
         class="widget-combobox-menu-list"
         id="downshift-0-menu"
@@ -334,7 +332,6 @@ exports[`Combo box (Association) toggles combobox menu on: input TOGGLE BUTTON 1
         </label>
       </div>
       <ul
-        aria-labelledby="comboBox1-label"
         aria-multiselectable="true"
         class="widget-combobox-menu-list"
         id="downshift-0-menu"
