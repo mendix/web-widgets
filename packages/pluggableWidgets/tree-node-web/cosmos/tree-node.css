@@ -1,0 +1,53 @@
+/* Styles for the Tree node pages: the frame around the widget and the readouts next to it. */
+.tn-demo {
+    max-width: 560px;
+}
+.tn-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.tn-badge {
+    padding: 0 8px;
+    border-radius: 10px;
+    background: rgb(37, 37, 67);
+    color: #fff;
+    font-size: 12px;
+    line-height: 20px;
+}
+.tn-box {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 1px solid #d6d8e0;
+    border-radius: 2px;
+    background: #f7f8fa;
+    font-size: 12px;
+}
+.tn-box h4 {
+    margin: 0 0 8px;
+    font-size: 13px;
+}
+.tn-box ol {
+    margin: 0;
+    padding-left: 20px;
+}
+.tn-box table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.tn-box th,
+.tn-box td {
+    padding: 4px 8px 4px 0;
+    text-align: left;
+    vertical-align: top;
+}
+.tn-probe {
+    margin: 4px 0 4px 8px;
+    color: #5f6370;
+    font-size: 12px;
+}
+.tn-extra {
+    margin: 4px 0 4px 8px;
+    color: #5f6370;
+    font-size: 12px;
+}
