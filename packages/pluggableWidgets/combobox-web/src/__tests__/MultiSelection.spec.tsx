@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 jest.mock("../hooks/useFloatingMenu");
-import { fireEvent, render, RenderResult, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, RenderResult, waitFor } from "@testing-library/react";
 import { resetIdCounter } from "downshift";
 import { ListValue } from "mendix";
 import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
@@ -187,6 +187,24 @@ describe("Combo box (Association)", () => {
 
         await waitFor(() => {
             expect(document.getElementById("a11y-status-message")).toHaveTextContent(expected);
+        });
+    });
+    describe("live region after a selection change", () => {
+        beforeEach(() => jest.useFakeTimers());
+        afterEach(() => jest.useRealTimers());
+
+        it("announces the selected values, separated by a comma and a space, after selecting from the menu", () => {
+            defaultProps.selectAllButton = false;
+            const component = render(<Combobox {...defaultProps} />);
+            fireEvent.click(component.getByRole("combobox"));
+            act(() => jest.advanceTimersByTime(400));
+            fireEvent.click(component.getByRole("option", { name: "obj_222" }));
+            rerenderWithNewValue(component);
+            act(() => jest.advanceTimersByTime(400));
+
+            expect(document.getElementById("a11y-status-message")).toHaveTextContent(
+                /^Selected value: obj_111, obj_222\./
+            );
         });
     });
     it("names the clear and remove buttons with their system texts", async () => {
