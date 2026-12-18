@@ -134,6 +134,25 @@ describe("Combo box (Association)", () => {
         const menu = component.container.querySelector(".widget-combobox-menu") as HTMLElement;
         expect(menu.style.getPropertyValue("--this-is-mocked-from-unit-tests")).toEqual("true");
     });
+    it.each([
+        ["no label, with the Aria label", false, "Countries"],
+        ["a label", true, "Country"]
+    ])("names the options list after %s", async (_, withLabel, name) => {
+        defaultProps.ariaLabel = dynamic.available("Countries");
+        const component = render(
+            <div>
+                {withLabel && (
+                    <label id="comboBox1-label" htmlFor="comboBox1">
+                        Country
+                    </label>
+                )}
+                <Combobox {...defaultProps} />
+            </div>
+        );
+        fireEvent.click(await getInput(component));
+
+        expect(component.getByRole("listbox", { name })).toBeInTheDocument();
+    });
     it("does not mark the options list as multi-selectable", async () => {
         const component = render(<Combobox {...defaultProps} />);
         fireEvent.click(await getInput(component));

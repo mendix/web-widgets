@@ -473,6 +473,7 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
             getMenuProps(
                 {
                     "aria-multiselectable": multi ? true : undefined,
+                    ...(hasLabel ? {} : { "aria-label": snapshot.a11y.label, "aria-labelledby": undefined }),
                     onClick: multi ? () => inputRef.current?.focus() : undefined,
                     onMouseDown: preventMenuClose,
                     onScroll: snapshot.loading.lazy ? trackScrolling : undefined
