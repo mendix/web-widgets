@@ -1,4 +1,5 @@
 import { ListAttributeValue, ListValue, ObjectItem } from "mendix";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import {
     attrId,
     dynamic,
@@ -10,6 +11,7 @@ import {
     SelectionSingleValueBuilder
 } from "@mendix/widget-plugin-test-utils";
 import { ComboboxContainerProps } from "../../../../typings/ComboboxProps";
+import { comboboxTextDefaults } from "../../../core/system-texts.defaults";
 import { createSelector as createHarness, SelectorHarness } from "../../__tests__/harness";
 import { DatabaseSingleSelectionSelector } from "../DatabaseSingleSelectionSelector";
 
@@ -61,7 +63,7 @@ function buildProps({ items, values, targetValue, validation, selection, ds }: P
         readOnlyStyle: "bordered",
         selectionMethod: "checkbox",
         selectAllButton: false,
-        selectAllButtonCaption: dynamic.available("Select All"),
+        texts: mockTexts(comboboxTextDefaults),
         ariaRequired: dynamic.available(true),
         showFooter: false,
         selectedItemsSorting: "none",
