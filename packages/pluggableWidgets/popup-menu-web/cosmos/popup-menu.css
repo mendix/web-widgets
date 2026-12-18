@@ -1,0 +1,90 @@
+/* The pages around the Pop-up menu: the room it needs, the log, the readout and the notes. */
+.popupmenu-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 720px;
+}
+.popupmenu-stage {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 340px;
+    padding: 24px 96px;
+    border: 1px dashed #d6d8e0;
+    border-radius: 2px;
+    background: #fff;
+}
+.popupmenu-box {
+    padding: 12px 16px;
+    border: 1px solid #d6d8e0;
+    border-radius: 2px;
+    background: #f7f8fa;
+    font-size: 13px;
+}
+.popupmenu-box h4 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #5f6370;
+}
+.popupmenu-box p,
+.popupmenu-box ol {
+    margin: 0;
+}
+.popupmenu-box ol {
+    padding-left: 20px;
+}
+.popupmenu-readout {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 24px;
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid #d6d8e0;
+    border-radius: 2px;
+    background: #f7f8fa;
+    font-size: 13px;
+}
+.popupmenu-readout dt {
+    color: #5f6370;
+}
+.popupmenu-readout dd {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.popupmenu-keys {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.popupmenu-keys th,
+.popupmenu-keys td {
+    padding: 6px 12px;
+    border: 1px solid #d6d8e0;
+    text-align: left;
+}
+.popupmenu-keys th {
+    background: #f7f8fa;
+    font-weight: 600;
+}
+.popupmenu-item-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.popupmenu-item-content small {
+    color: #5f6370;
+}
+/* The container the clipping pages put the widget in: it hides what sticks out. */
+.popupmenu-clip {
+    width: 220px;
+    height: 90px;
+    padding: 16px;
+    overflow: hidden;
+    border: 2px solid rgb(37, 37, 67);
+    border-radius: 2px;
+    background: #f7f8fa;
+    position: relative;
+}
