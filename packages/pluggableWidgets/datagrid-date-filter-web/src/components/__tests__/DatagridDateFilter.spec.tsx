@@ -1,3 +1,9 @@
+import "@testing-library/jest-dom";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { AttributeMetaData } from "mendix";
+import { createContext } from "react";
+import { CalendarContainer } from "react-datepicker";
 import { FilterAPI } from "@mendix/widget-plugin-filtering/context";
 import { DateInputFilterStore } from "@mendix/widget-plugin-filtering/stores/input/DateInputFilterStore";
 import { ObservableFilterHost } from "@mendix/widget-plugin-filtering/typings/ObservableFilterHost";
@@ -8,11 +14,6 @@ import {
     EditableValueBuilder,
     ListAttributeValueBuilder
 } from "@mendix/widget-plugin-test-utils";
-import "@testing-library/jest-dom";
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { AttributeMetaData } from "mendix";
-import { createContext } from "react";
 import { DatagridDateFilterContainerProps } from "../../../typings/DatagridDateFilterProps";
 import { MXGlobalObject, MXSessionConfig } from "../../../typings/global";
 import DatagridDateFilter from "../../DatagridDateFilter";
@@ -390,6 +391,27 @@ describe("Date Filter", () => {
             expect(screen.getByRole("gridcell", { name: "Kies vrijdag 10 december 2021" })).toBeInTheDocument();
         });
 
+        it("renders the library's calendar container, named by the system text", async () => {
+            window.mx = createMXObjectMock("en_US", "en-US");
+            render(
+                <DatagridDateFilter
+                    {...commonProps}
+                    texts={mockTexts(dateFilterTextDefaults, { screenReaderCalendarDialogCaption: "Datum kiezen" })}
+                    defaultValue={dynamic.available(new Date("2021-12-10"))}
+                />
+            );
+
+            await openCalendar();
+
+            const dialog = screen.getByRole("dialog", { name: "Datum kiezen" });
+            expect(dialog).toHaveAttribute("aria-modal", "true");
+            expect(dialog).toHaveClass("react-datepicker");
+
+            const { container } = render(<CalendarContainer className={dialog.className} />);
+            const libraryContainer = container.firstElementChild as Element;
+            expect(attributesOf(dialog)).toEqual({ ...attributesOf(libraryContainer), "aria-label": "Datum kiezen" });
+        });
+
         it("names the clear button of a range with the system text", async () => {
             window.mx = createMXObjectMock("en_US", "en-US");
             const { rerender } = render(
@@ -513,3 +535,7 @@ describe("Date Filter", () => {
         });
     });
 });
+
+function attributesOf(element: Element): Record<string, string> {
+    return Object.fromEntries(Array.from(element.attributes, attribute => [attribute.name, attribute.value]));
+}
