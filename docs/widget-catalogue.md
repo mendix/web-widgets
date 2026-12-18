@@ -56,13 +56,13 @@ So when a developer adds a property to the XML, it appears in the pane on the ne
 
 ## Where the data comes from
 
-| What                        | Where it comes from                                                                                                                                                                                | Updates by itself?                                                               |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Widget code and styles      | `packages/pluggableWidgets/<widget>/src` in this repository                                                                                                                                        | Yes, as soon as the files change (Vite hot reload)                               |
-| Studio Pro properties       | `<Widget>.xml` and `<Widget>.editorConfig.ts` in the same folder                                                                                                                                   | Yes                                                                              |
-| Atlas theme (colors, fonts) | Downloaded once from the Atlas releases on GitHub, then cached in `automation/component-tests/node_modules/.cache/theme`. The versions are set in each widget's `package.json` under `testProject` | Only when a version changes, and after a restart. The first start needs internet |
-| Sample rows                 | Written in the catalogue pages (for example `products.ts`)                                                                                                                                         | No. They are examples, not real Mendix data                                      |
-| Mendix runtime              | A stand-in in `automation/component-tests/lib/mocks`                                                                                                                                               | No. It mimics the parts widgets use                                              |
+| What                          | Where it comes from                                                                                                                                                                                | Updates by itself?                                                               |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Widget code and styles        | `packages/pluggableWidgets/<widget>/src` in this repository                                                                                                                                        | Yes, as soon as the files change (Vite hot reload)                               |
+| Studio Pro properties         | `<Widget>.xml` and `<Widget>.editorConfig.ts` in the same folder                                                                                                                                   | Yes                                                                              |
+| Atlas theme (colors, spacing) | Downloaded once from the Atlas releases on GitHub, then cached in `automation/component-tests/node_modules/.cache/theme`. The versions are set in each widget's `package.json` under `testProject` | Only when a version changes, and after a restart. The first start needs internet |
+| Sample rows                   | Written in the catalogue pages (for example `products.ts`)                                                                                                                                         | No. They are examples, not real Mendix data                                      |
+| Mendix runtime                | A stand-in in `automation/component-tests/lib/mocks`                                                                                                                                               | No. It mimics the parts widgets use                                              |
 
 ## How one catalogue shows several widgets
 
@@ -73,6 +73,7 @@ Cosmos can only read one root folder, and it does not follow links to other fold
 3. It writes the About page, which counts the stubs.
 4. It watches the widgets' `cosmos` folders. When a page file is added or removed, the stubs are updated and the sidebar changes without a restart.
 5. It merges the theme settings of all widgets (for example the Data widgets theme that Data grid 2 needs) into one theme.
+6. It gives each widget its own copy of the `brandi` injection library (see `lib/cosmos/vite.config.mjs`). Gallery and Data grid 2 set up the same shared classes in different ways. Each is its own bundle in a Mendix app, but in one catalogue page they would overwrite each other.
 
 Editing a real page file changes the page right away, because the stub only points to it.
 
@@ -97,22 +98,22 @@ This is automatic on your machine, but it needs a pull, and the catalogue only e
 ### What is not automatic yet
 
 - **A new feature does not get a page by itself.** A person has to write the page. The Studio Pro pane does update by itself, because it reads the XML.
-- **There is no hosted copy.** Nobody else sees the catalogue unless they run it.
+- **There is no hosted copy yet.** Nobody else sees the catalogue unless they run it, until the Pages workflow is switched on.
 - **A widget change can break a page.** If a developer renames a property, the page that uses it fails to compile.
 
 ### Making the sync automatic (proposal)
 
-None of this is built or switched on yet. Each step needs a person with the right access to approve it, because it changes the repository's automation.
+Step 2 is written but not switched on, and steps 1, 3 and 4 are not built. Each needs a person with the right access to approve it, because it changes the repository's automation.
 
 1. **Keep the fork current.** A scheduled GitHub Action runs `gh repo sync <fork> --source mendix/web-widgets`, so the fork always has the latest widget code. If you work on the upstream repository, skip this step.
-2. **Publish the catalogue on every merge.** A GitHub Action runs on each push to the main branch:
-    - install the dependencies,
-    - build a static copy of the catalogue,
-    - publish it with GitHub Pages (`actions/upload-pages-artifact` and `actions/deploy-pages`).
+2. **Publish the catalogue on every merge.** The workflow `.github/workflows/WidgetCatalogue.yml` builds the static website with `pnpm run catalogue export` and publishes it with GitHub Pages. Everyone then opens one link, and it is rebuilt from the newest code on each push. It needs a one-time setup by someone with admin rights on the repository:
+    - Settings, Pages, Source: **GitHub Actions**.
+    - Settings, Environments, `github-pages`, Deployment branches: allow the branch the workflow runs on.
+    - A maintainer should pin the two Pages actions to a commit SHA, as the other workflows do.
 
-    Everyone then opens one link, and it is rebuilt from the newest code each time. This needs a small addition to the runner, because `run-cosmos catalogue` can start the site but cannot export it yet. Pull requests could get a preview link in the same way.
+    The static site was tested under a sub-path (`/web-widgets/`): the sidebar, About page, both widgets, the buttons between pages and the Poppins font all work, with no failed requests. Pull requests could get a preview link in the same way.
 
-3. **Catch broken pages early.** The same workflow runs `npx tsc -p cosmos/tsconfig.json` in each widget. A renamed property then fails the build with a clear error, instead of a blank page. A short test can also open every page and fail if the browser console has errors.
+3. **Catch broken pages early.** The same workflow could also run `npx tsc -p cosmos/tsconfig.json` in each widget. A renamed property then fails the build with a clear error, instead of a blank page. A short test can also open every page and fail if the browser console has errors.
 4. **Remind people to add a page.** A pull request check, or a line in the pull request template, asks: "Did this change a widget feature? Add or update its catalogue page." It reminds and does not block.
 
 With steps 1 to 3 the catalogue is rebuilt from the repository on every change, with no manual work. Step 4 is what keeps the pages complete.
