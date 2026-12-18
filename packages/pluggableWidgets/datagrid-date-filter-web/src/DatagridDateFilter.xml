@@ -169,8 +169,8 @@
                     <text key="screenReaderClearButtonCaption">
                         <caption>Clear button caption</caption>
                         <translations>
-                            <translation lang="en_US">Close</translation>
-                            <translation lang="nl_NL">Sluiten</translation>
+                            <translation lang="en_US">Clear</translation>
+                            <translation lang="nl_NL">Wissen</translation>
                         </translations>
                     </text>
                     <text key="filterTypeBetween">

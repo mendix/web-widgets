@@ -400,18 +400,18 @@ describe("Date Filter", () => {
                 />
             );
 
-            expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Clear" })).toBeInTheDocument();
 
             rerender(
                 <DatagridDateFilter
                     {...commonProps}
                     defaultFilter="between"
                     defaultStartDate={dynamic.available(new Date("2021-12-10"))}
-                    texts={mockTexts(dateFilterTextDefaults, { screenReaderClearButtonCaption: "Sluiten" })}
+                    texts={mockTexts(dateFilterTextDefaults, { screenReaderClearButtonCaption: "Wissen" })}
                 />
             );
 
-            expect(screen.getByRole("button", { name: "Sluiten" })).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Wissen" })).toBeInTheDocument();
         });
 
         it("has correct short week days for en-US and starts week at Monday", async () => {

@@ -12,7 +12,7 @@ export const dateFilterTextDefaults: SystemTextDefaults<Translations> = {
     screenReaderNextMonthCaption: "Next Month",
     screenReaderMonthPrefix: "Month",
     screenReaderDayPrefix: "Choose",
-    screenReaderClearButtonCaption: "Close",
+    screenReaderClearButtonCaption: "Clear",
     filterTypeBetween: "Between",
     filterTypeGreaterThan: "Greater than",
     filterTypeGreaterThanOrEqual: "Greater than or equal",
