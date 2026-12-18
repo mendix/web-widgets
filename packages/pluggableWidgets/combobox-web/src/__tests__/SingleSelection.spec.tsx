@@ -116,6 +116,22 @@ describe("Combo box (Association)", () => {
             expect(document.getElementById("a11y-status-message")).toHaveTextContent(/^Geen opties geselecteerd\./);
         });
     });
+    it.each([
+        ["the default text", undefined, "obj_222 has been selected."],
+        ["a translated text", "Optie {1} is geselecteerd.", "Optie obj_222 is geselecteerd."]
+    ])("announces the selected option with %s", async (_, a11yOptionSelected, expected) => {
+        if (a11yOptionSelected) {
+            defaultProps.texts = mockTexts(comboboxTextDefaults, { a11yOptionSelected });
+        }
+        const component = render(<Combobox {...defaultProps} />);
+        fireEvent.click(await getToggleButton(component));
+        fireEvent.click(await component.findByText("obj_222"));
+        rerenderWithNewValue(component);
+
+        await waitFor(() => {
+            expect(document.getElementById("a11y-status-message")).toHaveTextContent(expected);
+        });
+    });
     it("names the clear button in the new language after a re-render", async () => {
         const component = render(<Combobox {...defaultProps} />);
         expect(await component.findByRole("button", { name: "Clear selection" })).toBeInTheDocument();

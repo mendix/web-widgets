@@ -130,7 +130,7 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
         selectedItems: selectedIds,
         itemToString: captionOf,
         getA11yRemovalMessage(options) {
-            return `${options.itemToString(options.removedSelectedItem)} has been removed.`;
+            return t("a11yValueRemoved", options.itemToString(options.removedSelectedItem));
         },
         onSelectedItemsChange({ selectedItems: next = [] }) {
             for (const id of selectedIds) {
@@ -246,6 +246,9 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
         // A single-select menu opens on its first option; a multi-select opens with no highlight.
         defaultHighlightedIndex: multi ? undefined : 0,
         stateReducer,
+        getA11ySelectionMessage({ selectedItem, itemToString }) {
+            return selectedItem ? t("a11yOptionSelected", itemToString(selectedItem)) : "";
+        },
         getA11yStatusMessage(options) {
             if (multi) {
                 let message =

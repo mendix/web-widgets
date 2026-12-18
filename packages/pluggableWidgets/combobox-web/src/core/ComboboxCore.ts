@@ -40,14 +40,13 @@ type Commands = Pick<
     | "enter"
     | "leave"
 >;
+type ParameterizedText = "a11ySelectedValue" | "a11yOptionsAvailable" | "a11yOptionSelected" | "a11yValueRemoved";
+
 /**
  * The text per key without parameters. `emptyOption` comes from the captions provider, which
  * already handles its status.
  */
-type TextValues = Record<
-    Exclude<keyof ComboboxTexts, "emptyOption" | "a11ySelectedValue" | "a11yOptionsAvailable">,
-    string
->;
+type TextValues = Record<Exclude<keyof ComboboxTexts, "emptyOption" | ParameterizedText>, string>;
 
 function toWidgetStatus(status: Status): WidgetStatus {
     return status === "available" ? "ready" : status;
@@ -157,9 +156,9 @@ export class ComboboxCore<S extends Selector = Selector> {
                 return this.selector.caption.emptyCaption;
             case "a11ySelectedValue":
             case "a11yOptionsAvailable":
-                return this.systemTexts.translate(key as "a11ySelectedValue" | "a11yOptionsAvailable", [
-                    `${params[0]}`
-                ]);
+            case "a11yOptionSelected":
+            case "a11yValueRemoved":
+                return this.systemTexts.translate(key as ParameterizedText, [`${params[0]}`]);
             default:
                 return this.texts[key as keyof TextValues];
         }

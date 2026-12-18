@@ -68,6 +68,8 @@ export interface Translations {
     clearButtonAriaLabel: [];
     removeValueAriaLabel: [];
     a11ySelectedValue: [params: [selectedValues: string]];
+    a11yOptionSelected: [params: [selectedOption: string]];
+    a11yValueRemoved: [params: [removedValue: string]];
     a11yNoOptionSelected: [];
     a11yOptionsAvailable: [params: [count: string]];
     a11yNoOptions: [];
