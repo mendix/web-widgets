@@ -177,4 +177,25 @@ describe("Combobox multi selection with checkboxes", () => {
         expect(screen.getByRole("listbox").getByRole("checkbox").elements()).toHaveLength(0);
         await expectAccessible(menu(screen));
     });
+
+    test("toggles an option when its checkbox is clicked", async () => {
+        const props = {
+            ...comboboxProps(3),
+            attributeAssociation: new ReferenceSetValueBuilder().withValue([obj("2")]).build()
+        };
+        const screen = await renderCombobox(props, 40);
+        await openMenu(screen);
+
+        const option = screen.getByRole("option", { name: "Country 1" }).element();
+        const box = option.querySelector("input")!.getBoundingClientRect();
+        const row = option.getBoundingClientRect();
+        await page.elementLocator(option).click({
+            position: { x: box.x - row.x + box.width / 2, y: box.y - row.y + box.height / 2 }
+        });
+
+        expect(props.attributeAssociation.setValue).toHaveBeenCalledWith([
+            expect.objectContaining({ id: "obj_2" }),
+            expect.objectContaining({ id: "obj_1" })
+        ]);
+    });
 });
