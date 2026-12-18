@@ -21,9 +21,7 @@ beforeAll(() => {
 });
 
 function renderGrid(overrides: Partial<DatagridContainerProps> = {}): void {
-    const datasource = list(10);
-    datasource.totalCount = 25;
-    datasource.hasMoreItems = true;
+    const datasource = { ...list(10), totalCount: 25, hasMoreItems: true };
     const [container] = createDatagridContainer(
         mockContainerProps({
             datasource,
@@ -86,9 +84,7 @@ describe("Datagrid system texts", () => {
     });
 
     it("shows the range without a total when the total count is unknown", () => {
-        const datasource = list(10);
-        datasource.hasMoreItems = true;
-        datasource.totalCount = undefined;
+        const datasource = { ...list(10), hasMoreItems: true, totalCount: undefined };
         renderGrid({ datasource, texts: mockTexts({ pagingStatusRange: "{1} t/m {2}" }) });
 
         expect(screen.getByText("1 t/m 10")).toBeInTheDocument();
