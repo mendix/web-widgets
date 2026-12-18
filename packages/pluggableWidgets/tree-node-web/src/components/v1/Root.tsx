@@ -1,7 +1,7 @@
 import { ObjectItem, ValueStatus } from "mendix";
 import { ReactElement, useEffect, useState } from "react";
 
-import { InfoTreeNodeItem, TreeNode, TreeNodeItem } from "./TreeNode";
+import { TreeNode, TreeNodeItem } from "./TreeNode";
 import { TreeNodeContainerProps } from "../../../typings/TreeNodeProps";
 
 function mapDataSourceItemToTreeNodeItem(item: ObjectItem, props: TreeNodeContainerProps): TreeNodeItem {
@@ -16,7 +16,7 @@ function mapDataSourceItemToTreeNodeItem(item: ObjectItem, props: TreeNodeContai
 
 export function TreeNodeV1(props: TreeNodeContainerProps): ReactElement {
     const { datasource } = props;
-    const [treeNodeItems, setTreeNodeItems] = useState<TreeNodeItem[] | InfoTreeNodeItem | null>([]);
+    const [treeNodeItems, setTreeNodeItems] = useState<TreeNodeItem[] | "noData" | null>([]);
 
     useEffect(() => {
         // Only process datasource items when they are available to avoid rendering resets while loading.
@@ -24,9 +24,7 @@ export function TreeNodeV1(props: TreeNodeContainerProps): ReactElement {
             if (datasource.items && datasource.items.length) {
                 setTreeNodeItems(datasource.items.map(item => mapDataSourceItemToTreeNodeItem(item, props)));
             } else {
-                setTreeNodeItems({
-                    Message: "No data available"
-                });
+                setTreeNodeItems("noData");
             }
         }
     }, [datasource.status, datasource.items]);
