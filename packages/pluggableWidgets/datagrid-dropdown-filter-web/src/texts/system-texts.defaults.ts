@@ -3,7 +3,7 @@ import { Translations } from "../../typings/DatagridDropdownFilterProps";
 
 /** The en_US system texts declared in DatagridDropdownFilter.xml. */
 export const dropdownFilterTextDefaults: SystemTextDefaults<Translations> = {
-    ariaLabel: "Filter",
+    ariaLabel: "filter",
     emptyOptionCaption: "None",
     emptySelectionCaption: "Select",
     filterInputPlaceholderCaption: "Search",
