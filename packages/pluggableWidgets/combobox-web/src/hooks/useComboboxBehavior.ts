@@ -263,7 +263,7 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
         getA11yStatusMessage(options) {
             if (multi) {
                 let message =
-                    selectedIds.length > 0 ? `${t("a11ySelectedValue", selectedIds.map(captionOf).join(","))}. ` : "";
+                    selectedIds.length > 0 ? `${t("a11ySelectedValue", selectedIds.map(captionOf).join(", "))}. ` : "";
                 if (!options.resultCount) {
                     return t("a11yNoOption");
                 }
