@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changed
 
 - The "No options selected." status message is now a system text, so you can translate it. Before, it was always in English.
+- The "… has been selected." and "… has been removed." status messages are now system texts, so screen readers announce them in the app language. Before, they were always in English. `{1}` marks where the option goes.
 
 ### Fixed
 
