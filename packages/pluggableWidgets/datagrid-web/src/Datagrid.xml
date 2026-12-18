@@ -468,9 +468,12 @@
                     <text key="selectRowLabel">
                         <caption>Select row label</caption>
                         <translations>
-                            <translation lang="en_US">Select row</translation>
-                            <translation lang="nl_NL">Rij selecteren</translation>
+                            <translation lang="en_US">Select row {1}</translation>
+                            <translation lang="nl_NL">Rij {1} selecteren</translation>
                         </translations>
+                        <parameters>
+                            <parameter caption="Row number" />
+                        </parameters>
                     </text>
                     <text key="selectAllRowsLabel">
                         <caption>Select all label</caption>

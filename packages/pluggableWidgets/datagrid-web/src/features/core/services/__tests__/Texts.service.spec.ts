@@ -10,7 +10,7 @@ describe("TextsService", () => {
         expect(texts.headerAriaLabel).toBe("Filters");
         expect(texts.exportDialogLabel).toBe("Export progress");
         expect(texts.cancelExportLabel).toBe("Cancel data export");
-        expect(texts.selectRowLabel).toBe("Select row");
+        expect(texts.selectRowLabel(1)).toBe("Select row 1");
         expect(texts.selectAllRowsLabel).toBe("Select all rows");
         expect(texts.singleSelectionColumnLabel).toBe("Select single row");
         expect(texts.selectingAllLabel).toBe("Selecting all items...");
@@ -57,10 +57,10 @@ describe("TextsService", () => {
 
     it("returns translated texts, including widget level overrides", () => {
         const [container] = createDatagridContainer(
-            mockContainerProps({ texts: mockTexts({ selectRowLabel: "Rij selecteren" }) })
+            mockContainerProps({ texts: mockTexts({ selectRowLabel: "Rij {1} selecteren" }) })
         );
 
-        expect(container.get(CORE.texts).selectRowLabel).toBe("Rij selecteren");
+        expect(container.get(CORE.texts).selectRowLabel(3)).toBe("Rij 3 selecteren");
     });
 
     it("falls back to the en_US texts when the runtime provides no texts", () => {
@@ -70,6 +70,6 @@ describe("TextsService", () => {
         const [container] = createDatagridContainer(props);
 
         expect(container.get(CORE.texts).headerAriaLabel).toBe("Filters");
-        expect(container.get(CORE.texts).selectRowLabel).toBe("Select row");
+        expect(container.get(CORE.texts).selectRowLabel(1)).toBe("Select row 1");
     });
 });
