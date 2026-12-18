@@ -120,6 +120,8 @@ With steps 1 to 3 the catalogue is rebuilt from the repository on every change, 
 
 ## Limits to know about
 
+- A new page inside a widget that already has pages shows up without a restart. A brand-new widget folder (and its stylesheet and theme modules) is only picked up when the catalogue starts, so restart it after adding a widget.
+- When you test the filter widgets with Playwright, choose a comparison with a real mouse click or the keyboard. Playwright's `.click()` on the comparison menu makes the page stop with "Maximum update depth exceeded"; a real mouse and the keyboard work.
 - The Mendix runtime is a stand-in. It is good for layout, settings and interaction. It does not run microflows, security or real data.
 - Two widgets cannot use the same folder name inside `cosmos/`. The runner stops with a message if they do.
 - Each widget's theme version is set in its own `package.json`. The catalogue uses the first widget's version and adds up the theme modules of all of them.
