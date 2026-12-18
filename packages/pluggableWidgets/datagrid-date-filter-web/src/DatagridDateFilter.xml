@@ -127,7 +127,7 @@
                     <text key="screenReaderInputCaption">
                         <caption>Input caption</caption>
                         <translations>
-                            <translation lang="en_US">Date filter</translation>
+                            <translation lang="en_US">date filter</translation>
                             <translation lang="nl_NL">Datumfilter</translation>
                         </translations>
                     </text>

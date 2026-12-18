@@ -6,7 +6,7 @@ import { DatePicker } from "../DatePicker";
 
 const captions = {
     screenReaderCalendarCaption: "Show calendar",
-    screenReaderInputCaption: "Date filter"
+    screenReaderInputCaption: "date filter"
 };
 
 describe("Date picker component", () => {

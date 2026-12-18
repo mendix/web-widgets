@@ -6,7 +6,7 @@ export const dateFilterTextDefaults: SystemTextDefaults<Translations> = {
     placeholder: "",
     screenReaderButtonCaption: "Select filter type",
     screenReaderCalendarCaption: "Show calendar",
-    screenReaderInputCaption: "Date filter",
+    screenReaderInputCaption: "date filter",
     screenReaderCalendarDialogCaption: "Choose Date",
     screenReaderPreviousMonthCaption: "Previous Month",
     screenReaderNextMonthCaption: "Next Month",

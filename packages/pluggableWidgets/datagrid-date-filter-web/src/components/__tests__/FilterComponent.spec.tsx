@@ -16,7 +16,7 @@ const commonProps: FilterComponentProps = {
     ],
     screenReaderButtonCaption: "Select filter type",
     screenReaderCalendarCaption: "Show calendar",
-    screenReaderInputCaption: "Date filter"
+    screenReaderInputCaption: "date filter"
 };
 
 describe("Filter component", () => {

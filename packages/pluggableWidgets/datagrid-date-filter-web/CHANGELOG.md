@@ -14,7 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 
-- The "Placeholder", "Comparison button caption", "Calendar button caption" and "Input caption" properties are now system texts. The filter type menu, the calendar button and the input have the accessible names "Select filter type", "Show calendar" and "Date filter" by default, and the placeholder stays empty by default.
+- The "Placeholder", "Comparison button caption", "Calendar button caption" and "Input caption" properties are now system texts. The filter type menu, the calendar button and the input have the accessible names "Select filter type", "Show calendar" and "date filter" by default, as before, and the placeholder stays empty by default.
 
 - The filter types in the comparison menu ("Between", "Greater than", "Equal", "Empty" and the other options) now use system texts, so you can translate them. Before, they were always in English.
 

@@ -42,7 +42,7 @@ exports[`Date Filter with single instance with double attributes renders correct
       class="sr-only"
       id="DateFilter1-label"
     >
-      Date filter
+      date filter
     </span>
     <div
       class="react-datepicker-wrapper"
@@ -123,7 +123,7 @@ exports[`Date Filter with single instance with single attribute renders correctl
       class="sr-only"
       id="DateFilter1-label"
     >
-      Date filter
+      date filter
     </span>
     <div
       class="react-datepicker-wrapper"

@@ -352,6 +352,14 @@ describe("Date Filter", () => {
             names.forEach((name, index) => expect(columns[index]).toHaveAccessibleName(name));
         });
 
+        it("names the input and the calendar button in English by default", () => {
+            window.mx = createMXObjectMock("en_US", "en-US");
+            render(<DatagridDateFilter {...commonProps} />);
+
+            expect(screen.getByRole("textbox", { name: "date filter" })).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Show calendar" })).toBeInTheDocument();
+        });
+
         it("names the calendar parts in English by default", async () => {
             window.mx = createMXObjectMock("en_US", "en-US");
             render(<DatagridDateFilter {...commonProps} defaultValue={dynamic.available(new Date("2021-12-10"))} />);
