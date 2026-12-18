@@ -120,6 +120,7 @@ With steps 1 to 3 the catalogue is rebuilt from the repository on every change, 
 
 ## Limits to know about
 
+- The chart widgets need the shared charts package built first: `pnpm --filter @mendix/shared-charts build`. Plotly is one very large file, so a dev site that includes the chart widgets loads about 26 MB of JavaScript on every page; the static export is about 8 MB (2 MB compressed).
 - A new page inside a widget that already has pages shows up without a restart. A brand-new widget folder (and its stylesheet and theme modules) is only picked up when the catalogue starts, so restart it after adding a widget.
 - When you test the filter widgets with Playwright, choose a comparison with a real mouse click or the keyboard. Playwright's `.click()` on the comparison menu makes the page stop with "Maximum update depth exceeded"; a real mouse and the keyboard work.
 - The Mendix runtime is a stand-in. It is good for layout, settings and interaction. It does not run microflows, security or real data.
