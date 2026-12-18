@@ -12,8 +12,8 @@ function Clicks({ hint, kind }: { hint: string; kind: "objects" | "sums" | "dyna
                     ? [dynamicSeries(sales, { groupBy: "year", aggregation: "none", onClick })]
                     : [
                           staticSeries(
-                              "2026 North",
-                              salesOf("2026").filter(row => row.region === "North"),
+                              kind === "sums" ? "2026" : "2026 North",
+                              kind === "sums" ? salesOf("2026") : salesOf("2026").filter(row => row.region === "North"),
                               { aggregation: kind === "sums" ? "sum" : "none", onClick }
                           )
                       ]
