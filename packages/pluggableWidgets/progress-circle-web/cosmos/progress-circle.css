@@ -1,0 +1,64 @@
+/* Styles for the Progress circle pages: the box around the widget and what the pages show, not the widget itself. */
+.proto-circle-demo {
+    max-width: 720px;
+}
+.proto-circle-figure {
+    margin: 0 0 24px;
+}
+.proto-circle-figure figcaption {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: #5f6370;
+}
+.proto-circle-stage {
+    display: inline-block;
+    min-width: 160px;
+    padding: 24px;
+    border: 1px solid #d6d8e0;
+    border-radius: 4px;
+    background: #fff;
+}
+.proto-circle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+}
+.proto-circle-box {
+    margin: 0 0 24px;
+    padding: 12px 16px;
+    border: 1px solid #d6d8e0;
+    border-radius: 4px;
+    background: #f7f8fa;
+    font-size: 12px;
+}
+.proto-circle-box h4 {
+    margin: 0 0 8px;
+    font-size: 13px;
+}
+.proto-circle-box p,
+.proto-circle-box ol {
+    margin: 0;
+}
+.proto-circle-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 0 0 24px;
+}
+.proto-circle-controls label {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+}
+.proto-circle-value {
+    min-width: 40px;
+    font-weight: 600;
+    color: rgb(37, 37, 67);
+}
+.proto-circle-custom {
+    font-size: 16px;
+    color: rgb(37, 37, 67);
+}
