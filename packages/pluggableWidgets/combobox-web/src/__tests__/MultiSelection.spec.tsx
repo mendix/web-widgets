@@ -170,6 +170,25 @@ describe("Combo box (Association)", () => {
         fireEvent.click(clearButton);
         expect(defaultProps.attributeAssociation?.setValue).toHaveBeenLastCalledWith([]);
     });
+    it.each([
+        ["the default text", undefined, "obj_222 has been removed."],
+        ["a translated text", "Waarde {1} is verwijderd.", "Waarde obj_222 is verwijderd."]
+    ])("announces the removed value with %s", async (_, a11yValueRemoved, expected) => {
+        association = new ReferenceSetValueBuilder().withValue([obj("111"), obj("222")]);
+        defaultProps.attributeAssociation = association.build();
+        defaultProps.selectedItemsStyle = "boxes";
+        if (a11yValueRemoved) {
+            defaultProps.texts = mockTexts(comboboxTextDefaults, { a11yValueRemoved });
+        }
+        const component = render(<Combobox {...defaultProps} />);
+        fireEvent.click(component.getAllByRole("button", { name: "Remove value" })[1]);
+        expect(defaultProps.attributeAssociation?.setValue).toHaveBeenLastCalledWith([{ id: "obj_111" }]);
+        rerenderWithNewValue(component);
+
+        await waitFor(() => {
+            expect(document.getElementById("a11y-status-message")).toHaveTextContent(expected);
+        });
+    });
     it("names the clear and remove buttons with their system texts", async () => {
         defaultProps.attributeAssociation = new ReferenceSetValueBuilder().withValue([obj("111"), obj("222")]).build();
         defaultProps.selectedItemsStyle = "boxes";

@@ -383,6 +383,26 @@
                             <parameter caption="Selected values" />
                         </parameters>
                     </text>
+                    <text key="a11yOptionSelected">
+                        <caption>Status message: option selected</caption>
+                        <translations>
+                            <translation lang="en_US">{1} has been selected.</translation>
+                            <translation lang="nl_NL">{1} is geselecteerd.</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Selected option" />
+                        </parameters>
+                    </text>
+                    <text key="a11yValueRemoved">
+                        <caption>Status message: value removed</caption>
+                        <translations>
+                            <translation lang="en_US">{1} has been removed.</translation>
+                            <translation lang="nl_NL">{1} is verwijderd.</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Removed value" />
+                        </parameters>
+                    </text>
                     <text key="a11yNoOptionSelected">
                         <caption>Status message: no option selected</caption>
                         <translations>
