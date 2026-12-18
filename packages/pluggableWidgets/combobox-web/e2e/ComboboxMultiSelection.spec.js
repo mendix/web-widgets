@@ -57,14 +57,14 @@ test.describe("combobox-web multi selection with checkboxes", () => {
 
         await expect(combobox.selectedOptions).toHaveCount(1);
         await expect(combobox.option(0)).toHaveAttribute("aria-selected", "true");
-        await expect(combobox.option(0).getByRole("checkbox")).toBeChecked();
+        await expect(combobox.optionCheckbox(0)).toBeChecked();
         await expect(combobox.input).toHaveAttribute("aria-expanded", "true");
         // Space must not end up as text in the filter input.
         await expect(combobox.input).toHaveValue("");
 
         await page.keyboard.press(" ");
         await expect(combobox.selectedOptions).toHaveCount(0);
-        await expect(combobox.option(0).getByRole("checkbox")).not.toBeChecked();
+        await expect(combobox.optionCheckbox(0)).not.toBeChecked();
     });
 
     test("toggles the highlighted option with Enter and keeps the menu open", async ({ page }) => {

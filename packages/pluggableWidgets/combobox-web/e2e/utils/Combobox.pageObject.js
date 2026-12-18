@@ -83,6 +83,11 @@ export default class Combobox {
         return this.options.nth(index);
     }
 
+    /** The checkbox drawn in a multi-select option; it is hidden from assistive technology, so it has no role. */
+    optionCheckbox(index) {
+        return this.option(index).locator("input[type=checkbox]");
+    }
+
     /**
      * Opens the menu and waits until the first option is rendered. The first open of a lazy loading
      * combobox shows a spinner while the options load; keys pressed in that window act on an empty

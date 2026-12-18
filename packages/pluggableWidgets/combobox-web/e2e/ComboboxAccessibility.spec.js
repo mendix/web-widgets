@@ -49,22 +49,25 @@ test.describe("combobox-web accessibility", () => {
         await expect(combobox.selectedOptions).toHaveCount(1);
     });
 
-    test("marks selected options and their checkboxes on the multi select", async ({ page }) => {
+    test("marks selected options on the multi select and keeps their checkboxes out of the accessibility tree", async ({
+        page
+    }) => {
         const combobox = new Combobox(page.locator(".modal-body .mx-name-comboBox1"));
         await clearSelection(combobox);
         await combobox.open();
 
+        await expect(combobox.listbox).toHaveAttribute("aria-multiselectable", "true");
         await page.keyboard.press("ArrowDown");
         const firstId = await combobox.option(0).getAttribute("id");
         await expect(combobox.input).toHaveAttribute("aria-activedescendant", firstId);
         await page.keyboard.press("Enter");
         await expect(combobox.option(0)).toHaveAttribute("aria-selected", "true");
-        await expect(combobox.option(0).getByRole("checkbox")).toBeChecked();
         await expect(combobox.option(1)).toHaveAttribute("aria-selected", "false");
-        await expect(combobox.option(1).getByRole("checkbox")).not.toBeChecked();
 
-        const checked = await combobox.options.getByRole("checkbox", { checked: true }).count();
-        await expect(combobox.selectedOptions).toHaveCount(checked);
+        // The option carries the state; its checkbox is only drawn, but must still match it.
+        await expect(combobox.listbox.getByRole("checkbox")).toHaveCount(0);
+        await expect(combobox.optionCheckbox(0)).toBeChecked();
+        await expect(combobox.optionCheckbox(1)).not.toBeChecked();
     });
 
     test("names the clear and remove controls", async ({ page }) => {
