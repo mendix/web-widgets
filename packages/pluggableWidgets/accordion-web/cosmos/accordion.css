@@ -1,0 +1,60 @@
+/* Styles for the Accordion pages: the frame around the widget and the readouts next to it. */
+.accordion-demo {
+    max-width: 640px;
+}
+.accordion-sample p {
+    margin: 0 0 8px;
+}
+.accordion-sample ul {
+    margin: 0;
+    padding-left: 20px;
+}
+.accordion-box {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 1px solid #d6d8e0;
+    border-radius: 2px;
+    background: #f7f8fa;
+    font-size: 12px;
+}
+.accordion-box h4 {
+    margin: 0 0 8px;
+    font-size: 13px;
+}
+.accordion-box ol {
+    margin: 0;
+    padding-left: 20px;
+}
+.accordion-box table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.accordion-box th,
+.accordion-box td {
+    padding: 4px 8px 4px 0;
+    text-align: left;
+    vertical-align: top;
+}
+.accordion-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 16px;
+}
+.accordion-header-custom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.accordion-header-badge {
+    padding: 0 8px;
+    border-radius: 10px;
+    background: rgb(37, 37, 67);
+    color: #fff;
+    font-size: 12px;
+    line-height: 20px;
+}
+/* The theme draws a header from this variable, so a class on the group changes it the way a theme would. */
+.accordion-demo .accordion-highlight {
+    --accordion-header-default-bg: #eef0f8;
+}
