@@ -1,0 +1,87 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R 10 0 R 12 0 R] /Count 5 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+5 0 obj
+<< /Length 251 >>
+stream
+BT /F1 28 Tf 72 700 Td (Widget handbook) Tj ET
+BT /F1 14 Tf 72 650 Td (Chapter 1: Getting started) Tj ET
+BT /F1 14 Tf 72 626 Td (A Mendix widget is a small piece of a page.) Tj ET
+BT /F1 14 Tf 72 602 Td (Every widget has settings in Studio Pro.) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 7 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+7 0 obj
+<< /Length 196 >>
+stream
+BT /F1 28 Tf 72 700 Td (Chapter 2: Settings) Tj ET
+BT /F1 14 Tf 72 650 Td (Settings change how a widget looks.) Tj ET
+BT /F1 14 Tf 72 626 Td (A developer sets them once and deploys the app.) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 9 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+9 0 obj
+<< /Length 195 >>
+stream
+BT /F1 28 Tf 72 700 Td (Chapter 3: Data) Tj ET
+BT /F1 14 Tf 72 650 Td (A widget can show data from the database.) Tj ET
+BT /F1 14 Tf 72 626 Td (It receives a list of objects from the page.) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 11 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+11 0 obj
+<< /Length 203 >>
+stream
+BT /F1 28 Tf 72 700 Td (Chapter 4: Actions) Tj ET
+BT /F1 14 Tf 72 650 Td (A click can run a microflow or a nanoflow.) Tj ET
+BT /F1 14 Tf 72 626 Td (The widget checks that the action can run first.) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 13 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+13 0 obj
+<< /Length 200 >>
+stream
+BT /F1 28 Tf 72 700 Td (Chapter 5: Styling) Tj ET
+BT /F1 14 Tf 72 650 Td (Atlas gives every widget the same look.) Tj ET
+BT /F1 14 Tf 72 626 Td (Design properties choose between a few variants.) Tj ET
+endstream
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000141 00000 n 
+0000000211 00000 n 
+0000000337 00000 n 
+0000000639 00000 n 
+0000000765 00000 n 
+0000001012 00000 n 
+0000001138 00000 n 
+0000001384 00000 n 
+0000001512 00000 n 
+0000001767 00000 n 
+0000001895 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R >>
+startxref
+2147
+%%EOF

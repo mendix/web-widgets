@@ -1,0 +1,8 @@
+{
+    "widget": "document-viewer",
+    "zoom": {
+        "min": 0.3,
+        "max": 10
+    },
+    "types": ["pdf", "docx", "xlsx", "txt", "png"]
+}

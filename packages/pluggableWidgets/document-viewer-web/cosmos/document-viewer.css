@@ -1,0 +1,8 @@
+/* Styles for the Document viewer pages. Keep them to what the pages around the widget need, not the widget itself. */
+.dv-stage {
+    max-width: 960px;
+}
+.dv-note {
+    margin: 0 0 16px;
+    color: #5f6370;
+}
