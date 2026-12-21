@@ -11,7 +11,7 @@ import {
     isAfter,
     isBefore
 } from "../utils/calendar-utils";
-import { CalendarEvent } from "../utils/typings";
+import { calendarMessages, CalendarEvent } from "../utils/typings";
 
 interface MonthMiniGridProps {
     year: number;
@@ -145,13 +145,10 @@ export function MonthMiniGrid({ year, month, events, onDayClick, localizer }: Mo
 
                         const cellMonthName = localizer.format(cell.date, "MMM", undefined);
                         const cellYear = getYear(cell.date);
-                        const ariaLabel = `${cellMonthName} ${cell.dayNumber}, ${cellYear}, ${
-                            cell.eventCount === 0
-                                ? "no events"
-                                : cell.eventCount === 1
-                                  ? "1 event"
-                                  : `${cell.eventCount} events`
-                        }`;
+                        const ariaLabel = calendarMessages(localizer).yearDayLabel(
+                            `${cellMonthName} ${cell.dayNumber}, ${cellYear}`,
+                            cell.eventCount
+                        );
 
                         // When non-interactive (no drill-down target), cells drop the
                         // button role, tab stop, and click/keyboard handlers, but keep the

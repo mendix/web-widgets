@@ -18,7 +18,7 @@
     },
     "packagePath": "com.mendix.widget.web",
     "marketplace": {
-        "minimumMXVersion": "10.22.0",
+        "minimumMXVersion": "11.18.0",
         "appName": "Calendar"
     },
     "testProject": {
@@ -45,6 +45,8 @@
         "verify": "rui-verify-package-format"
     },
     "dependencies": {
+        "@mendix/widget-plugin-grid": "workspace:*",
+        "@mendix/widget-plugin-mobx-kit": "workspace:*",
         "classnames": "^2.5.1",
         "date-fns": "^4.1.0",
         "react-big-calendar": "^1.19.4"

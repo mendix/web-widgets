@@ -1,5 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { obj } from "@mendix/widget-plugin-test-utils";
+
+import { buildCalendarMessages } from "../../texts/calendar-messages";
+import { calendarTextDefaults } from "../../texts/system-texts.defaults";
 
 import { CalendarEvent } from "../../utils/typings";
 import { MonthMiniGrid } from "../MonthMiniGrid";
@@ -19,7 +23,8 @@ const localizer = {
             return date.toLocaleDateString("en-US", { weekday: "short" }).slice(0, 2);
         }
         return date.toISOString();
-    }
+    },
+    messages: buildCalendarMessages(mockTexts(calendarTextDefaults))
 } as any;
 
 beforeAll(() => {
@@ -125,6 +130,27 @@ describe("MonthMiniGrid", () => {
 
         expect(screen.getByLabelText("Mar 10, 2026, 1 event")).toBeTruthy();
         expect(screen.getByLabelText("Mar 11, 2026, no events")).toBeTruthy();
+    });
+
+    it("describes the day with the translated system texts", () => {
+        const dutch = {
+            ...localizer,
+            messages: buildCalendarMessages(
+                mockTexts(calendarTextDefaults, {
+                    yearDayNoEventsLabel: "{1}, geen afspraken",
+                    yearDaySingleEventLabel: "{1}, 1 afspraak",
+                    yearDayEventsLabel: "{1}, {2} afspraken"
+                })
+            )
+        };
+        const review = makeEvent("Review", new Date(2026, 2, 10, 9, 0), new Date(2026, 2, 10, 10, 0));
+        const lunch = makeEvent("Lunch", new Date(2026, 2, 12, 12, 0), new Date(2026, 2, 12, 13, 0));
+        const demo = makeEvent("Demo", new Date(2026, 2, 12, 15, 0), new Date(2026, 2, 12, 16, 0));
+        render(<MonthMiniGrid year={2026} month={2} events={[review, lunch, demo]} localizer={dutch} />);
+
+        expect(screen.getByLabelText("Mar 10, 2026, 1 afspraak")).toBeTruthy();
+        expect(screen.getByLabelText("Mar 11, 2026, geen afspraken")).toBeTruthy();
+        expect(screen.getByLabelText("Mar 12, 2026, 2 afspraken")).toBeTruthy();
     });
 
     it("uses the correct month and year in aria-label for leading (other-month) cells", () => {

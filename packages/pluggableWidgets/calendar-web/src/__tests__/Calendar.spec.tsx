@@ -1,9 +1,13 @@
 import { render, screen } from "@testing-library/react";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { dynamic, ListValueBuilder } from "@mendix/widget-plugin-test-utils";
 
 import { CalendarContainerProps } from "../../typings/CalendarProps";
 import MxCalendar from "../Calendar";
 import { CalendarPropsBuilder } from "../helpers/CalendarPropsBuilder";
+import { calendarTextDefaults } from "../texts/system-texts.defaults";
+
+const defaultTexts = mockTexts(calendarTextDefaults);
 
 // Mock react-big-calendar to avoid View.title issues
 jest.mock("react-big-calendar", () => {
@@ -73,6 +77,7 @@ const customViewProps: CalendarContainerProps = {
     name: "calendar-test",
     class: "calendar-class",
     tabIndex: 0,
+    texts: defaultTexts,
     databaseDataSource: new ListValueBuilder().withItems([]).build(),
     titleType: "attribute",
     view: "custom",
@@ -217,7 +222,7 @@ describe("CalendarPropsBuilder validation", () => {
         timeslots: number
     ): ReturnType<typeof CalendarPropsBuilder.prototype.build> => {
         const props = { ...customViewProps, step, timeslots };
-        const builder = new CalendarPropsBuilder(props);
+        const builder = new CalendarPropsBuilder(props, defaultTexts);
         return builder.build(mockLocalizer, "en");
     };
 
@@ -279,7 +284,7 @@ describe("CalendarPropsBuilder validation", () => {
                 buttonStyle: "default"
             }))
         } as any;
-        return new CalendarPropsBuilder(props).build(mockLocalizer, "en");
+        return new CalendarPropsBuilder(props, defaultTexts).build(mockLocalizer, "en");
     };
 
     it("does not register a day view purely because year is enabled (no phantom registration)", () => {
@@ -313,7 +318,7 @@ describe("CalendarPropsBuilder validation", () => {
         yearDayClickViewStandard: CalendarContainerProps["yearDayClickViewStandard"]
     ): ReturnType<typeof CalendarPropsBuilder.prototype.build> => {
         const props = { ...customViewProps, view: "standard", yearDayClickViewStandard } as any;
-        return new CalendarPropsBuilder(props).build(mockLocalizer, "en");
+        return new CalendarPropsBuilder(props, defaultTexts).build(mockLocalizer, "en");
     };
 
     it("resolves the standard-mode day-click view against the fixed day/week/month set", () => {
@@ -334,7 +339,7 @@ describe("CalendarPropsBuilder column header formats", () => {
             getDay: jest.fn(),
             messages: {}
         } as any;
-        const builder = new CalendarPropsBuilder({ ...customViewProps, toolbarItems });
+        const builder = new CalendarPropsBuilder({ ...customViewProps, toolbarItems }, defaultTexts);
         const built = builder.build(localizer, "en", activeView as any);
         return { formats: built.formats, view: built.view, localizer };
     };
@@ -438,14 +443,14 @@ describe("CalendarPropsBuilder showMultiDayTimes", () => {
 
     it("passes showMultiDayTimes=true to calendar props", () => {
         const props = { ...customViewProps, showMultiDayTimes: true };
-        const builder = new CalendarPropsBuilder(props);
+        const builder = new CalendarPropsBuilder(props, defaultTexts);
         const result = builder.build(mockLocalizer, "en");
         expect(result.showMultiDayTimes).toBe(true);
     });
 
     it("passes showMultiDayTimes=false to calendar props", () => {
         const props = { ...customViewProps, showMultiDayTimes: false };
-        const builder = new CalendarPropsBuilder(props);
+        const builder = new CalendarPropsBuilder(props, defaultTexts);
         const result = builder.build(mockLocalizer, "en");
         expect(result.showMultiDayTimes).toBe(false);
     });
@@ -470,7 +475,7 @@ describe("CalendarPropsBuilder multi-day time formats", () => {
             ...customViewProps,
             timeFormat: dynamic.available(timeFormatValue)
         };
-        const builder = new CalendarPropsBuilder(props);
+        const builder = new CalendarPropsBuilder(props, defaultTexts);
         return builder.build(mockLocalizer, "en");
     };
 
@@ -513,7 +518,7 @@ describe("CalendarPropsBuilder multi-day time formats", () => {
 
     it("does not set start/end formats when no timeFormat is configured", () => {
         const props = { ...customViewProps, timeFormat: undefined };
-        const builder = new CalendarPropsBuilder(props);
+        const builder = new CalendarPropsBuilder(props, defaultTexts);
         const result = builder.build(mockLocalizer, "en");
 
         expect(result.formats!.eventTimeRangeStartFormat).toBeUndefined();
@@ -536,7 +541,7 @@ describe("CalendarPropsBuilder showEventDate hides multi-day formats", () => {
             showEventDate: dynamic.available(false),
             timeFormat: dynamic.available("HH:mm")
         };
-        const builder = new CalendarPropsBuilder(props);
+        const builder = new CalendarPropsBuilder(props, defaultTexts);
         const result = builder.build(mockLocalizer, "en");
 
         const label = (result.formats!.eventTimeRangeStartFormat as Function)(
@@ -553,7 +558,7 @@ describe("CalendarPropsBuilder showEventDate hides multi-day formats", () => {
             showEventDate: dynamic.available(false),
             timeFormat: dynamic.available("HH:mm")
         };
-        const builder = new CalendarPropsBuilder(props);
+        const builder = new CalendarPropsBuilder(props, defaultTexts);
         const result = builder.build(mockLocalizer, "en");
 
         const label = (result.formats!.eventTimeRangeEndFormat as Function)(
@@ -570,7 +575,7 @@ describe("CalendarPropsBuilder showEventDate hides multi-day formats", () => {
             showEventDate: dynamic.available(false),
             timeFormat: dynamic.available("HH:mm")
         };
-        const builder = new CalendarPropsBuilder(props);
+        const builder = new CalendarPropsBuilder(props, defaultTexts);
         const result = builder.build(mockLocalizer, "en");
 
         const label = (result.formats!.eventTimeRangeFormat as Function)(
@@ -587,7 +592,7 @@ describe("CalendarPropsBuilder showEventDate hides multi-day formats", () => {
             showEventDate: dynamic.available(true),
             timeFormat: dynamic.available("p")
         };
-        const builder = new CalendarPropsBuilder(props);
+        const builder = new CalendarPropsBuilder(props, defaultTexts);
         const result = builder.build(mockLocalizer, "en");
 
         const start = new Date("2025-04-28T22:00:00Z");

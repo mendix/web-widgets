@@ -80,11 +80,34 @@ export interface ToolbarItemsPreviewType {
     customViewTextHeaderEvent: string;
 }
 
+export interface Translations {
+    todayCaption: [];
+    dayViewCaption: [];
+    weekViewCaption: [];
+    workWeekViewCaption: [];
+    monthViewCaption: [];
+    agendaViewCaption: [];
+    yearViewCaption: [];
+    allDayText: [];
+    agendaDateHeader: [];
+    agendaTimeHeader: [];
+    agendaEventHeader: [];
+    noEventsInRangeMessage: [];
+    showMoreCaption: [params: [numberOfHiddenEvents: string]];
+    untitledEventTitle: [];
+    yearDayNoEventsLabel: [params: [date: string]];
+    yearDaySingleEventLabel: [params: [date: string]];
+    yearDayEventsLabel: [params: [date: string, numberOfEvents: string]];
+}
+
 export interface CalendarContainerProps {
     name: string;
     class: string;
     style?: CSSProperties;
     tabIndex?: number;
+    texts: {
+        translate: <K extends keyof Translations>(key: K, ...params: Translations[K]) => string;
+    };
     databaseDataSource?: ListValue;
     titleType: TitleTypeEnum;
     titleAttribute?: ListAttributeValue<string>;

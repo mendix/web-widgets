@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The calendar now requires Mendix 11.18 or newer.
+
+### Changed
+
+- The toolbar captions ("Today", "Day", "Week", "Month", "Agenda", "Year" and "Custom" for the work week), the agenda texts ("All Day", "Date", "Time", "Event" and "There are no events in this range."), the "+N more" link, the "Untitled Event" title and the screen reader labels of the days in the year view are now system texts, so you can translate them. Before, they were always in English. You translate and change them once for the whole app in the system texts editor, and you can override them for a single calendar. Captions and texts you set on custom toolbar items still win.
+
 ## [2.6.1] - 2026-10-08
 
 ### Changed

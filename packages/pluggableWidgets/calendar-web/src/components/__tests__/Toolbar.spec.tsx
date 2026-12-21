@@ -1,19 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { ToolbarProps } from "react-big-calendar";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 
+import { buildCalendarMessages } from "../../texts/calendar-messages";
+import { calendarTextDefaults } from "../../texts/system-texts.defaults";
 import { createConfigurableToolbar, CustomToolbar, ResolvedToolbarItem } from "../Toolbar";
 
-const localizer = {
-    messages: {
-        today: "Today",
-        day: "Day",
-        week: "Week",
-        month: "Month",
-        agenda: "Agenda"
-        // Deliberately no "year" key: react-big-calendar's Messages type has none,
-        // this is the exact condition that produced a blank Year button (B1).
-    }
-} as any;
+const localizer = { messages: buildCalendarMessages(mockTexts(calendarTextDefaults)) } as any;
 
 function baseToolbarProps(overrides: Record<string, unknown> = {}): ToolbarProps {
     return {
@@ -59,6 +52,41 @@ describe("CustomToolbar (Standard mode)", () => {
         expect(container.querySelector(".mx-icon-filled.mx-icon-controls-backward")).toBeTruthy();
         expect(container.querySelector(".mx-icon-filled.mx-icon-controls-forward")).toBeTruthy();
         expect(container.querySelector(".glyphicon")).toBeNull();
+    });
+});
+
+describe("toolbar captions", () => {
+    const dutch = {
+        messages: buildCalendarMessages(
+            mockTexts(calendarTextDefaults, {
+                todayCaption: "Vandaag",
+                dayViewCaption: "Dag",
+                monthViewCaption: "Maand",
+                yearViewCaption: "Jaar"
+            })
+        )
+    } as any;
+
+    it("uses the translated system texts in the standard toolbar", () => {
+        render(<CustomToolbar {...baseToolbarProps({ localizer: dutch, views: ["day", "month", "year"] })} />);
+
+        for (const name of ["Vandaag", "Dag", "Maand", "Jaar"]) {
+            expect(screen.getByRole("button", { name })).toBeTruthy();
+        }
+        expect(screen.queryByRole("button", { name: "Today" })).toBeNull();
+    });
+
+    it("uses the translated system texts for custom toolbar items without a caption", () => {
+        const Toolbar = createConfigurableToolbar([
+            { itemType: "today", position: "left", renderMode: "button" },
+            { itemType: "year", position: "right", renderMode: "button" },
+            { itemType: "month", position: "right", renderMode: "button", caption: "Overzicht" }
+        ]);
+        render(<Toolbar {...baseToolbarProps({ localizer: dutch })} />);
+
+        expect(screen.getByRole("button", { name: "Vandaag" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Jaar" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Overzicht" })).toBeTruthy();
     });
 });
 
