@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import { mockTexts, readSystemTextsFromXml } from "../testing";
+import { mockTexts, readSystemTextReplacementsFromXml, readSystemTextsFromXml } from "../testing";
 
 interface Translations {
     filterSectionTitle: [];
@@ -26,7 +26,7 @@ describe("mockTexts", () => {
     });
 });
 
-describe("readSystemTextsFromXml", () => {
+describe("widget XML readers", () => {
     const xml = `<?xml version="1.0" encoding="utf-8"?>
 <widget id="com.example.Widget" xmlns="http://www.mendix.com/widget/1.0/">
     <properties>
@@ -43,7 +43,7 @@ describe("readSystemTextsFromXml", () => {
                         <translation lang="nl_NL">Filteren</translation>
                     </translations>
                 </text>
-                <text key="selectedCount">
+                <text key="selectedCount" replaces="selectedCountTemplate">
                     <caption>Selected count</caption>
                     <translations>
                         <translation lang="en_US">{1} selected</translation>
@@ -57,17 +57,21 @@ describe("readSystemTextsFromXml", () => {
     </properties>
 </widget>`;
 
-    it("reads the en_US texts of the widget's own system texts", () => {
+    it("readSystemTextsFromXml reads the en_US texts of the widget's own system texts", () => {
         expect(readSystemTextsFromXml(xml)).toEqual({
             filterSectionTitle: "Filters",
             selectedCount: "{1} selected"
         });
     });
 
-    it("reads the texts of the given language", () => {
+    it("readSystemTextsFromXml reads the texts of the given language", () => {
         expect(readSystemTextsFromXml(xml, "nl_NL")).toEqual({
             filterSectionTitle: "Filteren",
             selectedCount: "{1} geselecteerd"
         });
+    });
+
+    it("readSystemTextReplacementsFromXml maps each replaced property to the system text that replaces it", () => {
+        expect(readSystemTextReplacementsFromXml(xml)).toEqual({ selectedCountTemplate: "selectedCount" });
     });
 });
