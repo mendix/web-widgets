@@ -25,8 +25,8 @@ export const WidgetHeader = function WidgetHeader(): ReactElement | null {
     if (!filtersPlaceholder) return null;
 
     return (
-        <div className="widget-datagrid-header header-filters" aria-label={headerAriaLabel}>
+        <section className="widget-datagrid-header header-filters" aria-label={headerAriaLabel}>
             <HeaderContainer>{filtersPlaceholder}</HeaderContainer>
-        </div>
+        </section>
     );
 };

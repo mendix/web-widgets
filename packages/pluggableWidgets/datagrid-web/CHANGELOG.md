@@ -16,7 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - The aria labels in the "Texts" tab ("Filter section", "Export progress", "Cancel data export", "Select row label", "Select all label", "Single selection column label", "Selecting all label" and "Cancel selection label") are now system texts. You translate and change them once for the whole app in the system texts editor, and you can still override them for a single data grid.
 
-- The filter section now has the accessible name "Filters" by default.
+- Screen readers now announce the filter section as a region named "Filters", like in the gallery. Before, its label wasn't exposed. You can change the name with the "Filter section" system text.
 
 - The captions in the "Texts" tab ("Row count singular", "Row count plural", "Select all text", "Select all template", "Select status template" and "Clear selection label") and the "Load more caption" property are now system texts. Texts that show a number now use `{1}` instead of `%d` to mark its position.
 
