@@ -110,21 +110,21 @@
                             <translation lang="nl_NL" />
                         </translations>
                     </text>
-                    <text key="screenReaderButtonCaption">
+                    <text key="screenReaderButtonCaption" replaces="screenReaderButtonCaption">
                         <caption>Comparison button caption</caption>
                         <translations>
                             <translation lang="en_US">Select filter type</translation>
                             <translation lang="nl_NL">Filtertype selecteren</translation>
                         </translations>
                     </text>
-                    <text key="screenReaderCalendarCaption">
+                    <text key="screenReaderCalendarCaption" replaces="screenReaderCalendarCaption">
                         <caption>Calendar button caption</caption>
                         <translations>
                             <translation lang="en_US">Show calendar</translation>
                             <translation lang="nl_NL">Kalender tonen</translation>
                         </translations>
                     </text>
-                    <text key="screenReaderInputCaption">
+                    <text key="screenReaderInputCaption" replaces="screenReaderInputCaption">
                         <caption>Input caption</caption>
                         <translations>
                             <translation lang="en_US">date filter</translation>
