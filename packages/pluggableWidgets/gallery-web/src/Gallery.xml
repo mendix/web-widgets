@@ -242,28 +242,28 @@
         <propertyGroup caption="Texts">
             <propertyGroup caption="Aria labels">
                 <systemProperty key="Text">
-                    <text key="filterSectionTitle">
+                    <text key="filterSectionTitle" replaces="filterSectionTitle">
                         <caption>Filter section</caption>
                         <translations>
                             <translation lang="en_US">Filters</translation>
                             <translation lang="nl_NL">Filters</translation>
                         </translations>
                     </text>
-                    <text key="emptyMessageTitle">
+                    <text key="emptyMessageTitle" replaces="emptyMessageTitle">
                         <caption>Empty message</caption>
                         <translations>
                             <translation lang="en_US">No items</translation>
                             <translation lang="nl_NL">Geen items</translation>
                         </translations>
                     </text>
-                    <text key="ariaLabelListBox">
+                    <text key="ariaLabelListBox" replaces="ariaLabelListBox">
                         <caption>Content description</caption>
                         <translations>
                             <translation lang="en_US">Gallery</translation>
                             <translation lang="nl_NL">Galerij</translation>
                         </translations>
                     </text>
-                    <text key="selectedCountTemplateSingular">
+                    <text key="selectedCountTemplateSingular" replaces="selectedCountTemplateSingular">
                         <caption>Item count singular</caption>
                         <translations>
                             <translation lang="en_US">{1} item selected</translation>
@@ -273,7 +273,7 @@
                             <parameter caption="Count" />
                         </parameters>
                     </text>
-                    <text key="selectedCountTemplatePlural">
+                    <text key="selectedCountTemplatePlural" replaces="selectedCountTemplatePlural">
                         <caption>Item count plural</caption>
                         <translations>
                             <translation lang="en_US">{1} items selected</translation>
@@ -283,14 +283,14 @@
                             <parameter caption="Count" />
                         </parameters>
                     </text>
-                    <text key="clearSelectionButtonLabel">
+                    <text key="clearSelectionButtonLabel" replaces="clearSelectionButtonLabel">
                         <caption>Clear selection label</caption>
                         <translations>
                             <translation lang="en_US">Clear selection</translation>
                             <translation lang="nl_NL">Selectie wissen</translation>
                         </translations>
                     </text>
-                    <text key="loadMoreButtonCaption">
+                    <text key="loadMoreButtonCaption" replaces="loadMoreButtonCaption">
                         <caption>Load more caption</caption>
                         <translations>
                             <translation lang="en_US">Load More</translation>
