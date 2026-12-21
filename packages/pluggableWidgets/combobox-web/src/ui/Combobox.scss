@@ -415,6 +415,12 @@ $cb-skeleton-dark: #d2d2d2;
         padding-top: 1px;
     }
 
+    // An option's checkbox is inert, so it never matches Atlas's :hover check-mark hint; show it from the wrapper.
+    &-menu-list &-icon-container:hover input[type="checkbox"]:not(:disabled):not(:checked):after {
+        content: "";
+        border-color: var(--form-input-border-hover-color, var(--form-input-bg-hover));
+    }
+
     &-skeleton,
     &-spinner {
         align-content: center;

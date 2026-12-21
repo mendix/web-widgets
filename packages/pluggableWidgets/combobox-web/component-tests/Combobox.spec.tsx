@@ -178,6 +178,28 @@ describe("Combobox multi selection with checkboxes", () => {
         await expectAccessible(menu(screen));
     });
 
+    test("shows the check mark hint while the pointer is over an unchecked box", async () => {
+        const props = {
+            ...comboboxProps(3),
+            attributeAssociation: new ReferenceSetValueBuilder().withValue([obj("2")]).build()
+        };
+        const screen = await renderCombobox(props, 40);
+        await openMenu(screen);
+        const option = screen.getByRole("option", { name: "Country 1" }).element();
+        const input = option.querySelector("input")!;
+        const checkMark = (): string => getComputedStyle(input, "::after").content;
+
+        expect(checkMark()).toBe("none");
+
+        const box = input.getBoundingClientRect();
+        const row = option.getBoundingClientRect();
+        await page.elementLocator(option).hover({
+            position: { x: box.x - row.x + box.width / 2, y: box.y - row.y + box.height / 2 }
+        });
+
+        await expect.poll(checkMark).toBe('""');
+    });
+
     test("toggles an option when its checkbox is clicked", async () => {
         const props = {
             ...comboboxProps(3),
