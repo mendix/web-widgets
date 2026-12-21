@@ -138,6 +138,37 @@ describe("Calendar system texts", () => {
         expect(screen.getByText("Er zijn geen afspraken in deze periode.")).toBeTruthy();
     });
 
+    it("describes the year view days with the session's date format", () => {
+        render(<MxCalendar {...props({ defaultViewStandard: "year" })} />);
+
+        expect(screen.getByRole("button", { name: "Mar 11, 2026, no events" })).toBeTruthy();
+    });
+
+    it("describes the year view days in the Dutch date format in a Dutch session", () => {
+        const english = (window as any).mx.session.sessionData.locale;
+        (window as any).mx.session.sessionData.locale = {
+            ...english,
+            code: "nl_NL",
+            languageTag: "nl-NL",
+            firstDayOfWeek: 1,
+            patterns: { date: "dd-MM-yyyy", time: "HH:mm", datetime: "dd-MM-yyyy, HH:mm" }
+        };
+        try {
+            render(
+                <MxCalendar
+                    {...props({
+                        defaultViewStandard: "year",
+                        texts: mockTexts(calendarTextDefaults, { yearDayNoEventsLabel: "{1}, geen afspraken" })
+                    })}
+                />
+            );
+
+            expect(screen.getByRole("button", { name: "11 mrt 2026, geen afspraken" })).toBeTruthy();
+        } finally {
+            (window as any).mx.session.sessionData.locale = english;
+        }
+    });
+
     it("names the previous and next buttons", () => {
         render(
             <MxCalendar

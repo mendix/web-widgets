@@ -3,7 +3,6 @@ import {
     startOfMonth,
     getDaysInMonth,
     getDay,
-    getYear,
     addMonths,
     isSameDay,
     startOfDay,
@@ -21,6 +20,18 @@ interface MonthMiniGridProps {
     // This is how the Year view reflects a day-click target that isn't an enabled view.
     onDayClick?: (date: Date) => void;
     localizer: any;
+}
+
+const mediumDateFormats = new Map<string, Intl.DateTimeFormat>();
+
+/** RBC calls a function format with the calendar's culture, so the date follows the session locale. */
+function formatMediumDate(date: Date, culture: string): string {
+    let dateFormat = mediumDateFormats.get(culture);
+    if (!dateFormat) {
+        dateFormat = new Intl.DateTimeFormat(culture, { dateStyle: "medium" });
+        mediumDateFormats.set(culture, dateFormat);
+    }
+    return dateFormat.format(date);
 }
 
 // Helper to check if an event occurs on a specific day
@@ -143,10 +154,8 @@ export function MonthMiniGrid({ year, month, events, onDayClick, localizer }: Mo
                             .filter(Boolean)
                             .join(" ");
 
-                        const cellMonthName = localizer.format(cell.date, "MMM", undefined);
-                        const cellYear = getYear(cell.date);
                         const ariaLabel = calendarMessages(localizer).yearDayLabel(
-                            `${cellMonthName} ${cell.dayNumber}, ${cellYear}`,
+                            localizer.format(cell.date, formatMediumDate),
                             cell.eventCount
                         );
 

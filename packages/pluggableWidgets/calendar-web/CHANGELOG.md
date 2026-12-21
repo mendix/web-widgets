@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Fixed
 
 - Screen readers now announce the previous and next buttons in the toolbar as "Previous" and "Next". Before, these buttons had no name. The names are system texts, so you can translate them. If you set a button tooltip on a previous or next item of a custom toolbar, screen readers announce the tooltip instead.
+- Screen readers now read the date of a day in the year view in the date format of the user's language, for example "21 dec 2026" in Dutch. Before, the date was always in the English order ("dec 21, 2026"). English dates don't change.
 
 ## [2.6.1] - 2026-10-08
 
