@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - The number filter now requires Mendix 11.18 or newer.
 
-- We moved the texts of the number filter to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single number filter. When you update the widget, Studio Pro drops the values you set for the moved text properties, so set them again as system texts or overrides.
+- We moved the texts of the number filter to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single number filter. When you update the widget in Studio Pro 11.18 or newer, the values you set for the moved text properties stay as overrides on each number filter. Studio Pro still drops the value you set for "Placeholder", so set it again as a system text or an override.
 
 - The German default of the "Input caption" ("Suche") is no longer included, because system texts ship English and Dutch defaults only. In apps that use German, translate the number filter texts in App Explorer > System texts.
 
