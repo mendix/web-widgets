@@ -94,7 +94,7 @@
         <propertyGroup caption="Texts">
             <propertyGroup caption="System texts">
                 <systemProperty key="Text">
-                    <text key="noDataMessage">
+                    <text key="noDataMessage" replaces="noDataMessage">
                         <caption>No data message</caption>
                         <translations>
                             <translation lang="en_US">No data available</translation>

@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - The tree node now requires Mendix 11.18 or newer.
 
-- We moved the "No data message" of the tree node to system texts. You translate and change it once for the whole app in the system texts editor, and you can override it for a single tree node. When you update the widget, Studio Pro drops the value you set for the "No data message" property, so set it again as a system text or an override.
+- We moved the "No data message" of the tree node to system texts. You translate and change it once for the whole app in the system texts editor, and you can override it for a single tree node. When you update the widget in Studio Pro 11.18 or newer, the value you set for the "No data message" property stays as an override on each tree node.
 
 ## [3.11.11] - 2026-12-07
 
