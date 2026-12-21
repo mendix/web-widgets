@@ -128,7 +128,7 @@
         <propertyGroup caption="Texts">
             <propertyGroup caption="System texts">
                 <systemProperty key="Text">
-                    <text key="ariaLabel">
+                    <text key="ariaLabel" replaces="ariaLabel">
                         <caption>Aria label</caption>
                         <translations>
                             <translation lang="en_US">Signature canvas</translation>
