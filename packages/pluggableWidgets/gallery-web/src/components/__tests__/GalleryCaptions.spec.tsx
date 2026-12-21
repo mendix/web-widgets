@@ -1,3 +1,4 @@
+import "@testing-library/jest-dom";
 import { render, screen } from "@testing-library/react";
 import { ContainerProvider } from "brandi-react";
 import { ListValueBuilder, SelectionMultiValueBuilder } from "@mendix/widget-plugin-test-utils";

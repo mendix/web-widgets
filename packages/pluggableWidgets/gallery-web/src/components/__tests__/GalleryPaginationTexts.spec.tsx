@@ -1,3 +1,4 @@
+import "@testing-library/jest-dom";
 import { render, screen, within } from "@testing-library/react";
 import { ContainerProvider } from "brandi-react";
 import { list } from "@mendix/widget-plugin-test-utils";
@@ -7,9 +8,7 @@ import { mockContainerProps, mockTexts } from "../../utils/mock-container-props"
 import { Pagination } from "../Pagination";
 
 function renderPagination(overrides: Partial<GalleryContainerProps> = {}): void {
-    const datasource = list(10);
-    datasource.totalCount = 25;
-    datasource.hasMoreItems = true;
+    const datasource = { ...list(10), totalCount: 25, hasMoreItems: true };
     const [container] = createGalleryContainer({
         ...mockContainerProps(),
         datasource,

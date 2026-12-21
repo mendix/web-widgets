@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom";
 import { render, screen } from "@testing-library/react";
 import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
-import { dynamic, EditableValueBuilder } from "@mendix/widget-plugin-test-utils";
+import { dynamic, EditableValueBuilder, ReferenceValueBuilder } from "@mendix/widget-plugin-test-utils";
 import { CheckboxRadioSelectionContainerProps } from "../../typings/CheckboxRadioSelectionProps";
 import CheckboxRadioSelection from "../CheckboxRadioSelection";
 import { optionSelectorTextDefaults } from "../texts/system-texts.defaults";
@@ -19,6 +19,8 @@ const defaultProps: CheckboxRadioSelectionContainerProps = {
     optionsSourceType: "enumeration",
     attributeEnumeration: enumAttribute([]),
     attributeBoolean: new EditableValueBuilder<boolean>().build(),
+    attributeAssociation: new ReferenceValueBuilder().build(),
+    staticAttribute: new EditableValueBuilder<string>().build(),
     optionsSourceStaticDataSource: [],
     optionsSourceAssociationCaptionType: "attribute",
     optionsSourceDatabaseCaptionType: "attribute",
