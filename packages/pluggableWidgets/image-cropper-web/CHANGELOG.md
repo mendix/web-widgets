@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - The image cropper now requires Mendix 11.18 or newer.
 
-- We moved the toolbar captions, the aria labels and the "No image message" of the image cropper to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single image cropper. When you update the widget, Studio Pro drops the values you set for these properties, so set them again as system texts or overrides.
+- We moved the toolbar captions, the aria labels and the "No image message" of the image cropper to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single image cropper. When you update the widget in Studio Pro 11.18 or newer, the values you set for these properties stay as overrides on each image cropper.
 
 ### Changed
 

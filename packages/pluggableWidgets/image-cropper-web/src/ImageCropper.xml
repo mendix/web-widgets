@@ -144,63 +144,63 @@
         <propertyGroup caption="Texts">
             <propertyGroup caption="System texts">
                 <systemProperty key="Text">
-                    <text key="grayscaleCaption">
+                    <text key="grayscaleCaption" replaces="grayscaleCaption">
                         <caption>Grayscale caption</caption>
                         <translations>
                             <translation lang="en_US">Grayscale</translation>
                             <translation lang="nl_NL">Grijstinten</translation>
                         </translations>
                     </text>
-                    <text key="resetCaption">
+                    <text key="resetCaption" replaces="resetCaption">
                         <caption>Reset caption</caption>
                         <translations>
                             <translation lang="en_US">Reset</translation>
                             <translation lang="nl_NL">Herstellen</translation>
                         </translations>
                     </text>
-                    <text key="zoomCaption">
+                    <text key="zoomCaption" replaces="zoomCaption">
                         <caption>Zoom caption</caption>
                         <translations>
                             <translation lang="en_US">Zoom</translation>
                             <translation lang="nl_NL">Zoomen</translation>
                         </translations>
                     </text>
-                    <text key="noImageCaption">
+                    <text key="noImageCaption" replaces="noImageCaption">
                         <caption>No image message</caption>
                         <translations>
                             <translation lang="en_US">No uploaded image to crop</translation>
                             <translation lang="nl_NL">Geen geüploade afbeelding om bij te snijden</translation>
                         </translations>
                     </text>
-                    <text key="rotateLeftLabel">
+                    <text key="rotateLeftLabel" replaces="rotateLeftLabel">
                         <caption>Rotate left label</caption>
                         <translations>
                             <translation lang="en_US">Rotate left</translation>
                             <translation lang="nl_NL">Naar links draaien</translation>
                         </translations>
                     </text>
-                    <text key="rotateRightLabel">
+                    <text key="rotateRightLabel" replaces="rotateRightLabel">
                         <caption>Rotate right label</caption>
                         <translations>
                             <translation lang="en_US">Rotate right</translation>
                             <translation lang="nl_NL">Naar rechts draaien</translation>
                         </translations>
                     </text>
-                    <text key="grayscaleAriaLabel">
+                    <text key="grayscaleAriaLabel" replaces="grayscaleAriaLabel">
                         <caption>Grayscale aria label</caption>
                         <translations>
                             <translation lang="en_US">Grayscale</translation>
                             <translation lang="nl_NL">Grijstinten</translation>
                         </translations>
                     </text>
-                    <text key="resetAriaLabel">
+                    <text key="resetAriaLabel" replaces="resetAriaLabel">
                         <caption>Reset aria label</caption>
                         <translations>
                             <translation lang="en_US">Reset crop</translation>
                             <translation lang="nl_NL">Uitsnede herstellen</translation>
                         </translations>
                     </text>
-                    <text key="zoomAriaLabel">
+                    <text key="zoomAriaLabel" replaces="zoomAriaLabel">
                         <caption>Zoom aria label</caption>
                         <translations>
                             <translation lang="en_US">Zoom</translation>
