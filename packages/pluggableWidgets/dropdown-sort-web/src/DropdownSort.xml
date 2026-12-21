@@ -50,21 +50,21 @@
                             <translation lang="nl_NL" />
                         </translations>
                     </text>
-                    <text key="emptyOptionCaption">
+                    <text key="emptyOptionCaption" replaces="emptyOptionCaption">
                         <caption>Empty option caption</caption>
                         <translations>
                             <translation lang="en_US">Select an attribute</translation>
                             <translation lang="nl_NL">Attribuut selecteren</translation>
                         </translations>
                     </text>
-                    <text key="screenReaderButtonCaption">
+                    <text key="screenReaderButtonCaption" replaces="screenReaderButtonCaption">
                         <caption>Sort order button caption</caption>
                         <translations>
                             <translation lang="en_US">Sort order</translation>
                             <translation lang="nl_NL">Sorteervolgorde</translation>
                         </translations>
                     </text>
-                    <text key="screenReaderInputCaption">
+                    <text key="screenReaderInputCaption" replaces="screenReaderInputCaption">
                         <caption>Input caption</caption>
                         <translations>
                             <translation lang="en_US">Sort by</translation>
