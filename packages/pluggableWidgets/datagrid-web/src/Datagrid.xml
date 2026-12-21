@@ -444,21 +444,21 @@
         <propertyGroup caption="Texts">
             <propertyGroup caption="System texts">
                 <systemProperty key="Text">
-                    <text key="filterSectionTitle">
+                    <text key="filterSectionTitle" replaces="filterSectionTitle">
                         <caption>Filter section</caption>
                         <translations>
                             <translation lang="en_US">Filters</translation>
                             <translation lang="nl_NL">Filters</translation>
                         </translations>
                     </text>
-                    <text key="exportDialogLabel">
+                    <text key="exportDialogLabel" replaces="exportDialogLabel">
                         <caption>Export progress</caption>
                         <translations>
                             <translation lang="en_US">Export progress</translation>
                             <translation lang="nl_NL">Exportvoortgang</translation>
                         </translations>
                     </text>
-                    <text key="cancelExportLabel">
+                    <text key="cancelExportLabel" replaces="cancelExportLabel">
                         <caption>Cancel data export</caption>
                         <translations>
                             <translation lang="en_US">Cancel data export</translation>
@@ -475,35 +475,35 @@
                             <parameter caption="Row number" />
                         </parameters>
                     </text>
-                    <text key="selectAllRowsLabel">
+                    <text key="selectAllRowsLabel" replaces="selectAllRowsLabel">
                         <caption>Select all label</caption>
                         <translations>
                             <translation lang="en_US">Select all rows</translation>
                             <translation lang="nl_NL">Selecteer alle rijen</translation>
                         </translations>
                     </text>
-                    <text key="singleSelectionColumnLabel">
+                    <text key="singleSelectionColumnLabel" replaces="singleSelectionColumnLabel">
                         <caption>Single selection column label</caption>
                         <translations>
                             <translation lang="en_US">Select single row</translation>
                             <translation lang="nl_NL">Selecteer enkele rij</translation>
                         </translations>
                     </text>
-                    <text key="selectingAllLabel">
+                    <text key="selectingAllLabel" replaces="selectingAllLabel">
                         <caption>Selecting all label</caption>
                         <translations>
                             <translation lang="en_US">Selecting all items...</translation>
                             <translation lang="nl_NL">Alle items selecteren...</translation>
                         </translations>
                     </text>
-                    <text key="cancelSelectionLabel">
+                    <text key="cancelSelectionLabel" replaces="cancelSelectionLabel">
                         <caption>Cancel selection label</caption>
                         <translations>
                             <translation lang="en_US">Cancel selection</translation>
                             <translation lang="nl_NL">Selectie annuleren</translation>
                         </translations>
                     </text>
-                    <text key="selectedCountTemplateSingular">
+                    <text key="selectedCountTemplateSingular" replaces="selectedCountTemplateSingular">
                         <caption>Row count singular</caption>
                         <translations>
                             <translation lang="en_US">{1} row selected</translation>
@@ -513,7 +513,7 @@
                             <parameter caption="Count" />
                         </parameters>
                     </text>
-                    <text key="selectedCountTemplatePlural">
+                    <text key="selectedCountTemplatePlural" replaces="selectedCountTemplatePlural">
                         <caption>Row count plural</caption>
                         <translations>
                             <translation lang="en_US">{1} rows selected</translation>
@@ -523,14 +523,14 @@
                             <parameter caption="Count" />
                         </parameters>
                     </text>
-                    <text key="selectAllText">
+                    <text key="selectAllText" replaces="selectAllText">
                         <caption>Select all text</caption>
                         <translations>
                             <translation lang="en_US">Select all rows in the data source</translation>
                             <translation lang="nl_NL">Selecteer alle rijen in de gegevensbron</translation>
                         </translations>
                     </text>
-                    <text key="selectAllTemplate">
+                    <text key="selectAllTemplate" replaces="selectAllTemplate">
                         <caption>Select all template</caption>
                         <translations>
                             <translation lang="en_US">Select all {1} rows in the data source</translation>
@@ -540,7 +540,7 @@
                             <parameter caption="Count" />
                         </parameters>
                     </text>
-                    <text key="allSelectedText">
+                    <text key="allSelectedText" replaces="allSelectedText">
                         <caption>Select status template</caption>
                         <translations>
                             <translation lang="en_US">All {1} rows selected.</translation>
@@ -550,14 +550,14 @@
                             <parameter caption="Count" />
                         </parameters>
                     </text>
-                    <text key="clearSelectionButtonLabel">
+                    <text key="clearSelectionButtonLabel" replaces="clearSelectionButtonLabel">
                         <caption>Clear selection label</caption>
                         <translations>
                             <translation lang="en_US">Clear selection</translation>
                             <translation lang="nl_NL">Selectie wissen</translation>
                         </translations>
                     </text>
-                    <text key="loadMoreButtonCaption">
+                    <text key="loadMoreButtonCaption" replaces="loadMoreButtonCaption">
                         <caption>Load more caption</caption>
                         <translations>
                             <translation lang="en_US">Load More</translation>
