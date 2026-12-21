@@ -112,8 +112,7 @@ describe("Carousel", () => {
         expect(slidesShownToAssistiveTech(screen)).toEqual(["3"]);
     });
 
-    // Known bug: the dots are numbered from 0, so "Go to slide 2" shows the slide Swiper announces as "3 / 4".
-    test.fails("each pagination dot is named after the slide it shows", async () => {
+    test("each pagination dot is named after the slide it shows", async () => {
         const screen = await renderCarousel(carouselProps(4));
 
         await screen.getByRole("button", { name: "Go to slide 2", exact: true }).click();
