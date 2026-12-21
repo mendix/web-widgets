@@ -161,28 +161,28 @@
         <propertyGroup caption="Texts">
             <propertyGroup caption="System texts">
                 <systemProperty key="Text">
-                    <text key="ariaLabel">
+                    <text key="ariaLabel" replaces="ariaLabel">
                         <caption>Input label</caption>
                         <translations>
                             <translation lang="en_US">filter</translation>
                             <translation lang="nl_NL">Filter</translation>
                         </translations>
                     </text>
-                    <text key="emptyOptionCaption">
+                    <text key="emptyOptionCaption" replaces="emptyOptionCaption">
                         <caption>Empty option caption</caption>
                         <translations>
                             <translation lang="en_US">None</translation>
                             <translation lang="nl_NL">Niets</translation>
                         </translations>
                     </text>
-                    <text key="emptySelectionCaption">
+                    <text key="emptySelectionCaption" replaces="emptySelectionCaption">
                         <caption>Empty selection caption</caption>
                         <translations>
                             <translation lang="en_US">Select</translation>
                             <translation lang="nl_NL">Selecteer</translation>
                         </translations>
                     </text>
-                    <text key="filterInputPlaceholderCaption">
+                    <text key="filterInputPlaceholderCaption" replaces="filterInputPlaceholderCaption">
                         <caption>Filter input placeholder</caption>
                         <translations>
                             <translation lang="en_US">Search</translation>
