@@ -3,8 +3,10 @@ import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render, RenderResult } from "vitest-browser-react";
 import { dragBy } from "@mendix/component-tests/pointer";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { list, listWidget, obj } from "@mendix/widget-plugin-test-utils";
 import { Carousel } from "../src/Carousel";
+import { carouselTextDefaults } from "../src/texts/system-texts.defaults";
 import type { CarouselContainerProps } from "../typings/CarouselProps";
 
 const WIDTH = 600;
@@ -29,6 +31,7 @@ function carouselProps(slideCount: number, patch: Partial<CarouselContainerProps
         slidesPerView: 1,
         slidesPerGroup: 1,
         animation: false,
+        texts: mockTexts(carouselTextDefaults),
         ...patch
     };
 }

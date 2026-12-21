@@ -3,7 +3,9 @@ import { ReactElement, ReactNode, useState } from "react";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render, RenderResult } from "vitest-browser-react";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { list, listExpression, listWidget, obj } from "@mendix/widget-plugin-test-utils";
+import { treeNodeTextDefaults } from "../src/texts/system-texts.defaults";
 import { TreeNode } from "../src/TreeNode";
 import type { TreeNodeContainerProps } from "../typings/TreeNodeProps";
 
@@ -33,6 +35,7 @@ function treeProps(
         animate: true,
         showIcon: "right",
         animateIcon: true,
+        texts: mockTexts(treeNodeTextDefaults),
         ...overrides
     };
 }

@@ -4,8 +4,10 @@ import { describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render, RenderResult } from "vitest-browser-react";
 import { dragBy } from "@mendix/component-tests/pointer";
-import { dynamic, EditableValueBuilder } from "@mendix/widget-plugin-test-utils";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
+import { EditableValueBuilder } from "@mendix/widget-plugin-test-utils";
 import { ColorPicker } from "../src/ColorPicker";
+import { colorPickerTextDefaults } from "../src/texts/system-texts.defaults";
 import type { ColorPickerContainerProps } from "../typings/ColorPickerProps";
 
 type Rgb = [r: number, g: number, b: number];
@@ -75,7 +77,7 @@ async function renderPicker(
                 type="sketch"
                 format="hex"
                 defaultColors={[]}
-                invalidFormatMessage={dynamic.available("Use the format :colors:")}
+                texts={mockTexts(colorPickerTextDefaults)}
                 initial={initial}
                 onSet={setValue}
                 {...patch}

@@ -3,8 +3,10 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render, RenderResult } from "vitest-browser-react";
 import { dragBy } from "@mendix/component-tests/pointer";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { actionValue, dynamic, EditableValueBuilder } from "@mendix/widget-plugin-test-utils";
 import Signature from "../src/Signature";
+import { signatureTextDefaults } from "../src/texts/system-texts.defaults";
 import type { SignatureContainerProps } from "../typings/SignatureProps";
 
 const WIDTH = 400;
@@ -43,7 +45,7 @@ function signatureProps(patch: Partial<SignatureContainerProps> = {}): Signature
         maxHeight: 0,
         overflowY: "auto",
         ariaRequired: dynamic.available(false),
-        ariaLabel: dynamic.available("Signature"),
+        texts: mockTexts(signatureTextDefaults),
         showGrid: false,
         gridBorderColor: "#cccccc",
         gridCellHeight: 50,
