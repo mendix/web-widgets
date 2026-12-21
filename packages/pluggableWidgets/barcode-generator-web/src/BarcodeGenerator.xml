@@ -227,21 +227,21 @@
         <propertyGroup caption="Texts">
             <propertyGroup caption="System texts">
                 <systemProperty key="Text">
-                    <text key="emptyMessage">
+                    <text key="emptyMessage" replaces="emptyMessage">
                         <caption>Empty message</caption>
                         <translations>
                             <translation lang="en_US">No barcode value provided</translation>
                             <translation lang="nl_NL">Geen barcodewaarde opgegeven</translation>
                         </translations>
                     </text>
-                    <text key="downloadButtonCaption">
+                    <text key="downloadButtonCaption" replaces="downloadButtonCaption">
                         <caption>Download button text</caption>
                         <translations>
                             <translation lang="en_US">Download</translation>
                             <translation lang="nl_NL">Downloaden</translation>
                         </translations>
                     </text>
-                    <text key="downloadButtonAriaLabel">
+                    <text key="downloadButtonAriaLabel" replaces="downloadButtonAriaLabel">
                         <caption>Download button aria-label</caption>
                         <translations>
                             <translation lang="en_US">Download code as file</translation>
