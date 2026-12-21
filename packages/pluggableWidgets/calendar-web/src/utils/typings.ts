@@ -23,6 +23,8 @@ export interface DragAndDropCalendarProps<TEvent extends object = Event, TResour
 /** RBC passes unknown message keys through to `localizer.messages`, which is how the custom year view gets its texts. */
 export interface CalendarMessages extends Messages<CalendarEvent> {
     year: string;
+    previous: string;
+    next: string;
     showMore: (count: number) => string;
     yearDayLabel: (date: string, eventCount: number) => string;
 }

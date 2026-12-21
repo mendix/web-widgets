@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - The toolbar captions ("Today", "Day", "Week", "Month", "Agenda", "Year" and "Custom" for the work week), the agenda texts ("All Day", "Date", "Time", "Event" and "There are no events in this range."), the "+N more" link, the "Untitled Event" title and the screen reader labels of the days in the year view are now system texts, so you can translate them. Before, they were always in English. You translate and change them once for the whole app in the system texts editor, and you can override them for a single calendar. Captions and texts you set on custom toolbar items still win.
 
+### Fixed
+
+- Screen readers now announce the previous and next buttons in the toolbar as "Previous" and "Next". Before, these buttons had no name. The names are system texts, so you can translate them. If you set a button tooltip on a previous or next item of a custom toolbar, screen readers announce the tooltip instead.
+
 ## [2.6.1] - 2026-10-08
 
 ### Changed

@@ -15,6 +15,8 @@ export function buildCalendarMessages(
     const agenda = byType.get("agenda");
     return {
         today: texts.translate("todayCaption"),
+        previous: texts.translate("previousButtonLabel"),
+        next: texts.translate("nextButtonLabel"),
         day: texts.translate("dayViewCaption"),
         week: texts.translate("weekViewCaption"),
         work_week: byType.get("work_week")?.caption || texts.translate("workWeekViewCaption"),

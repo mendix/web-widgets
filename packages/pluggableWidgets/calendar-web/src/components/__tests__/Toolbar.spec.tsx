@@ -46,6 +46,28 @@ describe("CustomToolbar (Standard mode)", () => {
         expect(onView).toHaveBeenCalledWith("year");
     });
 
+    it("names the previous and next icon buttons", () => {
+        render(<CustomToolbar {...baseToolbarProps()} />);
+
+        expect(screen.getByRole("button", { name: "Previous" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Next" })).toBeTruthy();
+    });
+
+    it("names the previous and next icon buttons with the translated system texts", () => {
+        const dutch = {
+            messages: buildCalendarMessages(
+                mockTexts(calendarTextDefaults, { previousButtonLabel: "Vorige", nextButtonLabel: "Volgende" })
+            )
+        } as any;
+        const onNavigate = jest.fn();
+        render(<CustomToolbar {...baseToolbarProps({ localizer: dutch, onNavigate })} />);
+
+        screen.getByRole("button", { name: "Vorige" }).click();
+        screen.getByRole("button", { name: "Volgende" }).click();
+
+        expect(onNavigate.mock.calls).toEqual([["PREV"], ["NEXT"]]);
+    });
+
     it("renders Atlas icons instead of glyphicons for previous and next buttons", () => {
         const { container } = render(<CustomToolbar {...baseToolbarProps()} />);
 
@@ -116,6 +138,30 @@ describe("createConfigurableToolbar (Custom mode)", () => {
         render(<Toolbar {...baseToolbarProps({ view: "year" as any })} />);
 
         expect(screen.getByText("Year").closest("button")?.className).toContain("active");
+    });
+
+    it("names the previous and next items with the system texts", () => {
+        const Toolbar = createConfigurableToolbar([
+            { itemType: "previous", position: "left", renderMode: "button" },
+            { itemType: "next", position: "left", renderMode: "link" }
+        ]);
+        render(<Toolbar {...baseToolbarProps()} />);
+
+        expect(screen.getByRole("button", { name: "Previous" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Next" })).toBeTruthy();
+    });
+
+    it("names the previous and next items with their tooltip when one is set", () => {
+        const Toolbar = createConfigurableToolbar([
+            { itemType: "previous", position: "left", renderMode: "button", customButtonTooltip: "Previous week" },
+            { itemType: "next", position: "left", renderMode: "button" }
+        ]);
+        render(<Toolbar {...baseToolbarProps()} />);
+
+        const previous = screen.getByRole("button", { name: "Previous week" });
+        expect(previous.getAttribute("title")).toBe("Previous week");
+        expect(screen.queryByRole("button", { name: "Previous" })).toBeNull();
+        expect(screen.getByRole("button", { name: "Next" })).toBeTruthy();
     });
 
     it("renders Atlas icons instead of glyphicons for previous and next items", () => {

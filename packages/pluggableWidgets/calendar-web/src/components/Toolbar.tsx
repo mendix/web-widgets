@@ -15,13 +15,17 @@ export function CustomToolbar({ label, localizer, onNavigate, onView, view, view
     return (
         <div className="calendar-toolbar">
             <div className="btn-group calendar-toolbar-left">
-                <Button className="btn btn-default" onClick={handlePrev}>
+                <Button
+                    className="btn btn-default"
+                    onClick={handlePrev}
+                    aria-label={calendarMessages(localizer).previous}
+                >
                     <IconInternal icon={{ type: "icon", iconClass: "mx-icon-filled mx-icon-controls-backward" }} />
                 </Button>
                 <Button className="btn btn-default" onClick={handleToday}>
                     {localizer.messages.today}
                 </Button>
-                <Button className="btn btn-default" onClick={handleNext}>
+                <Button className="btn btn-default" onClick={handleNext} aria-label={calendarMessages(localizer).next}>
                     <IconInternal icon={{ type: "icon", iconClass: "mx-icon-filled mx-icon-controls-forward" }} />
                 </Button>
             </div>
@@ -77,7 +81,8 @@ export function createConfigurableToolbar(items: ResolvedToolbarItem[]): (props:
             active = false,
             renderMode: "button" | "link" = "button",
             tooltip?: string,
-            styleClass?: string
+            styleClass?: string,
+            iconLabel?: string
         ): ReactElement => (
             <Button
                 key={key}
@@ -86,6 +91,7 @@ export function createConfigurableToolbar(items: ResolvedToolbarItem[]): (props:
                 })}
                 onClick={onClick}
                 title={tooltip}
+                aria-label={tooltip ? undefined : iconLabel}
             >
                 {content}
             </Button>
@@ -117,7 +123,8 @@ export function createConfigurableToolbar(items: ResolvedToolbarItem[]): (props:
                         false,
                         item.renderMode,
                         item.customButtonTooltip,
-                        resolveStyleClass(item)
+                        resolveStyleClass(item),
+                        calendarMessages(localizer).previous
                     );
                 case "today":
                     // Always provide a default caption for 'today' button
@@ -138,7 +145,8 @@ export function createConfigurableToolbar(items: ResolvedToolbarItem[]): (props:
                         false,
                         item.renderMode,
                         item.customButtonTooltip,
-                        resolveStyleClass(item)
+                        resolveStyleClass(item),
+                        calendarMessages(localizer).next
                     );
                 case "title":
                     // Title always shows the formatted label, regardless of caption

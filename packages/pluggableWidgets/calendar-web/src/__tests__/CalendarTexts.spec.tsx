@@ -138,6 +138,22 @@ describe("Calendar system texts", () => {
         expect(screen.getByText("Er zijn geen afspraken in deze periode.")).toBeTruthy();
     });
 
+    it("names the previous and next buttons", () => {
+        render(
+            <MxCalendar
+                {...props({
+                    texts: mockTexts(calendarTextDefaults, {
+                        previousButtonLabel: "Vorige",
+                        nextButtonLabel: "Volgende"
+                    })
+                })}
+            />
+        );
+
+        expect(screen.getByRole("button", { name: "Vorige" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Volgende" })).toBeTruthy();
+    });
+
     it("titles events with the translated untitled event text when no title is configured", () => {
         const datasource = list(1);
         const start = new Date("2026-03-11T09:00:00Z");

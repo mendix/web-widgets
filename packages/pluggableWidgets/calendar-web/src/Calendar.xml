@@ -415,6 +415,20 @@
                             <translation lang="nl_NL">Vandaag</translation>
                         </translations>
                     </text>
+                    <text key="previousButtonLabel">
+                        <caption>Previous button label</caption>
+                        <translations>
+                            <translation lang="en_US">Previous</translation>
+                            <translation lang="nl_NL">Vorige</translation>
+                        </translations>
+                    </text>
+                    <text key="nextButtonLabel">
+                        <caption>Next button label</caption>
+                        <translations>
+                            <translation lang="en_US">Next</translation>
+                            <translation lang="nl_NL">Volgende</translation>
+                        </translations>
+                    </text>
                     <text key="dayViewCaption">
                         <caption>Day view button caption</caption>
                         <translations>

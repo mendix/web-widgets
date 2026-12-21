@@ -82,6 +82,8 @@ export interface ToolbarItemsPreviewType {
 
 export interface Translations {
     todayCaption: [];
+    previousButtonLabel: [];
+    nextButtonLabel: [];
     dayViewCaption: [];
     weekViewCaption: [];
     workWeekViewCaption: [];

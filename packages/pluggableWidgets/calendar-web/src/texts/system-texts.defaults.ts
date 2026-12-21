@@ -4,6 +4,8 @@ import { Translations } from "../../typings/CalendarProps";
 /** The en_US system texts declared in Calendar.xml. */
 export const calendarTextDefaults: SystemTextDefaults<Translations> = {
     todayCaption: "Today",
+    previousButtonLabel: "Previous",
+    nextButtonLabel: "Next",
     dayViewCaption: "Day",
     weekViewCaption: "Week",
     workWeekViewCaption: "Custom",
