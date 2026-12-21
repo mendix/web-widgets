@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - The combo box now requires Mendix 11.18 or newer.
 
-- We moved the "Caption for select all", the "Clear selection button" and "Remove value button" aria labels and the accessibility status messages of the combo box to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single combo box. When you update the widget, Studio Pro drops the values you set for these properties, so set them again as system texts or overrides.
+- We moved the "Caption for select all", the "Clear selection button" and "Remove value button" aria labels and the accessibility status messages of the combo box to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single combo box. When you update the widget in Studio Pro 11.18 or newer, the values you set for these properties stay as overrides on each combo box, except the "Selected value" and "Options available" status messages. Studio Pro drops those two values, because they lack the `{1}` the new texts need, so set them again as system texts or overrides.
 
 - In the "Selected value" and "Options available" status messages, `{1}` now marks where the selected values and the number of options go, for example "Selected value: {1}".
 

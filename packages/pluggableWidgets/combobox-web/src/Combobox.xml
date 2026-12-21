@@ -352,21 +352,21 @@
         <propertyGroup caption="Texts">
             <propertyGroup caption="System texts">
                 <systemProperty key="Text">
-                    <text key="selectAllButtonCaption">
+                    <text key="selectAllButtonCaption" replaces="selectAllButtonCaption">
                         <caption>Caption for select all</caption>
                         <translations>
                             <translation lang="en_US">Select all</translation>
                             <translation lang="nl_NL">Selecteer alles</translation>
                         </translations>
                     </text>
-                    <text key="clearButtonAriaLabel">
+                    <text key="clearButtonAriaLabel" replaces="clearButtonAriaLabel">
                         <caption>Clear selection button</caption>
                         <translations>
                             <translation lang="en_US">Clear selection</translation>
                             <translation lang="nl_NL">Selectie wissen</translation>
                         </translations>
                     </text>
-                    <text key="removeValueAriaLabel">
+                    <text key="removeValueAriaLabel" replaces="removeValueAriaLabel">
                         <caption>Remove value button</caption>
                         <translations>
                             <translation lang="en_US">Remove value</translation>
@@ -420,14 +420,14 @@
                             <parameter caption="Count" />
                         </parameters>
                     </text>
-                    <text key="a11yNoOptions">
+                    <text key="a11yNoOptions" replaces="a11yNoOptions">
                         <caption>Status message: no options available</caption>
                         <translations>
                             <translation lang="en_US">No options available.</translation>
                             <translation lang="nl_NL">Geen opties beschikbaar.</translation>
                         </translations>
                     </text>
-                    <text key="a11yInstructions">
+                    <text key="a11yInstructions" replaces="a11yInstructions">
                         <caption>Status message: instructions</caption>
                         <translations>
                             <translation lang="en_US">Use up and down arrow keys to navigate. Press Enter or Space Bar keys to select.</translation>
