@@ -24,6 +24,32 @@ async function clearEditor(page, editor) {
     }).toPass({ timeout: 15000 });
 }
 
+/**
+ * Clicks a toolbar button and waits until the editor has focus again.
+ *
+ * The click moves focus to the button, and Tiptap's `focus()` hands it back only on the next
+ * animation frame. Keys typed before that frame go to the button: the first characters are lost,
+ * and `Enter` presses the button again, which turns a list that was just created back off.
+ */
+async function clickToolbarButton(widget, title) {
+    await widget.locator(`.tiptap-toolbar button[title="${title}"]`).click();
+    await expect(widget.locator(".tiptap")).toBeFocused();
+}
+
+/**
+ * Scrolls a widget into view once its toolbar icons can no longer change its layout.
+ *
+ * The icon font is requested only when the toolbar renders. Each worker reuses one page, so the
+ * font is cached for every test but the first, and a fresh page (the first test, or a retry) is
+ * still loading it when the test scrolls. Icons arriving after the scroll move the widget by a
+ * fraction of a pixel, which draws the toolbar edges one pixel off.
+ */
+async function scrollIntoViewWithIcons(page, locator) {
+    await expect(locator.locator(".tiptap-toolbar").first()).toBeVisible();
+    await page.evaluate(() => document.fonts.load('1em "RichTextIconFont"'));
+    await locator.scrollIntoViewIfNeeded();
+}
+
 test.describe("RichText", () => {
     // "default" (not "serial"): tests still run in order in a single worker, but a
     // failure does not skip the remaining tests, so one CI run reports every
@@ -104,7 +130,7 @@ test.describe("RichText", () => {
     }) => {
         await page.goto("/p/custom");
         await waitForMendixApp(page);
-        await page.locator(".mx-name-richText3").scrollIntoViewIfNeeded();
+        await scrollIntoViewWithIcons(page, page.locator(".mx-name-richText3"));
         await expect(page.locator(".mx-name-richText3")).toBeVisible();
         await expect(page.locator(".mx-name-richText3")).toHaveScreenshot(`customModeAllOptions.png`);
     });
@@ -114,7 +140,7 @@ test.describe("RichText", () => {
     }) => {
         await page.goto("/p/custom");
         await waitForMendixApp(page);
-        await page.locator(".mx-name-richText4").scrollIntoViewIfNeeded();
+        await scrollIntoViewWithIcons(page, page.locator(".mx-name-richText4"));
         await expect(page.locator(".mx-name-richText4")).toBeVisible();
         await expect(page.locator(".mx-name-richText4")).toHaveScreenshot(`customModeNoneOptions.png`);
     });
@@ -228,15 +254,12 @@ test.describe("RichText", () => {
         await editor.scrollIntoViewIfNeeded();
         await expect(editor).toBeVisible();
 
-        // Click into the editor and clear all content. selectText() reliably
-        // selects the editor contents across platforms, unlike Control+A which
-        // depends on OS focus behaviour.
-        await editor.click();
-        await editor.selectText();
-        await page.keyboard.press("Backspace");
+        await clearEditor(page, editor);
 
-        // Blur the editor to trigger the save/normalize path.
-        await page.keyboard.press("Tab");
+        // Blur the editor to trigger the save/normalize path. Not with Tab: inside the content,
+        // Tab indents the paragraph and keeps focus.
+        await editor.blur();
+        await expect(editor).not.toBeFocused();
 
         // The editor should now be empty. Tiptap keeps a placeholder paragraph
         // in the DOM, but the widget normalizes that empty paragraph to an
@@ -270,7 +293,7 @@ test.describe("RichText", () => {
 
         // Put the cursor in the first body cell and build a two-item bullet list.
         await editor.locator("table td").first().click();
-        await widget.locator('.tiptap-toolbar button[title="Bullet List"]').click();
+        await clickToolbarButton(widget, "Bullet List");
         await page.keyboard.type("first");
         await page.keyboard.press("Enter");
         await page.keyboard.type("second");
@@ -298,20 +321,16 @@ test.describe("RichText", () => {
 
             await clearEditor(page, editor);
 
-            await widget.locator(`.tiptap-toolbar button[title="${button}"]`).click();
+            await clickToolbarButton(widget, button);
             await page.keyboard.type("item");
             await expect(editor.locator(`${tag} li`)).toHaveCount(1);
 
-            // Select the item's text, which puts the first character in the selection. The caret sits
-            // at the end of what was just typed, so a single `Shift+Home` covers it — and unlike a
-            // double click it cannot land on a neighbouring word or an empty line.
-            // Retried as a unit, and idempotent: repeating it keeps the same anchor and focus. A
-            // collapsed selection would make the font size a stored mark only, so no <span> is
-            // written and the assertions below would fail for an unrelated reason.
-            await expect(async () => {
-                await page.keyboard.press("Shift+Home");
-                expect(await page.evaluate(() => window.getSelection()?.toString().trim())).toBe("item");
-            }).toPass({ timeout: 5000 });
+            // The document holds only this item, so selecting everything selects its first run.
+            // `Ctrl/Cmd+A` runs ProseMirror's `selectAll`, which sets the editor's selection at
+            // once. A native selection such as `Shift+Home` reaches the editor only on a later
+            // `selectionchange`, so the font size could still meet a collapsed selection, be
+            // stored as a mark for the next typed text, and write no <span>.
+            await page.keyboard.press("ControlOrMeta+a");
 
             await widget.locator('.tiptap-toolbar button[title="Font Size"]').click();
             await widget.locator('.tiptap-toolbar [data-value="84px"]').click();
@@ -344,7 +363,7 @@ test.describe("RichText", () => {
 
         await clearEditor(page, editor);
 
-        await widget.locator('.tiptap-toolbar button[title="Numbered List"]').click();
+        await clickToolbarButton(widget, "Numbered List");
         await page.keyboard.type("one");
         await page.keyboard.press("Enter");
         await page.keyboard.type("two");
