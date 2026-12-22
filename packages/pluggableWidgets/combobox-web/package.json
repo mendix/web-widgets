@@ -72,5 +72,18 @@
         "@mendix/widget-plugin-platform": "workspace:*",
         "@mendix/widget-plugin-test-utils": "workspace:*",
         "cross-env": "^7.0.3"
-    }
+    },
+    "e2eVariants": [
+        {
+            "name": "mx10-atlas3",
+            "mxVersion": "10",
+            "modernClient": false,
+            "testProject": {
+                "githubUrl": "https://github.com/mendix/testProjects",
+                "branchName": "combobox-web-mx10-atlas3",
+                "atlasCoreVersion": "3.22.1",
+                "atlasThemeTag": "atlasui-theme-files-2024-01-25"
+            }
+        }
+    ]
 }

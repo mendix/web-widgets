@@ -7,6 +7,9 @@ import Combobox from "./utils/Combobox.pageObject";
 // Selections made on the popup page survive within one Mendix session, hence the clearing.
 
 async function clearSelection(combobox) {
+    // The input stays disabled until the association's value has loaded. Before that the widget shows no
+    // selection and no clear button, so checking earlier skips the clearing (seen with the Dojo client).
+    await expect(combobox.input).toBeEnabled();
     if ((await combobox.clearButton.count()) > 0) {
         await combobox.clearButton.click();
     }
