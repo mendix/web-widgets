@@ -615,7 +615,7 @@ async function main() {
                 const badge = isNew ? YELLOW("NEW") : CYAN("UPDATE");
                 console.log(`  ${badge}  ${BOLD(snapshotBase)}  ${DIM("→")}  ${CYAN(displayTarget)}`);
                 writtenTargets.add(targetPath);
-                updated.push({ targetPath, actualPath, snapshotBase, isNew, packageRelDir });
+                updated.push({ targetPath, actualPath, snapshotBase, targetFileName, isNew, packageRelDir });
                 continue;
             }
 
@@ -625,7 +625,7 @@ async function main() {
                 const badge = isNew ? YELLOW("+ new") : GREEN("✔ updated");
                 console.log(`  ${badge}  ${BOLD(snapshotBase)}  ${DIM("→")}  ${CYAN(displayTarget)}`);
                 writtenTargets.add(targetPath);
-                updated.push({ targetPath, actualPath, snapshotBase, isNew, packageRelDir });
+                updated.push({ targetPath, actualPath, snapshotBase, targetFileName, isNew, packageRelDir });
             } catch (err) {
                 errors.push({ actualPath, targetPath, error: err.message });
                 console.log(`  ${RED("✖ error")}  ${snapshotBase}  — ${err.message}`);
@@ -638,10 +638,10 @@ async function main() {
 
     // Group by package
     const byPackage = {};
-    for (const { packageRelDir, snapshotBase, isNew } of updated) {
+    for (const { packageRelDir, targetFileName, isNew } of updated) {
         const pkg = packageRelDir || "unknown";
         if (!byPackage[pkg]) byPackage[pkg] = [];
-        byPackage[pkg].push({ snapshotBase, isNew });
+        byPackage[pkg].push({ targetFileName, isNew });
     }
 
     const totalUpdated = updated.filter(u => !u.isNew).length;
@@ -657,9 +657,9 @@ async function main() {
     } else {
         for (const [pkg, snapshots] of Object.entries(byPackage)) {
             summaryLines.push(`  ${MAGENTA(pkg)}`);
-            for (const { snapshotBase, isNew } of snapshots) {
+            for (const { targetFileName, isNew } of snapshots) {
                 const badge = isNew ? YELLOW("+ new     ") : GREEN("✔ updated ");
-                summaryLines.push(`    ${badge} ${snapshotBase}-${SNAPSHOT_PREFIX}.png`);
+                summaryLines.push(`    ${badge} ${targetFileName}`);
             }
             summaryLines.push("");
         }
