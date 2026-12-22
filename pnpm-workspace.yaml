@@ -52,7 +52,7 @@ overrides:
     "@babel/core@7": "7.29.7"
     "@codemirror/state": "^6.5.2"
     "@codemirror/view": "^6.38.1"
-    "@mendix/pluggable-widgets-tools": "11.13.0"
+    "@mendix/pluggable-widgets-tools": "11.16.2"
     "@mendix/pluggable-widgets-tools>@babel/eslint-parser": "-"
     "@mendix/pluggable-widgets-tools>@testing-library/react-native": "-"
     "@mendix/pluggable-widgets-tools>eslint": "-"
@@ -81,10 +81,12 @@ overrides:
     uri-js: "npm:uri-js-replace@^1.0.3"
 
 patchedDependencies:
-    "@mendix/pluggable-widgets-tools@11.13.0": patches/@mendix__pluggable-widgets-tools@11.13.0.patch
+    "@mendix/pluggable-widgets-tools@11.16.2": patches/@mendix__pluggable-widgets-tools@11.16.2.patch
     cross-zip@4.0.1: patches/cross-zip@4.0.1.patch
     mime-types@2.1.35: patches/mime-types@2.1.35.patch
     mobx-react-lite@4.0.7: patches/mobx-react-lite@4.0.7.patch
     mobx@6.12.3: patches/mobx@6.12.3.patch
     react-dropzone: patches/react-dropzone.patch
     rollup-plugin-license@3.7.1: patches/rollup-plugin-license@3.7.1.patch
+minimumReleaseAgeExclude:
+    - "@mendix/pluggable-widgets-tools@11.16.2"
