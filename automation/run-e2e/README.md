@@ -72,6 +72,43 @@ The pages of each widget are under their own URL prefix in the family's project 
 
 `run-e2e-in-chunks.mjs --print-packages` lists the packages a run covers, with a family standing in for its widgets; the RC nightly runs those. `pnpm run update-screenshots-local update <family>` (for example `data-widgets`) updates the screenshots of every widget in the family against one runtime; with a widget's name it updates only that widget's, against the family's project.
 
+### Variants: the same specs against another test project
+
+A widget's styles and behaviour can differ on an older Mendix version, Atlas Core or client than its test project uses. For example, Atlas Core 3 (Mendix 10) lacks CSS variables that Atlas Core 4 defines. A variant runs the widget's e2e specs once more, against another test project. List the variants in `e2eVariants` in the widget's `package.json`:
+
+```json
+"e2eVariants": [
+    {
+        "name": "mx10-atlas3",
+        "mxVersion": "10",
+        "modernClient": false,
+        "testProject": {
+            "githubUrl": "https://github.com/mendix/testProjects",
+            "branchName": "combobox-web-mx10-atlas3",
+            "atlasCoreVersion": "3.22.1",
+            "atlasThemeTag": "atlasui-theme-files-2024-01-25"
+        }
+    }
+]
+```
+
+- `name`: lowercase letters, digits and hyphens. It names the variant's Playwright project (`chromium-<name>`) and its results folder (`test-results/<name>/`).
+- `mxVersion`: a key of `mendix-versions.json`. `PublishMxImages.yml` publishes the images of every version a variant uses.
+- `modernClient`: `true` builds the project with `--modern-web-client`. Leave it `false` for a project on the Dojo client.
+- `testProject`: the same fields as `testProject`, usually a branch of its own.
+
+`pnpm run e2e` runs the widget's own test project first, then each variant, one after the other: each run downloads its project into `tests/testProject`. A failing run doesn't skip the next, and the command fails if any run failed. To run one of them only:
+
+```sh
+$ pnpm run e2e --variant mx10-atlas3   # only the variant
+$ pnpm run e2e --no-variants           # only the widget's own test project
+$ pnpm run e2edev --with-preps --variant mx10-atlas3
+```
+
+With `--no-setup-project`, or in release candidate runs (`RC=true`), `pnpm run e2e` runs the widget's own test project only.
+
+A spec can tell which run it's in from `process.env.E2E_VARIANT` (unset for the widget's own test project). A variant has its own screenshot baselines, `<snapshotName>-chromium-<name>-linux.png`, next to the widget's own. After the first CI run of a new variant, take them with `pnpm run update-screenshots <run URL>`, or run `pnpm run update-screenshots-local update <widget> --variant <name>`.
+
 ## Executing E2E tests locally
 
 Please make sure to follow these steps:
