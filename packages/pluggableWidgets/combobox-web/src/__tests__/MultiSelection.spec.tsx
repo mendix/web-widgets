@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom";
 jest.mock("../hooks/useFloatingMenu");
-import { fireEvent, render, RenderResult, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, RenderResult, waitFor } from "@testing-library/react";
 import { resetIdCounter } from "downshift";
 import { ListValue } from "mendix";
 import {
@@ -150,6 +150,24 @@ describe("Combo box (Association)", () => {
             { id: "obj_222" }
         ]);
     });
+    it("selects an option when the pointer moves onto it right before the click", async () => {
+        const component = render(<Combobox {...defaultProps} />);
+        // The Mendix client re-renders with the new value as soon as it is set.
+        (defaultProps.attributeAssociation!.setValue as jest.Mock).mockImplementation(value => {
+            association.withValue(value);
+            rerenderWithNewValue(component);
+        });
+        fireEvent.click(await getInput(component));
+        const option = await component.findByRole("option", { name: "obj_222" });
+
+        act(() => {
+            option.dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+            option.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        });
+
+        expect(component.getByRole("option", { name: "obj_222" })).toHaveAttribute("aria-selected", "true");
+    });
+
     it("removes selected item", async () => {
         const component = render(<Combobox {...defaultProps} />);
         const input = await getInput(component);

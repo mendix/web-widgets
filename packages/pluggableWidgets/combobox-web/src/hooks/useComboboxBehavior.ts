@@ -322,7 +322,9 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
                 case useCombobox.stateChangeTypes.InputKeyDownEnter:
                 case useCombobox.stateChangeTypes.ItemClick:
                     if (selectedItem) {
-                        toggleItem(selectedItem);
+                        // React 18 can replay a click queued behind a mouse move, and downshift then reports it
+                        // again. Deciding from this render's selection makes the replay a no-op, not a second toggle.
+                        (selectedIds.includes(selectedItem) ? deselect : select)(selectedItem);
                     }
                     break;
                 default:
