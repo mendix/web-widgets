@@ -110,6 +110,30 @@ test.describe("combobox-web multi selection with checkboxes", () => {
         await expect(combobox.selectedText).toHaveText(first);
     });
 
+    test("selects a second option when the click comes right after the pointer moves onto it", async () => {
+        await combobox.open();
+        await combobox.option(0).click();
+        await expect(combobox.option(0)).toHaveAttribute("aria-selected", "true");
+
+        // The click has to arrive after React rendered the highlight and before it ran the effects of that render.
+        // Playwright's own click only hits that moment now and then; a mutation callback always does.
+        await combobox.option(1).evaluate(
+            option =>
+                new Promise(resolve => {
+                    const observer = new MutationObserver(() => {
+                        observer.disconnect();
+                        option.click();
+                        resolve();
+                    });
+                    observer.observe(option, { attributes: true, attributeFilter: ["class"] });
+                    option.dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+                })
+        );
+
+        await expect(combobox.option(1)).toHaveAttribute("aria-selected", "true");
+        await expect(combobox.option(0)).toHaveAttribute("aria-selected", "true");
+    });
+
     test("the clear button removes every selection and hides itself", async ({ page }) => {
         await combobox.open();
         await highlight(page, combobox, 0);
