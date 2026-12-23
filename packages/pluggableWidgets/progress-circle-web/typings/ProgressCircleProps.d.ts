@@ -32,6 +32,7 @@ export interface ProgressCircleContainerProps {
     labelType: LabelTypeEnum;
     labelText?: DynamicValue<string>;
     customLabel?: ReactNode;
+    ariaLabel?: DynamicValue<string>;
 }
 
 export interface ProgressCirclePreviewProps {
@@ -61,4 +62,5 @@ export interface ProgressCirclePreviewProps {
     labelType: LabelTypeEnum;
     labelText: string;
     customLabel: { widgetCount: number; renderer: ComponentType<{ children: ReactNode; caption?: string }> };
+    ariaLabel: string;
 }

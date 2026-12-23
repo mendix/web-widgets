@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom";
-import { render, RenderResult } from "@testing-library/react";
+import { render, RenderResult, screen } from "@testing-library/react";
 import userEvent, { UserEvent } from "@testing-library/user-event";
 import { ReactElement } from "react";
 import { ProgressBar, ProgressBarProps } from "../ProgressBar";
@@ -133,6 +133,78 @@ describe("Progress bar", () => {
             });
             const label = container.querySelector(".progress-bar");
             expect(label).not.toHaveAttribute("title");
+        });
+    });
+    describe("accessibility", () => {
+        it("exposes the bar as a progressbar with its range and value", () => {
+            renderProgressBar({ minValue: 0, maxValue: 200, currentValue: 50, label: null });
+            const progressbar = screen.getByRole("progressbar");
+            expect(progressbar).toHaveAttribute("aria-valuemin", "0");
+            expect(progressbar).toHaveAttribute("aria-valuemax", "200");
+            expect(progressbar).toHaveAttribute("aria-valuenow", "50");
+        });
+
+        it("reports the new value after the value changes", () => {
+            const { rerender } = renderProgressBar({ currentValue: 50 });
+            rerender(
+                <ProgressBar currentValue={80} minValue={0} maxValue={100} onClick={undefined} label={null} class="" />
+            );
+            expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "80");
+        });
+
+        it("is named by the aria label", () => {
+            renderProgressBar({ ariaLabel: "Upload progress" });
+            expect(screen.getByRole("progressbar", { name: "Upload progress" })).toBeInTheDocument();
+        });
+
+        it("has no name when no aria label is given", () => {
+            renderProgressBar();
+            expect(screen.getByRole("progressbar")).not.toHaveAttribute("aria-label");
+        });
+
+        it("reports the value text", () => {
+            renderProgressBar({ valueText: "3 of 10 files" });
+            expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "3 of 10 files");
+        });
+
+        it("has no value text when none is given", () => {
+            renderProgressBar({ label: <span>custom</span> });
+            expect(screen.getByRole("progressbar")).not.toHaveAttribute("aria-valuetext");
+        });
+
+        it("reports a value above the maximum as the maximum", () => {
+            renderProgressBar({ minValue: 0, maxValue: 100, currentValue: 150 });
+            expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
+        });
+
+        it("reports a value below the minimum as the minimum", () => {
+            renderProgressBar({ minValue: 10, maxValue: 100, currentValue: 5 });
+            expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "10");
+        });
+
+        it("reports no range or value when the maximum is lower than the minimum", () => {
+            renderProgressBar({ minValue: 100, maxValue: 10, currentValue: 50, valueText: "50%" });
+            const progressbar = screen.getByRole("progressbar");
+            expect(progressbar).not.toHaveAttribute("aria-valuemin");
+            expect(progressbar).not.toHaveAttribute("aria-valuemax");
+            expect(progressbar).not.toHaveAttribute("aria-valuenow");
+            expect(progressbar).not.toHaveAttribute("aria-valuetext");
+        });
+
+        it("reports no value while loading", () => {
+            renderProgressBar({ isLoading: true, valueText: "0%" });
+            const progressbar = screen.getByRole("progressbar");
+            expect(progressbar).toHaveAttribute("aria-valuemin", "0");
+            expect(progressbar).toHaveAttribute("aria-valuemax", "100");
+            expect(progressbar).not.toHaveAttribute("aria-valuenow");
+            expect(progressbar).not.toHaveAttribute("aria-valuetext");
+        });
+
+        it("keeps the error alert outside the progressbar", () => {
+            const { container } = renderProgressBar({ currentValue: 150 });
+            const alert = container.querySelector(".alert-danger");
+            expect(alert).toBeInTheDocument();
+            expect(screen.getByRole("progressbar")).not.toContainElement(alert as HTMLElement);
         });
     });
 });

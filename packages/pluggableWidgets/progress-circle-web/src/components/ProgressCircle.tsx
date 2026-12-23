@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { CSSProperties, FunctionComponent, ReactNode, useCallback, useEffect, useState } from "react";
+import { CSSProperties, FunctionComponent, HTMLAttributes, ReactNode, useCallback, useEffect, useState } from "react";
 import { Alert } from "@mendix/widget-plugin-component-kit/Alert";
 import { calculatePercentage } from "../util";
 import Circle from "./Circle/Circle";
@@ -14,6 +14,9 @@ export interface ProgressCircleProps {
     onClick: (() => void) | undefined;
     label: ReactNode;
     allowValueAboveMax?: boolean;
+    ariaLabel?: string;
+    valueText?: string;
+    isLoading?: boolean;
 }
 
 const defaultOptions: ShapeOptions = {
@@ -42,6 +45,27 @@ function getValuesErrorMessage(
     return null;
 }
 
+function getValueAttributes(
+    currentValue: number,
+    minValue: number,
+    maxValue: number,
+    valueText: string | undefined,
+    isLoading: boolean
+): HTMLAttributes<HTMLDivElement> {
+    if (maxValue < minValue) {
+        return {};
+    }
+    const range = { "aria-valuemin": minValue, "aria-valuemax": maxValue };
+    if (isLoading) {
+        return range;
+    }
+    return {
+        ...range,
+        "aria-valuenow": Math.min(Math.max(currentValue, minValue), maxValue),
+        "aria-valuetext": valueText
+    };
+}
+
 export const ProgressCircle: FunctionComponent<ProgressCircleProps> = ({
     class: className,
     style,
@@ -50,7 +74,10 @@ export const ProgressCircle: FunctionComponent<ProgressCircleProps> = ({
     maxValue,
     onClick,
     label,
-    allowValueAboveMax = false
+    allowValueAboveMax = false,
+    ariaLabel,
+    valueText,
+    isLoading = false
 }) => {
     const [progressCircle, setProgressCircle] = useState<Circle>();
     const alertMessage = getValuesErrorMessage(currentValue, minValue, maxValue, allowValueAboveMax);
@@ -107,6 +134,9 @@ export const ProgressCircle: FunctionComponent<ProgressCircleProps> = ({
                 })}
                 onClick={onClick}
                 ref={setProgressCircleElement}
+                role="progressbar"
+                aria-label={ariaLabel}
+                {...getValueAttributes(currentValue, minValue, maxValue, valueText, isLoading)}
             >
                 <div className={classNames("progressbar-text")}>{label}</div>
             </div>
