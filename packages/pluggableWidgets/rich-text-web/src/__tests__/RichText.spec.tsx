@@ -51,7 +51,8 @@ describe("Rich Text", () => {
             customFonts: [],
             enableDefaultUpload: true,
             linkValidation: true,
-            styleDataFormat: "inline"
+            styleDataFormat: "inline",
+            paragraphElement: "p"
         };
     });
 
