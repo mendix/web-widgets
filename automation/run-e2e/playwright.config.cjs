@@ -1,10 +1,16 @@
 const { defineConfig, devices } = require("@playwright/test");
 
+/* Set by run-e2e for a run against one of the package's e2e variants (e2eVariants in package.json). The project name
+ * ends up in every screenshot baseline's name, so a variant has its own baselines; its results go in a folder of its
+ * own, so the run after it doesn't delete them. Keep the name in step with getPlaywrightProject in lib/variants.mjs. */
+const variant = process.env.E2E_VARIANT;
+
 /**
  * @see https://playwright.dev/docs/test-configuration
  */
 module.exports = defineConfig({
     testDir: "./e2e",
+    outputDir: variant ? `./test-results/${variant}` : "./test-results",
     /* Run tests in files in parallel */
     fullyParallel: true,
     /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -82,7 +88,7 @@ module.exports = defineConfig({
     /* Configure projects for major browsers */
     projects: [
         {
-            name: "chromium",
+            name: variant ? `chromium-${variant}` : "chromium",
             use: { ...devices["Desktop Chrome"], channel: "chromium" }
         }
     ]

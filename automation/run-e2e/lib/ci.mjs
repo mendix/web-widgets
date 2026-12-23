@@ -16,6 +16,8 @@ import {
     startRuntime
 } from "./docker-utils.mjs";
 import { getFamilySpecDirs, runInEach } from "./families.mjs";
+import { planE2eRuns } from "./variants.mjs";
+import { packageMeta } from "./utils.mjs";
 import { setupTestProject } from "./setup-test-project.mjs";
 import { updateTestProject } from "./update-test-project.mjs";
 import * as config from "./config.mjs";
@@ -43,14 +45,15 @@ export async function ci() {
     console.log(c.cyan("Run e2e tests in CI environment"));
 
     const parseArgsOptions = {
-        string: ["mx-version"],
-        boolean: ["update-project", "setup-project", "use-compose", "members"],
+        string: ["mx-version", "variant"],
+        boolean: ["update-project", "setup-project", "use-compose", "members", "variants"],
         default: {
             "update-project": true,
             "setup-project": true,
             // Docker Compose is the default; pass --no-use-compose for raw Docker.
             "use-compose": true,
-            members: false
+            members: false,
+            variants: true
         },
         configuration: {
             "boolean-negation": true,
@@ -59,7 +62,13 @@ export async function ci() {
     };
 
     const options = parseArgs(process.argv.slice(2), parseArgsOptions);
-    const mendixVersion = await getMendixVersion(options);
+    const runs = planE2eRuns(packageMeta, {
+        mendixVersion: await getMendixVersion(options),
+        modernClient: Boolean(process.env.MODERN_CLIENT),
+        versionMap: readVersionMap(),
+        variant: options.variant,
+        withVariants: options.variant === undefined && withVariants(options)
+    });
 
     let freePort;
     let ip;
@@ -83,37 +92,74 @@ export async function ci() {
         throw new Error("To run e2e test locally, make sure docker is running. Exiting now...", { cause: e });
     }
 
+    // Each run downloads its own test project into tests/testProject, so the runs go one after the other. A failing
+    // run doesn't skip the next: its results would be hidden until the first is fixed.
+    const failed = [];
+    for (const run of runs) {
+        const label = run.variant ? `variant ${run.variant}` : "the package's test project";
+        console.log(c.cyan(`Running the e2e specs against ${label} (Mendix ${run.mendixVersion})`));
+        try {
+            await runOnce(run, { options, ip, freePort });
+        } catch (error) {
+            console.error(error);
+            failed.push(label);
+        }
+    }
+
+    if (failed.length > 0) {
+        throw new Error(`E2E tests failed for ${failed.join(", ")}.`);
+    }
+}
+
+// The variants need their own test project, so they run only when run-e2e downloads it. RC runs test a new Mendix
+// version, which the variants pin away from.
+function withVariants(options) {
+    if (!options.variants) {
+        return false;
+    }
+    if (!options.setupProject) {
+        console.log(c.yellow("--no-setup-project: running the package's test project only, not its e2e variants."));
+        return false;
+    }
+    if (process.env.RC) {
+        console.log(c.yellow("RC run: running the package's test project only, not its e2e variants."));
+        return false;
+    }
+    return true;
+}
+
+async function runOnce(run, { options, ip, freePort }) {
     // Files left by a previous (possibly interrupted) run may be root-owned;
     // reclaim them so the test project can be cleaned up and re-downloaded.
-    const mxbuildImage = await prepareImage("mxbuild", mendixVersion);
+    const mxbuildImage = await prepareImage("mxbuild", run.mendixVersion);
     restoreWorkspaceOwnership(mxbuildImage);
 
     if (options.setupProject) {
-        await setupTestProject();
+        await setupTestProject(run.testProject);
     }
 
     if (options.updateProject) {
-        await updateTestProject();
+        await updateTestProject(run.testProject);
     }
 
-    const runTests = () => runPlaywright({ ip, freePort, members: options.members });
+    const runTests = () => runPlaywright({ ip, freePort, members: options.members, run });
     if (options.useCompose) {
-        await runWithCompose({ mendixVersion, freePort, runTests });
+        await runWithCompose({ run, freePort, runTests });
     } else {
-        await runWithDockerRaw({ mendixVersion, ip, freePort, runTests });
+        await runWithDockerRaw({ run, ip, freePort, runTests });
     }
 }
 
 // With --members, a family runs its own specs and its members' specs against the one runtime it started.
-function runPlaywright({ ip, freePort, members }) {
+function runPlaywright({ ip, freePort, members, run }) {
     if (!members) {
-        startPlaywright(ip, freePort);
+        startPlaywright(ip, freePort, process.cwd(), run);
         return;
     }
 
     const dirs = getFamilySpecDirs(process.cwd());
     console.log(c.cyan(`Running the e2e specs of ${dirs.length} package(s) against one runtime`));
-    runInEach(dirs, dir => startPlaywright(ip, freePort, dir));
+    runInEach(dirs, dir => startPlaywright(ip, freePort, dir, run));
 }
 
 // ---------------------------------------------------------------------------
@@ -121,7 +167,8 @@ function runPlaywright({ ip, freePort, members }) {
 // Uses "docker compose up --wait" with Docker's built-in healthcheck
 // instead of a manual mxbuild → startRuntime → poll loop.
 // ---------------------------------------------------------------------------
-async function runWithCompose({ mendixVersion, freePort, runTests }) {
+async function runWithCompose({ run, freePort, runTests }) {
+    const { mendixVersion } = run;
     // Ensure images exist (pulled from cache or built locally)
     await prepareImage("mxbuild", mendixVersion);
     await prepareImage("mxruntime", mendixVersion);
@@ -144,7 +191,8 @@ async function runWithCompose({ mendixVersion, freePort, runTests }) {
         WORKSPACE: workspace,
         MPR_PATH: mprRelPath,
         RUNTIME_PORT: String(freePort),
-        ...(process.env.MODERN_CLIENT ? { MODERN_CLIENT: `--modern-web-client` } : {})
+        // Empty builds for the client the project is set to.
+        MODERN_CLIENT: run.modernClient ? "--modern-web-client" : ""
     };
 
     try {
@@ -177,14 +225,15 @@ async function runWithCompose({ mendixVersion, freePort, runTests }) {
 // ---------------------------------------------------------------------------
 // Legacy raw-Docker orchestration (kept as fallback; use --no-use-compose)
 // ---------------------------------------------------------------------------
-async function runWithDockerRaw({ mendixVersion, ip, freePort, runTests }) {
+async function runWithDockerRaw({ run, ip, freePort, runTests }) {
+    const { mendixVersion } = run;
     let runtimeContainerId;
     try {
         const mxbuildImage = await prepareImage("mxbuild", mendixVersion);
         const mxruntimeImage = await prepareImage("mxruntime", mendixVersion);
 
         const [projectFile] = globSync(config.mprFileGlob);
-        createDeploymentBundle(mxbuildImage, projectFile);
+        createDeploymentBundle(mxbuildImage, projectFile, { modernClient: run.modernClient });
 
         runtimeContainerId = await startRuntime(mxruntimeImage, mendixVersion, ip, freePort, {
             hostNetwork: HOST_NETWORK
@@ -204,13 +253,17 @@ async function getMendixVersion(options) {
         return process.env.MENDIX_VERSION;
     }
 
-    const versionMap = JSON.parse(readFileSync(config.mxVersionMapPath, "utf8"));
+    const versionMap = readVersionMap();
     const { mxVersion } = options;
     if (mxVersion in versionMap) {
         return versionMap[mxVersion];
     }
 
     return versionMap.latest;
+}
+
+function readVersionMap() {
+    return JSON.parse(readFileSync(config.mxVersionMapPath, "utf8"));
 }
 
 async function assertPortsFree(ports) {
