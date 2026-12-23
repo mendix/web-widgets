@@ -12,7 +12,7 @@
         "PACKAGE",
         "PNPM_CONFIG_IGNORE_PNPMFILE"
     ],
-    "globalDependencies": ["automation/**", "pnpm-workspace.yaml", ".nvmrc", ".github/**", "package.json"],
+    "globalDependencies": ["automation/**", "pnpm-workspace.yaml", ".browserslistrc", ".nvmrc", ".github/**", "package.json"],
     "tasks": {
         "update-changelog": {
             "cache": false
