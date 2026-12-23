@@ -168,7 +168,9 @@ test.describe("combobox-web", () => {
             await expect(getFilterInput(comboBox)).toBeFocused();
 
             // type filter text
-            await page.keyboard.type("aaa");
+            // At a human speed: typed at once, the letters can hide a widget that clears the input after the first one.
+            await page.keyboard.type("aaa", { delay: 100 });
+            await expect(getFilterInput(comboBox)).toHaveValue("aaa");
 
             // check if filtered
             await expect(getOptions(comboBox)).toHaveText(["Antartica", "Australia"]);

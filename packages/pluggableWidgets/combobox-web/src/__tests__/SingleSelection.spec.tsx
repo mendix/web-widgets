@@ -261,6 +261,24 @@ describe("Combo box (Association)", () => {
             expect(component.getByRole("listbox")).not.toHaveClass("widget-combobox-menu-highlighted");
         });
 
+        it("keeps the first letter typed after picking an option with the mouse", async () => {
+            const component = render(<Combobox {...defaultProps} />);
+            const input = await open(component);
+            const listbox = component.getByRole("listbox");
+            fireEvent.click(component.getByRole("option", { name: "obj_222" }));
+            // The menu closes under the pointer: React handles the leave in the same render as the new value.
+            act(() => {
+                listbox.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body }));
+                association.withValue(obj("222"));
+                rerenderWithNewValue(component);
+            });
+
+            type(input, "3");
+
+            expect(input).toHaveValue("3");
+            expect(component.getAllByRole("option").map(option => option.textContent)).toEqual(["obj_333"]);
+        });
+
         it("keeps the input empty after a keyboard selection and shows the caption next to it", async () => {
             const component = render(<Combobox {...defaultProps} />);
             const input = await open(component);
