@@ -10,7 +10,6 @@ import { CORE_TOKENS as CORE } from "../tokens";
 export function useGalleryContainer(props: GalleryContainerProps): Container {
     const [container, mainProvider] = useConst(() => createGalleryContainer(props));
 
-    // Run setup hooks on mount
     useSetup(() => container.get(CORE.setupService));
 
     useEffect(() => mainProvider.setProps(props));

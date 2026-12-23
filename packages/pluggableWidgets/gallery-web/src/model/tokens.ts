@@ -1,5 +1,3 @@
-/** Tokens to resolve dependencies from the container. */
-
 import { token } from "brandi";
 import { ListValue, ObjectItem } from "mendix";
 import { ReactNode } from "react";
@@ -48,12 +46,8 @@ const label = (name: string): string => `Gallery[${name}]`;
 /** Core tokens shared across containers through root container. */
 export const CORE_TOKENS = {
     data: {
-        hasMoreItems: token<ComputedAtom<boolean | undefined>>(label("@computed:hasMoreItems")),
         itemCount: token<ComputedAtom<number>>(label("@computed:itemCount")),
-        limit: token<ComputedAtom<number>>(label("@computed:limit")),
-        offset: token<ComputedAtom<number>>(label("@computed:offset")),
-        totalCount: token<ComputedAtom<number>>(label("@computed:totalCount")),
-        isAllItemsPresent: token<ComputedAtom<boolean>>(label("@computed:isAllItemsPresent"))
+        totalCount: token<ComputedAtom<number>>(label("@computed:totalCount"))
     },
 
     mainGate: token<DerivedPropsGate<GalleryGateProps>>(label("@gate:mainGate")),
@@ -63,51 +57,41 @@ export const CORE_TOKENS = {
 
     selection: {
         selectedCount: token<ComputedAtom<number>>(label("@computed:selectedCount")),
-        isAllItemsSelected: token<ComputedAtom<boolean>>(label("@computed:isAllItemsSelected")),
-        isCurrentPageSelected: token<ComputedAtom<boolean>>(label("@computed:isCurrentPageSelected")),
         selectedCounterTextsStore: token<{
             clearSelectionButtonLabel: string;
             selectedCountText: string;
         }>(label("@store:selectedCounterTextsStore"))
     },
 
-    // pagination
     initPageSize: token<number>(label("@const:initPageSize")),
     pageSizeStore: token<PageSizeStore>(label("@store:PageSizeStore")),
 
-    // texts
     texts: token<TextsService>(label("@service:texts"))
 };
 
 export const GY_TOKENS = {
-    // query
     query: token<QueryService>(label("@service:query")),
     queryGate: token<DerivedPropsGate<{ datasource: ListValue }>>(label("@gate:queryGate")),
     refreshInterval: token<number>(label("@const:refreshInterval")),
     queryParams: token<QueryParamsService>(label("@service:queryParams")),
 
-    // filtering
     combinedFilter: token<CombinedFilter>(label("@service:combinedFilter")),
     combinedFilterConfig: token<CombinedFilterConfig>(label("@config:combinedFilterConfig")),
     filterAPI: token<FilterAPI>(label("@service:filterAPI")),
     filterHost: token<CustomFilterHost>(label("@service:filterHost")),
     parentChannelName: token<string>(label("@const:parentChannelName")),
 
-    // sorting
     sortAPI: token<SortAPI>(label("@service:sortAPI")),
     sortHost: token<{ sortOrder: SortInstruction[] | undefined } & Serializable>(label("@service:sortHost")),
     sortHostConfig: token<{ initSort: SortInstruction[] }>(label("@config:sortHostConfig")),
 
-    // view models
     galleryRootVM: token<GalleryRootViewModel>(label("@viewModel:galleryRootVM")),
     galleryItemVM: token<GalleryItemViewModel>(label("@viewModel:galleryItemVM")),
     emptyPlaceholderVM: token<EmptyPlaceholderViewModel>(label("@viewModel:emptyPlaceholderVM")),
 
-    // loader
     loaderConfig: token<{ refreshIndicator: boolean; showSilentRefresh: boolean }>(label("@config:loaderConfig")),
     loader: token<LoaderService>(label("@service:loader")),
 
-    // selection
     selectionCounterConfig: token<{ position: "top" | "bottom" | "off" }>(label("@config:selectionCounterConfig")),
     selectionCounterVM: token<SelectionCounterViewModel>(label("@viewModel:selectionCounterVM")),
     selectionGate: token<DerivedPropsGate<SelectionDynamicProps>>(label("@gate:selectionGate")),
@@ -115,7 +99,6 @@ export const GY_TOKENS = {
     selectActions: token<SelectActionsService>(label("@service:selectActions")),
     selectionType: token<"Single" | "Multi" | "None">(label("@const:selectionType")),
 
-    // keyboard navigation, layout and click
     clickActionHelper: token<ClickActionHelper>(label("@service:clickActionHelper")),
     itemEventsVM: token<ComputedAtom<ItemEventsViewModel>>(label("@service:itemEventsVM")),
     itemKey: token<ItemKeyProvider>(label("@store:itemKeyProvider")),
@@ -134,11 +117,10 @@ export const GY_TOKENS = {
         pageSize: token<ComputedAtom<number>>(label("@computed:pageSize")),
         paginationConfig: token<GalleryPaginationConfig>(label("@config:paginationConfig")),
         paginationVM: token<PaginationViewModel>(label("@viewModel:paginationVM")),
-        setPageAction: token<SetPageAction>("@action:setPage"),
-        setPageSizeAction: token<SetPageAction>("@action:setPageSize")
+        setPageAction: token<SetPageAction>(label("@action:setPage")),
+        setPageSizeAction: token<SetPageAction>(label("@action:setPageSize"))
     },
 
-    // settings storage
     settingsStorage: token<ObservableStorage>(label("@store:settingsStorage")),
     settingsService: token<GallerySettingsSyncService>(label("@store:settingsService")),
     settingsConfig: token<GallerySettingsConfig>(label("@config:settingsConfig"))

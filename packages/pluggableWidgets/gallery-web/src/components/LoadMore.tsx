@@ -15,11 +15,7 @@ export const LoadMore = observer(function LoadMore(): ReactNode {
     const paging = usePaginationVM();
     const texts = useTextsService();
 
-    if (paging.pagination !== "loadMore") {
-        return null;
-    }
-
-    if (!paging.hasMoreItems) {
+    if (!paging.loadMoreVisible) {
         return null;
     }
 
