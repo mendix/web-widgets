@@ -1,8 +1,8 @@
 import { ObjectItem } from "mendix";
-import { computed } from "mobx";
 import { observer } from "mobx-react-lite";
 import { ReactElement, ReactNode, useMemo } from "react";
 import { useFocusTargetProps } from "@mendix/widget-plugin-grid/keyboard-navigation/useFocusTargetProps";
+import { CellContent } from "./features/columns/CellContent";
 import { GridColumn } from "./features/columns/GridColumn";
 import { EventsController } from "./ui/CellComponent";
 import { CellElement } from "./ui/CellElement";
@@ -26,7 +26,6 @@ export const DataCell = observer(function DataCell(props: DataCellProps): ReactE
         rowIndex: props.rowIndex
     });
     const handlers = useMemo(() => props.eventsController.getProps(props.item), [props.item, props.eventsController]);
-    const children = computed(() => props.column.renderCellContent(props.item)).get();
 
     return (
         <CellElement
@@ -46,7 +45,7 @@ export const DataCell = observer(function DataCell(props: DataCellProps): ReactE
             onKeyUp={handlers.onKeyUp}
             onFocus={handlers.onFocus}
         >
-            {children}
+            <CellContent column={props.column} item={props.item} />
         </CellElement>
     );
 });

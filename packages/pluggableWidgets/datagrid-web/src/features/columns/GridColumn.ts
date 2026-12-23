@@ -1,6 +1,6 @@
 import { ListValue, ObjectItem } from "mendix";
-import { ReactElement } from "react";
-import { AlignmentEnum } from "../../../typings/DatagridProps";
+import { ReactNode } from "react";
+import { AlignmentEnum, ShowContentAsEnum } from "../../../typings/DatagridProps";
 
 export type ColumnId = string & { __columnIdTag: never };
 
@@ -22,9 +22,14 @@ export interface GridColumn {
     columnIndex: number;
     header: string;
     initiallyHidden: boolean;
-    renderCellContent: (item: ObjectItem) => ReactElement;
     isAvailable: boolean;
     wrapText: boolean;
+
+    showContentAs: ShowContentAsEnum;
+    allowEventPropagation: boolean;
+    displayValue(item: ObjectItem): string | undefined;
+    tooltip(item: ObjectItem): string | undefined;
+    content(item: ObjectItem): ReactNode;
 
     canHide: boolean;
     isHidden: boolean;
