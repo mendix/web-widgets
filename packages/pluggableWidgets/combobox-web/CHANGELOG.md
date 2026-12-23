@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - We fixed an issue where a combo box with static values kept showing its previous selection after the attribute was cleared by a microflow or nanoflow.
 - We fixed an issue where a combo box with a database data source and no target attribute showed no value when it was shown again, even though an item was still selected in its data source.
 - We fixed an issue where a combo box with multi selection could ignore a click on an option when options were picked in quick succession.
+- We fixed an issue where a combo box with single selection lost the first letter typed right after picking an option.
 
 ## [2.11.1] - 2026-12-10
 
