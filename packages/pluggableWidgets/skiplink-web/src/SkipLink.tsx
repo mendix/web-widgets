@@ -1,68 +1,30 @@
-import { MouseEvent, useState } from "react";
-import { createPortal } from "react-dom";
-import "./ui/SkipLink.scss";
-import { SkipLinkContainerProps } from "typings/SkipLinkProps";
+import { DynamicValue, ValueStatus } from "mendix";
+import { ReactElement } from "react";
+import { SkipLinkContainerProps } from "../typings/SkipLinkProps";
+import { SkipLinkComponent, SkipLinkTarget } from "./components/SkipLinkComponent";
 
-/**
- * Inserts a skip link as the first child of the element with ID 'root'.
- * When activated, focus is programmatically set to the main content.
- */
-export function SkipLink(props: SkipLinkContainerProps) {
-    const [linkRoot] = useState(() => {
-        const link = document.createElement("div");
-        const root = document.getElementById("root");
-        // Insert as first child immediately
-        if (root && root.firstElementChild) {
-            root.insertBefore(link, root.firstElementChild);
-        } else if (root) {
-            root.appendChild(link);
-        } else {
-            console.error("No root element found on page");
-        }
-        return link;
-    });
+function textOf(value: DynamicValue<string>): string {
+    return value.status === ValueStatus.Available ? value.value : "";
+}
 
-    function handleClick(event: MouseEvent): void {
-        event.preventDefault();
-        let main: HTMLElement;
-        if (props.mainContentId !== "") {
-            const mainByID = document.getElementById(props.mainContentId);
-            if (mainByID !== null) {
-                main = mainByID;
-            } else {
-                console.error(`Element with id: ${props.mainContentId} not found on page`);
-                return;
-            }
-        } else {
-            main = document.getElementsByTagName("main")[0];
-        }
+export function SkipLink(props: SkipLinkContainerProps): ReactElement {
+    const prefix = textOf(props.skipToPrefix);
+    const labelFor = (text: string): string => [prefix, text].filter(Boolean).join(" ");
 
-        if (main) {
-            // Store previous tabindex
-            const prevTabIndex = main.getAttribute("tabindex");
-            // Ensure main is focusable
-            if (!main.hasAttribute("tabindex")) {
-                main.setAttribute("tabindex", "-1");
-            }
-            main.focus();
-            // Clean up tabindex if it was not present before
-            if (prevTabIndex === null) {
-                main.addEventListener("blur", () => main.removeAttribute("tabindex"), { once: true });
-            }
-        } else {
-            console.error("Could not find a main element on page and no mainContentId specified in widget properties.");
-        }
-    }
+    const links: SkipLinkTarget[] = [
+        { text: labelFor(textOf(props.linkText)), targetId: props.mainContentId },
+        ...props.listContentId
+            .filter(item => item.contentIdInList.status === ValueStatus.Available && item.contentIdInList.value)
+            .map(item => ({ text: labelFor(textOf(item.linkTextInList)), targetId: item.contentIdInList.value! }))
+    ];
 
-    return createPortal(
-        <a
-            className={`widget-skip-link ${props.class}`}
-            href={`#${props.mainContentId}`}
+    return (
+        <SkipLinkComponent
+            class={props.class}
+            style={props.style}
             tabIndex={props.tabIndex}
-            onClick={handleClick}
-        >
-            {props.linkText}
-        </a>,
-        linkRoot
+            rootElementId={props.rootElementId}
+            links={links}
+        />
     );
 }
