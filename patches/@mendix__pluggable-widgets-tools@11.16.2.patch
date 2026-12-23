@@ -1,0 +1,17 @@
+diff --git a/bin/mx-scripts.js b/bin/mx-scripts.js
+index 5698156..39fa0f4 100755
+--- a/bin/mx-scripts.js
++++ b/bin/mx-scripts.js
+@@ -10,10 +10,10 @@ const { auditPluggableWidgetsTools } = require("../dist/commands/audit.js");
+ const { prettierConfigPath } = require("../dist/utils/formatting.js");
+ const { toolsRoot, widgetRoot } = require("../dist/widget/paths.js");
+ 
+-checkNodeVersion();
++// checkNodeVersion(); // Disabled via pnpm patch
+ (async () => {
+     try {
+-        await checkMigration();
++        // await checkMigration(); // Disabled via pnpm patch
+     } catch (e) {
+         console.log(red("An error occurred while checking migration dependencies: ", e));
+     }
