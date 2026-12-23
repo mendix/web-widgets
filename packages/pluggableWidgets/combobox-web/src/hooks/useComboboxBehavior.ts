@@ -254,6 +254,9 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
         inputId: snapshot.id,
         labelId: `${snapshot.id}-label`,
         selectedItem: multi ? null : (snapshot.value as string | null),
+        // selectedItem is always null here, so after a pick downshift queues an update that resets it. React 19 can
+        // batch that update with the next click, and downshift then reports only the update: the click is lost.
+        ...(multi && { selectedItemChanged: () => false }),
         // A single-select menu opens on its first option; a multi-select opens with no highlight.
         defaultHighlightedIndex: multi ? undefined : 0,
         stateReducer,
