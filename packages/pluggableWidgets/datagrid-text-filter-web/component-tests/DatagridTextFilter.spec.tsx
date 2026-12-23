@@ -8,8 +8,10 @@ import { FilterAPI, getGlobalFilterContextObject } from "@mendix/widget-plugin-f
 import { value } from "@mendix/widget-plugin-filtering/result-meta";
 import { StringInputFilterStore } from "@mendix/widget-plugin-filtering/stores/input/StringInputFilterStore";
 import { ObservableFilterHost } from "@mendix/widget-plugin-filtering/typings/ObservableFilterHost";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { ListAttributeValueBuilder } from "@mendix/widget-plugin-test-utils";
 import DatagridTextFilter from "../src/DatagridTextFilter";
+import { textFilterTextDefaults } from "../src/system-texts.defaults";
 import type { DatagridTextFilterContainerProps } from "../typings/DatagridTextFilterProps";
 
 const VIEWPORT = { width: 1280, height: 800 };
@@ -36,6 +38,7 @@ function filterProps(overrides: Partial<DatagridTextFilterContainerProps> = {}):
         name: "textFilter",
         class: "",
         tabIndex: 0,
+        texts: mockTexts(textFilterTextDefaults),
         attrChoice: "auto",
         attributes: [],
         defaultFilter: "equal",

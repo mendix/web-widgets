@@ -4,6 +4,7 @@ import { ReactNode, useCallback, useId, useMemo } from "react";
 import { executeAction } from "@mendix/widget-plugin-platform/framework/execute-action";
 import { CarouselContainerProps } from "../typings/CarouselProps";
 import { Carousel as CarouselComponent } from "./components/Carousel";
+import { useTexts } from "./texts/useTexts";
 
 import loadingCircleSvg from "./ui/loading-circle.svg";
 
@@ -25,6 +26,7 @@ export function Carousel(props: CarouselContainerProps): ReactNode {
     } = props;
     const onClick = useCallback(() => executeAction(props.onClickAction), [props.onClickAction]);
     const id = useId();
+    const texts = useTexts(props.texts);
     const carouselItems = useMemo(
         () =>
             dataSource?.items?.map((item: ObjectItem) => ({
@@ -57,6 +59,7 @@ export function Carousel(props: CarouselContainerProps): ReactNode {
             navigation={navigation}
             items={carouselItems}
             onClick={onClick}
+            texts={texts}
         />
     );
 }

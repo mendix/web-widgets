@@ -3,8 +3,10 @@ import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render, RenderResult } from "vitest-browser-react";
 import { dragBy } from "@mendix/component-tests/pointer";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { list, listWidget, obj } from "@mendix/widget-plugin-test-utils";
 import { Carousel } from "../src/Carousel";
+import { carouselTextDefaults } from "../src/texts/system-texts.defaults";
 import type { CarouselContainerProps } from "../typings/CarouselProps";
 
 const WIDTH = 600;
@@ -29,6 +31,7 @@ function carouselProps(slideCount: number, patch: Partial<CarouselContainerProps
         slidesPerView: 1,
         slidesPerGroup: 1,
         animation: false,
+        texts: mockTexts(carouselTextDefaults),
         ...patch
     };
 }
@@ -109,8 +112,7 @@ describe("Carousel", () => {
         expect(slidesShownToAssistiveTech(screen)).toEqual(["3"]);
     });
 
-    // Known bug: the dots are numbered from 0, so "Go to slide 2" shows the slide Swiper announces as "3 / 4".
-    test.fails("each pagination dot is named after the slide it shows", async () => {
+    test("each pagination dot is named after the slide it shows", async () => {
         const screen = await renderCarousel(carouselProps(4));
 
         await screen.getByRole("button", { name: "Go to slide 2", exact: true }).click();

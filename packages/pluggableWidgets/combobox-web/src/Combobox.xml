@@ -265,14 +265,6 @@
                     <caption>Show select all</caption>
                     <description>Add a button to select/deselect all options.</description>
                 </property>
-                <property key="selectAllButtonCaption" type="textTemplate" required="true">
-                    <caption>Caption for select all</caption>
-                    <description />
-                    <translations>
-                        <translation lang="en_US">Select all</translation>
-                        <translation lang="nl_NL">Selecteer alles</translation>
-                    </translations>
-                </property>
             </propertyGroup>
             <!-- END MULTI SELECTION (REFERENCE SET) -->
 
@@ -355,56 +347,94 @@
                         <translation lang="nl_NL">Keuzelijst</translation>
                     </translations>
                 </property>
-                <property key="clearButtonAriaLabel" type="textTemplate" required="false">
-                    <caption>Clear selection button</caption>
-                    <description>Used to clear all selected values.</description>
-                    <translations>
-                        <translation lang="en_US">Clear selection</translation>
-                        <translation lang="nl_NL">Selectie wissen</translation>
-                    </translations>
-                </property>
-                <property key="removeValueAriaLabel" type="textTemplate" required="false">
-                    <caption>Remove value button</caption>
-                    <description>Used to remove individual selected values when using labels with multi-selection.</description>
-                    <translations>
-                        <translation lang="en_US">Remove value</translation>
-                        <translation lang="nl_NL">Waarde verwijderen</translation>
-                    </translations>
-                </property>
             </propertyGroup>
-            <propertyGroup caption="Accessibility status message ">
-                <property key="a11ySelectedValue" type="textTemplate" required="false">
-                    <caption>Selected value</caption>
-                    <description>Output example: "Selected value: Avocado, Apple, Banana."</description>
-                    <translations>
-                        <translation lang="en_US">Selected value:</translation>
-                        <translation lang="nl_NL">Geselecteerde waarde:</translation>
-                    </translations>
-                </property>
-                <property key="a11yOptionsAvailable" type="textTemplate" required="false">
-                    <caption>Options available</caption>
-                    <description>Output example: "Number of options available: 1"</description>
-                    <translations>
-                        <translation lang="en_US">Number of options available:</translation>
-                        <translation lang="nl_NL">Aantal beschikbare opties:</translation>
-                    </translations>
-                </property>
-                <property key="a11yNoOptions" type="textTemplate" required="false">
-                    <caption>No options available</caption>
-                    <description>Announced when no options match and "No options text" is empty.</description>
-                    <translations>
-                        <translation lang="en_US">No options available.</translation>
-                        <translation lang="nl_NL">Geen opties beschikbaar.</translation>
-                    </translations>
-                </property>
-                <property key="a11yInstructions" type="textTemplate" required="false">
-                    <caption>Instructions</caption>
-                    <description>Instructions to be read after announcing the status.</description>
-                    <translations>
-                        <translation lang="en_US">Use up and down arrow keys to navigate. Press Enter or Space Bar keys to select.</translation>
-                        <translation lang="nl_NL">Gebruik de pijltjestoetsen (omhoog en omlaag) om te navigeren. Druk op Enter of de spatiebalk om de waarde te selecteren.</translation>
-                    </translations>
-                </property>
+        </propertyGroup>
+        <propertyGroup caption="Texts">
+            <propertyGroup caption="System texts">
+                <systemProperty key="Text">
+                    <text key="selectAllButtonCaption" replaces="selectAllButtonCaption">
+                        <caption>Caption for select all</caption>
+                        <translations>
+                            <translation lang="en_US">Select all</translation>
+                            <translation lang="nl_NL">Selecteer alles</translation>
+                        </translations>
+                    </text>
+                    <text key="clearButtonAriaLabel" replaces="clearButtonAriaLabel">
+                        <caption>Clear selection button</caption>
+                        <translations>
+                            <translation lang="en_US">Clear selection</translation>
+                            <translation lang="nl_NL">Selectie wissen</translation>
+                        </translations>
+                    </text>
+                    <text key="removeValueAriaLabel" replaces="removeValueAriaLabel">
+                        <caption>Remove value button</caption>
+                        <translations>
+                            <translation lang="en_US">Remove value</translation>
+                            <translation lang="nl_NL">Waarde verwijderen</translation>
+                        </translations>
+                    </text>
+                    <text key="a11ySelectedValue">
+                        <caption>Status message: selected value</caption>
+                        <translations>
+                            <translation lang="en_US">Selected value: {1}</translation>
+                            <translation lang="nl_NL">Geselecteerde waarde: {1}</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Selected values" />
+                        </parameters>
+                    </text>
+                    <text key="a11yOptionSelected">
+                        <caption>Status message: option selected</caption>
+                        <translations>
+                            <translation lang="en_US">{1} has been selected.</translation>
+                            <translation lang="nl_NL">{1} is geselecteerd.</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Selected option" />
+                        </parameters>
+                    </text>
+                    <text key="a11yValueRemoved">
+                        <caption>Status message: value removed</caption>
+                        <translations>
+                            <translation lang="en_US">{1} has been removed.</translation>
+                            <translation lang="nl_NL">{1} is verwijderd.</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Removed value" />
+                        </parameters>
+                    </text>
+                    <text key="a11yNoOptionSelected">
+                        <caption>Status message: no option selected</caption>
+                        <translations>
+                            <translation lang="en_US">No options selected.</translation>
+                            <translation lang="nl_NL">Geen opties geselecteerd.</translation>
+                        </translations>
+                    </text>
+                    <text key="a11yOptionsAvailable">
+                        <caption>Status message: options available</caption>
+                        <translations>
+                            <translation lang="en_US">Number of options available: {1}</translation>
+                            <translation lang="nl_NL">Aantal beschikbare opties: {1}</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Count" />
+                        </parameters>
+                    </text>
+                    <text key="a11yNoOptions" replaces="a11yNoOptions">
+                        <caption>Status message: no options available</caption>
+                        <translations>
+                            <translation lang="en_US">No options available.</translation>
+                            <translation lang="nl_NL">Geen opties beschikbaar.</translation>
+                        </translations>
+                    </text>
+                    <text key="a11yInstructions" replaces="a11yInstructions">
+                        <caption>Status message: instructions</caption>
+                        <translations>
+                            <translation lang="en_US">Use up and down arrow keys to navigate. Press Enter or Space Bar keys to select.</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen (omhoog en omlaag) om te navigeren. Druk op Enter of de spatiebalk om de waarde te selecteren.</translation>
+                        </translations>
+                    </text>
+                </systemProperty>
             </propertyGroup>
         </propertyGroup>
         <propertyGroup caption="Advanced">

@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The image cropper now requires Mendix 11.18 or newer.
+
+- We moved the toolbar captions, the aria labels and the "No image message" of the image cropper to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single image cropper. When you update the widget in Studio Pro 11.18 or newer, the values you set for these properties stay as overrides on each image cropper.
+
+### Changed
+
+- The message "Could not load this image…" and the screen reader labels of the crop area and its eight drag handles now use system texts, so you can translate them. Before, they were always in English.
+
+- The screen reader labels of the left and right drag handles now say to use the left and right arrow keys. Before, they said to use the up and down arrow keys, which don't move these handles.
+
 ## [1.2.0] - 2026-11-09
 
 ### Added

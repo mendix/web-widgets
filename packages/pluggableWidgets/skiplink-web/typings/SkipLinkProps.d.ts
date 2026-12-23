@@ -5,12 +5,18 @@
  */
 import { CSSProperties } from "react";
 
+export interface Translations {
+    linkText: [];
+}
+
 export interface SkipLinkContainerProps {
     name: string;
     class: string;
     style?: CSSProperties;
     tabIndex?: number;
-    linkText: string;
+    texts: {
+        translate: <K extends keyof Translations>(key: K, ...params: Translations[K]) => string;
+    };
     mainContentId: string;
 }
 
@@ -25,6 +31,5 @@ export interface SkipLinkPreviewProps {
     readOnly: boolean;
     renderMode: "design" | "xray" | "structure";
     translate: (text: string) => string;
-    linkText: string;
     mainContentId: string;
 }

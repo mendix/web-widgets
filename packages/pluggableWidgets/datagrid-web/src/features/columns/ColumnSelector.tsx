@@ -15,7 +15,7 @@ import { FaEye } from "../../ui/icons/FaEye";
 export interface ColumnSelectorProps {
     columns: GridColumn[];
     id?: string;
-    label?: string;
+    label: string;
     visibleLength: number;
 }
 
@@ -115,7 +115,7 @@ export function ColumnSelector(props: ColumnSelectorProps): ReactElement {
     const click = useClick(context);
     const { getReferenceProps, getFloatingProps } = useInteractions([click, dismiss]);
 
-    const label = props.label ?? "Column selector";
+    const { label } = props;
 
     const firstHidableColumnIndex = useMemo(() => props.columns.findIndex(c => c.canHide), [props.columns]);
     const lastHidableColumnIndex = useMemo(() => props.columns.map(c => c.canHide).lastIndexOf(true), [props.columns]);

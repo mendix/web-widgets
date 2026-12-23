@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The option selector now requires Mendix 11.18 or newer.
+
+- We moved the "No option text" of the option selector to system texts. You translate and change it once for the whole app in the system texts editor, and you can override it for a single option selector. When you update the widget in Studio Pro 11.18 or newer, the value you set for the "No option text" property stays as an override on each option selector.
+
 ## [1.2.0] - 2026-09-18
 
 ### Changed

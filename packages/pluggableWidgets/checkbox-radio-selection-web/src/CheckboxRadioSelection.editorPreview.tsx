@@ -1,7 +1,8 @@
 import type { DynamicValue } from "mendix";
 import { ReactElement, useMemo } from "react";
+import { SystemTextsService } from "@mendix/widget-plugin-grid/system-texts/main";
 import { generateUUID } from "@mendix/widget-plugin-platform/framework/generate-uuid";
-import { CheckboxRadioSelectionPreviewProps } from "../typings/CheckboxRadioSelectionProps";
+import { CheckboxRadioSelectionPreviewProps, Translations } from "../typings/CheckboxRadioSelectionProps";
 import { CheckboxSelection } from "./components/CheckboxSelection/CheckboxSelection";
 import { RadioSelection } from "./components/RadioSelection/RadioSelection";
 import { AssociationPreviewSelector } from "./helpers/Association/Preview/AssociationPreviewSelector";
@@ -11,8 +12,11 @@ import {
 } from "./helpers/Database/Preview/DatabasePreviewSelector";
 import { StaticPreviewSelector } from "./helpers/Static/Preview/StaticPreviewSelector";
 import { MultiSelector, SelectionBaseProps, SingleSelector } from "./helpers/types";
+import { optionSelectorTextDefaults } from "./texts/system-texts.defaults";
 import "./ui/CheckboxRadioSelection.scss";
 import "./ui/CheckboxRadioSelectionPreview.scss";
+
+const texts = new SystemTextsService<Translations>({ props: {} }, optionSelectorTextDefaults);
 
 const available = <T,>(value: T): DynamicValue<T> =>
     ({
@@ -30,7 +34,7 @@ export const preview = (props: CheckboxRadioSelectionPreviewProps): ReactElement
         ariaRequired: available(false),
         ariaLabel: available(""),
         groupName: available(`${id}-group`),
-        noOptionsText: "No options available"
+        noOptionsText: texts.translate("noOptionsText")
     };
 
     // eslint-disable-next-line react-hooks/rules-of-hooks

@@ -22,6 +22,7 @@ type BaseController = GConstructor<{
     inputPlaceholder: string;
     emptyCaption: string;
     ariaLabel: string;
+    selectionNotAppliedCaption(count: number): string;
 }>;
 
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
@@ -106,9 +107,8 @@ export function ComboboxControllerMixin<TBase extends BaseController>(Base: TBas
             }
             if (this.filterStore.selected.size === 0) {
                 return "";
-            } else {
-                return "1 item selected (but not applied)";
             }
+            return this.selectionNotAppliedCaption(this.filterStore.selected.size);
         }
 
         setTouched(value: boolean): void {

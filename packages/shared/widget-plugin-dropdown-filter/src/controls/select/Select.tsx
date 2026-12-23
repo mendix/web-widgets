@@ -22,6 +22,7 @@ interface SelectProps {
     onFocus?: FocusEventHandler<HTMLDivElement>;
     onMenuScroll?: UIEventHandler<HTMLUListElement>;
     ariaLabel: string;
+    clearButtonLabel: string;
 }
 
 const cls = classes();
@@ -35,7 +36,7 @@ export const Select = observer(function Select(props: SelectProps): ReactElement
 
     const { refs, floatingStyles } = useFloatingMenu(isOpen);
     const { ref: downshiftRef, ...buttonProps } = getToggleButtonProps({
-        "aria-label": props.ariaLabel || "filter",
+        "aria-label": props.ariaLabel,
         onFocus: props.onFocus
     }) as ReturnType<typeof getToggleButtonProps> & { ref?: Ref<HTMLDivElement> };
     const setReference = useMergedRefs<HTMLDivElement>(refs.setReference, downshiftRef);
@@ -53,6 +54,7 @@ export const Select = observer(function Select(props: SelectProps): ReactElement
                 <div className={`${cls.root}-controls`}>
                     <ClearButton
                         cls={cls}
+                        label={props.clearButtonLabel}
                         onClick={() => {
                             props.onClear();
                             refs.reference.current?.focus();

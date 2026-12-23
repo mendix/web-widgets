@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The date filter now requires Mendix 11.18 or newer.
+
+- We moved the texts of the date filter to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single date filter. When you update the widget in Studio Pro 11.18 or newer, the values you set for the moved text properties stay as overrides on each date filter. Studio Pro still drops the value you set for "Placeholder", so set it again as a system text or an override.
+
+### Changed
+
+- The "Placeholder", "Comparison button caption", "Calendar button caption" and "Input caption" properties are now system texts. The filter type menu, the calendar button and the input have the accessible names "Select filter type", "Show calendar" and "date filter" by default, as before, and the placeholder stays empty by default.
+
+- The filter types in the comparison menu ("Between", "Greater than", "Equal", "Empty" and the other options) now use system texts, so you can translate them. Before, they were always in English.
+
+- The screen reader labels of the calendar now use system texts, so you can translate them: the calendar ("Choose Date"), the previous and next month buttons, the month ("Month December, 2026"), the days ("Choose Friday, December 18th, 2026") and the clear button of a date range. Before, they were always in English.
+
+- The screen reader name of the clear button of a date range changed from "Close" to "Clear", because the button clears the range.
+
 ## [3.11.12] - 2026-12-16
 
 ### Fixed

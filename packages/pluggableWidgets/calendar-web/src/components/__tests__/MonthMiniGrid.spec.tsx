@@ -1,5 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { obj } from "@mendix/widget-plugin-test-utils";
+
+import { buildCalendarMessages } from "../../texts/calendar-messages";
+import { calendarTextDefaults } from "../../texts/system-texts.defaults";
 
 import { CalendarEvent } from "../../utils/typings";
 import { MonthMiniGrid } from "../MonthMiniGrid";
@@ -8,19 +12,27 @@ function makeEvent(title: string, start: Date, end: Date, allDay = false): Calen
     return { title, start, end, allDay, item: obj() };
 }
 
-// Minimal localizer stub: return a stable, human-readable token for month names
-// and one-letter-per-day-of-week headers so assertions don't depend on real Intl formatting.
-const localizer = {
-    format: (date: Date, pattern: string) => {
-        if (pattern === "MMM") {
-            return date.toLocaleDateString("en-US", { month: "short" });
-        }
-        if (pattern === "EEEEEE") {
-            return date.toLocaleDateString("en-US", { weekday: "short" }).slice(0, 2);
-        }
-        return date.toISOString();
-    }
-} as any;
+// Minimal stub of the localizer RBC gives its views: a function format is called with the
+// calendar's culture, string patterns get stable tokens.
+const localizer = stubLocalizer("en-US");
+
+function stubLocalizer(culture: string): any {
+    return {
+        format: (date: Date, pattern: string | ((value: Date, culture: string) => string)) => {
+            if (typeof pattern === "function") {
+                return pattern(date, culture);
+            }
+            if (pattern === "MMM") {
+                return date.toLocaleDateString("en-US", { month: "short" });
+            }
+            if (pattern === "EEEEEE") {
+                return date.toLocaleDateString("en-US", { weekday: "short" }).slice(0, 2);
+            }
+            return date.toISOString();
+        },
+        messages: buildCalendarMessages(mockTexts(calendarTextDefaults))
+    };
+}
 
 beforeAll(() => {
     jest.useFakeTimers();
@@ -125,6 +137,27 @@ describe("MonthMiniGrid", () => {
 
         expect(screen.getByLabelText("Mar 10, 2026, 1 event")).toBeTruthy();
         expect(screen.getByLabelText("Mar 11, 2026, no events")).toBeTruthy();
+    });
+
+    it("describes the day with the translated system texts", () => {
+        const dutch = {
+            ...stubLocalizer("nl-NL"),
+            messages: buildCalendarMessages(
+                mockTexts(calendarTextDefaults, {
+                    yearDayNoEventsLabel: "{1}, geen afspraken",
+                    yearDaySingleEventLabel: "{1}, 1 afspraak",
+                    yearDayEventsLabel: "{1}, {2} afspraken"
+                })
+            )
+        };
+        const review = makeEvent("Review", new Date(2026, 2, 10, 9, 0), new Date(2026, 2, 10, 10, 0));
+        const lunch = makeEvent("Lunch", new Date(2026, 2, 12, 12, 0), new Date(2026, 2, 12, 13, 0));
+        const demo = makeEvent("Demo", new Date(2026, 2, 12, 15, 0), new Date(2026, 2, 12, 16, 0));
+        render(<MonthMiniGrid year={2026} month={2} events={[review, lunch, demo]} localizer={dutch} />);
+
+        expect(screen.getByLabelText("10 mrt 2026, 1 afspraak")).toBeTruthy();
+        expect(screen.getByLabelText("11 mrt 2026, geen afspraken")).toBeTruthy();
+        expect(screen.getByLabelText("12 mrt 2026, 2 afspraken")).toBeTruthy();
     });
 
     it("uses the correct month and year in aria-label for leading (other-month) cells", () => {

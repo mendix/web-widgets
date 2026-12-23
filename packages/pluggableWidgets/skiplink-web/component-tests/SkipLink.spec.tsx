@@ -3,13 +3,20 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render, RenderResult } from "vitest-browser-react";
 import { expectAccessible } from "@mendix/component-tests/a11y";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { SkipLink } from "../src/SkipLink";
+import { skipLinkTextDefaults } from "../src/texts/system-texts.defaults";
 import type { SkipLinkContainerProps } from "../typings/SkipLinkProps";
 
 const LINK_TEXT = "Skip to main content";
 
 function skipLinkProps(mainContentId: string): SkipLinkContainerProps {
-    return { name: "skipLink1", class: "mx-skiplink", linkText: LINK_TEXT, mainContentId };
+    return {
+        name: "skipLink1",
+        class: "mx-skiplink",
+        texts: mockTexts(skipLinkTextDefaults, { linkText: LINK_TEXT }),
+        mainContentId
+    };
 }
 
 // A Mendix page: navigation on top and the main content below the fold.

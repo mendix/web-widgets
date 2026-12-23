@@ -3,6 +3,7 @@ jest.mock("../hooks/useFloatingMenu");
 import { act, fireEvent, render, RenderResult, waitFor } from "@testing-library/react";
 import { resetIdCounter } from "downshift";
 import { ListValue } from "mendix";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import {
     dynamic,
     EditableValueBuilder,
@@ -15,6 +16,7 @@ import {
 } from "@mendix/widget-plugin-test-utils";
 import { ComboboxContainerProps } from "../../typings/ComboboxProps";
 import Combobox from "../Combobox";
+import { comboboxTextDefaults } from "../core/system-texts.defaults";
 
 // function helper to ease DOM changes in development
 async function getToggleButton(component: RenderResult): Promise<Element> {
@@ -66,14 +68,13 @@ describe("Combo box (Association)", () => {
             readOnlyStyle: "bordered",
             lazyLoading: false,
             loadingType: "spinner",
-            clearButtonAriaLabel: dynamic.available("Clear selection"),
-            removeValueAriaLabel: dynamic.available("Remove value"),
-            selectAllButtonCaption: dynamic.available("Select All"),
             selectAllButton: false,
             selectionMethod: "checkbox",
-            a11ySelectedValue: dynamic.available("Selected value:"),
-            a11yOptionsAvailable: dynamic.available("Options available:"),
-            a11yInstructions: dynamic.available("a11yInstructions"),
+            texts: mockTexts(comboboxTextDefaults, {
+                selectAllButtonCaption: "Select All",
+                a11yOptionsAvailable: "Options available: {1}",
+                a11yInstructions: "a11yInstructions"
+            }),
             showFooter: false,
             databaseAttributeString: new EditableValueBuilder<string | Big>().build(),
             optionsSourceDatabaseCaptionType: "attribute",
@@ -104,6 +105,42 @@ describe("Combo box (Association)", () => {
     it("renders combobox widget", () => {
         const component = render(<Combobox {...defaultProps} />);
         expect(component.container).toMatchSnapshot();
+    });
+    it("announces that no option is selected with the system text", async () => {
+        defaultProps.attributeAssociation = new ReferenceValueBuilder().build();
+        defaultProps.texts = mockTexts(comboboxTextDefaults, { a11yNoOptionSelected: "Geen opties geselecteerd." });
+        const component = render(<Combobox {...defaultProps} />);
+        fireEvent.click(await getToggleButton(component));
+
+        await waitFor(() => {
+            expect(document.getElementById("a11y-status-message")).toHaveTextContent(/^Geen opties geselecteerd\./);
+        });
+    });
+    it.each([
+        ["the default text", undefined, "obj_222 has been selected."],
+        ["a translated text", "Optie {1} is geselecteerd.", "Optie obj_222 is geselecteerd."]
+    ])("announces the selected option with %s", async (_, a11yOptionSelected, expected) => {
+        if (a11yOptionSelected) {
+            defaultProps.texts = mockTexts(comboboxTextDefaults, { a11yOptionSelected });
+        }
+        const component = render(<Combobox {...defaultProps} />);
+        fireEvent.click(await getToggleButton(component));
+        fireEvent.click(await component.findByText("obj_222"));
+        rerenderWithNewValue(component);
+
+        await waitFor(() => {
+            expect(document.getElementById("a11y-status-message")).toHaveTextContent(expected);
+        });
+    });
+    it("names the clear button in the new language after a re-render", async () => {
+        const component = render(<Combobox {...defaultProps} />);
+        expect(await component.findByRole("button", { name: "Clear selection" })).toBeInTheDocument();
+
+        const texts = mockTexts(comboboxTextDefaults, { clearButtonAriaLabel: "Selectie wissen" });
+        component.rerender(<Combobox {...defaultProps} texts={texts} />);
+
+        expect(await component.findByRole("button", { name: "Selectie wissen" })).toBeInTheDocument();
+        expect(component.queryByRole("button", { name: "Clear selection" })).not.toBeInTheDocument();
     });
     it("renders placeholder component in case of unavailable status", () => {
         defaultProps.attributeAssociation = new ReferenceValueBuilder().isUnavailable().build();

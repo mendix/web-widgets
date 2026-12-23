@@ -117,84 +117,6 @@
                 </property>
             </propertyGroup>
         </propertyGroup>
-        <propertyGroup caption="Accessibility">
-            <propertyGroup caption="Toolbar captions">
-                <property key="grayscaleCaption" type="textTemplate" required="false">
-                    <caption>Grayscale caption</caption>
-                    <description>Visible text and tooltip for the grayscale toggle.</description>
-                    <translations>
-                        <translation lang="en_US">Grayscale</translation>
-                        <translation lang="nl_NL">Grijstinten</translation>
-                    </translations>
-                </property>
-                <property key="resetCaption" type="textTemplate" required="false">
-                    <caption>Reset caption</caption>
-                    <description>Visible text and tooltip for the reset button.</description>
-                    <translations>
-                        <translation lang="en_US">Reset</translation>
-                        <translation lang="nl_NL">Herstellen</translation>
-                    </translations>
-                </property>
-                <property key="zoomCaption" type="textTemplate" required="false">
-                    <caption>Zoom caption</caption>
-                    <description>Visible label for the zoom slider.</description>
-                    <translations>
-                        <translation lang="en_US">Zoom</translation>
-                        <translation lang="nl_NL">Zoomen</translation>
-                    </translations>
-                </property>
-                <property key="noImageCaption" type="textTemplate" required="false">
-                    <caption>No image message</caption>
-                    <description>Shown when no image is bound to the image attribute.</description>
-                    <translations>
-                        <translation lang="en_US">No uploaded image to crop</translation>
-                        <translation lang="nl_NL">Geen geüploade afbeelding om bij te snijden</translation>
-                    </translations>
-                </property>
-            </propertyGroup>
-            <propertyGroup caption="Aria labels">
-                <property key="rotateLeftLabel" type="textTemplate" required="false">
-                    <caption>Rotate left</caption>
-                    <description>Accessible name and tooltip for the rotate-left button.</description>
-                    <translations>
-                        <translation lang="en_US">Rotate left</translation>
-                        <translation lang="nl_NL">Naar links draaien</translation>
-                    </translations>
-                </property>
-                <property key="rotateRightLabel" type="textTemplate" required="false">
-                    <caption>Rotate right</caption>
-                    <description>Accessible name and tooltip for the rotate-right button.</description>
-                    <translations>
-                        <translation lang="en_US">Rotate right</translation>
-                        <translation lang="nl_NL">Naar rechts draaien</translation>
-                    </translations>
-                </property>
-                <property key="grayscaleAriaLabel" type="textTemplate" required="false">
-                    <caption>Grayscale</caption>
-                    <description>Accessible name for the grayscale toggle (announced by screen readers).</description>
-                    <translations>
-                        <translation lang="en_US">Grayscale</translation>
-                        <translation lang="nl_NL">Grijstinten</translation>
-                    </translations>
-                </property>
-                <property key="resetAriaLabel" type="textTemplate" required="false">
-                    <caption>Reset</caption>
-                    <description>Accessible name for the reset button (announced by screen readers).</description>
-                    <translations>
-                        <translation lang="en_US">Reset crop</translation>
-                        <translation lang="nl_NL">Uitsnede herstellen</translation>
-                    </translations>
-                </property>
-                <property key="zoomAriaLabel" type="textTemplate" required="false">
-                    <caption>Zoom</caption>
-                    <description>Accessible name for the zoom slider (announced by screen readers).</description>
-                    <translations>
-                        <translation lang="en_US">Zoom</translation>
-                        <translation lang="nl_NL">Zoomen</translation>
-                    </translations>
-                </property>
-            </propertyGroup>
-        </propertyGroup>
         <propertyGroup caption="Output">
             <propertyGroup caption="Output">
                 <property key="outputFormat" type="enumeration" defaultValue="png" required="true">
@@ -217,6 +139,145 @@
                         <enumerationValue key="original">Original (source resolution)</enumerationValue>
                     </enumerationValues>
                 </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Texts">
+            <propertyGroup caption="System texts">
+                <systemProperty key="Text">
+                    <text key="grayscaleCaption" replaces="grayscaleCaption">
+                        <caption>Grayscale caption</caption>
+                        <translations>
+                            <translation lang="en_US">Grayscale</translation>
+                            <translation lang="nl_NL">Grijstinten</translation>
+                        </translations>
+                    </text>
+                    <text key="resetCaption" replaces="resetCaption">
+                        <caption>Reset caption</caption>
+                        <translations>
+                            <translation lang="en_US">Reset</translation>
+                            <translation lang="nl_NL">Herstellen</translation>
+                        </translations>
+                    </text>
+                    <text key="zoomCaption" replaces="zoomCaption">
+                        <caption>Zoom caption</caption>
+                        <translations>
+                            <translation lang="en_US">Zoom</translation>
+                            <translation lang="nl_NL">Zoomen</translation>
+                        </translations>
+                    </text>
+                    <text key="noImageCaption" replaces="noImageCaption">
+                        <caption>No image message</caption>
+                        <translations>
+                            <translation lang="en_US">No uploaded image to crop</translation>
+                            <translation lang="nl_NL">Geen geüploade afbeelding om bij te snijden</translation>
+                        </translations>
+                    </text>
+                    <text key="rotateLeftLabel" replaces="rotateLeftLabel">
+                        <caption>Rotate left label</caption>
+                        <translations>
+                            <translation lang="en_US">Rotate left</translation>
+                            <translation lang="nl_NL">Naar links draaien</translation>
+                        </translations>
+                    </text>
+                    <text key="rotateRightLabel" replaces="rotateRightLabel">
+                        <caption>Rotate right label</caption>
+                        <translations>
+                            <translation lang="en_US">Rotate right</translation>
+                            <translation lang="nl_NL">Naar rechts draaien</translation>
+                        </translations>
+                    </text>
+                    <text key="grayscaleAriaLabel" replaces="grayscaleAriaLabel">
+                        <caption>Grayscale aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Grayscale</translation>
+                            <translation lang="nl_NL">Grijstinten</translation>
+                        </translations>
+                    </text>
+                    <text key="resetAriaLabel" replaces="resetAriaLabel">
+                        <caption>Reset aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Reset crop</translation>
+                            <translation lang="nl_NL">Uitsnede herstellen</translation>
+                        </translations>
+                    </text>
+                    <text key="zoomAriaLabel" replaces="zoomAriaLabel">
+                        <caption>Zoom aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Zoom</translation>
+                            <translation lang="nl_NL">Zoomen</translation>
+                        </translations>
+                    </text>
+                    <text key="loadErrorMessage">
+                        <caption>Load error message</caption>
+                        <translations>
+                            <translation lang="en_US">Could not load this image. If it is a remote image, the server must allow cross-origin access.</translation>
+                            <translation lang="nl_NL">Kan deze afbeelding niet laden. Als het een externe afbeelding is, moet de server cross-origin-toegang toestaan.</translation>
+                        </translations>
+                    </text>
+                    <text key="cropAreaAriaLabel">
+                        <caption>Crop area aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the arrow keys to move the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen om het selectiegebied voor het bijsnijden te verplaatsen</translation>
+                        </translations>
+                    </text>
+                    <text key="nwDragHandleAriaLabel">
+                        <caption>North west drag handle aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the arrow keys to move the north west drag handle to change the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen om de greep linksboven te verplaatsen en het selectiegebied aan te passen</translation>
+                        </translations>
+                    </text>
+                    <text key="nDragHandleAriaLabel">
+                        <caption>North drag handle aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the up and down arrow keys to move the north drag handle to change the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen omhoog en omlaag om de greep boven te verplaatsen en het selectiegebied aan te passen</translation>
+                        </translations>
+                    </text>
+                    <text key="neDragHandleAriaLabel">
+                        <caption>North east drag handle aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the arrow keys to move the north east drag handle to change the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen om de greep rechtsboven te verplaatsen en het selectiegebied aan te passen</translation>
+                        </translations>
+                    </text>
+                    <text key="eDragHandleAriaLabel">
+                        <caption>East drag handle aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the left and right arrow keys to move the east drag handle to change the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen links en rechts om de greep rechts te verplaatsen en het selectiegebied aan te passen</translation>
+                        </translations>
+                    </text>
+                    <text key="seDragHandleAriaLabel">
+                        <caption>South east drag handle aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the arrow keys to move the south east drag handle to change the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen om de greep rechtsonder te verplaatsen en het selectiegebied aan te passen</translation>
+                        </translations>
+                    </text>
+                    <text key="sDragHandleAriaLabel">
+                        <caption>South drag handle aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the up and down arrow keys to move the south drag handle to change the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen omhoog en omlaag om de greep onder te verplaatsen en het selectiegebied aan te passen</translation>
+                        </translations>
+                    </text>
+                    <text key="swDragHandleAriaLabel">
+                        <caption>South west drag handle aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the arrow keys to move the south west drag handle to change the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen om de greep linksonder te verplaatsen en het selectiegebied aan te passen</translation>
+                        </translations>
+                    </text>
+                    <text key="wDragHandleAriaLabel">
+                        <caption>West drag handle aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Use the left and right arrow keys to move the west drag handle to change the crop selection area</translation>
+                            <translation lang="nl_NL">Gebruik de pijltjestoetsen links en rechts om de greep links te verplaatsen en het selectiegebied aan te passen</translation>
+                        </translations>
+                    </text>
+                </systemProperty>
             </propertyGroup>
         </propertyGroup>
     </properties>

@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The signature now requires Mendix 11.18 or newer.
+
+- We moved the aria label of the signature canvas to system texts. You translate and change it once for the whole app in the system texts editor, and you can override it for a single signature widget. When you update the widget in Studio Pro 11.18 or newer, the value you set for the "Aria label" property stays as an override on each signature widget.
+
 ## [2.1.0] - 2026-08-28
 
 ### Fixed

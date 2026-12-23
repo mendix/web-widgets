@@ -123,14 +123,19 @@
                     <description />
                     <returnType type="Boolean" />
                 </property>
-                <property key="ariaLabel" type="textTemplate" required="false">
-                    <caption>Aria label</caption>
-                    <description />
-                    <translations>
-                        <translation lang="en_US">Signature canvas</translation>
-                        <translation lang="nl_NL">Handtekening canvas</translation>
-                    </translations>
-                </property>
+            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Texts">
+            <propertyGroup caption="System texts">
+                <systemProperty key="Text">
+                    <text key="ariaLabel" replaces="ariaLabel">
+                        <caption>Aria label</caption>
+                        <translations>
+                            <translation lang="en_US">Signature canvas</translation>
+                            <translation lang="nl_NL">Handtekening canvas</translation>
+                        </translations>
+                    </text>
+                </systemProperty>
             </propertyGroup>
         </propertyGroup>
         <propertyGroup caption="Advanced">

@@ -35,11 +35,25 @@ export interface FilterOptionsPreviewType {
     value: string;
 }
 
+export interface Translations {
+    ariaLabel: [];
+    emptyOptionCaption: [];
+    emptySelectionCaption: [];
+    filterInputPlaceholderCaption: [];
+    clearSelectionButtonLabel: [];
+    showOptionsButtonLabel: [];
+    currentFilterValuesLabel: [];
+    selectionNotAppliedCaption: [params: [numberOfSelectedValues: string]];
+}
+
 export interface DatagridDropdownFilterContainerProps {
     name: string;
     class: string;
     style?: CSSProperties;
     tabIndex?: number;
+    texts: {
+        translate: <K extends keyof Translations>(key: K, ...params: Translations[K]) => string;
+    };
     baseType: BaseTypeEnum;
     attrChoice: AttrChoiceEnum;
     attr: AttributeMetaData<string | boolean>;
@@ -55,15 +69,11 @@ export interface DatagridDropdownFilterContainerProps {
     defaultValue?: DynamicValue<string>;
     filterable: boolean;
     multiSelect: boolean;
-    emptyOptionCaption?: DynamicValue<string>;
     clearable: boolean;
     selectedItemsStyle: SelectedItemsStyleEnum;
     selectionMethod: SelectionMethodEnum;
     valueAttribute?: EditableValue<string>;
     onChange?: ActionValue;
-    ariaLabel?: DynamicValue<string>;
-    emptySelectionCaption?: DynamicValue<string>;
-    filterInputPlaceholderCaption?: DynamicValue<string>;
 }
 
 export interface DatagridDropdownFilterPreviewProps {
@@ -92,13 +102,9 @@ export interface DatagridDropdownFilterPreviewProps {
     defaultValue: string;
     filterable: boolean;
     multiSelect: boolean;
-    emptyOptionCaption: string;
     clearable: boolean;
     selectedItemsStyle: SelectedItemsStyleEnum;
     selectionMethod: SelectionMethodEnum;
     valueAttribute: string;
     onChange: {} | null;
-    ariaLabel: string;
-    emptySelectionCaption: string;
-    filterInputPlaceholderCaption: string;
 }

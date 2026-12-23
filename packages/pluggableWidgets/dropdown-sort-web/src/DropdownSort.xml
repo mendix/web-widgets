@@ -38,22 +38,40 @@
                         </propertyGroup>
                     </properties>
                 </property>
-                <property key="emptyOptionCaption" type="textTemplate" required="false">
-                    <caption>Empty option caption</caption>
-                    <description />
-                </property>
             </propertyGroup>
         </propertyGroup>
-        <propertyGroup caption="Accessibility">
-            <propertyGroup caption="Accessibility">
-                <property key="screenReaderButtonCaption" type="textTemplate" required="false">
-                    <caption>Sort order button caption</caption>
-                    <description>Assistive technology will read this upon reaching the sort order button.</description>
-                </property>
-                <property key="screenReaderInputCaption" type="textTemplate" required="false">
-                    <caption>Input caption</caption>
-                    <description>Assistive technology will read this upon reaching the input element.</description>
-                </property>
+        <propertyGroup caption="Texts">
+            <propertyGroup caption="System texts">
+                <systemProperty key="Text">
+                    <text key="placeholder">
+                        <caption>Placeholder</caption>
+                        <translations>
+                            <translation lang="en_US" />
+                            <translation lang="nl_NL" />
+                        </translations>
+                    </text>
+                    <text key="emptyOptionCaption" replaces="emptyOptionCaption">
+                        <caption>Empty option caption</caption>
+                        <translations>
+                            <translation lang="en_US">Select an attribute</translation>
+                            <translation lang="nl_NL">Attribuut selecteren</translation>
+                        </translations>
+                    </text>
+                    <text key="screenReaderButtonCaption" replaces="screenReaderButtonCaption">
+                        <caption>Sort order button caption</caption>
+                        <translations>
+                            <translation lang="en_US">Sort order</translation>
+                            <translation lang="nl_NL">Sorteervolgorde</translation>
+                        </translations>
+                    </text>
+                    <text key="screenReaderInputCaption" replaces="screenReaderInputCaption">
+                        <caption>Input caption</caption>
+                        <translations>
+                            <translation lang="en_US">Sort by</translation>
+                            <translation lang="nl_NL">Sorteren op</translation>
+                        </translations>
+                    </text>
+                </systemProperty>
             </propertyGroup>
         </propertyGroup>
     </properties>

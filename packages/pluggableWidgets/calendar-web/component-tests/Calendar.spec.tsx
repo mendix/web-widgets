@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render, RenderResult } from "vitest-browser-react";
 import { dragBy } from "@mendix/component-tests/pointer";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import {
     actionValue,
     dynamic,
@@ -13,6 +14,7 @@ import {
     obj
 } from "@mendix/widget-plugin-test-utils";
 import MxCalendar from "../src/Calendar";
+import { calendarTextDefaults } from "../src/texts/system-texts.defaults";
 import type { CalendarContainerProps } from "../typings/CalendarProps";
 
 // The calendar works in the browser's time zone, so every date here is built with the local
@@ -41,6 +43,7 @@ function calendarProps(events: EventSpec[], view: "week" | "month"): [CalendarCo
     const props: CalendarContainerProps = {
         name: "calendar",
         class: "",
+        texts: mockTexts(calendarTextDefaults),
         databaseDataSource: new ListValueBuilder().withItems(items).build(),
         titleType: "attribute",
         titleAttribute: listAttribute(item => eventOf(item).title),

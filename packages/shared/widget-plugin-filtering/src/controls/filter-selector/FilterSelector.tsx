@@ -8,7 +8,7 @@ interface Option {
 }
 
 interface FilterSelectorProps {
-    ariaLabel?: string;
+    ariaLabel: string;
     value: string;
     onSelect: (value: string) => void;
     options: Option[];

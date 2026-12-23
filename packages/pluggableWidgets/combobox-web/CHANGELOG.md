@@ -6,10 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The combo box now requires Mendix 11.18 or newer.
+
+- We moved the "Caption for select all", the "Clear selection button" and "Remove value button" aria labels and the accessibility status messages of the combo box to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single combo box. When you update the widget in Studio Pro 11.18 or newer, the values you set for these properties stay as overrides on each combo box, except the "Selected value" and "Options available" status messages. Studio Pro drops those two values, because they lack the `{1}` the new texts need, so set them again as system texts or overrides.
+
+- In the "Selected value" and "Options available" status messages, `{1}` now marks where the selected values and the number of options go, for example "Selected value: {1}".
+
+### Changed
+
+- The "No options selected." status message is now a system text, so you can translate it. Before, it was always in English.
+- The "… has been selected." and "… has been removed." status messages are now system texts, so screen readers announce them in the app language. Before, they were always in English. `{1}` marks where the option goes.
+
 ### Fixed
 
 - We fixed an issue where a combo box with static values kept showing its previous selection after the attribute was cleared by a microflow or nanoflow.
 - We fixed an issue where a combo box with a database data source and no target attribute showed no value when it was shown again, even though an item was still selected in its data source.
+- We fixed an issue where screen readers heard the selected values of a multi-selection combo box run together, for example "Limited,Eco". They are now separated by a comma and a space.
+- We fixed an issue where the "… has been removed." status message of a multi-selection combo box was replaced at once by the "Selected value" message, so screen readers could miss which value was removed.
 
 ## [2.11.1] - 2026-12-10
 

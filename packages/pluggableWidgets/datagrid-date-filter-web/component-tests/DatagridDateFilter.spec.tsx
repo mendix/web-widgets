@@ -7,8 +7,10 @@ import { FilterAPI, getGlobalFilterContextObject } from "@mendix/widget-plugin-f
 import { value } from "@mendix/widget-plugin-filtering/result-meta";
 import { DateInputFilterStore } from "@mendix/widget-plugin-filtering/stores/input/DateInputFilterStore";
 import { ObservableFilterHost } from "@mendix/widget-plugin-filtering/typings/ObservableFilterHost";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { EditableValueBuilder, ListAttributeValueBuilder } from "@mendix/widget-plugin-test-utils";
 import DatagridDateFilter from "../src/DatagridDateFilter";
+import { dateFilterTextDefaults } from "../src/system-texts.defaults";
 import type { DatagridDateFilterContainerProps } from "../typings/DatagridDateFilterProps";
 
 const VIEWPORT = { width: 1280, height: 800 };
@@ -31,6 +33,7 @@ function filterProps(overrides: Partial<DatagridDateFilterContainerProps> = {}):
         name: "dateFilter",
         class: "",
         tabIndex: 0,
+        texts: mockTexts(dateFilterTextDefaults),
         attrChoice: "auto",
         attributes: [],
         defaultFilter: "equal",

@@ -2,6 +2,7 @@ import { ListActionValue, ListExpressionValue, ListWidgetValue, ObjectItem } fro
 import { makeAutoObservable } from "mobx";
 import { ReactNode } from "react";
 import { DerivedPropsGate } from "@mendix/widget-plugin-mobx-kit/main";
+import { TextsService } from "../model/services/Texts.service";
 
 export class GalleryItemViewModel {
     constructor(
@@ -9,8 +10,8 @@ export class GalleryItemViewModel {
             itemClass?: ListExpressionValue<string>;
             content?: ListWidgetValue;
             onClick?: ListActionValue;
-            ariaLabelItem?: ListExpressionValue<string>;
-        }>
+        }>,
+        private texts: Pick<TextsService, "itemAriaLabel">
     ) {
         makeAutoObservable(this);
     }
@@ -27,10 +28,6 @@ export class GalleryItemViewModel {
         return this.gate.props.onClick;
     }
 
-    private get labelValue(): ListExpressionValue<string> | undefined {
-        return this.gate.props.ariaLabelItem;
-    }
-
     class(item: ObjectItem): string | undefined {
         return this.classValue?.get(item).value;
     }
@@ -40,7 +37,7 @@ export class GalleryItemViewModel {
     }
 
     label(item: ObjectItem): string | undefined {
-        return this.labelValue?.get(item).value;
+        return this.texts.itemAriaLabel(item);
     }
 
     hasOnClick(item: ObjectItem): boolean {

@@ -58,6 +58,7 @@ describe("ColorPicker – debounced onChange behavior", () => {
     const baseProps: ColorPickerProps = {
         id: "color-picker",
         name: "color picker",
+        getInvalidFormatMessage: sampleFormat => `Invalid format, use ${sampleFormat}`,
         color: "#FF0000",
         disabled: false,
         defaultColors: [],

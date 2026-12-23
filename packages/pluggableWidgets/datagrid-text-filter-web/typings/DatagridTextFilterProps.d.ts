@@ -29,22 +29,39 @@ export interface AttributesPreviewType {
     attribute: string;
 }
 
+export interface Translations {
+    placeholder: [];
+    screenReaderButtonCaption: [];
+    screenReaderInputCaption: [];
+    filterTypeContains: [];
+    filterTypeStartsWith: [];
+    filterTypeEndsWith: [];
+    filterTypeGreaterThan: [];
+    filterTypeGreaterThanOrEqual: [];
+    filterTypeEqual: [];
+    filterTypeNotEqual: [];
+    filterTypeSmallerThan: [];
+    filterTypeSmallerThanOrEqual: [];
+    filterTypeEmpty: [];
+    filterTypeNotEmpty: [];
+}
+
 export interface DatagridTextFilterContainerProps {
     name: string;
     class: string;
     style?: CSSProperties;
     tabIndex?: number;
+    texts: {
+        translate: <K extends keyof Translations>(key: K, ...params: Translations[K]) => string;
+    };
     attrChoice: AttrChoiceEnum;
     attributes: AttributesType[];
     defaultValue?: DynamicValue<string>;
     defaultFilter: DefaultFilterEnum;
-    placeholder?: DynamicValue<string>;
     adjustable: boolean;
     delay: number;
     valueAttribute?: EditableValue<string>;
     onChange?: ActionValue;
-    screenReaderButtonCaption?: DynamicValue<string>;
-    screenReaderInputCaption?: DynamicValue<string>;
 }
 
 export interface DatagridTextFilterPreviewProps {
@@ -62,11 +79,8 @@ export interface DatagridTextFilterPreviewProps {
     attributes: AttributesPreviewType[];
     defaultValue: string;
     defaultFilter: DefaultFilterEnum;
-    placeholder: string;
     adjustable: boolean;
     delay: number | null;
     valueAttribute: string;
     onChange: {} | null;
-    screenReaderButtonCaption: string;
-    screenReaderInputCaption: string;
 }

@@ -15,14 +15,11 @@ export interface TreeNodeItem extends ObjectItem {
     isUserDefinedLeafNode: boolean;
 }
 
-export interface InfoTreeNodeItem {
-    Message: string;
-}
-
 export interface TreeNodeProps extends Pick<TreeNodeContainerProps, "tabIndex"> {
     class: string;
     style?: CSSProperties;
-    items: TreeNodeItem[] | InfoTreeNodeItem | null;
+    /** `"noData"`: the datasource loaded without items, which renders an empty tree. */
+    items: TreeNodeItem[] | "noData" | null;
     startExpanded: TreeNodeBranchProps["startExpanded"];
     showCustomIcon: boolean;
     iconPlacement: TreeNodeBranchProps["iconPlacement"];

@@ -1,8 +1,10 @@
 import { Big } from "big.js";
 import { describe, expect, test, vi } from "vitest";
 import { render, RenderResult } from "vitest-browser-react";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import { dynamic } from "@mendix/widget-plugin-test-utils";
 import BarcodeGenerator from "../src/BarcodeGenerator";
+import { barcodeGeneratorTextDefaults } from "../src/texts/system-texts.defaults";
 import type { BarcodeGeneratorContainerProps } from "../typings/BarcodeGeneratorProps";
 
 // A valid EAN-13 (check digit 7), the example from GS1's specification.
@@ -19,10 +21,8 @@ function barcodeProps(patch: Partial<BarcodeGeneratorContainerProps> = {}): Barc
         codeValue: dynamic.available(EAN13_VALUE),
         codeFormat: "Custom",
         customCodeFormat: "EAN13",
-        emptyMessage: dynamic.available("No barcode value provided"),
+        texts: mockTexts(barcodeGeneratorTextDefaults, { downloadButtonAriaLabel: "Download barcode" }),
         allowDownload: false,
-        downloadButtonCaption: dynamic.available("Download"),
-        downloadButtonAriaLabel: dynamic.available("Download barcode"),
         downloadFileName: dynamic.available(""),
         buttonPosition: "bottom",
         enableEan128: false,

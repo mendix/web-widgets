@@ -63,10 +63,26 @@ export interface OptionsSourceStaticDataSourcePreviewType {
     staticDataSourceCaption: string;
 }
 
+export interface Translations {
+    selectAllButtonCaption: [];
+    clearButtonAriaLabel: [];
+    removeValueAriaLabel: [];
+    a11ySelectedValue: [params: [selectedValues: string]];
+    a11yOptionSelected: [params: [selectedOption: string]];
+    a11yValueRemoved: [params: [removedValue: string]];
+    a11yNoOptionSelected: [];
+    a11yOptionsAvailable: [params: [count: string]];
+    a11yNoOptions: [];
+    a11yInstructions: [];
+}
+
 export interface ComboboxContainerProps {
     name: string;
     tabIndex?: number;
     id: string;
+    texts: {
+        translate: <K extends keyof Translations>(key: K, ...params: Translations[K]) => string;
+    };
     source: SourceEnum;
     optionsSourceType: OptionsSourceTypeEnum;
     attributeEnumeration: EditableValue<string>;
@@ -98,7 +114,6 @@ export interface ComboboxContainerProps {
     selectionMethod: SelectionMethodEnum;
     selectedItemsStyle: SelectedItemsStyleEnum;
     selectAllButton: boolean;
-    selectAllButtonCaption: DynamicValue<string>;
     customEditability: CustomEditabilityEnum;
     customEditabilityExpression: DynamicValue<boolean>;
     readOnlyStyle: ReadOnlyStyleEnum;
@@ -107,12 +122,6 @@ export interface ComboboxContainerProps {
     onChangeFilterInputEvent?: ActionValue<{ filterInput: Option<string> }>;
     ariaRequired: DynamicValue<boolean>;
     ariaLabel?: DynamicValue<string>;
-    clearButtonAriaLabel?: DynamicValue<string>;
-    removeValueAriaLabel?: DynamicValue<string>;
-    a11ySelectedValue?: DynamicValue<string>;
-    a11yOptionsAvailable?: DynamicValue<string>;
-    a11yNoOptions?: DynamicValue<string>;
-    a11yInstructions?: DynamicValue<string>;
     lazyLoading: boolean;
     loadingType: LoadingTypeEnum;
     selectedItemsSorting: SelectedItemsSortingEnum;
@@ -161,7 +170,6 @@ export interface ComboboxPreviewProps {
     selectionMethod: SelectionMethodEnum;
     selectedItemsStyle: SelectedItemsStyleEnum;
     selectAllButton: boolean;
-    selectAllButtonCaption: string;
     customEditability: CustomEditabilityEnum;
     customEditabilityExpression: string;
     readOnlyStyle: ReadOnlyStyleEnum;
@@ -172,12 +180,6 @@ export interface ComboboxPreviewProps {
     onChangeFilterInputEvent: {} | null;
     ariaRequired: string;
     ariaLabel: string;
-    clearButtonAriaLabel: string;
-    removeValueAriaLabel: string;
-    a11ySelectedValue: string;
-    a11yOptionsAvailable: string;
-    a11yNoOptions: string;
-    a11yInstructions: string;
     lazyLoading: boolean;
     loadingType: LoadingTypeEnum;
     selectedItemsSorting: SelectedItemsSortingEnum;

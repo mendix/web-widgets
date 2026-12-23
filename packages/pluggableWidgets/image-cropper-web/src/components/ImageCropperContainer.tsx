@@ -9,12 +9,14 @@ import { CropArea } from "./CropArea";
 import { CropToolbar } from "./CropToolbar";
 import { ImageCropperContainerProps } from "../../typings/ImageCropperProps";
 import { ImageCropperStore } from "../stores/ImageCropperStore";
+import { TextsService } from "../texts/Texts.service";
 
 export const ImageCropperContainer = observer(function ImageCropperContainer(
     props: ImageCropperContainerProps
 ): ReactElement | null {
     const gateProvider = useConst(() => new GateProvider<ImageCropperContainerProps>(props));
     const store = useSetup(() => new ImageCropperStore(gateProvider.gate));
+    const texts = useConst(() => new TextsService(gateProvider.gate));
 
     // Push fresh Mendix props into the gate every render (config + image read live off it).
     useEffect(() => {
@@ -69,9 +71,7 @@ export const ImageCropperContainer = observer(function ImageCropperContainer(
                     />
                     <circle cx="12" cy="16.25" r="0.9" fill="currentColor" />
                 </svg>
-                <span className="widget-image-cropper__empty-text">
-                    {props.noImageCaption?.value ?? "No uploaded image to crop"}
-                </span>
+                <span className="widget-image-cropper__empty-text">{texts.noImageCaption}</span>
             </div>
         );
     }
@@ -99,6 +99,8 @@ export const ImageCropperContainer = observer(function ImageCropperContainer(
                 wheelZoomMode={props.zoomEnabled ? props.wheelZoomMode : "off"}
                 grayscale={store.grayscale}
                 imageRef={imageRef}
+                loadErrorMessage={texts.loadErrorMessage}
+                ariaLabels={texts.cropAriaLabels}
             />
             <CropToolbar
                 showRotation={props.enableRotation}
@@ -110,14 +112,14 @@ export const ImageCropperContainer = observer(function ImageCropperContainer(
                 zoom={store.zoom}
                 minZoom={Number(props.minZoom)}
                 maxZoom={Number(props.maxZoom)}
-                rotateLeftLabel={props.rotateLeftLabel?.value ?? "Rotate left"}
-                rotateRightLabel={props.rotateRightLabel?.value ?? "Rotate right"}
-                grayscaleCaption={props.grayscaleCaption?.value ?? "Grayscale"}
-                grayscaleAriaLabel={props.grayscaleAriaLabel?.value ?? "Grayscale"}
-                resetCaption={props.resetCaption?.value ?? "Reset"}
-                resetAriaLabel={props.resetAriaLabel?.value ?? "Reset crop"}
-                zoomCaption={props.zoomCaption?.value ?? "Zoom"}
-                zoomAriaLabel={props.zoomAriaLabel?.value ?? "Zoom"}
+                rotateLeftLabel={texts.rotateLeftLabel}
+                rotateRightLabel={texts.rotateRightLabel}
+                grayscaleCaption={texts.grayscaleCaption}
+                grayscaleAriaLabel={texts.grayscaleAriaLabel}
+                resetCaption={texts.resetCaption}
+                resetAriaLabel={texts.resetAriaLabel}
+                zoomCaption={texts.zoomCaption}
+                zoomAriaLabel={texts.zoomAriaLabel}
                 onZoomChange={zoom => store.setZoom(zoom)}
                 onRotateLeft={() => store.rotate(-90)}
                 onRotateRight={() => store.rotate(90)}

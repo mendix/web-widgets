@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The data grid now requires Mendix 11.18 or newer.
+
+- We moved the texts of the data grid to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single data grid. When you update the widget in Studio Pro 11.18 or newer, the values you set for the moved text properties stay as overrides on each data grid. Studio Pro still drops the value you set for "Select row label", because the new text needs the row number as `{1}`, so set it again as a system text or an override.
+
+### Changed
+
+- The aria labels in the "Texts" tab ("Filter section", "Export progress", "Cancel data export", "Select row label", "Select all label", "Single selection column label", "Selecting all label" and "Cancel selection label") are now system texts. You translate and change them once for the whole app in the system texts editor, and you can still override them for a single data grid.
+
+- Screen readers now announce the filter section as a region named "Filters", like in the gallery. Before, its label wasn't exposed. You can change the name with the "Filter section" system text.
+
+- The captions in the "Texts" tab ("Row count singular", "Row count plural", "Select all text", "Select all template", "Select status template" and "Clear selection label") and the "Load more caption" property are now system texts. Texts that show a number now use `{1}` instead of `%d` to mark its position.
+
+- The paging buttons, the paging status, the column selector and the sort label of column headers now use system texts, so you can translate them. Before, they were always in English.
+
+- The "Select row label" system text now contains the row number as `{1}`, for example "Select row {1}", so a translation can place the number where its language needs it. Before, the number was always added after the text. Its key is now `selectRowAriaLabel`.
+
+### Fixed
+
+- We fixed an issue where the "Selecting all label" property was ignored and the progress dialog used the "Select all label" text instead.
+
 ## [3.11.11] - 2026-12-07
 
 ### Changed

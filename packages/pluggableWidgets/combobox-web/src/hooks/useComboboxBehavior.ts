@@ -98,6 +98,11 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
     const chipNodesRef = useRef<Array<HTMLDivElement | null>>([]);
     /** Index of the chip a Backspace/Delete press is about to remove, or null. */
     const chipToRefocusRef = useRef<number | null>(null);
+    /**
+     * Set when downshift announces a removed value. The same change gives the menu a new items
+     * array, which makes downshift announce the status 200 ms later and overwrite the removal.
+     */
+    const removalAnnouncedRef = useRef(false);
 
     const ids = useMemo(() => snapshot.options.map(option => option.id), [snapshot.options]);
     const captions = useMemo(() => {
@@ -133,7 +138,8 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
         selectedItems: selectedIds,
         itemToString: captionOf,
         getA11yRemovalMessage(options) {
-            return `${options.itemToString(options.removedSelectedItem)} has been removed.`;
+            removalAnnouncedRef.current = true;
+            return t("a11yValueRemoved", options.itemToString(options.removedSelectedItem));
         },
         onSelectedItemsChange({ selectedItems: next = [] }) {
             for (const id of selectedIds) {
@@ -257,10 +263,17 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
         // A single-select menu opens on its first option; a multi-select opens with no highlight.
         defaultHighlightedIndex: multi ? undefined : 0,
         stateReducer,
+        getA11ySelectionMessage({ selectedItem, itemToString }) {
+            return selectedItem ? t("a11yOptionSelected", itemToString(selectedItem)) : "";
+        },
         getA11yStatusMessage(options) {
+            if (removalAnnouncedRef.current) {
+                removalAnnouncedRef.current = false;
+                return "";
+            }
             if (multi) {
                 let message =
-                    selectedIds.length > 0 ? `${t("a11ySelectedValue", selectedIds.map(captionOf).join(","))}. ` : "";
+                    selectedIds.length > 0 ? `${t("a11ySelectedValue", selectedIds.map(captionOf).join(", "))}. ` : "";
                 if (!options.resultCount) {
                     return t("a11yNoOption");
                 }
@@ -277,7 +290,7 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
             let message = selectedItem
                 ? current
                     ? `${t("a11ySelectedValue", selectedItem)}. `
-                    : "No options selected."
+                    : t("a11yNoOptionSelected")
                 : "";
             if (!options.isOpen) {
                 return message;

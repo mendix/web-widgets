@@ -5,6 +5,7 @@ import { CalendarContainerProps } from "../typings/CalendarProps";
 import { CalendarPropsBuilder } from "./helpers/CalendarPropsBuilder";
 import { useCalendarEvents } from "./helpers/useCalendarEvents";
 import { useLocalizer } from "./helpers/useLocalizer";
+import { useTexts } from "./texts/useTexts";
 import { DnDCalendar } from "./utils/calendar-utils";
 import { constructWrapperStyle } from "./utils/style-utils";
 import "./ui/Calendar.scss";
@@ -15,8 +16,9 @@ export default function MxCalendar(props: CalendarContainerProps): ReactElement 
     // and not on every re-render
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const wrapperStyle = useMemo(() => constructWrapperStyle(props), []);
+    const texts = useTexts(props.texts);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    const calendarController = useMemo(() => new CalendarPropsBuilder(props), []);
+    const calendarController = useMemo(() => new CalendarPropsBuilder(props, texts), []);
 
     // Get locale-aware localizer
     const { localizer, culture } = useLocalizer();

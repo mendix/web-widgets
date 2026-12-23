@@ -1,3 +1,4 @@
+import { observer } from "mobx-react-lite";
 import { ReactElement } from "react";
 import { EnumFilterContainer } from "@mendix/widget-plugin-dropdown-filter/containers/EnumFilterContainer";
 import { withFilterAPI } from "@mendix/widget-plugin-filtering/helpers/withFilterAPI";
@@ -6,6 +7,7 @@ import { DatagridDropdownFilterContainerProps } from "../../typings/DatagridDrop
 import { withAttrGuard } from "../hocs/withAttrGuard";
 import { withLinkedEnumStore } from "../hocs/withLinkedEnumStore";
 import { withParentProvidedEnumStore } from "../hocs/withParentProvidedEnumStore";
+import { useTextsService } from "../texts/useTextsService";
 
 export function AttrFilter(props: DatagridDropdownFilterContainerProps): ReactElement {
     if (props.attrChoice === "auto") {
@@ -15,23 +17,30 @@ export function AttrFilter(props: DatagridDropdownFilterContainerProps): ReactEl
     return <LinkedAttrFilter {...props} />;
 }
 
-const AutoAttrFilter = withParentProvidedEnumStore(Connector);
-
-const LinkedAttrFilter = withAttrGuard(withFilterAPI(withLinkedEnumStore(Connector)));
-
-function Connector(props: DatagridDropdownFilterContainerProps & EnumFilterProps): ReactElement {
+const Connector = observer(function Connector(
+    props: DatagridDropdownFilterContainerProps & EnumFilterProps
+): ReactElement {
+    const texts = useTextsService(props);
     return (
         <EnumFilterContainer
             {...props}
+            ariaLabel={texts.ariaLabel}
+            emptyOptionCaption={texts.emptyOptionCaption}
+            emptySelectionCaption={texts.emptySelectionCaption}
+            placeholder={texts.placeholder}
+            clearSelectionButtonLabel={texts.clearSelectionButtonLabel}
+            showOptionsButtonLabel={texts.showOptionsButtonLabel}
+            currentFilterValuesLabel={texts.currentFilterValuesLabel}
+            selectionNotAppliedCaption={texts.selectionNotAppliedCaption}
             multiselect={props.multiSelect}
-            ariaLabel={props.ariaLabel?.value ?? ""}
             className={props.class}
             styles={props.style}
-            emptyOptionCaption={props.emptyOptionCaption?.value ?? ""}
-            emptySelectionCaption={props.emptySelectionCaption?.value ?? ""}
-            placeholder={props.filterInputPlaceholderCaption?.value ?? ""}
             defaultValue={props.defaultValue?.value}
             parentChannelName={props.parentChannelName}
         />
     );
-}
+});
+
+const AutoAttrFilter = withParentProvidedEnumStore(Connector);
+
+const LinkedAttrFilter = withAttrGuard(withFilterAPI(withLinkedEnumStore(Connector)));

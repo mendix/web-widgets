@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The drop-down filter now requires Mendix 11.18 or newer.
+
+- We moved the texts of the drop-down filter to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single drop-down filter. When you update the widget in Studio Pro 11.18 or newer, the values you set for the moved text properties stay as overrides on each drop-down filter.
+
+- The texts have English and Dutch defaults. If your app uses another language, such as German, translate them in App Explorer > System texts.
+
+### Changed
+
+- The labels of the clear button and the show options button, and the screen reader text for the selected values, now use system texts, so you can translate them. Before, they were always in English.
+
+- The "1 item selected (but not applied)" text, which a searchable single-selection filter shows when its selected value isn't among the options, now uses a system text with the number of selected values as `{1}`, so you can translate it. Before, it was always in English.
+
+- The list of options of the drop-down filter now has an accessible name: the "Input label" text, "filter" by default, the same as the input.
+
 ## [3.11.10] - 2026-11-17
 
 ### Fixed

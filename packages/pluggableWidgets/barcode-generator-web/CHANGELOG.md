@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The barcode generator now requires Mendix 11.18 or newer.
+
+- We moved the "Empty message", "Button text" and "Button aria-label" texts of the barcode generator to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single barcode generator. When you update the widget in Studio Pro 11.18 or newer, the values you set for these properties stay as overrides on each barcode generator.
+
+### Changed
+
+- The messages shown when a barcode or Data Matrix can't be generated are now system texts, so you can translate them. Before, they were always in English.
+
 ## [1.1.1] - 2026-12-07
 
 ### Security

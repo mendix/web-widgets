@@ -3,6 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render, RenderResult } from "vitest-browser-react";
 import { expectAccessible } from "@mendix/component-tests/a11y";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import {
     dynamic,
     EditableValueBuilder,
@@ -12,6 +13,7 @@ import {
     ReferenceSetValueBuilder
 } from "@mendix/widget-plugin-test-utils";
 import CheckboxRadioSelection from "../src/CheckboxRadioSelection";
+import { optionSelectorTextDefaults } from "../src/texts/system-texts.defaults";
 import type { CheckboxRadioSelectionContainerProps } from "../typings/CheckboxRadioSelectionProps";
 
 type Props = CheckboxRadioSelectionContainerProps;
@@ -38,6 +40,7 @@ function baseProps(patch: Partial<Props>): Props {
         customEditabilityExpression: dynamic.available(false),
         readOnlyStyle: "bordered",
         ariaRequired: dynamic.available(false),
+        texts: mockTexts(optionSelectorTextDefaults),
         ...patch
     };
 }

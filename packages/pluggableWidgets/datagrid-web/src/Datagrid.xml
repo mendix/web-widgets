@@ -340,14 +340,6 @@
                         <enumerationValue key="both">Both</enumerationValue>
                     </enumerationValues>
                 </property>
-                <property key="loadMoreButtonCaption" type="textTemplate" required="false">
-                    <caption>Load more caption</caption>
-                    <description />
-                    <translations>
-                        <translation lang="en_US">Load More</translation>
-                        <translation lang="nl_NL">Laad meer</translation>
-                    </translations>
-                </property>
                 <property key="dynamicPageSize" type="attribute" required="false">
                     <caption>Page size attribute</caption>
                     <description>Attribute to set the page size dynamically.</description>
@@ -450,117 +442,225 @@
             </propertyGroup>
         </propertyGroup>
         <propertyGroup caption="Texts">
-            <propertyGroup caption="Aria labels">
-                <property key="filterSectionTitle" type="textTemplate" required="false">
-                    <caption>Filter section</caption>
-                    <description>Assistive technology will read this upon reaching a filtering or sorting section.</description>
-                </property>
-                <property key="exportDialogLabel" type="textTemplate" required="false">
-                    <caption>Export progress</caption>
-                    <description>Assistive technology will read this upon reaching a export dialog.</description>
-                    <translations>
-                        <translation lang="en_US">Export progress</translation>
-                        <translation lang="nl_NL">Exportvoortgang</translation>
-                    </translations>
-                </property>
-                <property key="cancelExportLabel" type="textTemplate" required="false">
-                    <caption>Cancel data export</caption>
-                    <description>Assistive technology will read this upon reaching a cancel button.</description>
-                    <translations>
-                        <translation lang="en_US">Cancel data export</translation>
-                        <translation lang="nl_NL">Gegevensexport annuleren</translation>
-                    </translations>
-                </property>
-                <property key="selectRowLabel" type="textTemplate" required="false">
-                    <caption>Select row label</caption>
-                    <description>If selection is enabled, assistive technology will read this upon reaching a checkbox.</description>
-                    <translations>
-                        <translation lang="en_US">Select row</translation>
-                        <translation lang="nl_NL">Rij selecteren</translation>
-                    </translations>
-                </property>
-                <property key="selectAllRowsLabel" type="textTemplate" required="false">
-                    <caption>Select all label</caption>
-                    <description>If selection is enabled, assistive technology will read this upon reaching 'Select all' checkbox.</description>
-                    <translations>
-                        <translation lang="en_US">Select all rows</translation>
-                        <translation lang="nl_NL">Selecteer alle rijen</translation>
-                    </translations>
-                </property>
-                <property key="singleSelectionColumnLabel" type="textTemplate" required="false">
-                    <caption>Single selection column label</caption>
-                    <description>If single selection is enabled, assistive technology will read this for the selection column header.</description>
-                    <translations>
-                        <translation lang="en_US">Select single row</translation>
-                        <translation lang="nl_NL">Selecteer enkele rij</translation>
-                    </translations>
-                </property>
-                <property key="selectingAllLabel" type="textTemplate" required="false">
-                    <caption>Selecting all label</caption>
-                    <description>ARIA label for the progress dialog when selecting all items</description>
-                    <translations>
-                        <translation lang="en_US">Selecting all items...</translation>
-                        <translation lang="nl_NL">Alle items selecteren...</translation>
-                    </translations>
-                </property>
-                <property key="cancelSelectionLabel" type="textTemplate" required="false">
-                    <caption>Cancel selection label</caption>
-                    <description>ARIA label for the cancel button in the selection progress dialog</description>
-                    <translations>
-                        <translation lang="en_US">Cancel selection</translation>
-                        <translation lang="nl_NL">Selectie annuleren</translation>
-                    </translations>
-                </property>
-            </propertyGroup>
-            <propertyGroup caption="Captions">
-                <property key="selectedCountTemplateSingular" type="textTemplate" required="false">
-                    <caption>Row count singular</caption>
-                    <description>Must include '%d' to denote number position</description>
-                    <translations>
-                        <translation lang="en_US">%d row selected</translation>
-                        <translation lang="nl_NL">%d rij geselecteerd</translation>
-                    </translations>
-                </property>
-                <property key="selectedCountTemplatePlural" type="textTemplate" required="false">
-                    <caption>Row count plural</caption>
-                    <description>Must include '%d' to denote number position</description>
-                    <translations>
-                        <translation lang="en_US">%d rows selected</translation>
-                        <translation lang="nl_NL">%d rijen geselecteerd</translation>
-                    </translations>
-                </property>
-                <property key="selectAllText" type="textTemplate">
-                    <caption>Select all text</caption>
-                    <description />
-                    <translations>
-                        <translation lang="en_US">Select all rows in the data source</translation>
-                        <translation lang="nl_NL">Selecteer alle rijen in de gegevensbron</translation>
-                    </translations>
-                </property>
-                <property key="selectAllTemplate" type="textTemplate">
-                    <caption>Select all template</caption>
-                    <description>This caption used when total count is available.</description>
-                    <translations>
-                        <translation lang="en_US">Select all %d rows in the data source</translation>
-                        <translation lang="nl_NL">Selecteer alle %d rijen in de gegevensbron</translation>
-                    </translations>
-                </property>
-                <property key="allSelectedText" type="textTemplate">
-                    <caption>Select status template</caption>
-                    <description />
-                    <translations>
-                        <translation lang="en_US">All %d rows selected.</translation>
-                        <translation lang="nl_NL">Alle %d rijen geselecteerd.</translation>
-                    </translations>
-                </property>
-                <property key="clearSelectionButtonLabel" type="textTemplate" required="false">
-                    <caption>Clear selection label</caption>
-                    <description>Customize the label of the 'Clear section' button</description>
-                    <translations>
-                        <translation lang="en_US">Clear selection</translation>
-                        <translation lang="nl_NL">Selectie wissen</translation>
-                    </translations>
-                </property>
+            <propertyGroup caption="System texts">
+                <systemProperty key="Text">
+                    <text key="filterSectionTitle" replaces="filterSectionTitle">
+                        <caption>Filter section</caption>
+                        <translations>
+                            <translation lang="en_US">Filters</translation>
+                            <translation lang="nl_NL">Filters</translation>
+                        </translations>
+                    </text>
+                    <text key="exportDialogLabel" replaces="exportDialogLabel">
+                        <caption>Export progress</caption>
+                        <translations>
+                            <translation lang="en_US">Export progress</translation>
+                            <translation lang="nl_NL">Exportvoortgang</translation>
+                        </translations>
+                    </text>
+                    <text key="cancelExportLabel" replaces="cancelExportLabel">
+                        <caption>Cancel data export</caption>
+                        <translations>
+                            <translation lang="en_US">Cancel data export</translation>
+                            <translation lang="nl_NL">Gegevensexport annuleren</translation>
+                        </translations>
+                    </text>
+                    <text key="selectRowAriaLabel">
+                        <caption>Select row label</caption>
+                        <translations>
+                            <translation lang="en_US">Select row {1}</translation>
+                            <translation lang="nl_NL">Rij {1} selecteren</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Row number" />
+                        </parameters>
+                    </text>
+                    <text key="selectAllRowsLabel" replaces="selectAllRowsLabel">
+                        <caption>Select all label</caption>
+                        <translations>
+                            <translation lang="en_US">Select all rows</translation>
+                            <translation lang="nl_NL">Selecteer alle rijen</translation>
+                        </translations>
+                    </text>
+                    <text key="singleSelectionColumnLabel" replaces="singleSelectionColumnLabel">
+                        <caption>Single selection column label</caption>
+                        <translations>
+                            <translation lang="en_US">Select single row</translation>
+                            <translation lang="nl_NL">Selecteer enkele rij</translation>
+                        </translations>
+                    </text>
+                    <text key="selectingAllLabel" replaces="selectingAllLabel">
+                        <caption>Selecting all label</caption>
+                        <translations>
+                            <translation lang="en_US">Selecting all items...</translation>
+                            <translation lang="nl_NL">Alle items selecteren...</translation>
+                        </translations>
+                    </text>
+                    <text key="cancelSelectionLabel" replaces="cancelSelectionLabel">
+                        <caption>Cancel selection label</caption>
+                        <translations>
+                            <translation lang="en_US">Cancel selection</translation>
+                            <translation lang="nl_NL">Selectie annuleren</translation>
+                        </translations>
+                    </text>
+                    <text key="selectedCountTemplateSingular" replaces="selectedCountTemplateSingular">
+                        <caption>Row count singular</caption>
+                        <translations>
+                            <translation lang="en_US">{1} row selected</translation>
+                            <translation lang="nl_NL">{1} rij geselecteerd</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Count" />
+                        </parameters>
+                    </text>
+                    <text key="selectedCountTemplatePlural" replaces="selectedCountTemplatePlural">
+                        <caption>Row count plural</caption>
+                        <translations>
+                            <translation lang="en_US">{1} rows selected</translation>
+                            <translation lang="nl_NL">{1} rijen geselecteerd</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Count" />
+                        </parameters>
+                    </text>
+                    <text key="selectAllText" replaces="selectAllText">
+                        <caption>Select all text</caption>
+                        <translations>
+                            <translation lang="en_US">Select all rows in the data source</translation>
+                            <translation lang="nl_NL">Selecteer alle rijen in de gegevensbron</translation>
+                        </translations>
+                    </text>
+                    <text key="selectAllTemplate" replaces="selectAllTemplate">
+                        <caption>Select all template</caption>
+                        <translations>
+                            <translation lang="en_US">Select all {1} rows in the data source</translation>
+                            <translation lang="nl_NL">Selecteer alle {1} rijen in de gegevensbron</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Count" />
+                        </parameters>
+                    </text>
+                    <text key="allSelectedText" replaces="allSelectedText">
+                        <caption>Select status template</caption>
+                        <translations>
+                            <translation lang="en_US">All {1} rows selected.</translation>
+                            <translation lang="nl_NL">Alle {1} rijen geselecteerd.</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Count" />
+                        </parameters>
+                    </text>
+                    <text key="clearSelectionButtonLabel" replaces="clearSelectionButtonLabel">
+                        <caption>Clear selection label</caption>
+                        <translations>
+                            <translation lang="en_US">Clear selection</translation>
+                            <translation lang="nl_NL">Selectie wissen</translation>
+                        </translations>
+                    </text>
+                    <text key="loadMoreButtonCaption" replaces="loadMoreButtonCaption">
+                        <caption>Load more caption</caption>
+                        <translations>
+                            <translation lang="en_US">Load More</translation>
+                            <translation lang="nl_NL">Laad meer</translation>
+                        </translations>
+                    </text>
+                    <text key="paginationAriaLabel">
+                        <caption>Pagination</caption>
+                        <translations>
+                            <translation lang="en_US">Pagination</translation>
+                            <translation lang="nl_NL">Paginering</translation>
+                        </translations>
+                    </text>
+                    <text key="firstPageAriaLabel">
+                        <caption>First page button</caption>
+                        <translations>
+                            <translation lang="en_US">Go to first page</translation>
+                            <translation lang="nl_NL">Ga naar de eerste pagina</translation>
+                        </translations>
+                    </text>
+                    <text key="previousPageAriaLabel">
+                        <caption>Previous page button</caption>
+                        <translations>
+                            <translation lang="en_US">Go to previous page</translation>
+                            <translation lang="nl_NL">Ga naar de vorige pagina</translation>
+                        </translations>
+                    </text>
+                    <text key="nextPageAriaLabel">
+                        <caption>Next page button</caption>
+                        <translations>
+                            <translation lang="en_US">Go to next page</translation>
+                            <translation lang="nl_NL">Ga naar de volgende pagina</translation>
+                        </translations>
+                    </text>
+                    <text key="lastPageAriaLabel">
+                        <caption>Last page button</caption>
+                        <translations>
+                            <translation lang="en_US">Go to last page</translation>
+                            <translation lang="nl_NL">Ga naar de laatste pagina</translation>
+                        </translations>
+                    </text>
+                    <text key="pagingStatusRangeWithTotal">
+                        <caption>Paging status</caption>
+                        <translations>
+                            <translation lang="en_US">{1} to {2} of {3}</translation>
+                            <translation lang="nl_NL">{1} tot {2} van {3}</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="First item" />
+                            <parameter caption="Last item" />
+                            <parameter caption="Total items" />
+                        </parameters>
+                    </text>
+                    <text key="pagingStatusRange">
+                        <caption>Paging status without total</caption>
+                        <translations>
+                            <translation lang="en_US">{1} to {2}</translation>
+                            <translation lang="nl_NL">{1} tot {2}</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="First item" />
+                            <parameter caption="Last item" />
+                        </parameters>
+                    </text>
+                    <text key="pagingStatusCountWithTotal">
+                        <caption>Loaded items status</caption>
+                        <translations>
+                            <translation lang="en_US">{1} of {2}</translation>
+                            <translation lang="nl_NL">{1} van {2}</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Item count" />
+                            <parameter caption="Total items" />
+                        </parameters>
+                    </text>
+                    <text key="pagingStatusAriaLabel">
+                        <caption>Paging status for assistive technology</caption>
+                        <translations>
+                            <translation lang="en_US">Currently showing {1}</translation>
+                            <translation lang="nl_NL">Momenteel weergegeven: {1}</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Status" />
+                        </parameters>
+                    </text>
+                    <text key="columnSelectorLabel">
+                        <caption>Column selector</caption>
+                        <translations>
+                            <translation lang="en_US">Column selector</translation>
+                            <translation lang="nl_NL">Kolomselectie</translation>
+                        </translations>
+                    </text>
+                    <text key="sortColumnAriaLabel">
+                        <caption>Sort column button</caption>
+                        <translations>
+                            <translation lang="en_US">sort {1}</translation>
+                            <translation lang="nl_NL">sorteer {1}</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Column caption" />
+                        </parameters>
+                    </text>
+                </systemProperty>
             </propertyGroup>
         </propertyGroup>
     </properties>

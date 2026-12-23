@@ -1,19 +1,29 @@
+import "@testing-library/jest-dom";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { AttributeMetaData, EditableValue } from "mendix";
+import { createContext } from "react";
+import { CalendarContainer } from "react-datepicker";
 import { FilterAPI } from "@mendix/widget-plugin-filtering/context";
 import { DateInputFilterStore } from "@mendix/widget-plugin-filtering/stores/input/DateInputFilterStore";
 import { ObservableFilterHost } from "@mendix/widget-plugin-filtering/typings/ObservableFilterHost";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import {
     actionValue,
     dynamic,
     EditableValueBuilder,
     ListAttributeValueBuilder
 } from "@mendix/widget-plugin-test-utils";
-import "@testing-library/jest-dom";
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { AttributeMetaData, EditableValue } from "mendix";
-import { createContext } from "react";
 import { DatagridDateFilterContainerProps } from "../../../typings/DatagridDateFilterProps";
 import { MXGlobalObject, MXLocaleDates, MXSessionConfig, MXSessionLocale } from "../../../typings/global";
 import DatagridDateFilter from "../../DatagridDateFilter";
+import { TextsService } from "../../services/Texts.service";
+import { dateFilterTextDefaults } from "../../system-texts.defaults";
+
+jest.mock("../../services/Texts.service", () => {
+    const actual = jest.requireActual("../../services/Texts.service");
+    return { TextsService: jest.fn(gate => new actual.TextsService(gate)) };
+});
 
 function createMXObjectMock(
     code: string,
@@ -89,7 +99,8 @@ const commonProps: DatagridDateFilterContainerProps = {
     defaultFilter: "equal" as const,
     adjustable: true,
     attrChoice: "auto",
-    attributes: []
+    attributes: [],
+    texts: mockTexts(dateFilterTextDefaults)
 };
 
 const mxObject = createMXObjectMock("en_US", "en-US");
@@ -140,7 +151,7 @@ describe("Date Filter", () => {
                         {...commonProps}
                         onChange={action}
                         valueAttribute={attribute}
-                        placeholder={dynamic.available("Placeholder")}
+                        texts={mockTexts(dateFilterTextDefaults, { placeholder: "Placeholder" })}
                     />
                 );
 
@@ -148,6 +159,40 @@ describe("Date Filter", () => {
 
                 expect(action.execute).toHaveBeenCalledTimes(1);
                 expect(attribute.setValue).toHaveBeenCalledTimes(1);
+            });
+
+            it("builds its texts once and follows the latest texts prop", () => {
+                jest.mocked(TextsService).mockClear();
+                const { rerender } = render(<DatagridDateFilter {...commonProps} />);
+
+                rerender(
+                    <DatagridDateFilter
+                        {...commonProps}
+                        texts={mockTexts(dateFilterTextDefaults, { screenReaderInputCaption: "Datumfilter" })}
+                    />
+                );
+
+                expect(TextsService).toHaveBeenCalledTimes(1);
+                expect(screen.getByRole("textbox", { name: "Datumfilter" })).toBeInTheDocument();
+            });
+
+            it("labels the controls with the system texts", async () => {
+                const texts = mockTexts(dateFilterTextDefaults, {
+                    screenReaderButtonCaption: "Filtertype selecteren",
+                    screenReaderCalendarCaption: "Kalender tonen",
+                    screenReaderInputCaption: "Datumfilter",
+                    filterTypeEqual: "Gelijk aan",
+                    filterTypeBetween: "Tussen"
+                });
+                render(<DatagridDateFilter {...commonProps} texts={texts} />);
+
+                expect(screen.getByRole("button", { name: "Kalender tonen" })).toBeInTheDocument();
+                expect(screen.getByRole("textbox", { name: "Datumfilter" })).toBeInTheDocument();
+
+                await userEvent.click(screen.getByRole("combobox", { name: "Gelijk aan" }));
+
+                expect(screen.getByRole("listbox", { name: "Filtertype selecteren" })).toBeInTheDocument();
+                expect(screen.getByRole("option", { name: "Tussen" })).toBeInTheDocument();
             });
 
             describe("with defaultValue", () => {
@@ -348,6 +393,98 @@ describe("Date Filter", () => {
             const columns = screen.getAllByRole("columnheader");
             const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
             names.forEach((name, index) => expect(columns[index]).toHaveAccessibleName(name));
+        });
+
+        it("names the input and the calendar button in English by default", () => {
+            window.mx = createMXObjectMock("en_US", "en-US");
+            render(<DatagridDateFilter {...commonProps} />);
+
+            expect(screen.getByRole("textbox", { name: "date filter" })).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Show calendar" })).toBeInTheDocument();
+        });
+
+        it("names the calendar parts in English by default", async () => {
+            window.mx = createMXObjectMock("en_US", "en-US");
+            render(<DatagridDateFilter {...commonProps} defaultValue={dynamic.available(new Date("2021-12-10"))} />);
+
+            await openCalendar();
+
+            expect(screen.getByRole("dialog", { name: "Choose Date" })).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Previous Month" })).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Next Month" })).toBeInTheDocument();
+            expect(screen.getByRole("rowgroup", { name: "Month December, 2021" })).toBeInTheDocument();
+            expect(screen.getByRole("gridcell", { name: "Choose Friday, December 10th, 2021" })).toBeInTheDocument();
+        });
+
+        it("names the calendar parts with the translated system texts and the session language", async () => {
+            window.mx = createMXObjectMock("nl_NL", "nl-NL", 1, { date: "d-M-yyyy", datetime: "", time: "" });
+            const texts = mockTexts(dateFilterTextDefaults, {
+                screenReaderCalendarDialogCaption: "Datum kiezen",
+                screenReaderPreviousMonthCaption: "Vorige maand",
+                screenReaderNextMonthCaption: "Volgende maand",
+                screenReaderMonthPrefix: "Maand",
+                screenReaderDayPrefix: "Kies"
+            });
+            render(
+                <DatagridDateFilter
+                    {...commonProps}
+                    texts={texts}
+                    defaultValue={dynamic.available(new Date("2021-12-10"))}
+                />
+            );
+
+            await openCalendar();
+
+            expect(screen.getByRole("dialog", { name: "Datum kiezen" })).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Vorige maand" })).toHaveTextContent("Vorige maand");
+            expect(screen.getByRole("button", { name: "Volgende maand" })).toHaveTextContent("Volgende maand");
+            expect(screen.getByRole("rowgroup", { name: "Maand december, 2021" })).toBeInTheDocument();
+            expect(screen.getByRole("gridcell", { name: "Kies vrijdag 10 december 2021" })).toBeInTheDocument();
+        });
+
+        it("renders the library's calendar container, named by the system text", async () => {
+            window.mx = createMXObjectMock("en_US", "en-US");
+            render(
+                <DatagridDateFilter
+                    {...commonProps}
+                    texts={mockTexts(dateFilterTextDefaults, { screenReaderCalendarDialogCaption: "Datum kiezen" })}
+                    defaultValue={dynamic.available(new Date("2021-12-10"))}
+                />
+            );
+
+            await openCalendar();
+
+            const dialog = screen.getByRole("dialog", { name: "Datum kiezen" });
+            expect(dialog).toHaveAttribute("aria-modal", "true");
+            expect(dialog).toHaveClass("react-datepicker");
+
+            const { container } = render(<CalendarContainer className={dialog.className} />);
+            const libraryContainer = container.firstElementChild as Element;
+            expect(attributesOf(dialog)).toEqual({ ...attributesOf(libraryContainer), "aria-label": "Datum kiezen" });
+        });
+
+        it("names the clear button of a range with the system text", async () => {
+            window.mx = createMXObjectMock("en_US", "en-US");
+            const { rerender } = render(
+                <DatagridDateFilter
+                    {...commonProps}
+                    defaultFilter="between"
+                    defaultStartDate={dynamic.available(new Date("2021-12-10"))}
+                />
+            );
+
+            expect(screen.getByRole("button", { name: "Clear" })).toBeInTheDocument();
+
+            rerender(
+                <DatagridDateFilter
+                    {...commonProps}
+                    defaultFilter="between"
+                    defaultStartDate={dynamic.available(new Date("2021-12-10"))}
+                    texts={mockTexts(dateFilterTextDefaults, { screenReaderClearButtonCaption: "Wissen" })}
+                />
+            );
+
+            expect(screen.getByRole("button", { name: "Wissen" })).toBeInTheDocument();
         });
 
         it("has correct short week days for en-US and starts week at Monday", async () => {
@@ -612,3 +749,7 @@ describe("Date Filter", () => {
         });
     });
 });
+
+function attributesOf(element: Element): Record<string, string> {
+    return Object.fromEntries(Array.from(element.attributes, attribute => [attribute.name, attribute.value]));
+}

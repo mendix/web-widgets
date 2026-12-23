@@ -1,19 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { ToolbarProps } from "react-big-calendar";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 
+import { buildCalendarMessages } from "../../texts/calendar-messages";
+import { calendarTextDefaults } from "../../texts/system-texts.defaults";
 import { createConfigurableToolbar, CustomToolbar, ResolvedToolbarItem } from "../Toolbar";
 
-const localizer = {
-    messages: {
-        today: "Today",
-        day: "Day",
-        week: "Week",
-        month: "Month",
-        agenda: "Agenda"
-        // Deliberately no "year" key: react-big-calendar's Messages type has none,
-        // this is the exact condition that produced a blank Year button (B1).
-    }
-} as any;
+const localizer = { messages: buildCalendarMessages(mockTexts(calendarTextDefaults)) } as any;
 
 function baseToolbarProps(overrides: Record<string, unknown> = {}): ToolbarProps {
     return {
@@ -53,12 +46,69 @@ describe("CustomToolbar (Standard mode)", () => {
         expect(onView).toHaveBeenCalledWith("year");
     });
 
+    it("names the previous and next icon buttons", () => {
+        render(<CustomToolbar {...baseToolbarProps()} />);
+
+        expect(screen.getByRole("button", { name: "Previous" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Next" })).toBeTruthy();
+    });
+
+    it("names the previous and next icon buttons with the translated system texts", () => {
+        const dutch = {
+            messages: buildCalendarMessages(
+                mockTexts(calendarTextDefaults, { previousButtonLabel: "Vorige", nextButtonLabel: "Volgende" })
+            )
+        } as any;
+        const onNavigate = jest.fn();
+        render(<CustomToolbar {...baseToolbarProps({ localizer: dutch, onNavigate })} />);
+
+        screen.getByRole("button", { name: "Vorige" }).click();
+        screen.getByRole("button", { name: "Volgende" }).click();
+
+        expect(onNavigate.mock.calls).toEqual([["PREV"], ["NEXT"]]);
+    });
+
     it("renders Atlas icons instead of glyphicons for previous and next buttons", () => {
         const { container } = render(<CustomToolbar {...baseToolbarProps()} />);
 
         expect(container.querySelector(".mx-icon-filled.mx-icon-controls-backward")).toBeTruthy();
         expect(container.querySelector(".mx-icon-filled.mx-icon-controls-forward")).toBeTruthy();
         expect(container.querySelector(".glyphicon")).toBeNull();
+    });
+});
+
+describe("toolbar captions", () => {
+    const dutch = {
+        messages: buildCalendarMessages(
+            mockTexts(calendarTextDefaults, {
+                todayCaption: "Vandaag",
+                dayViewCaption: "Dag",
+                monthViewCaption: "Maand",
+                yearViewCaption: "Jaar"
+            })
+        )
+    } as any;
+
+    it("uses the translated system texts in the standard toolbar", () => {
+        render(<CustomToolbar {...baseToolbarProps({ localizer: dutch, views: ["day", "month", "year"] })} />);
+
+        for (const name of ["Vandaag", "Dag", "Maand", "Jaar"]) {
+            expect(screen.getByRole("button", { name })).toBeTruthy();
+        }
+        expect(screen.queryByRole("button", { name: "Today" })).toBeNull();
+    });
+
+    it("uses the translated system texts for custom toolbar items without a caption", () => {
+        const Toolbar = createConfigurableToolbar([
+            { itemType: "today", position: "left", renderMode: "button" },
+            { itemType: "year", position: "right", renderMode: "button" },
+            { itemType: "month", position: "right", renderMode: "button", caption: "Overzicht" }
+        ]);
+        render(<Toolbar {...baseToolbarProps({ localizer: dutch })} />);
+
+        expect(screen.getByRole("button", { name: "Vandaag" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Jaar" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Overzicht" })).toBeTruthy();
     });
 });
 
@@ -88,6 +138,30 @@ describe("createConfigurableToolbar (Custom mode)", () => {
         render(<Toolbar {...baseToolbarProps({ view: "year" as any })} />);
 
         expect(screen.getByText("Year").closest("button")?.className).toContain("active");
+    });
+
+    it("names the previous and next items with the system texts", () => {
+        const Toolbar = createConfigurableToolbar([
+            { itemType: "previous", position: "left", renderMode: "button" },
+            { itemType: "next", position: "left", renderMode: "link" }
+        ]);
+        render(<Toolbar {...baseToolbarProps()} />);
+
+        expect(screen.getByRole("button", { name: "Previous" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Next" })).toBeTruthy();
+    });
+
+    it("names the previous and next items with their tooltip when one is set", () => {
+        const Toolbar = createConfigurableToolbar([
+            { itemType: "previous", position: "left", renderMode: "button", customButtonTooltip: "Previous week" },
+            { itemType: "next", position: "left", renderMode: "button" }
+        ]);
+        render(<Toolbar {...baseToolbarProps()} />);
+
+        const previous = screen.getByRole("button", { name: "Previous week" });
+        expect(previous.getAttribute("title")).toBe("Previous week");
+        expect(screen.queryByRole("button", { name: "Previous" })).toBeNull();
+        expect(screen.getByRole("button", { name: "Next" })).toBeTruthy();
     });
 
     it("renders Atlas icons instead of glyphicons for previous and next items", () => {

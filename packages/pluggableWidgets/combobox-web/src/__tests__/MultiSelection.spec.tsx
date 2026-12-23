@@ -3,6 +3,7 @@ jest.mock("../hooks/useFloatingMenu");
 import { act, fireEvent, render, RenderResult, waitFor } from "@testing-library/react";
 import { resetIdCounter } from "downshift";
 import { ListValue } from "mendix";
+import { mockTexts } from "@mendix/widget-plugin-grid/system-texts/testing";
 import {
     dynamic,
     EditableValueBuilder,
@@ -15,6 +16,7 @@ import {
 } from "@mendix/widget-plugin-test-utils";
 import { ComboboxContainerProps } from "../../typings/ComboboxProps";
 import Combobox from "../Combobox";
+import { comboboxTextDefaults } from "../core/system-texts.defaults";
 
 async function getInput(component: RenderResult): Promise<HTMLInputElement> {
     return (await component.findByRole("combobox")) as HTMLInputElement;
@@ -57,14 +59,13 @@ describe("Combo box (Association)", () => {
             lazyLoading: false,
             loadingType: "spinner",
             noOptionsText: dynamic.available("no options found"),
-            clearButtonAriaLabel: dynamic.available("Clear selection"),
-            removeValueAriaLabel: dynamic.available("Remove value"),
             selectAllButton: true, // Causes +1 option to be added to the menu
-            selectAllButtonCaption: dynamic.available("Select All"),
             selectionMethod: "checkbox",
-            a11ySelectedValue: dynamic.available("Selected value:"),
-            a11yOptionsAvailable: dynamic.available("Options available:"),
-            a11yInstructions: dynamic.available("a11yInstructions"),
+            texts: mockTexts(comboboxTextDefaults, {
+                selectAllButtonCaption: "Select All",
+                a11yOptionsAvailable: "Options available: {1}",
+                a11yInstructions: "a11yInstructions"
+            }),
             showFooter: false,
             databaseAttributeString: new EditableValueBuilder<string | Big>().build(),
             optionsSourceDatabaseCaptionType: "attribute",
@@ -187,27 +188,116 @@ describe("Combo box (Association)", () => {
         fireEvent.click(clearButton);
         expect(defaultProps.attributeAssociation?.setValue).toHaveBeenLastCalledWith([]);
     });
-    it("gives the clear and remove buttons a default name when their labels are empty", async () => {
+    it.each([
+        ["the default text", undefined, "obj_222 has been removed."],
+        ["a translated text", "Waarde {1} is verwijderd.", "Waarde obj_222 is verwijderd."]
+    ])("announces the removed value with %s", async (_, a11yValueRemoved, expected) => {
+        association = new ReferenceSetValueBuilder().withValue([obj("111"), obj("222")]);
+        defaultProps.attributeAssociation = association.build();
+        defaultProps.selectedItemsStyle = "boxes";
+        if (a11yValueRemoved) {
+            defaultProps.texts = mockTexts(comboboxTextDefaults, { a11yValueRemoved });
+        }
+        const component = render(<Combobox {...defaultProps} />);
+        fireEvent.click(component.getAllByRole("button", { name: "Remove value" })[1]);
+        expect(defaultProps.attributeAssociation?.setValue).toHaveBeenLastCalledWith([{ id: "obj_111" }]);
+        rerenderWithNewValue(component);
+
+        await waitFor(() => {
+            expect(document.getElementById("a11y-status-message")).toHaveTextContent(expected);
+        });
+    });
+    describe("live region after a selection change", () => {
+        beforeEach(() => jest.useFakeTimers());
+        afterEach(() => jest.useRealTimers());
+
+        it("keeps announcing the removed value while other values stay selected", () => {
+            association = new ReferenceSetValueBuilder().withValue([obj("111"), obj("222")]);
+            defaultProps.attributeAssociation = association.build();
+            defaultProps.selectedItemsStyle = "boxes";
+            const component = render(<Combobox {...defaultProps} />);
+            fireEvent.click(component.getAllByRole("button", { name: "Remove value" })[0]);
+            rerenderWithNewValue(component);
+            act(() => jest.advanceTimersByTime(400));
+
+            expect(document.getElementById("a11y-status-message")).toHaveTextContent(/^obj_111 has been removed\.$/);
+        });
+        it("announces the status when the menu opens after the last value was removed", () => {
+            defaultProps.selectedItemsStyle = "boxes";
+            const component = render(<Combobox {...defaultProps} />);
+            fireEvent.click(component.getByRole("button", { name: "Remove value" }));
+            rerenderWithNewValue(component);
+            act(() => jest.advanceTimersByTime(400));
+            expect(document.getElementById("a11y-status-message")).toHaveTextContent(/^obj_111 has been removed\.$/);
+            act(() => jest.advanceTimersByTime(1000));
+
+            fireEvent.click(component.getByRole("combobox"));
+            act(() => jest.advanceTimersByTime(400));
+
+            expect(document.getElementById("a11y-status-message")).toHaveTextContent(
+                /^Options available: 4\. a11yInstructions$/
+            );
+        });
+        it("announces the selected values, separated by a comma and a space, after selecting from the menu", () => {
+            defaultProps.selectAllButton = false;
+            const component = render(<Combobox {...defaultProps} />);
+            fireEvent.click(component.getByRole("combobox"));
+            act(() => jest.advanceTimersByTime(400));
+            fireEvent.click(component.getByRole("option", { name: "obj_222" }));
+            rerenderWithNewValue(component);
+            act(() => jest.advanceTimersByTime(400));
+
+            expect(document.getElementById("a11y-status-message")).toHaveTextContent(
+                /^Selected value: obj_111, obj_222\./
+            );
+        });
+    });
+    it("names the clear and remove buttons with their system texts", async () => {
         defaultProps.attributeAssociation = new ReferenceSetValueBuilder().withValue([obj("111"), obj("222")]).build();
         defaultProps.selectedItemsStyle = "boxes";
-        defaultProps.clearButtonAriaLabel = dynamic.available("");
-        defaultProps.removeValueAriaLabel = dynamic.available(" ");
+        defaultProps.texts = mockTexts(comboboxTextDefaults, {
+            clearButtonAriaLabel: "Selectie wissen",
+            removeValueAriaLabel: "Waarde verwijderen"
+        });
         const component = render(<Combobox {...defaultProps} />);
 
-        expect(await component.findByRole("button", { name: "Clear selection" })).toBeInTheDocument();
-        expect(component.getAllByRole("button", { name: "Remove value" })).toHaveLength(2);
+        expect(await component.findByRole("button", { name: "Selectie wissen" })).toBeInTheDocument();
+        expect(component.getAllByRole("button", { name: "Waarde verwijderen" })).toHaveLength(2);
+    });
+    it("shows the select all caption from the system texts", async () => {
+        defaultProps.texts = mockTexts(comboboxTextDefaults, { selectAllButtonCaption: "Selecteer alles" });
+        const component = render(<Combobox {...defaultProps} />);
+        fireEvent.click(await getInput(component));
+
+        expect(await component.findByText("Selecteer alles")).toBeInTheDocument();
     });
     it("announces the no-options status message when no options text is empty", async () => {
         defaultProps.selectAllButton = false;
         defaultProps.optionsSourceAssociationDataSource = list([]);
         defaultProps.noOptionsText = dynamic.available("");
-        defaultProps.a11yNoOptions = dynamic.available("No options available.");
+        defaultProps.texts = mockTexts(comboboxTextDefaults, { a11yNoOptions: "Geen opties beschikbaar." });
         const component = render(<Combobox {...defaultProps} />);
         fireEvent.click(await getInput(component));
 
         expect(component.queryAllByRole("option")).toHaveLength(0);
         await waitFor(() => {
-            expect(document.getElementById("a11y-status-message")).toHaveTextContent("No options available.");
+            expect(document.getElementById("a11y-status-message")).toHaveTextContent("Geen opties beschikbaar.");
+        });
+    });
+    it("announces the selected values, the number of options and the instructions", async () => {
+        defaultProps.attributeAssociation = new ReferenceSetValueBuilder().withValue([obj("111")]).build();
+        defaultProps.texts = mockTexts(comboboxTextDefaults, {
+            a11ySelectedValue: "Geselecteerde waarde: {1}",
+            a11yOptionsAvailable: "Aantal beschikbare opties: {1}",
+            a11yInstructions: "Gebruik de pijltjestoetsen."
+        });
+        const component = render(<Combobox {...defaultProps} />);
+        fireEvent.click(await getInput(component));
+
+        await waitFor(() => {
+            expect(document.getElementById("a11y-status-message")).toHaveTextContent(
+                /^Geselecteerde waarde: .+\. Aantal beschikbare opties: 4\. Gebruik de pijltjestoetsen\.$/
+            );
         });
     });
     it("selects all items with the Select All button", async () => {

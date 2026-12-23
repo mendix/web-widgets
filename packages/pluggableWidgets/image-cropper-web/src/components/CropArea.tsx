@@ -2,6 +2,7 @@ import { Dispatch, ReactElement, Ref, SetStateAction, SyntheticEvent, useCallbac
 import { default as ReactCrop, type Crop, type PixelCrop } from "react-image-crop";
 import { ZoomContainer } from "./ZoomContainer";
 import { WheelZoomModeEnum } from "../../typings/ImageCropperProps";
+import type { CropAriaLabels } from "../texts/cropAriaLabels";
 import { isStrayCrop, MIN_CROP_PX } from "../utils/cropGuard";
 import { CENTER_ANCHOR, type ZoomAnchor } from "../utils/cropImage";
 import { buildInitialCrop } from "../utils/initialCrop";
@@ -31,6 +32,8 @@ export interface CropAreaProps {
     wheelZoomMode: WheelZoomModeEnum;
     grayscale: boolean;
     imageRef: Ref<HTMLImageElement>;
+    loadErrorMessage: string;
+    ariaLabels: CropAriaLabels;
 }
 
 function fitToBoundary(
@@ -102,11 +105,7 @@ export function CropArea(props: CropAreaProps): ReactElement {
     const safeSrc = safeImageUri(props.src);
 
     if (loadError || !safeSrc) {
-        return (
-            <div className="widget-image-cropper__error">
-                Could not load this image. If it is a remote image, the server must allow cross-origin access.
-            </div>
-        );
+        return <div className="widget-image-cropper__error">{props.loadErrorMessage}</div>;
     }
 
     return (
@@ -124,6 +123,7 @@ export function CropArea(props: CropAreaProps): ReactElement {
                 onChange={(pixel, percent) => handleChange(pixel, percent)}
                 onComplete={pixel => handleComplete(pixel)}
                 onDragStart={() => props.onUserInteractStart?.()}
+                ariaLabels={props.ariaLabels}
                 aspect={props.aspect}
                 circularCrop={props.circular}
                 disabled={!props.resizable}

@@ -5,7 +5,10 @@ import { ReactElement, useMemo, useRef } from "react";
 import { InputWithFiltersComponent } from "@mendix/widget-plugin-filtering/controls";
 import { InputStore } from "@mendix/widget-plugin-filtering/stores/input/InputStore";
 import { parseStyle } from "@mendix/widget-plugin-platform/preview/parse-style";
+import { TextsService } from "./services/Texts.service";
 import { DatagridTextFilterPreviewProps } from "../typings/DatagridTextFilterProps";
+
+const texts = new TextsService({ props: {} });
 
 function Preview(props: DatagridTextFilterPreviewProps): ReactElement {
     const inputStores = useMemo<[InputStore, InputStore]>(
@@ -25,9 +28,9 @@ function Preview(props: DatagridTextFilterPreviewProps): ReactElement {
             onFilterChange={() => {
                 //
             }}
-            placeholder={props.placeholder}
-            screenReaderButtonCaption={props.screenReaderButtonCaption}
-            screenReaderInputCaption={props.screenReaderInputCaption}
+            placeholder={texts.placeholder}
+            screenReaderButtonCaption={texts.screenReaderButtonCaption}
+            screenReaderInputCaption={texts.screenReaderInputCaption}
             styles={parseStyle(props.style)}
         />
     );

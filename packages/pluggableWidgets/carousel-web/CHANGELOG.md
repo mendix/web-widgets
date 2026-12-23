@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The carousel now requires Mendix 11.18 or newer.
+
+### Changed
+
+- The labels of the previous and next buttons and of the pagination bullets, and the messages announced on the first and last slide, are now system texts, so you can translate them. Before, they were always in English. You translate and change them once for the whole app in the system texts editor, and you can override them for a single carousel.
+
+### Fixed
+
+- The pagination bullets are now numbered from 1, so "Go to slide 2" goes to the second slide. Before, the numbering started at 0.
+
 ## [2.4.1] - 2026-12-03
 
 ### Fixed

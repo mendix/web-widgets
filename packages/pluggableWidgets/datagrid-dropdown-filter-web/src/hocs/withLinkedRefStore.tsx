@@ -1,5 +1,5 @@
 import { AssociationMetaData, ListAttributeValue, ListExpressionValue, ListValue } from "mendix";
-import { ReactElement, useEffect } from "react";
+import { FC, ReactElement, useEffect } from "react";
 import { Alert } from "@mendix/widget-plugin-component-kit/Alert";
 import { RefFilterStore } from "@mendix/widget-plugin-dropdown-filter/stores/RefFilterStore";
 import { FilterAPI, useFilterAPI } from "@mendix/widget-plugin-filtering/context";
@@ -34,7 +34,7 @@ export interface RequiredProps {
 
 type Component<P extends object> = (props: P) => ReactElement;
 
-export function withLinkedRefStore<P extends WidgetProps>(Cmp: Component<P & RefFilterProps>): Component<P> {
+export function withLinkedRefStore<P extends WidgetProps>(Cmp: FC<P & RefFilterProps>): Component<P> {
     function StoreProvider(props: P & { filterAPI: FilterAPI }): ReactElement {
         const gate = useGate(props);
         const provider = useSetup(() => new RefStoreProvider(props.filterAPI, gate));

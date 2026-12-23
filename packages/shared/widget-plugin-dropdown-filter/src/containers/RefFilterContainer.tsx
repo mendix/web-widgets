@@ -15,15 +15,12 @@ import { TagPicker } from "../controls/tag-picker/TagPicker";
 import { useFrontendType } from "../helpers/useFrontendType";
 import { usePickerJSActions } from "../helpers/usePickerJSActions";
 import { RefFilterStore } from "../stores/RefFilterStore";
+import { DropdownFilterTexts } from "../typings/texts";
 import { SelectedItemsStyleEnum, SelectionMethodEnum } from "../typings/widget";
 
-export interface RefFilterContainerProps {
-    ariaLabel: string;
+export interface RefFilterContainerProps extends DropdownFilterTexts {
     className?: string;
     defaultValue?: string;
-    emptyOptionCaption: string;
-    emptySelectionCaption: string;
-    placeholder: string;
     filterStore: RefFilterStore;
     multiselect: boolean;
     name: string;
@@ -73,6 +70,7 @@ const SelectWidget = observer(function SelectWidget(props: RefFilterContainerPro
             className={props.className}
             style={props.styles}
             ariaLabel={props.ariaLabel}
+            clearButtonLabel={props.clearSelectionButtonLabel}
         />
     );
 });
@@ -90,6 +88,8 @@ const ComboboxWidget = observer(function ComboboxWidget(props: RefFilterContaine
             inputPlaceholder={ctrl2.inputPlaceholder}
             emptyCaption={ctrl2.emptyCaption}
             ariaLabel={props.ariaLabel}
+            clearButtonLabel={props.clearSelectionButtonLabel}
+            toggleButtonLabel={props.showOptionsButtonLabel}
             useComboboxProps={ctrl2.useComboboxProps}
             onClear={ctrl2.handleClear}
             onFocus={ctrl2.handleFocus}
@@ -124,6 +124,9 @@ const TagPickerWidget = observer(function TagPickerWidget(props: RefFilterContai
             inputPlaceholder={ctrl3.inputPlaceholder}
             emptyCaption={ctrl3.emptyCaption}
             ariaLabel={props.ariaLabel}
+            clearButtonLabel={props.clearSelectionButtonLabel}
+            toggleButtonLabel={props.showOptionsButtonLabel}
+            selectedValuesLabel={props.currentFilterValuesLabel}
             empty={ctrl3.isEmpty}
             showCheckboxes={props.selectionMethod === "checkbox"}
             selectedStyle={props.selectedItemsStyle}

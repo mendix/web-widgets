@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The drop-down sort now requires Mendix 11.18 or newer.
+
+- We moved the texts of the drop-down sort to system texts. You translate and change them once for the whole app in the system texts editor, and you can override them for a single drop-down sort. When you update the widget in Studio Pro 11.18 or newer, the values you set for the moved text properties stay as overrides on each drop-down sort. The value of "Empty option caption" stays as the caption of the empty option only. It is no longer the placeholder, so set the new "Placeholder" system text if you want one.
+
+- The texts have English and Dutch defaults. If your app uses another language, such as German, translate them in App Explorer > System texts.
+
+### Changed
+
+- The "Empty option caption", "Sort order button caption" and "Input caption" properties are now system texts. The empty option in the list keeps "Select an attribute" by default.
+
+- The placeholder of the input is now its own system text, "Placeholder", which is empty by default. Before, the "Empty option caption" was also shown as the placeholder, so if you used it for that, set the "Placeholder" text too.
+
+- The drop-down sort now has accessible names by default: "Sort by" for the input and "Sort order" for the sort order button.
+
 ## [3.11.12] - 2026-12-16
 
 ### Fixed

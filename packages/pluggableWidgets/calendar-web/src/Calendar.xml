@@ -405,5 +405,157 @@
                 </enumerationValues>
             </property>
         </propertyGroup>
+        <propertyGroup caption="Texts">
+            <propertyGroup caption="System texts">
+                <systemProperty key="Text">
+                    <text key="todayCaption">
+                        <caption>Today button caption</caption>
+                        <translations>
+                            <translation lang="en_US">Today</translation>
+                            <translation lang="nl_NL">Vandaag</translation>
+                        </translations>
+                    </text>
+                    <text key="previousButtonLabel">
+                        <caption>Previous button label</caption>
+                        <translations>
+                            <translation lang="en_US">Previous</translation>
+                            <translation lang="nl_NL">Vorige</translation>
+                        </translations>
+                    </text>
+                    <text key="nextButtonLabel">
+                        <caption>Next button label</caption>
+                        <translations>
+                            <translation lang="en_US">Next</translation>
+                            <translation lang="nl_NL">Volgende</translation>
+                        </translations>
+                    </text>
+                    <text key="dayViewCaption">
+                        <caption>Day view button caption</caption>
+                        <translations>
+                            <translation lang="en_US">Day</translation>
+                            <translation lang="nl_NL">Dag</translation>
+                        </translations>
+                    </text>
+                    <text key="weekViewCaption">
+                        <caption>Week view button caption</caption>
+                        <translations>
+                            <translation lang="en_US">Week</translation>
+                            <translation lang="nl_NL">Week</translation>
+                        </translations>
+                    </text>
+                    <text key="workWeekViewCaption">
+                        <caption>Work week view button caption</caption>
+                        <translations>
+                            <translation lang="en_US">Custom</translation>
+                            <translation lang="nl_NL">Aangepast</translation>
+                        </translations>
+                    </text>
+                    <text key="monthViewCaption">
+                        <caption>Month view button caption</caption>
+                        <translations>
+                            <translation lang="en_US">Month</translation>
+                            <translation lang="nl_NL">Maand</translation>
+                        </translations>
+                    </text>
+                    <text key="agendaViewCaption">
+                        <caption>Agenda view button caption</caption>
+                        <translations>
+                            <translation lang="en_US">Agenda</translation>
+                            <translation lang="nl_NL">Agenda</translation>
+                        </translations>
+                    </text>
+                    <text key="yearViewCaption">
+                        <caption>Year view button caption</caption>
+                        <translations>
+                            <translation lang="en_US">Year</translation>
+                            <translation lang="nl_NL">Jaar</translation>
+                        </translations>
+                    </text>
+                    <text key="allDayText">
+                        <caption>All day text</caption>
+                        <translations>
+                            <translation lang="en_US">All Day</translation>
+                            <translation lang="nl_NL">Hele dag</translation>
+                        </translations>
+                    </text>
+                    <text key="agendaDateHeader">
+                        <caption>Agenda date column header</caption>
+                        <translations>
+                            <translation lang="en_US">Date</translation>
+                            <translation lang="nl_NL">Datum</translation>
+                        </translations>
+                    </text>
+                    <text key="agendaTimeHeader">
+                        <caption>Agenda time column header</caption>
+                        <translations>
+                            <translation lang="en_US">Time</translation>
+                            <translation lang="nl_NL">Tijd</translation>
+                        </translations>
+                    </text>
+                    <text key="agendaEventHeader">
+                        <caption>Agenda event column header</caption>
+                        <translations>
+                            <translation lang="en_US">Event</translation>
+                            <translation lang="nl_NL">Afspraak</translation>
+                        </translations>
+                    </text>
+                    <text key="noEventsInRangeMessage">
+                        <caption>No events message</caption>
+                        <translations>
+                            <translation lang="en_US">There are no events in this range.</translation>
+                            <translation lang="nl_NL">Er zijn geen afspraken in deze periode.</translation>
+                        </translations>
+                    </text>
+                    <text key="showMoreCaption">
+                        <caption>Show more link</caption>
+                        <translations>
+                            <translation lang="en_US">+{1} more</translation>
+                            <translation lang="nl_NL">+{1} meer</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Number of hidden events" />
+                        </parameters>
+                    </text>
+                    <text key="untitledEventTitle">
+                        <caption>Untitled event title</caption>
+                        <translations>
+                            <translation lang="en_US">Untitled Event</translation>
+                            <translation lang="nl_NL">Afspraak zonder titel</translation>
+                        </translations>
+                    </text>
+                    <text key="yearDayNoEventsLabel">
+                        <caption>Year view day label without events</caption>
+                        <translations>
+                            <translation lang="en_US">{1}, no events</translation>
+                            <translation lang="nl_NL">{1}, geen afspraken</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Date" />
+                        </parameters>
+                    </text>
+                    <text key="yearDaySingleEventLabel">
+                        <caption>Year view day label with one event</caption>
+                        <translations>
+                            <translation lang="en_US">{1}, 1 event</translation>
+                            <translation lang="nl_NL">{1}, 1 afspraak</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Date" />
+                        </parameters>
+                    </text>
+                    <text key="yearDayEventsLabel">
+                        <caption>Year view day label with events</caption>
+                        <translations>
+                            <translation lang="en_US">{1}, {2} events</translation>
+                            <translation lang="nl_NL">{1}, {2} afspraken</translation>
+                        </translations>
+                        <parameters>
+                            <parameter caption="Date" />
+                            <parameter caption="Number of events" />
+                        </parameters>
+                    </text>
+                </systemProperty>
+            </propertyGroup>
+        </propertyGroup>
     </properties>
 </widget>

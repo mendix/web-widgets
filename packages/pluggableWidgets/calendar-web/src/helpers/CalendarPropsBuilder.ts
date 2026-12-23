@@ -1,9 +1,11 @@
 import { ObjectItem } from "mendix";
 import { DateLocalizer, Formats, View, ViewsProps } from "react-big-calendar";
+import { SystemTexts } from "@mendix/widget-plugin-grid/system-texts/main";
 import { CustomWeekController } from "./CustomWeekController";
 import { YearViewController } from "./YearViewController";
-import { CalendarContainerProps, YearDayClickViewCustomEnum } from "../../typings/CalendarProps";
+import { CalendarContainerProps, Translations, YearDayClickViewCustomEnum } from "../../typings/CalendarProps";
 import { createConfigurableToolbar, CustomToolbar, ResolvedToolbarItem } from "../components/Toolbar";
+import { buildCalendarMessages } from "../texts/calendar-messages";
 import { eventPropGetter, getTextValue } from "../utils/calendar-utils";
 import { CalendarEvent, DragAndDropCalendarProps } from "../utils/typings";
 
@@ -20,7 +22,10 @@ export class CalendarPropsBuilder {
     private timeSlots: number;
     private defaultDate?: Date;
 
-    constructor(private props: CalendarContainerProps) {
+    constructor(
+        private props: CalendarContainerProps,
+        private readonly texts: SystemTexts<Translations>
+    ) {
         this.isCustomView = props.view === "custom";
         this.defaultView = this.isCustomView ? props.defaultViewCustom : props.defaultViewStandard;
         // Collapse the mode-specific day-click view into one field early, mirroring how
@@ -60,9 +65,6 @@ export class CalendarPropsBuilder {
                 ? createConfigurableToolbar(this.toolbarItems)
                 : CustomToolbar;
 
-        // Use custom caption for work_week if provided in toolbar items, else default to "Custom"
-        const workWeekCaption = this.toolbarItems?.find(item => item.itemType === "work_week")?.caption || "Custom";
-
         // Ensure defaultView is actually enabled in views, otherwise pick the first enabled view
         const enabledViews = Object.entries(views)
             .filter(([_, enabled]) => enabled !== false)
@@ -85,7 +87,7 @@ export class CalendarPropsBuilder {
             view: effectiveView,
             // @ts-expect-error - year view is custom, not in react-big-calendar's View type
             defaultView: safeDefaultView,
-            messages: this.buildMessages(workWeekCaption),
+            messages: buildCalendarMessages(this.texts, this.isCustomView ? this.toolbarItems : undefined),
             events: this.events,
             formats,
             resizable: this.props.editable.value ?? true,
@@ -105,27 +107,6 @@ export class CalendarPropsBuilder {
             timeslots: this.timeSlots,
             ...(this.defaultDate ? { defaultDate: this.defaultDate } : {})
         };
-    }
-
-    private buildMessages(workWeekCaption: string): {
-        work_week: string;
-        allDay?: string;
-        date?: string;
-        time?: string;
-        event?: string;
-    } {
-        if (this.isCustomView && this.toolbarItems && this.toolbarItems.length > 0) {
-            const byType = new Map(this.toolbarItems.map(i => [i.itemType, i]));
-            const agenda = byType.get("agenda");
-            return {
-                work_week: workWeekCaption,
-                ...(agenda?.customViewAllDayText ? { allDay: agenda.customViewAllDayText } : {}),
-                ...(agenda?.customViewTextHeaderDate ? { date: agenda.customViewTextHeaderDate } : {}),
-                ...(agenda?.customViewTextHeaderTime ? { time: agenda.customViewTextHeaderTime } : {}),
-                ...(agenda?.customViewTextHeaderEvent ? { event: agenda.customViewTextHeaderEvent } : {})
-            } as const;
-        }
-        return { work_week: workWeekCaption } as const;
     }
 
     private buildEvents(items: ObjectItem[]): CalendarEvent[] {
@@ -150,7 +131,7 @@ export class CalendarPropsBuilder {
         } else if (this.props.titleType === "expression" && this.props.titleExpression) {
             return this.props.titleExpression.get(item)?.value ?? "";
         } else {
-            return "Untitled Event";
+            return this.texts.translate("untitledEventTitle");
         }
     }
 

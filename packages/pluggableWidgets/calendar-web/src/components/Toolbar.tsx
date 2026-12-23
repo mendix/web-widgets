@@ -3,6 +3,7 @@ import { ReactElement, useCallback } from "react";
 import { Navigate, ToolbarProps, View } from "react-big-calendar";
 import { Button } from "@mendix/widget-plugin-component-kit/Button";
 import { IconInternal } from "@mendix/widget-plugin-component-kit/IconInternal";
+import { calendarMessages } from "../utils/typings";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 
 export function CustomToolbar({ label, localizer, onNavigate, onView, view, views }: ToolbarProps): ReactElement {
@@ -14,13 +15,17 @@ export function CustomToolbar({ label, localizer, onNavigate, onView, view, view
     return (
         <div className="calendar-toolbar">
             <div className="btn-group calendar-toolbar-left">
-                <Button className="btn btn-default" onClick={handlePrev}>
+                <Button
+                    className="btn btn-default"
+                    onClick={handlePrev}
+                    aria-label={calendarMessages(localizer).previous}
+                >
                     <IconInternal icon={{ type: "icon", iconClass: "mx-icon-filled mx-icon-controls-backward" }} />
                 </Button>
                 <Button className="btn btn-default" onClick={handleToday}>
                     {localizer.messages.today}
                 </Button>
-                <Button className="btn btn-default" onClick={handleNext}>
+                <Button className="btn btn-default" onClick={handleNext} aria-label={calendarMessages(localizer).next}>
                     <IconInternal icon={{ type: "icon", iconClass: "mx-icon-filled mx-icon-controls-forward" }} />
                 </Button>
             </div>
@@ -32,9 +37,7 @@ export function CustomToolbar({ label, localizer, onNavigate, onView, view, view
             <div className="btn-group calendar-toolbar-right">
                 {Array.isArray(views) &&
                     views.map(name => {
-                        // react-big-calendar's Messages type has no "year" key (year is a custom view),
-                        // so fall back to a literal caption for it, same as createConfigurableToolbar does.
-                        const caption = (name as string) === "year" ? "Year" : localizer.messages[name];
+                        const caption = calendarMessages(localizer)[name as View | "year"];
                         return (
                             <Button
                                 key={name}
@@ -78,7 +81,8 @@ export function createConfigurableToolbar(items: ResolvedToolbarItem[]): (props:
             active = false,
             renderMode: "button" | "link" = "button",
             tooltip?: string,
-            styleClass?: string
+            styleClass?: string,
+            iconLabel?: string
         ): ReactElement => (
             <Button
                 key={key}
@@ -87,6 +91,7 @@ export function createConfigurableToolbar(items: ResolvedToolbarItem[]): (props:
                 })}
                 onClick={onClick}
                 title={tooltip}
+                aria-label={tooltip ? undefined : iconLabel}
             >
                 {content}
             </Button>
@@ -118,7 +123,8 @@ export function createConfigurableToolbar(items: ResolvedToolbarItem[]): (props:
                         false,
                         item.renderMode,
                         item.customButtonTooltip,
-                        resolveStyleClass(item)
+                        resolveStyleClass(item),
+                        calendarMessages(localizer).previous
                     );
                 case "today":
                     // Always provide a default caption for 'today' button
@@ -139,7 +145,8 @@ export function createConfigurableToolbar(items: ResolvedToolbarItem[]): (props:
                         false,
                         item.renderMode,
                         item.customButtonTooltip,
-                        resolveStyleClass(item)
+                        resolveStyleClass(item),
+                        calendarMessages(localizer).next
                     );
                 case "title":
                     // Title always shows the formatted label, regardless of caption
@@ -155,9 +162,7 @@ export function createConfigurableToolbar(items: ResolvedToolbarItem[]): (props:
                 case "agenda":
                 case "year": {
                     const name = item.itemType as View | "year";
-                    // Provide default caption from localizer messages if not specified
-                    // For year view, use custom caption or fallback to "Year"
-                    const caption = item.caption || (name === "year" ? "Year" : localizer.messages[name as View]);
+                    const caption = item.caption || calendarMessages(localizer)[name];
                     return renderButton(
                         name,
                         caption as unknown as ReactElement,
