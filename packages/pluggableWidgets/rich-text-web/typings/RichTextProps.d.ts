@@ -113,6 +113,7 @@ export interface RichTextContainerProps {
     onChangeType: OnChangeTypeEnum;
     spellCheck: boolean;
     linkValidation: boolean;
+    keepNavigationKeys: boolean;
     customFonts: CustomFontsType[];
     imageSource?: ListValue;
     imageSourceContent?: ReactNode;
@@ -163,6 +164,7 @@ export interface RichTextPreviewProps {
     onChangeType: OnChangeTypeEnum;
     spellCheck: boolean;
     linkValidation: boolean;
+    keepNavigationKeys: boolean;
     customFonts: CustomFontsPreviewType[];
     imageSource: {} | { caption: string } | { type: string } | null;
     imageSourceContent: { widgetCount: number; renderer: ComponentType<{ children: ReactNode; caption?: string }> };

@@ -74,7 +74,8 @@ describe("Rich Text runtime behaviour", () => {
             customFonts: [],
             enableDefaultUpload: true,
             linkValidation: true,
-            styleDataFormat: "inline"
+            styleDataFormat: "inline",
+            keepNavigationKeys: false
         };
     });
 
