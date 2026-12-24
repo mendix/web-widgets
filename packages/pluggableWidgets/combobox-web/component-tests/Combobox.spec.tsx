@@ -2,6 +2,7 @@ import { ReactElement } from "react";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render, RenderResult } from "vitest-browser-react";
+import { expectAccessible } from "@mendix/component-tests/a11y";
 import {
     dynamic,
     EditableValueBuilder,
@@ -9,6 +10,7 @@ import {
     ListAttributeValueBuilder,
     listExpression,
     obj,
+    ReferenceSetValueBuilder,
     ReferenceValueBuilder
 } from "@mendix/widget-plugin-test-utils";
 import Combobox from "../src/Combobox";
@@ -158,5 +160,64 @@ describe("Combobox menu", () => {
 
         expect(props.attributeAssociation!.setValue).toHaveBeenCalledWith(expect.objectContaining({ id: "obj_2" }));
         await expect.element(screen.getByRole("option").first()).not.toBeInTheDocument();
+    });
+});
+
+describe("Combobox multi selection with checkboxes", () => {
+    test("shows each option once to assistive technology, with its selected state", async () => {
+        const props = {
+            ...comboboxProps(3),
+            attributeAssociation: new ReferenceSetValueBuilder().withValue([obj("2")]).build(),
+            ariaLabel: dynamic.available("Countries")
+        };
+        const screen = await renderCombobox(props, 40);
+        await openMenu(screen);
+
+        await expect.element(screen.getByRole("option", { name: "Country 2", selected: true })).toBeVisible();
+        expect(screen.getByRole("listbox").getByRole("checkbox").elements()).toHaveLength(0);
+        await expectAccessible(menu(screen));
+    });
+
+    test("shows the check mark hint while the pointer is over an unchecked box", async () => {
+        const props = {
+            ...comboboxProps(3),
+            attributeAssociation: new ReferenceSetValueBuilder().withValue([obj("2")]).build()
+        };
+        const screen = await renderCombobox(props, 40);
+        await openMenu(screen);
+        const option = screen.getByRole("option", { name: "Country 1" }).element();
+        const input = option.querySelector("input")!;
+        const checkMark = (): string => getComputedStyle(input, "::after").content;
+
+        expect(checkMark()).toBe("none");
+
+        const box = input.getBoundingClientRect();
+        const row = option.getBoundingClientRect();
+        await page.elementLocator(option).hover({
+            position: { x: box.x - row.x + box.width / 2, y: box.y - row.y + box.height / 2 }
+        });
+
+        await expect.poll(checkMark).toBe('""');
+    });
+
+    test("toggles an option when its checkbox is clicked", async () => {
+        const props = {
+            ...comboboxProps(3),
+            attributeAssociation: new ReferenceSetValueBuilder().withValue([obj("2")]).build()
+        };
+        const screen = await renderCombobox(props, 40);
+        await openMenu(screen);
+
+        const option = screen.getByRole("option", { name: "Country 1" }).element();
+        const box = option.querySelector("input")!.getBoundingClientRect();
+        const row = option.getBoundingClientRect();
+        await page.elementLocator(option).click({
+            position: { x: box.x - row.x + box.width / 2, y: box.y - row.y + box.height / 2 }
+        });
+
+        expect(props.attributeAssociation.setValue).toHaveBeenCalledWith([
+            expect.objectContaining({ id: "obj_2" }),
+            expect.objectContaining({ id: "obj_1" })
+        ]);
     });
 });
