@@ -214,9 +214,12 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
                 case useCombobox.stateChangeTypes.ToggleButtonClick:
                 case useCombobox.stateChangeTypes.FunctionSelectItem:
                 case useCombobox.stateChangeTypes.ItemClick:
-                case useCombobox.stateChangeTypes.ControlledPropUpdatedSelectedItem:
                 case useCombobox.stateChangeTypes.InputKeyDownEnter:
                     return { ...changes, inputValue: "" };
+                // When the pointer leaves the closing menu in the same render that brings the picked value, downshift reports
+                // that value again after the first typed letter. Clearing the input here would erase the letter.
+                case useCombobox.stateChangeTypes.ControlledPropUpdatedSelectedItem:
+                    return { ...changes, inputValue: state.inputValue };
                 case useCombobox.stateChangeTypes.InputFocus:
                     return {
                         ...changes,
@@ -257,6 +260,8 @@ export function useComboboxBehavior(snapshot: ComboboxSnapshot): ComboboxBehavio
         // selectedItem is always null here, so after a pick downshift queues an update that resets it. React 19 can
         // batch that update with the next click, and downshift then reports only the update: the click is lost.
         ...(multi && { selectedItemChanged: () => false }),
+        // Without this downshift starts with the selected caption as the filter text.
+        initialInputValue: "",
         // A single-select menu opens on its first option; a multi-select opens with no highlight.
         defaultHighlightedIndex: multi ? undefined : 0,
         stateReducer,
