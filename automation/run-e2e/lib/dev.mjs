@@ -1,5 +1,5 @@
 import { spawnSync, execSync } from "node:child_process";
-import { globSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { delimiter } from "node:path";
 import { fileURLToPath } from "node:url";
 import parseArgs from "yargs-parser";
@@ -7,14 +7,16 @@ import c from "ansi-colors";
 import enquirer from "enquirer";
 import { setupTestProject } from "./setup-test-project.mjs";
 import { updateTestProject } from "./update-test-project.mjs";
-import { await200 } from "./utils.mjs";
+import { await200, packageMeta } from "./utils.mjs";
+import { getE2eTestProject } from "./families.mjs";
+import { getE2eVariants, getPlaywrightEnv, getPlaywrightProject } from "./variants.mjs";
 import * as config from "./config.mjs";
 
 export async function dev() {
     console.log(c.cyan("Run e2e tests in development environment"));
 
     const parseArgsOptions = {
-        string: ["browser"],
+        string: ["browser", "variant"],
         boolean: ["with-preps", "update-project", "setup-project"],
         default: {
             browser: "chromium",
@@ -49,19 +51,30 @@ export async function dev() {
     const packageBinariesPath = fileURLToPath(new URL("../node_modules/.bin", import.meta.url));
     process.env.PATH += `${delimiter}${packageBinariesPath}`;
     const options = parseArgs(process.argv.slice(2), parseArgsOptions);
+    const variant = findVariant(options.variant);
+    const testProject = variant?.testProject ?? getE2eTestProject(packageMeta);
+    if (variant) {
+        console.log(c.cyan(`Using e2e variant ${variant.name}: test project ${testProject.branchName}.`));
+    }
 
     if (options.withPreps || options.setupProject) {
         // Download test project from github
-        await setupTestProject();
+        await setupTestProject(testProject);
     }
     if (options.withPreps || options.updateProject) {
         // Run update project hook
-        await updateTestProject();
+        await updateTestProject(testProject);
 
         console.log(
             c.yellow(
                 [
                     `Please open and run ${config.mprFileGlob} in Studio Pro.`,
+                    ...(variant
+                        ? [
+                              `Use Studio Pro ${readVersionMap()[variant.mxVersion]}` +
+                                  `${variant.modernClient ? ", with the React client" : ""}.`
+                          ]
+                        : []),
                     "If project contains errors, then you have to resolve them manually.",
                     "Once project is running, press Enter to continue."
                 ].join("\n")
@@ -124,6 +137,31 @@ export async function dev() {
 
     console.log(c.cyan("Launch Playwright"));
     const command = "playwright";
-    const args = ["test", "--project", options.browser, "--ignore-snapshots", "--ui"];
-    spawnSync(command, args, { stdio: "inherit", shell: true });
+    const args = [
+        "test",
+        "--project",
+        getPlaywrightProject(options.browser, variant?.name),
+        "--ignore-snapshots",
+        "--ui"
+    ];
+    const env = getPlaywrightEnv(process.env, {
+        variant: variant?.name,
+        modernClient: variant ? Boolean(variant.modernClient) : Boolean(process.env.MODERN_CLIENT)
+    });
+    spawnSync(command, args, { stdio: "inherit", shell: true, env });
+}
+
+function readVersionMap() {
+    return JSON.parse(readFileSync(config.mxVersionMapPath, "utf8"));
+}
+
+function findVariant(name) {
+    if (name === undefined) {
+        return undefined;
+    }
+    const variant = getE2eVariants(packageMeta).find(entry => entry.name === name);
+    if (!variant) {
+        throw new Error(`${packageMeta.name} has no e2e variant "${name}".`);
+    }
+    return variant;
 }

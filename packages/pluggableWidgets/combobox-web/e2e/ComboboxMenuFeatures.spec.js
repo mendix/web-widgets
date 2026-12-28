@@ -4,7 +4,7 @@ import Combobox from "./utils/Combobox.pageObject";
 // The City overview page shows four comboboxes in a data view that follows the grid selection,
 // which covers the configurations the popup page lacks: starts-with filtering, custom option
 // content, filtering switched off, the select-all header and a menu footer with widgets.
-// Both the page layout and this page contain a widget named comboBox1, hence the layoutGrid1 scope.
+// Both the page layout and this page contain a widget named comboBox1, hence the scope.
 test.describe("combobox-web menu features on the city overview", () => {
     let scope;
 
@@ -13,7 +13,8 @@ test.describe("combobox-web menu features on the city overview", () => {
         await page.getByRole("button", { name: "City" }).click();
         // The country overview uses the same widget names, so wait for the city page itself.
         await expect(page).toHaveTitle(/City Overview/);
-        scope = page.locator(".mx-page .mx-name-layoutGrid1");
+        // The layout's layoutGrid1 holds the language selector. In the Dojo client .mx-page wraps the layout too.
+        scope = page.locator(".mx-name-layoutGrid1").filter({ has: page.locator(".mx-name-grid1") });
         await expect(scope.locator(".mx-name-grid1 [role=row]").nth(1)).toBeVisible({ timeout: 10000 });
     });
 

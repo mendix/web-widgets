@@ -6,6 +6,9 @@ import Combobox from "./utils/Combobox.pageObject";
 // persisted: the popup's Save button is never pressed. Do not press Escape on this page.
 
 async function clearSelection(combobox) {
+    // The input stays disabled until the association's value has loaded. Before that the widget shows no
+    // selection and no clear button, so checking earlier skips the clearing (seen with the Dojo client).
+    await expect(combobox.input).toBeEnabled();
     if ((await combobox.clearButton.count()) > 0) {
         await combobox.clearButton.click();
     }

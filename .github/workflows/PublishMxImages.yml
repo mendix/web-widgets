@@ -1,5 +1,6 @@
 name: Publish mxbuild and mxruntime images
-# Builds the images that e2e runs pull from GHCR, once per Mendix version and Dockerfile.
+# Builds the images that e2e runs pull from GHCR, once per Mendix version and Dockerfile: the latest version, and the
+# version of every e2e variant (e2eVariants in a package.json).
 # Release candidate images are built by RunE2ERCNightlies.yml itself and never published.
 
 on:
@@ -13,7 +14,7 @@ on:
     workflow_dispatch:
         inputs:
             mendix-version:
-                description: "Mendix version to publish, for example 11.17.0 (default: latest in mendix-versions.json)"
+                description: "Mendix version to publish, for example 11.17.0 (default: latest and the e2e variants' versions in mendix-versions.json)"
                 required: false
                 type: string
 
@@ -22,10 +23,37 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
-    publish:
-        name: Publish ${{ matrix.image }}
+    versions:
+        name: Plan the Mendix versions
         # Only images built from main may be published, whoever starts the run.
         if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        outputs:
+            versions: ${{ steps.versions.outputs.versions }}
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 1
+
+            - name: List the versions
+              id: versions
+              env:
+                  INPUT_VERSION: ${{ inputs.mendix-version }}
+              run: |
+                  if [ -n "$INPUT_VERSION" ]; then
+                      versions=$(jq -cn --arg version "$INPUT_VERSION" '[$version]')
+                  else
+                      keys=$(jq -cs '["latest"] + [.[] | .e2eVariants[]?.mxVersion] | unique' packages/*/*/package.json)
+                      versions=$(jq -c --argjson keys "$keys" '[.[$keys[]] | select(. != null)] | unique' automation/run-e2e/mendix-versions.json)
+                  fi
+                  echo "versions=$versions" | tee -a "$GITHUB_OUTPUT"
+
+    publish:
+        name: Publish ${{ matrix.image }} ${{ matrix.version }}
+        needs: versions
         runs-on: ubuntu-latest
         permissions:
             contents: read
@@ -34,6 +62,7 @@ jobs:
             fail-fast: false
             matrix:
                 image: [mxbuild, mxruntime]
+                version: ${{ fromJSON(needs.versions.outputs.versions) }}
         steps:
             - name: Checkout
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,10 +72,10 @@ jobs:
             - name: Resolve image name
               id: image
               env:
-                  INPUT_VERSION: ${{ inputs.mendix-version }}
+                  VERSION: ${{ matrix.version }}
                   DOCKERFILE: automation/run-e2e/docker/${{ matrix.image }}.Dockerfile
               run: |
-                  version="${INPUT_VERSION:-$(jq -r '.latest' automation/run-e2e/mendix-versions.json)}"
+                  version="$VERSION"
                   if ! [[ "$version" =~ ^[0-9]+(\.[0-9]+){2,3}$ ]]; then
                       echo "::error::Invalid Mendix version: $version"
                       exit 1

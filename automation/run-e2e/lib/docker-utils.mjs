@@ -5,6 +5,7 @@ import p from "node:path";
 import { fileURLToPath } from "node:url";
 import c from "ansi-colors";
 import { mxImageRegistry } from "./config.mjs";
+import { getPlaywrightEnv, getPlaywrightProject } from "./variants.mjs";
 
 const dockerDir = fileURLToPath(new URL("../docker", import.meta.url));
 
@@ -115,11 +116,10 @@ export function restoreWorkspaceOwnership(image, paths = ["tests", "results"]) {
     }
 }
 
-export function createDeploymentBundle(mxbuildImage, projectFile) {
+export function createDeploymentBundle(mxbuildImage, projectFile, { modernClient = false } = {}) {
     console.log(`Start building deployment bundle.`);
 
     const mprPath = `/source/${projectFile}`;
-    const modernClient = process.env.MODERN_CLIENT || "";
 
     const subCommands = [
         // 1. Update widgets in project.
@@ -128,7 +128,7 @@ export function createDeploymentBundle(mxbuildImage, projectFile) {
         //      a. Check errors.
         //      b. Prepare `deployment` dir for mxruntime.
         // Output file is not used, so put it to tmp.
-        `mxbuild ${modernClient} --output=/tmp/automation.mda ${mprPath}`
+        `mxbuild ${modernClient ? "--modern-web-client" : ""} --output=/tmp/automation.mda ${mprPath}`
     ];
     const args = [
         `--tty`,
@@ -208,22 +208,20 @@ export async function startRuntime(mxruntimeImage, mendixVersion, ip, freePort, 
     return runtimeContainerId;
 }
 
-export function startPlaywright(ip, freePort, cwd = process.cwd()) {
+/** Runs the specs in `cwd` against the app on `ip`:`freePort`, as the run of `variant` (none: the package's own). */
+export function startPlaywright(ip, freePort, cwd = process.cwd(), { variant, modernClient = false } = {}) {
     console.log(`Start e2e tests with Playwright`);
 
     const REPO_ROOT = execSync(`git rev-parse --show-toplevel`).toString().trim();
     const browserPlaywright = process.env.BROWSER_PLAYWRIGHT || "chromium";
-    // const headedMode = process.env.HEADED_MODE || "";
-    const modernClientMode = process.env.MODERN_CLIENT ? "MODERN_CLIENT=true" : "";
-    const baseURL = `URL=http://${ip}:${freePort}`;
     const startingPoint = p.resolve("/monorepo", p.relative(REPO_ROOT, cwd));
 
     console.log("Start Playwright in", startingPoint);
 
-    const args = [`--project=${browserPlaywright}`];
-    const command = [`${modernClientMode} ${baseURL} playwright test`, ...args].join(" ");
+    const command = `playwright test --project=${getPlaywrightProject(browserPlaywright, variant)}`;
+    const env = { ...getPlaywrightEnv(process.env, { variant, modernClient }), URL: `http://${ip}:${freePort}` };
 
-    execSync(command, { stdio: "inherit", cwd });
+    execSync(command, { stdio: "inherit", cwd, env });
 }
 
 export function getContainerId(containerLabel) {

@@ -14,7 +14,7 @@
         "@mendix/charts-web": 288,
         "@mendix/checkbox-radio-selection-web": 60,
         "@mendix/color-picker-web": 75,
-        "@mendix/combobox-web": 97,
+        "@mendix/combobox-web": 240,
         "@mendix/data-widgets": 200,
         "@mendix/document-viewer-web": 69,
         "@mendix/fieldset-web": 64,

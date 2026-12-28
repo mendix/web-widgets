@@ -333,15 +333,23 @@ function resolveTargetSnapshot(actualFilePath, extractedRoot, repoRoot, prefix) 
 
     const fileName = path.basename(actualFilePath);
     const snapshotBase = fileName.replace(/-actual\.png$/, "");
-    const targetFileName = `${snapshotBase}-${prefix}.png`;
+    const defaultFileName = `${snapshotBase}-${prefix}.png`;
 
     const candidatePkgDirs = extractCandidatePackageDirs(parts, testResultsIdx, repoRoot);
+    // A run against one of the package's e2e variants keeps its results in test-results/<variant>/ and its baselines
+    // under the Playwright project chromium-<variant> (automation/run-e2e/playwright.config.cjs).
+    const targetFileNameIn = pkgDir => {
+        const variant = getResultsVariant(pkgDir, parts[testResultsIdx + 1]);
+        return variant ? `${snapshotBase}-${prefixWithVariant(prefix, variant)}.png` : defaultFileName;
+    };
+    let targetFileName;
 
     // Try to find the existing snapshot in each candidate package
     for (const pkgDir of candidatePkgDirs) {
         const snapshotsDir = path.join(pkgDir, "e2e");
         // Skip packages that have no e2e directory — they're a dependent module, not the owner
         if (!fs.existsSync(snapshotsDir)) continue;
+        targetFileName = targetFileNameIn(pkgDir);
         const found = findFileInDir(snapshotsDir, targetFileName);
         if (found) {
             const packageRelDir = path.relative(repoRoot, pkgDir);
@@ -349,11 +357,14 @@ function resolveTargetSnapshot(actualFilePath, extractedRoot, repoRoot, prefix) 
         }
     }
 
-    // File doesn't exist yet (new snapshot) — use the first valid candidate with an e2e dir
+    // File doesn't exist yet (new snapshot) — put it next to the package's own baseline of the same name (a variant's
+    // first baselines), else in the first snapshots dir of the first valid candidate with an e2e dir
     for (const pkgDir of candidatePkgDirs) {
         const snapshotsDir = path.join(pkgDir, "e2e");
         if (!fs.existsSync(snapshotsDir)) continue;
-        const fallbackDir = findFirstSnapshotDir(snapshotsDir);
+        targetFileName = targetFileNameIn(pkgDir);
+        const sibling = targetFileName === defaultFileName ? null : findFileInDir(snapshotsDir, defaultFileName);
+        const fallbackDir = sibling ? path.dirname(sibling) : findFirstSnapshotDir(snapshotsDir);
         if (fallbackDir) {
             const packageRelDir = path.relative(repoRoot, pkgDir);
             return {
@@ -371,6 +382,7 @@ function resolveTargetSnapshot(actualFilePath, extractedRoot, repoRoot, prefix) 
         // Only use packages that have an established e2e directory
         const pkgDir = candidatePkgDirs.find(d => fs.existsSync(path.join(d, "e2e")));
         if (pkgDir) {
+            targetFileName = targetFileNameIn(pkgDir);
             const packageRelDir = path.relative(repoRoot, pkgDir);
             const guessedDir = path.join(pkgDir, "e2e", `${snapshotBase}.spec.js-snapshots`);
             return {
@@ -384,6 +396,22 @@ function resolveTargetSnapshot(actualFilePath, extractedRoot, repoRoot, prefix) 
     }
 
     return null;
+}
+
+/** The e2e variant whose results are in test-results/<folderName>, if the package has one by that name. */
+function getResultsVariant(pkgDir, folderName) {
+    try {
+        const { e2eVariants = [] } = JSON.parse(fs.readFileSync(path.join(pkgDir, "package.json"), "utf8"));
+        return e2eVariants.some(variant => variant.name === folderName) ? folderName : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+/** chromium-linux → chromium-<variant>-linux: Playwright puts the project name before the platform. */
+function prefixWithVariant(prefix, variant) {
+    const [browser, ...platform] = prefix.split("-");
+    return [`${browser}-${variant}`, ...platform].join("-");
 }
 
 const SKIP_DIRS = new Set(["node_modules", ".git", "dist", "build"]);
@@ -587,7 +615,7 @@ async function main() {
                 const badge = isNew ? YELLOW("NEW") : CYAN("UPDATE");
                 console.log(`  ${badge}  ${BOLD(snapshotBase)}  ${DIM("→")}  ${CYAN(displayTarget)}`);
                 writtenTargets.add(targetPath);
-                updated.push({ targetPath, actualPath, snapshotBase, isNew, packageRelDir });
+                updated.push({ targetPath, actualPath, snapshotBase, targetFileName, isNew, packageRelDir });
                 continue;
             }
 
@@ -597,7 +625,7 @@ async function main() {
                 const badge = isNew ? YELLOW("+ new") : GREEN("✔ updated");
                 console.log(`  ${badge}  ${BOLD(snapshotBase)}  ${DIM("→")}  ${CYAN(displayTarget)}`);
                 writtenTargets.add(targetPath);
-                updated.push({ targetPath, actualPath, snapshotBase, isNew, packageRelDir });
+                updated.push({ targetPath, actualPath, snapshotBase, targetFileName, isNew, packageRelDir });
             } catch (err) {
                 errors.push({ actualPath, targetPath, error: err.message });
                 console.log(`  ${RED("✖ error")}  ${snapshotBase}  — ${err.message}`);
@@ -610,10 +638,10 @@ async function main() {
 
     // Group by package
     const byPackage = {};
-    for (const { packageRelDir, snapshotBase, isNew } of updated) {
+    for (const { packageRelDir, targetFileName, isNew } of updated) {
         const pkg = packageRelDir || "unknown";
         if (!byPackage[pkg]) byPackage[pkg] = [];
-        byPackage[pkg].push({ snapshotBase, isNew });
+        byPackage[pkg].push({ targetFileName, isNew });
     }
 
     const totalUpdated = updated.filter(u => !u.isNew).length;
@@ -629,9 +657,9 @@ async function main() {
     } else {
         for (const [pkg, snapshots] of Object.entries(byPackage)) {
             summaryLines.push(`  ${MAGENTA(pkg)}`);
-            for (const { snapshotBase, isNew } of snapshots) {
+            for (const { targetFileName, isNew } of snapshots) {
                 const badge = isNew ? YELLOW("+ new     ") : GREEN("✔ updated ");
-                summaryLines.push(`    ${badge} ${snapshotBase}-${SNAPSHOT_PREFIX}.png`);
+                summaryLines.push(`    ${badge} ${targetFileName}`);
             }
             summaryLines.push("");
         }

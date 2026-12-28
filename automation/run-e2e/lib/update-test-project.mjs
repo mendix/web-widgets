@@ -7,7 +7,7 @@ import { setTimeout } from "node:timers/promises";
 import * as config from "./config.mjs";
 import { fetchGithubRestAPI, fetchWithReport, packageMeta, streamPipe, usetmp } from "./utils.mjs";
 import { atlasCoreReleaseUrl } from "./config.mjs";
-import { getAtlasReleaseTags } from "./families.mjs";
+import { getAtlasReleaseTags, getE2eTestProject } from "./families.mjs";
 
 async function getReleaseByTag(tag) {
     const url = `${atlasCoreReleaseUrl}/tags/${tag}`;
@@ -39,8 +39,8 @@ async function downloadAndExtract(url, downloadPath, extractPath) {
     }
 }
 
-async function updateAtlasThemeSource() {
-    const tag = getAtlasReleaseTags(packageMeta).coreTag;
+async function updateAtlasThemeSource(testProject) {
+    const tag = getAtlasReleaseTags(packageMeta, testProject).coreTag;
     console.log(`Copying Atlas themesource files from Atlas Core release ${tag}`);
 
     for (const dir of config.atlasDirsToRemove) {
@@ -71,8 +71,8 @@ async function updateAtlasThemeSource() {
     spawnSync("chmod", ["-R", "+w", join(config.testProjectDir, "themesource")]);
 }
 
-async function updateAtlasTheme() {
-    const tag = getAtlasReleaseTags(packageMeta).themeTag;
+async function updateAtlasTheme(testProject) {
+    const tag = getAtlasReleaseTags(packageMeta, testProject).themeTag;
     console.log(`Copying Atlas theme files from Atlas UI theme release ${tag}`);
 
     rmSync("tests/testProject/theme", { recursive: true, force: true });
@@ -139,12 +139,13 @@ async function runUpdateProjectScript() {
     spawnSync(command, args, { stdio: "inherit", shell: true });
 }
 
-export async function updateTestProject() {
+/** Puts the Atlas releases of `testProject` (the package's e2e test project by default) and the widget in tests/testProject. */
+export async function updateTestProject(testProject = getE2eTestProject(packageMeta)) {
     console.log("Updating test project files (widgets, themesource, atlas, etc.)");
 
-    await updateAtlasTheme();
+    await updateAtlasTheme(testProject);
 
-    await updateAtlasThemeSource();
+    await updateAtlasThemeSource(testProject);
 
     process.env.MX_PROJECT_PATH = resolve(process.cwd(), config.testProjectDir);
 

@@ -22,6 +22,8 @@ test.describe("combobox-web layout with long selected values", () => {
         await page.setViewportSize({ width: 1280, height: 720 });
         await page.goto("/p/combobox-layout");
         await expect(page.locator(".mx-name-comboLong")).toBeVisible({ timeout: 10000 });
+        // Until its value loads the widget renders disabled with no clear button, which changes the widths measured here.
+        await expect(page.locator(".mx-name-comboLong input[role=combobox]")).toBeEnabled();
     });
 
     test.describe("in Auto-fill layout grid columns", () => {

@@ -12,9 +12,8 @@ export function getE2eTestProject(packageJson) {
     return packageJson.e2eTestProject ?? packageJson.testProject;
 }
 
-/** The Atlas Core and Atlas theme releases that replace the ones in the package's e2e test project. */
-export function getAtlasReleaseTags(packageJson) {
-    const testProject = getE2eTestProject(packageJson);
+/** The Atlas Core and Atlas theme releases that replace the ones in a test project: the package's e2e one by default. */
+export function getAtlasReleaseTags(packageJson, testProject = getE2eTestProject(packageJson)) {
     return {
         coreTag: `atlas-core-v${testProject?.atlasCoreVersion ?? defaultAtlasCoreVersion}`,
         themeTag: testProject?.atlasThemeTag ?? defaultAtlasThemeTag

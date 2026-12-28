@@ -6,15 +6,16 @@ import { packageMeta, fetchWithReport, usetmp, streamPipe } from "./utils.mjs";
 import * as config from "./config.mjs";
 import { getE2eTestProject } from "./families.mjs";
 
-export async function setupTestProject() {
-    console.log("Copying test project from GitHub repository");
+/** Downloads `testProject` (the package's e2e test project by default) into tests/testProject. */
+export async function setupTestProject(testProject = getE2eTestProject(packageMeta)) {
+    console.log(`Copying test project ${testProject.branchName} from GitHub repository`);
 
     if (existsSync(config.testsDir)) {
         console.log("Test project directory already exists, cleaning up...");
         rmSync(config.testsDir, { recursive: true, force: true });
     }
 
-    const { githubUrl, branchName } = getE2eTestProject(packageMeta);
+    const { githubUrl, branchName } = testProject;
     const archivePath = await downloadTestProject(githubUrl, branchName);
 
     try {

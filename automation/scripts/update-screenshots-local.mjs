@@ -33,6 +33,7 @@ import { createWriteStream } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { prepareImage } from "../run-e2e/lib/docker-utils.mjs";
 import { getAtlasReleaseTags, getE2eTestProject, getFamilySpecDirs, hasE2eSpecs } from "../run-e2e/lib/families.mjs";
+import { getE2eVariants, getPlaywrightProject } from "../run-e2e/lib/variants.mjs";
 
 const execAsync = promisify(exec);
 
@@ -136,6 +137,8 @@ ${BOLD("OPTIONS  (update command)")}
   ${GREEN("-s, --skip-atlas")}             Skip Atlas theme / themesource updates
   ${GREEN("--test-project")} ${DIM("<dir>")}       Use a local copy of the test project instead of downloading its branch
                                ${DIM("(to try a test project before pushing it)")}
+  ${GREEN("--variant")} ${DIM("<name>")}          Update the baselines of one of the widget's e2e variants ${DIM("(e2eVariants)")}:
+                               its test project, Mendix version and client
   ${GREEN("--verbose")}                    Print extra diagnostic information
   ${GREEN("-h, --help")}                   Show this help message
 
@@ -164,6 +167,7 @@ const { values: opts, positionals } = parseArgs({
         "mendix-version": { type: "string", short: "v" },
         "skip-atlas": { type: "boolean", short: "s", default: false },
         "test-project": { type: "string" },
+        variant: { type: "string" },
         verbose: { type: "boolean", default: false },
         help: { type: "boolean", short: "h", default: false }
     }
@@ -179,6 +183,7 @@ const GH_TOKEN = opts.token || process.env.GITHUB_TOKEN || "";
 const MENDIX_VERSION_OPT = opts["mendix-version"];
 const SKIP_ATLAS = opts["skip-atlas"];
 const LOCAL_TEST_PROJECT = opts["test-project"] && path.resolve(opts["test-project"]);
+const VARIANT_OPT = opts.variant;
 const VERBOSE = opts.verbose;
 
 // ─── Constants ───────────────────────────────────────────────────────────────
@@ -606,10 +611,10 @@ async function buildWidget(widgetName, widgetPkg, widgetDir) {
 
 // ─── Deployment bundle ───────────────────────────────────────────────────────
 
-async function buildDeploymentBundle(mendixVersion) {
+async function buildDeploymentBundle(mendixVersion, modernClient) {
     const mxbuildImage = `mxbuild:${mendixVersion}`;
     const spinner = new Spinner(`Building deployment bundle ${DIM(`(${mxbuildImage})`)}`).start();
-    const modernClientFlag = process.env.MODERN_CLIENT ? "--modern-web-client" : "";
+    const modernClientFlag = modernClient ? "--modern-web-client" : "";
 
     try {
         const mprFiles = fs.readdirSync(PATHS.testProject);
@@ -718,7 +723,7 @@ async function waitForRuntime(port) {
 
 // ─── Playwright tests ────────────────────────────────────────────────────────
 
-async function runPlaywrightTests(widgetName, specDirs, port, tmpDir) {
+async function runPlaywrightTests(widgetName, specDirs, port, tmpDir, variant) {
     const spinner = new Spinner(`Running Playwright screenshot update for ${BOLD(widgetName)}`).start();
 
     // Resolve a routable host IP from inside the Playwright container
@@ -742,6 +747,7 @@ async function runPlaywrightTests(widgetName, specDirs, port, tmpDir) {
             "export PLAYWRIGHT_BROWSERS_PATH=/ms-playwright",
             "",
             `export URL="http://${hostIp}:${port}"`,
+            ...(variant ? [`export E2E_VARIANT=${variant}`] : []),
             `echo "── Testing connectivity to Mendix runtime at $URL …"`,
             `curl -s --head "$URL" >/dev/null 2>&1 || echo "  ⚠ Warning: could not reach $URL"`,
             "",
@@ -751,7 +757,7 @@ async function runPlaywrightTests(widgetName, specDirs, port, tmpDir) {
             '  echo "── Running Playwright in $dir …"',
             '  cd "$dir"',
             "  npx playwright test --update-snapshots --update-source-method=overwrite \\",
-            "    --project=chromium --reporter=list --workers=1 --timeout=30000 || status=1",
+            `    --project=${getPlaywrightProject("chromium", variant)} --reporter=list --workers=1 --timeout=30000 || status=1`,
             "  SNAP_COUNT=$(find e2e/ -name \"*.png\" 2>/dev/null | wc -l | tr -d ' ')",
             '  echo "── $SNAP_COUNT screenshot(s) in $dir"',
             "done",
@@ -855,6 +861,15 @@ function cmdVersions() {
 
 // ─── Subcommand: update ───────────────────────────────────────────────────────
 
+async function findVariant(widgetName, name) {
+    const target = (await getPackagesWithE2e()).get(widgetName);
+    const variant = target && getE2eVariants(target.pkg).find(entry => entry.name === name);
+    if (!variant) {
+        bail(`Widget '${widgetName}' has no e2e variant ${YELLOW(name)} in its package.json.`);
+    }
+    return variant;
+}
+
 async function cmdUpdate(widgetName) {
     if (!widgetName) {
         console.error(`\n ${RED("✖")} Missing argument: ${YELLOW("<widget-name>")}\n`);
@@ -863,7 +878,9 @@ async function cmdUpdate(widgetName) {
     }
 
     const versions = loadMendixVersions();
-    const mendixVersion = MENDIX_VERSION_OPT || versions.latest;
+    const variant = VARIANT_OPT ? await findVariant(widgetName, VARIANT_OPT) : undefined;
+    const mendixVersion = MENDIX_VERSION_OPT || (variant ? versions[variant.mxVersion] : versions.latest);
+    const modernClient = variant ? Boolean(variant.modernClient) : Boolean(process.env.MODERN_CLIENT);
     const tmpDir = createTempDir();
     let containerId = null;
 
@@ -880,6 +897,9 @@ async function cmdUpdate(widgetName) {
 
     console.log(`  ${DIM("Widget         ")} ${CYAN(widgetName)}`);
     console.log(`  ${DIM("Mendix version ")} ${CYAN(mendixVersion)}`);
+    if (variant) {
+        console.log(`  ${DIM("E2E variant    ")} ${CYAN(variant.name)}`);
+    }
     console.log(`  ${DIM("Skip Atlas     ")} ${SKIP_ATLAS ? YELLOW("yes") : DIM("no")}`);
     if (!GH_TOKEN && !SKIP_ATLAS) {
         console.log(
@@ -904,7 +924,7 @@ async function cmdUpdate(widgetName) {
     }
 
     const { dir: widgetDir, pkg: widgetPkg } = target;
-    const testProject = getE2eTestProject(widgetPkg);
+    const testProject = variant?.testProject ?? getE2eTestProject(widgetPkg);
     if (!testProject) {
         bail(`Widget '${widgetName}' is missing a ${YELLOW("testProject")} field in its package.json.`);
     }
@@ -917,7 +937,7 @@ async function cmdUpdate(widgetName) {
         }
         info(`Family: specs of ${specDirs.map(dir => path.basename(dir)).join(", ")}`);
     }
-    const atlas = getAtlasReleaseTags(widgetPkg);
+    const atlas = getAtlasReleaseTags(widgetPkg, testProject);
 
     console.log("\n" + divider());
 
@@ -950,7 +970,7 @@ async function cmdUpdate(widgetName) {
 
     await prepareImage("mxbuild", mendixVersion);
     await prepareImage("mxruntime", mendixVersion);
-    await buildDeploymentBundle(mendixVersion);
+    await buildDeploymentBundle(mendixVersion, modernClient);
 
     console.log("\n" + divider());
 
@@ -967,7 +987,7 @@ async function cmdUpdate(widgetName) {
 
     // ── 8. Run Playwright ─────────────────────────────────────────────────────
 
-    await runPlaywrightTests(widgetName, specDirs, runtime.port, tmpDir);
+    await runPlaywrightTests(widgetName, specDirs, runtime.port, tmpDir, variant?.name);
 
     // ── 9. Cleanup ────────────────────────────────────────────────────────────
 

@@ -71,6 +71,20 @@ describe("getAtlasReleaseTags", () => {
         });
     });
 
+    test("takes the Atlas releases of the test project it's given, such as an e2e variant's", () => {
+        const packageJson = { testProject: { branchName: "main", atlasCoreVersion: "4.5.1" } };
+        const variantProject = {
+            branchName: "main-mx10-atlas3",
+            atlasCoreVersion: "3.22.1",
+            atlasThemeTag: "atlasui-theme-files-2024-01-25"
+        };
+
+        assert.deepEqual(getAtlasReleaseTags(packageJson, variantProject), {
+            coreTag: "atlas-core-v3.22.1",
+            themeTag: "atlasui-theme-files-2024-01-25"
+        });
+    });
+
     test("falls back to the defaults for a test project that pins none", () => {
         assert.deepEqual(getAtlasReleaseTags({ testProject: { branchName: "main" } }), {
             coreTag: "atlas-core-v3.17.0",
