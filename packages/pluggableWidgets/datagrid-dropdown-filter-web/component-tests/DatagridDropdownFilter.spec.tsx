@@ -102,6 +102,29 @@ async function openMenu(screen: RenderResult): Promise<void> {
     await expect.element(screen.getByRole("option").first()).toBeVisible();
 }
 
+describe.each([
+    { mode: "select", filterable: false, multiSelect: false },
+    { mode: "combobox", filterable: true, multiSelect: false },
+    { mode: "tag picker", filterable: true, multiSelect: true }
+])("$mode menu accessibility", ({ filterable, multiSelect }) => {
+    test.each([
+        { caption: "Filtrar país", name: "Filtrar país" },
+        { caption: "", name: "filter" },
+        { caption: "  ", name: "filter" }
+    ])("gives the listbox the name '$name' for caption '$caption'", async ({ caption, name }) => {
+        const screen = await renderFilter(
+            enumStore(5),
+            filterProps({ filterable, multiSelect, ariaLabel: dynamic.available(caption) })
+        );
+        const control = screen.getByRole("combobox", { name });
+
+        await control.click();
+        await userEvent.keyboard("{ArrowDown}");
+
+        await expect.element(screen.getByRole("listbox", { name })).toBeVisible();
+    });
+});
+
 describe("Dropdown filter menu", () => {
     test("opens under the trigger with the trigger's width", async () => {
         const screen = await renderFilter(enumStore(5), filterProps());

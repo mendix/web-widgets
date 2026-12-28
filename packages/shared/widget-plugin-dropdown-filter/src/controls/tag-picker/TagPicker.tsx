@@ -41,6 +41,7 @@ const cls = classes();
 export const TagPicker = observer(function TagPicker(props: TagPickerProps): ReactElement {
     const [inputContainerId, helperText1] = [useId(), useId()];
     const { showCheckboxes, selectedStyle = "boxes", ariaLabel: inputLabel = "Search" } = props;
+    const ariaLabel = inputLabel?.trim() || "filter";
     const inputContainerRef = useRef<HTMLDivElement>(null);
     const { getSelectedItemProps, getDropdownProps, removeSelectedItem } = useMultipleSelection(
         props.useMultipleSelectionProps()
@@ -108,7 +109,7 @@ export const TagPicker = observer(function TagPicker(props: TagPickerProps): Rea
                 <input
                     className={cls.input}
                     {...getInputProps({
-                        "aria-label": inputLabel || "filter",
+                        "aria-label": ariaLabel,
                         onBlur: props.onBlur,
                         onFocus: props.onFocus,
                         onChange: props.onChange,
@@ -136,7 +137,7 @@ export const TagPicker = observer(function TagPicker(props: TagPickerProps): Rea
             </button>
             <OptionsWrapper
                 cls={cls}
-                label={inputLabel}
+                label={ariaLabel}
                 ref={refs.setFloating}
                 style={floatingStyles}
                 onMenuScroll={props.onMenuScroll}
