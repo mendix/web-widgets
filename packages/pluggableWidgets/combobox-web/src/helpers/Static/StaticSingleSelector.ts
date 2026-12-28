@@ -61,7 +61,7 @@ export class StaticSingleSelector implements SingleSelector {
     /** The index of the entry whose value equals the attribute's. */
     get currentId(): string | null {
         const { value } = this.attr;
-        if (!this.available || value === undefined || value === "") {
+        if (!this.available || value === "") {
             return null;
         }
         const index = this.entries.findIndex(
