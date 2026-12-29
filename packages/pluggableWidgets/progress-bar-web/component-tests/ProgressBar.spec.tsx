@@ -1,3 +1,4 @@
+import type { DynamicValue } from "mendix";
 import { describe, expect, test } from "vitest";
 import { render, RenderResult } from "vitest-browser-react";
 import { expectAccessible } from "@mendix/component-tests/a11y";
@@ -16,6 +17,7 @@ function progressProps(patch: Partial<ProgressBarContainerProps> = {}): Progress
         staticMaxValue: 100,
         showLabel: false,
         labelType: "percentage",
+        ariaLabel: { status: "available", value: "Progress" } as DynamicValue<string>,
         ...patch
     };
 }
@@ -104,13 +106,12 @@ describe("ProgressBar", () => {
         expect(ratio).toBeGreaterThanOrEqual(4.5);
     });
 
-    // The bar has no role="progressbar" and no aria-valuenow/min/max, so assistive technology reads no progress.
-    test.fails("exposes the value to assistive technology as a progressbar", async () => {
+    test("exposes the value to assistive technology as a progressbar", async () => {
         const screen = await renderProgressBar(
             progressProps({ staticCurrentValue: 70, staticMinValue: 20, staticMaxValue: 220 })
         );
 
-        const bar = screen.getByRole("progressbar").query();
+        const bar = screen.getByRole("progressbar", { name: "Progress" }).query();
         expect(bar).not.toBeNull();
         expect(bar).toHaveAttribute("aria-valuenow", "70");
         expect(bar).toHaveAttribute("aria-valuemin", "20");

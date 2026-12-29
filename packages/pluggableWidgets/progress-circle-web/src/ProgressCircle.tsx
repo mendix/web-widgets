@@ -31,6 +31,19 @@ export const ProgressCircle: FunctionComponent<ProgressCircleContainerProps> = p
 
     const onClick = useCallback(() => props.onClick?.execute(), [props.onClick]);
     const { currentValue, minValue, maxValue } = getProgressCircleValues();
+    const label = props.showLabel
+        ? props.labelType === "custom"
+            ? props.customLabel
+            : props.labelType === "percentage"
+              ? `${calculatePercentage(currentValue, minValue, maxValue, props.allowValueAboveMax)}%`
+              : props.labelText?.value
+        : null;
+    const currentValueSource =
+        props.type === "dynamic"
+            ? props.dynamicCurrentValue
+            : props.type === "expression"
+              ? props.expressionCurrentValue
+              : undefined;
 
     return (
         <ProgressCircleComponent
@@ -41,15 +54,10 @@ export const ProgressCircle: FunctionComponent<ProgressCircleContainerProps> = p
             maxValue={maxValue}
             onClick={props.onClick ? onClick : undefined}
             allowValueAboveMax={props.allowValueAboveMax}
-            label={
-                props.showLabel
-                    ? props.labelType === "custom"
-                        ? props.customLabel
-                        : props.labelType === "percentage"
-                          ? `${calculatePercentage(currentValue, minValue, maxValue, props.allowValueAboveMax)}%`
-                          : props.labelText?.value
-                    : null
-            }
+            label={label}
+            ariaLabel={props.ariaLabel?.value || undefined}
+            valueText={typeof label === "string" && label ? label : undefined}
+            isLoading={currentValueSource?.status === "loading"}
         />
     );
 };

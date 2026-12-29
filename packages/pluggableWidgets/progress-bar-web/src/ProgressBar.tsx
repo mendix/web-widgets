@@ -31,6 +31,19 @@ export const ProgressBar: FunctionComponent<ProgressBarContainerProps> = props =
 
     const { currentValue, minValue, maxValue } = getProgressBarValues();
     const onClick = useCallback(() => props.onClick?.execute(), [props.onClick]);
+    const label = props.showLabel
+        ? props.labelType === "custom"
+            ? props.customLabel
+            : props.labelType === "percentage"
+              ? `${calculatePercentage(currentValue, minValue, maxValue)}%`
+              : props.labelText?.value
+        : null;
+    const currentValueSource =
+        props.type === "dynamic"
+            ? props.dynamicCurrentValue
+            : props.type === "expression"
+              ? props.expressionCurrentValue
+              : undefined;
     return (
         <ProgressBarComponent
             class={props.class}
@@ -39,15 +52,10 @@ export const ProgressBar: FunctionComponent<ProgressBarContainerProps> = props =
             minValue={minValue}
             maxValue={maxValue}
             onClick={props.onClick ? onClick : undefined}
-            label={
-                props.showLabel
-                    ? props.labelType === "custom"
-                        ? props.customLabel
-                        : props.labelType === "percentage"
-                          ? `${calculatePercentage(currentValue, minValue, maxValue)}%`
-                          : props.labelText?.value
-                    : null
-            }
+            label={label}
+            ariaLabel={props.ariaLabel?.value || undefined}
+            valueText={typeof label === "string" && label ? label : undefined}
+            isLoading={currentValueSource?.status === "loading"}
         />
     );
 };

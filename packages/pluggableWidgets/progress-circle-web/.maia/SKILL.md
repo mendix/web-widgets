@@ -60,5 +60,6 @@ Decide `type` first. The current, minimum and maximum values all come from the s
 - With `type` = `static`, `staticCurrentValue` must be at least `staticMinValue`, and at most `staticMaxValue` unless `allowValueAboveMax` = `true`. The values are integers.
 - At runtime the widget shows an error when the current value is below the minimum, when the maximum is below the minimum, or when the current value is above the maximum and `allowValueAboveMax` = `false`.
 - `labelType`, `labelText` and `customLabel` apply only when `showLabel` = `true`. `labelText` applies only to `labelType` = `text`, `customLabel` only to `labelType` = `custom`.
+- Set `ariaLabel` to what the circle measures, for example `Upload progress`. Screen readers use it as the name of the circle. It defaults to `Progress`; don't leave it empty.
 - `onClick` makes the widget clickable. Leave it empty for a display-only circle.
 - Circle color and thickness (Size) are Appearance design properties, not widget properties.

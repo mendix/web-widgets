@@ -112,5 +112,17 @@
                 </property>
             </propertyGroup>
         </propertyGroup>
+        <propertyGroup caption="Accessibility">
+            <propertyGroup caption="Accessibility">
+                <property key="ariaLabel" type="textTemplate" required="false">
+                    <caption>Aria label</caption>
+                    <description>Name of the progress circle for screen readers, for example "Upload progress".</description>
+                    <translations>
+                        <translation lang="en_US">Progress</translation>
+                        <translation lang="nl_NL">Voortgang</translation>
+                    </translations>
+                </property>
+            </propertyGroup>
+        </propertyGroup>
     </properties>
 </widget>

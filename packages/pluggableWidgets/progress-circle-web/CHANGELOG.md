@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Screen readers now announce the progress circle as a progress bar, with its current value, minimum and maximum. When a text or percentage label is shown, they read the label as the value, including a value above the maximum.
+- We added the "Aria label" property to name the progress circle for screen readers. It defaults to "Progress".
+
 ## [3.4.0] - 2026-11-02
 
 ### Added

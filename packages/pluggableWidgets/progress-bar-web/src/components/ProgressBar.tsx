@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { CSSProperties, ReactElement, ReactNode } from "react";
+import { CSSProperties, HTMLAttributes, ReactElement, ReactNode } from "react";
 import { Alert } from "@mendix/widget-plugin-component-kit/Alert";
 import { calculatePercentage } from "../util";
 
@@ -11,6 +11,9 @@ export interface ProgressBarProps {
     maxValue: number;
     onClick: (() => void) | undefined;
     label: ReactNode;
+    ariaLabel?: string;
+    valueText?: string;
+    isLoading?: boolean;
 }
 
 function getValuesErrorMessage(currentValue: number, minValue: number, maxValue: number): string | null {
@@ -26,6 +29,27 @@ function getValuesErrorMessage(currentValue: number, minValue: number, maxValue:
     return null;
 }
 
+function getValueAttributes(
+    currentValue: number,
+    minValue: number,
+    maxValue: number,
+    valueText: string | undefined,
+    isLoading: boolean
+): HTMLAttributes<HTMLDivElement> {
+    if (maxValue < minValue) {
+        return {};
+    }
+    const range = { "aria-valuemin": minValue, "aria-valuemax": maxValue };
+    if (isLoading) {
+        return range;
+    }
+    return {
+        ...range,
+        "aria-valuenow": Math.min(Math.max(currentValue, minValue), maxValue),
+        "aria-valuetext": valueText
+    };
+}
+
 export function ProgressBar({
     class: className,
     style,
@@ -33,7 +57,10 @@ export function ProgressBar({
     maxValue,
     onClick,
     currentValue,
-    label
+    label,
+    ariaLabel,
+    valueText,
+    isLoading = false
 }: ProgressBarProps): ReactElement {
     const errorMessage = getValuesErrorMessage(currentValue, minValue, maxValue);
     const percentage = calculatePercentage(currentValue, minValue, maxValue);
@@ -48,6 +75,9 @@ export function ProgressBar({
                     "widget-progress-bar-clickable": !!onClick
                 })}
                 onClick={onClick}
+                role="progressbar"
+                aria-label={ariaLabel}
+                {...getValueAttributes(currentValue, minValue, maxValue, valueText, isLoading)}
             >
                 <div
                     className={classNames("progress-bar")}

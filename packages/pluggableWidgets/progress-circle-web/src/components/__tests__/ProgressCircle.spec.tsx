@@ -177,4 +177,79 @@ describe("ProgressCircle", () => {
             expect(labelContainer?.textContent).toBe("");
         });
     });
+    describe("accessibility", () => {
+        it("exposes the circle as a progressbar with its range and value", () => {
+            renderProgressCircle({ minValue: 0, maxValue: 200, currentValue: 50 });
+            const progressbar = screen.getByRole("progressbar");
+            expect(progressbar).toHaveAttribute("aria-valuemin", "0");
+            expect(progressbar).toHaveAttribute("aria-valuemax", "200");
+            expect(progressbar).toHaveAttribute("aria-valuenow", "50");
+        });
+
+        it("reports the new value after the value changes", () => {
+            const { rerender } = renderProgressCircle({ currentValue: 50 });
+            rerender(
+                <ProgressCircle currentValue={80} minValue={0} maxValue={100} onClick={undefined} label="" class="" />
+            );
+            expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "80");
+        });
+
+        it("is named by the aria label", () => {
+            renderProgressCircle({ ariaLabel: "Upload progress" });
+            expect(screen.getByRole("progressbar", { name: "Upload progress" })).toBeInTheDocument();
+        });
+
+        it("has no name when no aria label is given", () => {
+            renderProgressCircle();
+            expect(screen.getByRole("progressbar")).not.toHaveAttribute("aria-label");
+        });
+
+        it("reports the value text", () => {
+            renderProgressCircle({ valueText: "3 of 10 files" });
+            expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "3 of 10 files");
+        });
+
+        it("has no value text when none is given", () => {
+            renderProgressCircle();
+            expect(screen.getByRole("progressbar")).not.toHaveAttribute("aria-valuetext");
+        });
+
+        it("reports a value above the maximum as the maximum", () => {
+            renderProgressCircle({ minValue: 0, maxValue: 100, currentValue: 150 });
+            expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
+        });
+
+        it("reports a value above the maximum as the maximum when values above the maximum are allowed", () => {
+            renderProgressCircle({ minValue: 0, maxValue: 100, currentValue: 150, allowValueAboveMax: true });
+            expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
+        });
+
+        it("reports a value below the minimum as the minimum", () => {
+            renderProgressCircle({ minValue: 10, maxValue: 100, currentValue: 5 });
+            expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "10");
+        });
+
+        it("reports no range or value when the maximum is lower than the minimum", () => {
+            renderProgressCircle({ minValue: 100, maxValue: 10, currentValue: 50, valueText: "50%" });
+            const progressbar = screen.getByRole("progressbar");
+            expect(progressbar).not.toHaveAttribute("aria-valuemin");
+            expect(progressbar).not.toHaveAttribute("aria-valuemax");
+            expect(progressbar).not.toHaveAttribute("aria-valuenow");
+            expect(progressbar).not.toHaveAttribute("aria-valuetext");
+        });
+
+        it("reports no value while loading", () => {
+            renderProgressCircle({ isLoading: true, valueText: "0%" });
+            const progressbar = screen.getByRole("progressbar");
+            expect(progressbar).toHaveAttribute("aria-valuemin", "0");
+            expect(progressbar).toHaveAttribute("aria-valuemax", "100");
+            expect(progressbar).not.toHaveAttribute("aria-valuenow");
+            expect(progressbar).not.toHaveAttribute("aria-valuetext");
+        });
+
+        it("keeps the error alert outside the progressbar", () => {
+            renderProgressCircle({ currentValue: 150 });
+            expect(screen.getByRole("progressbar")).not.toContainElement(screen.getByRole("alert"));
+        });
+    });
 });
