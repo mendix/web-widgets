@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- We added a "Keep navigation keys in editor" setting. Enable it when the editor is placed in a Gallery or Data Grid 2, so the arrow, Home, End, Page Up and Page Down keys move the cursor in the editor instead of moving between items.
+
 - You can now paste an image file into the upload area of the image dialog.
 
 ### Changed
