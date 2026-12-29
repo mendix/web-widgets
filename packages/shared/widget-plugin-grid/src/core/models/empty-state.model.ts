@@ -10,11 +10,14 @@ export function emptyStateWidgetsAtom(
     gate: DerivedPropsGate<{ emptyPlaceholder?: ReactNode }>,
     itemsCount: ComputedAtom<number>
 ): ComputedAtom<ReactNode> {
-    return computed(() => {
-        const { emptyPlaceholder } = gate.props;
-        if (emptyPlaceholder && itemsCount.get() === 0) {
-            return emptyPlaceholder;
-        }
-        return null;
-    });
+    return computed(
+        () => {
+            const { emptyPlaceholder } = gate.props;
+            if (emptyPlaceholder && itemsCount.get() === 0) {
+                return emptyPlaceholder;
+            }
+            return null;
+        },
+        { name: "[plugin] [@computed] emptyStateWidgetsAtom" }
+    );
 }

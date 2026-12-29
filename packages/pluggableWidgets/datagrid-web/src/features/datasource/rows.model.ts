@@ -51,7 +51,10 @@ export function rowKeyProvider(gate: DerivedPropsGate<MainGateProps>): RowKeyPro
 
 /** @injectable */
 export function rowsAtom(gate: DerivedPropsGate<MainGateProps>): ComputedAtom<ObjectItem[]> {
-    return computed(() => {
-        return gate.props.datasource?.items ?? [];
-    });
+    return computed(
+        () => {
+            return gate.props.datasource?.items ?? [];
+        },
+        { name: "[datagrid] [@computed] rowsAtom" }
+    );
 }

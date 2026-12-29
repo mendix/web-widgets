@@ -5,9 +5,12 @@ import { GalleryGateProps } from "../../typings/GalleryGateProps";
 
 /** @injectable */
 export function itemsAtom(gate: DerivedPropsGate<GalleryGateProps>): ComputedAtom<ObjectItem[]> {
-    return computed(() => {
-        return gate.props.datasource?.items ?? [];
-    });
+    return computed(
+        () => {
+            return gate.props.datasource?.items ?? [];
+        },
+        { name: "[gallery] [@computed] itemsAtom" }
+    );
 }
 
 export interface ItemKeyProvider {
