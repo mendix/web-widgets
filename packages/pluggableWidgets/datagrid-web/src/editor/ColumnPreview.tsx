@@ -1,6 +1,6 @@
-import { ReactElement } from "react";
+import { ReactElement, ReactNode } from "react";
 import { BaseColumn } from "./ColumnBase";
-import { ColumnsPreviewType } from "../../typings/DatagridProps";
+import { ColumnsPreviewType, ShowContentAsEnum } from "../../typings/DatagridProps";
 import { ColumnId, GridColumn, SortDirection } from "../features/columns/GridColumn";
 
 export class ColumnPreview extends BaseColumn implements GridColumn {
@@ -48,6 +48,26 @@ export class ColumnPreview extends BaseColumn implements GridColumn {
     }
 
     setHeaderElementRef(_ref?: HTMLDivElement | null): void {
+        return undefined;
+    }
+
+    get showContentAs(): ShowContentAsEnum {
+        return this.props.showContentAs;
+    }
+
+    get allowEventPropagation(): boolean {
+        return this.props.allowEventPropagation;
+    }
+
+    displayValue(_item?: unknown): string | undefined {
+        return undefined;
+    }
+
+    tooltip(_item?: unknown): string | undefined {
+        return undefined;
+    }
+
+    content(_item?: unknown): ReactNode {
         return undefined;
     }
 
