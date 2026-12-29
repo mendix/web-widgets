@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- We fixed an issue where the page attribute stayed empty after the first load and was only set after changing the page.
+
 ## [3.11.9] - 2026-11-04
 
 ### Fixed
