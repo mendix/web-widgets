@@ -18,7 +18,7 @@ so the `test` that CI runs for every package skips it.
 | `specs/<harness>/`       | Specs against the real app (`test:runtime`)                                               |
 | `specs/app/`             | Checks the test app itself: pages, seeded data, data buttons                              |
 | `test/`, `fake-harness/` | Tests of the helper against a static page that fakes a harness (`test:helper`, no Mendix) |
-| `test-app/`              | The test app's source: `generate.sh` + `model.mdl`                                        |
+| `test-app/`              | The test app's source: `generate.sh`, `model.mdl`, `employee-db.sh` (module version)      |
 | `runtime/runtime.sh`     | Starts and stops the app on `automation/run-e2e`'s Docker setup                           |
 
 ## Run
@@ -47,9 +47,9 @@ builds included). The host needs `python3` for one fix-up step after generation,
   machine ahead of time (`-- --force` downloads it again).
 
 Every start has a fresh database, but the generated app is reused: it is cached under a hash of what it is made from
-(`test-app/model.mdl` and the scripts that apply it, the `mxcli` and Mendix versions, the harness widgets' XML), and
-only regenerated when one of those changes. The newly built widget MPKs are copied into it on every start. To force
-a new one: `runtime/runtime.sh start --fresh` or `RUNTIME_TESTS_REGENERATE=1 pnpm run test:runtime`.
+(`test-app/model.mdl` and the scripts that apply it, the `mxcli` and Mendix versions, the EmployeeDB module version,
+the harness widgets' XML), and only regenerated when one of those changes. The newly built widget MPKs are copied
+into it on every start. To force a new one: `runtime/runtime.sh start --fresh` or `RUNTIME_TESTS_REGENERATE=1 pnpm run test:runtime`.
 
 To see each test separately, rerun single tests or files, and read their errors in a browser:
 
@@ -146,9 +146,9 @@ The context uses `locale: "en-US"` and `timezoneId: "UTC"`.
 
 ## The test app
 
-`test-app/generate.sh <dir>` creates the app from scratch: `mxcli new` (Mendix 11.15.0) plus `model.mdl`. The repo
-keeps this script, not the generated project (about 170 MB). `runtime.sh start` runs it on every start, so every run
-begins with a fresh model and database.
+`test-app/generate.sh <dir>` creates the app from scratch: `mxcli new` (Mendix 11.15.0), the EmployeeDB module (below)
+and `model.mdl`. The repo keeps this script, not the generated project (about 170 MB). `runtime.sh start` runs it when
+the cached app is out of date (see Run); every start has a fresh database.
 
 Module `RuntimeTests`:
 
@@ -189,11 +189,40 @@ Module `RuntimeTests`:
     and delete with "refresh in client", so the harness data sources on the page reload and the harness values change.
     Only `specs/app/test-app.spec.ts` presses them, and it ends with Reset data.
 
+- Page `EmployeeHarness` (`/p/employee-harness`): the datasource harness `employees` over `EmployeeDB.Employee`
+  sorted by `_id`, page size 10, `itemName` = `first_name`, `itemAmount` = `children`. No data view, selection or
+  buttons. `specs/datasource/employees.spec.ts` reads it.
 - Security: production level with guest access, because the runtime refuses level Off outside development
   (`DTAPMode: T` in `automation/run-e2e/docker/m2ee.yml`). Every visitor is an anonymous user with full rights on
-  `Item` and `Category`. Strict mode is off, so specs can read and change data in the page with `mx.data`
+  `Item` and `Category`, and has the module role `EmployeeDB.User`, which the module grants full rights on its
+  entities. Strict mode is off, so specs can read and change data in the page with `mx.data`
   (`specs/app/test-app.spec.ts` does).
 - Java version 21: the Docker images run JDK 21; a new 11.15 project targets 25 and fails to compile.
+
+### The EmployeeDB module
+
+The app also holds the `EmployeeDB` module of [mendix/testProjects](https://github.com/mendix/testProjects) (branch
+`employee-db-main`, project `EmployeeDB_Main.mpr`): entities `Employee`, `Company`, `Country`, `Role` and `Snapshot`,
+data snapshots as JSON, and microflows that load one (`AC_SetupEmployeeDB`, `DS_Employee`; `ARG_Snapshot` picks the
+snapshot). `automation/snapshot-generator` makes the snapshots.
+
+- The module is not in this repo. `test-app/employee-db.sh` pins its version (`EMPLOYEE_DB_TAG`, now
+  `employee-db-v0.8.0`, and the SHA-256 of the project file at that tag) and downloads `EmployeeDB_Main.mpr` (8 MB)
+  into `~/.cache/tim-runtime-tests-tools/employee-db/<tag>/` when the app is generated. `generate.sh` exports the
+  module from it (`mxcli marketplace package`, which runs Mendix's `mx create-module-package`) and installs the
+  package into the new app (`mxcli marketplace install --file`), before `model.mdl`.
+- The source project is Mendix 10.6. `mx convert` of 11.15 refuses that version, but its `create-module-package`
+  exports the module from it, and the 11.15 app with the module has no `mx check` errors. `mxcli` allows the
+  version mismatch only with `--mxbuild-path`, so `generate.sh` passes the 11.15 `mx` there.
+- `model.mdl` replaces the module's `ARG_Snapshot` so it returns `JSON_SNAPSHOT_SMALL` (10 countries, 20 companies,
+  20 roles, 50 employees) instead of the large snapshot, and the after-startup microflow calls
+  `EmployeeDB.AC_SetupEmployeeDB`. That took about 0.3 s at startup. The setup does nothing when the snapshot is
+  already loaded.
+- To bump the module: set `EMPLOYEE_DB_TAG` and `EMPLOYEE_DB_SHA256` in `test-app/employee-db.sh` (a download with
+  another checksum is refused, and the message prints the checksum it got). Both are part of the app's cache key, so
+  the next start generates the app again. Then update the expected values in `specs/datasource/employees.spec.ts`
+  from the new small snapshot (`mxcli -p EmployeeDB_Main.mpr -c "describe microflow EmployeeDB.JSON_SNAPSHOT_SMALL"`
+  prints it).
 
 ### Harness widgets
 

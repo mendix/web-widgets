@@ -75,6 +75,18 @@ export async function openPageSizeHarness(
 }
 
 /**
+ * Opens the datasource harness page over the EmployeeDB module's employees (sorted by `_id`), once its first page
+ * of items has loaded and the harness went quiet.
+ */
+export async function openEmployeeHarness(): Promise<{ page: Page; harness: Harness<DsAtom, DsAction> }> {
+    const page = await openPage("/p/employee-harness");
+    const harness = await openHarness<DsAtom, DsAction>(page, "employees", { timeoutMs: 40_000 });
+    await harness.waitFor("itemCount", count => count === 10, 30_000);
+    await harness.waitForSettled(500);
+    return { page, harness };
+}
+
+/**
  * Records the `amount` (the limit) of every retrieve of Items (sorted by Name) that the run's browser context sends
  * from now on, including those of pages opened later. Call `stop` when done.
  */
