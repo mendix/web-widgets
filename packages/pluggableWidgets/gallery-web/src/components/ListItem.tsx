@@ -14,7 +14,7 @@ type ListItemProps = {
 };
 
 export const ListItem = observer(function ListItem(props: ListItemProps): ReactElement {
-    const { item, itemIndex, ...rest } = props;
+    const { item, itemIndex } = props;
 
     const eventsVM = useItemEventsVM().get();
     const selectActions = useSelectActions();
@@ -35,7 +35,6 @@ export const ListItem = observer(function ListItem(props: ListItemProps): ReactE
 
     return (
         <div
-            {...rest}
             className={classNames(
                 "widget-gallery-item",
                 {
@@ -55,11 +54,7 @@ export const ListItem = observer(function ListItem(props: ListItemProps): ReactE
             tabIndex={keyNavProps.tabIndex}
             data-selected={isSelected ? true : undefined}
         >
-            {itemVM.hasOnClick(item) === true ? (
-                <ListItemButton>{itemVM.content(item)}</ListItemButton>
-            ) : (
-                itemVM.content(item)
-            )}
+            {itemVM.hasOnClick(item) ? <ListItemButton>{itemVM.content(item)}</ListItemButton> : itemVM.content(item)}
         </div>
     );
 });

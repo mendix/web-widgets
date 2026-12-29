@@ -3,7 +3,7 @@ import { ReactElement, ReactNode } from "react";
 import { Pagination } from "./Pagination";
 import { useSelectionCounterViewModel } from "../features/selection-counter/injection-hooks";
 import { SelectionCounter } from "../features/selection-counter/SelectionCounter";
-import { BarElement, resolveSlots } from "../helpers/resolveSlots";
+import { BarElement, getElementForSlot, resolveSlots } from "../helpers/resolveSlots";
 import {
     useCustomPagination,
     useGalleryRootVM,
@@ -48,13 +48,11 @@ export const GalleryTopBarControls = observer(function GalleryTopBarControls(): 
         loadMore: null
     };
 
-    const getElementForSlot = (element: BarElement | null): ReactNode => (element ? elements[element] : null);
-
     return (
         <div className="widget-gallery-top-bar-controls">
-            <div className="widget-gallery-tb-start">{getElementForSlot(slots.start)}</div>
-            <div className="widget-gallery-tb-middle">{getElementForSlot(slots.middle)}</div>
-            <div className="widget-gallery-tb-end">{getElementForSlot(slots.end)}</div>
+            <div className="widget-gallery-tb-start">{getElementForSlot(slots.start, elements)}</div>
+            <div className="widget-gallery-tb-middle">{getElementForSlot(slots.middle, elements)}</div>
+            <div className="widget-gallery-tb-end">{getElementForSlot(slots.end, elements)}</div>
         </div>
     );
 });

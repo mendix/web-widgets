@@ -1,13 +1,13 @@
 import { action, comparer, computed, makeObservable, reaction } from "mobx";
-import { ObservableStorage } from "src/features/settings-storage/storage";
 import { PlainJs, Serializable } from "@mendix/filter-commons/typings/settings";
 import { disposeBatch } from "@mendix/widget-plugin-mobx-kit/disposeBatch";
 import { SetupComponent, SetupComponentHost } from "@mendix/widget-plugin-mobx-kit/main";
+import { ObservableStorage } from "./storage";
 import { GallerySettingsConfig } from "../../model/configs/GallerySettings.config";
 
-export class GallerySettingsSyncService implements SetupComponent {
-    readonly schemaVersion: number = 1;
+const SCHEMA_VERSION = 1;
 
+export class GallerySettingsSyncService implements SetupComponent {
     constructor(
         host: SetupComponentHost,
         private filtersHost: Serializable,
@@ -26,14 +26,12 @@ export class GallerySettingsSyncService implements SetupComponent {
     setup(): () => void {
         const [add, disposeAll] = disposeBatch();
 
-        // Write state to storage
         const clearWrite = reaction(
             () => this._persistentState,
             data => this.storage.setData(data),
             { delay: 250, equals: comparer.structural }
         );
 
-        // Update state from storage
         const clearRead = reaction(
             () => this.storage.data,
             data => {
@@ -61,7 +59,7 @@ export class GallerySettingsSyncService implements SetupComponent {
     }
 
     private _validate(data: PlainJs): data is { [key: string]: PlainJs } {
-        if (data == null || typeof data !== "object" || !("version" in data) || data.version !== this.schemaVersion) {
+        if (data == null || typeof data !== "object" || !("version" in data) || data.version !== SCHEMA_VERSION) {
             return false;
         }
         return true;
@@ -80,7 +78,7 @@ export class GallerySettingsSyncService implements SetupComponent {
     }
 
     toJSON(): PlainJs {
-        const data: PlainJs = { version: 1 };
+        const data: PlainJs = { version: SCHEMA_VERSION };
         if (this.config.storeFilters) {
             data.filters = this.filtersHost.toJSON();
         }

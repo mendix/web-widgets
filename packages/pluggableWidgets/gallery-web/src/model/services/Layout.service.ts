@@ -7,7 +7,6 @@ type Breakpoint = "desktop" | "tablet" | "phone";
 
 export class LayoutService implements SetupComponent {
     private width: number;
-    private resizeListener: ((event: UIEvent) => void) | null = null;
 
     constructor(
         host: SetupComponentHost,
@@ -30,18 +29,13 @@ export class LayoutService implements SetupComponent {
     }
 
     setup(): () => void {
-        this.resizeListener = (event: UIEvent): void => {
+        const onResize = (event: UIEvent): void => {
             this.setWidth((event.target as Window).innerWidth);
         };
 
-        window.addEventListener("resize", this.resizeListener);
+        window.addEventListener("resize", onResize);
 
-        return () => {
-            if (this.resizeListener) {
-                window.removeEventListener("resize", this.resizeListener);
-                this.resizeListener = null;
-            }
-        };
+        return () => window.removeEventListener("resize", onResize);
     }
 
     private mapBreakpoint(width: number): Breakpoint {
@@ -49,7 +43,7 @@ export class LayoutService implements SetupComponent {
             return "phone";
         }
 
-        if (width >= 768 && width < 992) {
+        if (width < 992) {
             return "tablet";
         }
 

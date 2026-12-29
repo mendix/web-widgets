@@ -5,7 +5,7 @@ import { getGlobalSortContext, SortAPI } from "@mendix/widget-plugin-sorting/rea
 import { GalleryPreviewProps } from "../typings/GalleryProps";
 import { LoadMoreButton } from "./components/LoadMore";
 import { parsePagingAlignment } from "./helpers/pagingAlignment";
-import { BarElement, resolveSlots } from "./helpers/resolveSlots";
+import { BarElement, getElementForSlot, resolveSlots } from "./helpers/resolveSlots";
 import "./ui/GalleryPreview.scss";
 
 const PropsCtx = createContext<GalleryPreviewProps>({} as GalleryPreviewProps);
@@ -186,10 +186,6 @@ const Footer = (): ReactNode => {
         </div>
     );
 };
-
-function getElementForSlot(element: BarElement | null, elements: Record<BarElement, ReactNode>): ReactNode {
-    return element ? elements[element] : null;
-}
 
 export function preview(props: GalleryPreviewProps): ReactElement {
     return createElement(Preview, props);

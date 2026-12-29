@@ -56,3 +56,7 @@ export function resolveSlots(params: ResolveSlotsParams): BarSlots {
 
     return slots;
 }
+
+export function getElementForSlot<T>(element: BarElement | null, elements: Record<BarElement, T>): T | null {
+    return element ? elements[element] : null;
+}
