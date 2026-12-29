@@ -56,6 +56,7 @@ function buildProps(overrides: Partial<RichTextContainerProps> = {}): RichTextCo
         enableDefaultUpload: true,
         linkValidation: true,
         styleDataFormat: "inline",
+        paragraphElement: "p",
         ...overrides
     };
 }

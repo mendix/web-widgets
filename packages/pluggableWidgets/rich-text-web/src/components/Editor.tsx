@@ -35,6 +35,7 @@ import { Indent } from "../extensions/Indent";
 import { KeyboardNavigation } from "../extensions/KeyboardNavigation";
 import { ListItemMarkerFormat } from "../extensions/ListItemMarkerFormat";
 import { OrderedListStyled } from "../extensions/OrderedListStyled";
+import { ParagraphElement } from "../extensions/ParagraphElement";
 import { TableBackgroundColor } from "../extensions/TableBackgroundColor";
 import { TableCellBackgroundColor } from "../extensions/TableCellBackgroundColor";
 import { TableHeaderBackgroundColor } from "../extensions/TableHeaderBackgroundColor";
@@ -56,6 +57,7 @@ const DROP_ERROR_TIMEOUT_MS = 5000;
 export interface EditorProps extends Pick<
     RichTextContainerProps,
     | "styleDataFormat"
+    | "paragraphElement"
     | "imageSource"
     | "imageSourceContent"
     | "enableDefaultUpload"
@@ -224,6 +226,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>((props, ref) => {
         readOnly,
         className,
         styleDataFormat = "inline",
+        paragraphElement = "p",
         toolbarLocation,
         imageSource,
         imageSourceContent,
@@ -268,11 +271,13 @@ const Editor = forwardRef<EditorHandle, EditorProps>((props, ref) => {
                 orderedList: false,
                 bulletList: false,
                 listItem: false,
+                paragraph: false,
                 link: {
                     openOnClick: false,
                     HTMLAttributes: { class: "tiptap-link" }
                 }
             }),
+            ParagraphElement.configure({ element: paragraphElement }),
             OrderedListStyled.configure({
                 styleDataFormat
             }),
@@ -362,7 +367,7 @@ const Editor = forwardRef<EditorHandle, EditorProps>((props, ref) => {
                 dragOverClass: "rich-text-drag-over"
             })
         ],
-        [styleDataFormat]
+        [styleDataFormat, paragraphElement]
     );
 
     const editor = useEditor(

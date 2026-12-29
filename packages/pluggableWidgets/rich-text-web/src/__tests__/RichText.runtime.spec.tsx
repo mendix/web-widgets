@@ -74,11 +74,24 @@ describe("Rich Text runtime behaviour", () => {
             customFonts: [],
             enableDefaultUpload: true,
             linkValidation: true,
-            styleDataFormat: "inline"
+            styleDataFormat: "inline",
+            paragraphElement: "p"
         };
     });
 
     afterEach(() => jest.useRealTimers());
+
+    it.each([
+        ["p", /^<p[^>]*>a<\/p>$/],
+        ["div", /^<div[^>]*>a<\/div>$/]
+    ] as const)("writes paragraphs as %s to the attribute", (paragraphElement, expected) => {
+        const { container } = render(<RichText {...defaultProps} paragraphElement={paragraphElement} />);
+        flush();
+
+        edit(container, "<p>a</p>");
+
+        expect(defaultProps.stringAttribute.setValue).toHaveBeenLastCalledWith(expect.stringMatching(expected));
+    });
 
     describe("actions", () => {
         // On load / On enter / On leave / On change are the widget's only hooks into app

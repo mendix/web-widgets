@@ -16,6 +16,7 @@ function EditorWrapper(props: EditorWrapperProps): ReactElement {
         stringAttribute,
         className,
         styleDataFormat,
+        paragraphElement,
         imageSource,
         imageSourceContent,
         enableDefaultUpload,
@@ -120,6 +121,7 @@ function EditorWrapper(props: EditorWrapperProps): ReactElement {
                         className="tiptap-editor"
                         style={wrapperStyle}
                         styleDataFormat={styleDataFormat}
+                        paragraphElement={paragraphElement}
                         imageSource={imageSource}
                         imageSourceContent={imageSourceContent}
                         enableDefaultUpload={enableDefaultUpload}

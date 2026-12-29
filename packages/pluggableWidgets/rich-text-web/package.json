@@ -58,6 +58,7 @@
         "@tiptap/extension-link": "^3.31.3",
         "@tiptap/extension-list": "^3.31.3",
         "@tiptap/extension-list-item": "^3.31.3",
+        "@tiptap/extension-paragraph": "^3.31.3",
         "@tiptap/extension-subscript": "^3.31.3",
         "@tiptap/extension-superscript": "^3.31.3",
         "@tiptap/extension-table": "^3.31.3",

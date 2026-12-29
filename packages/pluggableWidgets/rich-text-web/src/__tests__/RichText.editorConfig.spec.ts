@@ -111,6 +111,7 @@ function defaultValues(overrides: Partial<RichTextPreviewProps> = {}): RichTextP
         enableDefaultUpload: true,
         statusBarContent: "wordCount",
         styleDataFormat: "inline",
+        paragraphElement: "p",
         dialogStyle: "inline",
         toolbarConfig: "basic",
         history: true,

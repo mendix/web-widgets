@@ -47,7 +47,8 @@ function buildProps(): RichTextContainerProps {
         customFonts: [],
         enableDefaultUpload: true,
         linkValidation: true,
-        styleDataFormat: "inline"
+        styleDataFormat: "inline",
+        paragraphElement: "p"
     };
 }
 

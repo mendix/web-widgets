@@ -212,6 +212,14 @@
                         <enumerationValue key="class">Class</enumerationValue>
                     </enumerationValues>
                 </property>
+                <property key="paragraphElement" type="enumeration" defaultValue="p">
+                    <caption>Paragraph element</caption>
+                    <description>The HTML element used to save paragraphs. Choose Division when the content is sent by email, because email clients such as Microsoft Outlook add extra space around paragraph elements.</description>
+                    <enumerationValues>
+                        <enumerationValue key="p">Paragraph (p)</enumerationValue>
+                        <enumerationValue key="div">Division (div)</enumerationValue>
+                    </enumerationValues>
+                </property>
                 <property key="dialogStyle" type="enumeration" defaultValue="inline">
                     <caption>Dialog style</caption>
                     <description>How the insert image, insert video and insert link dialogs are presented. Inline anchors the dialog to the toolbar button it was opened from. Focused shows the dialog centered on the screen over a dimmed page, keeping the keyboard inside it until it is closed.</description>
