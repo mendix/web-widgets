@@ -1,13 +1,16 @@
 import "@testing-library/jest-dom";
 jest.mock("../hooks/useFloatingMenu");
 import { act, fireEvent, render, RenderResult } from "@testing-library/react";
+import { Big } from "big.js";
 import { resetIdCounter } from "downshift";
 import { ListValue } from "mendix";
 import {
     EditableValueBuilder,
     list,
+    listAttribute,
     ListValueBuilder,
     ListValueServer,
+    SelectionSingleValueBuilder,
     setupIntersectionObserverStub
 } from "@mendix/widget-plugin-test-utils";
 import { ComboboxContainerProps } from "../../typings/ComboboxProps";
@@ -204,6 +207,193 @@ describe("Combo box datasource loading", () => {
                 "Cherry",
                 "Date"
             ]);
+        });
+    });
+
+    describe.each([
+        ["with lazy loading", true],
+        ["without lazy loading", false]
+    ])("database, single selection, read-only, %s", (_name, lazyLoading) => {
+        beforeEach(() => jest.useFakeTimers());
+        afterEach(() => jest.useRealTimers());
+
+        function setup(initial: { value: string; readOnly: boolean }): {
+            component: RenderResult;
+            ds: ListValueServer;
+            update(next: Partial<typeof initial>): void;
+        } {
+            const ds = server();
+            const state = { ...initial };
+            const props = (): ComboboxContainerProps =>
+                databaseSingleProps({
+                    ds: ds.view(),
+                    lazyLoading,
+                    databaseAttributeString: boundTo(state.value, { readOnly: state.readOnly })
+                });
+            const component = render(<Combobox {...props()} />);
+            settle(component, props);
+            return {
+                component,
+                ds,
+                update(next) {
+                    Object.assign(state, next);
+                    settle(component, props);
+                }
+            };
+        }
+
+        it("shows the caption when it is read-only from the start, and loads only that item", () => {
+            const { component, ds } = setup({ value: "v_b", readOnly: true });
+
+            expect(shownCaption(component)).toBe("Banana");
+            expect(ds.view().items).toHaveLength(1);
+        });
+
+        it("shows the caption of a value set while it is read-only", () => {
+            const { component, update } = setup({ value: "v_a", readOnly: true });
+
+            update({ value: "v_c" });
+
+            expect(shownCaption(component)).toBe("Cherry");
+        });
+
+        it("shows the caption of a value set as it turns read-only during a search", () => {
+            const { component, update } = setup({ value: "v_a", readOnly: false });
+            fireEvent.click(input(component));
+            update({});
+            fireEvent.change(input(component), { target: { value: "App" } });
+            update({});
+
+            update({ value: "v_c", readOnly: true });
+            fireEvent.blur(input(component));
+            update({});
+
+            expect(shownCaption(component)).toBe("Cherry");
+        });
+
+        it("initializes the datasource selection only once it is editable", () => {
+            const selection = new SelectionSingleValueBuilder();
+            const ds = server();
+            let readOnly = true;
+            const props = (): ComboboxContainerProps =>
+                databaseSingleProps({
+                    ds: ds.view(),
+                    lazyLoading,
+                    selection: selection.build(),
+                    databaseAttributeString: boundTo("v_b", { readOnly })
+                });
+            const component = render(<Combobox {...props()} />);
+            settle(component, props);
+            expect(shownCaption(component)).toBe("Banana");
+            expect(selection.build().selection).toBeUndefined();
+
+            readOnly = false;
+            settle(component, props);
+            expect(selection.build().selection).toBe(allItems[1]);
+        });
+
+        it("offers every option once it turns editable", () => {
+            const { component, update } = setup({ value: "v_b", readOnly: true });
+
+            update({ readOnly: false });
+            expect(shownCaption(component)).toBe("Banana");
+            fireEvent.click(input(component));
+            update({});
+
+            expect(component.getAllByRole("option").map(option => option.textContent)).toEqual([
+                "Apple",
+                "Banana",
+                "Cherry",
+                "Date"
+            ]);
+        });
+
+        it("finds the item with the exact value when an earlier item's value contains it", () => {
+            const values: Record<string, string> = { obj_a: "v_bb", obj_b: "v_b", obj_c: "v_c", obj_d: "v_d" };
+            const valueAttributeWithOverlap = listAttribute<string>(item => values[item.id]);
+            const ds = new ListValueServer(allItems, {
+                attributes: [captionAttribute(), valueAttributeWithOverlap],
+                limit: 0
+            });
+            const props = (): ComboboxContainerProps =>
+                databaseSingleProps({
+                    ds: ds.view(),
+                    lazyLoading,
+                    optionsSourceDatabaseValueAttribute:
+                        valueAttributeWithOverlap as ComboboxContainerProps["optionsSourceDatabaseValueAttribute"],
+                    databaseAttributeString: boundTo("v_b", { readOnly: true })
+                });
+            const component = render(<Combobox {...props()} />);
+            settle(component, props);
+
+            expect(shownCaption(component)).toBe("Banana");
+        });
+
+        it.each([
+            ["an item has the value", "v_c"],
+            ["no item has the value", "unknown"]
+        ])("does not keep reloading the datasource when %s", (_case, value) => {
+            const ds = server();
+            const props = (): ComboboxContainerProps =>
+                databaseSingleProps({
+                    ds: ds.view(),
+                    lazyLoading,
+                    databaseAttributeString: boundTo(value, { readOnly: true })
+                });
+            const component = render(<Combobox {...props()} />);
+            // Each reload arrives well within the filter's debounce, as with a fast server.
+            const reload = (): void => {
+                act(() => jest.advanceTimersByTime(5));
+                component.rerender(<Combobox {...props()} />);
+            };
+            for (let round = 0; round < 5; round++) {
+                reload();
+            }
+
+            const loaded = ds.view();
+            reload();
+            reload();
+
+            expect(ds.view()).toBe(loaded);
+        });
+
+        it("looks up a number without handing over the attribute's own value", () => {
+            const numbers = listAttribute<Big>(item => new Big(allItems.indexOf(item)));
+            numbers.type = "Integer";
+            const value = new Big(2);
+            const ds = new ListValueServer(allItems, { attributes: [captionAttribute(), numbers], limit: 0 });
+            const freezeFilter = (view: ListValue): ListValue => {
+                const setFilter = view.setFilter;
+                return {
+                    ...view,
+                    setFilter: filter => {
+                        Object.freeze((filter as unknown as { arg2?: { value: unknown } })?.arg2?.value);
+                        setFilter(filter);
+                    }
+                };
+            };
+            const props = (): ComboboxContainerProps =>
+                databaseSingleProps({
+                    ds: freezeFilter(ds.view()),
+                    lazyLoading,
+                    optionsSourceDatabaseValueAttribute:
+                        numbers as unknown as ComboboxContainerProps["optionsSourceDatabaseValueAttribute"],
+                    databaseAttributeString: new EditableValueBuilder<Big>()
+                        .withValue(value)
+                        .isReadOnly()
+                        .build() as unknown as ComboboxContainerProps["databaseAttributeString"]
+                });
+            const component = render(<Combobox {...props()} />);
+            settle(component, props);
+
+            expect(shownCaption(component)).toBe("Cherry");
+            expect(Object.isFrozen(value)).toBe(false);
+        });
+
+        it("shows the raw value when no item has it", () => {
+            const { component } = setup({ value: "unknown", readOnly: true });
+
+            expect(shownCaption(component)).toContain("unknown");
         });
     });
 

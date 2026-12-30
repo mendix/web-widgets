@@ -1,5 +1,7 @@
+import { Big } from "big.js";
 import { ListAttributeValue, ListValue, ObjectItem, ValueStatus } from "mendix";
 import { FilterCondition } from "mendix/filters";
+import { attribute, equals, literal } from "mendix/filters/builders";
 import { action, autorun, computed, makeObservable, observable, reaction } from "mobx";
 import { DerivedPropsGate, disposeBatch, SetupComponent } from "@mendix/widget-plugin-mobx-kit/main";
 import { debounce } from "@mendix/widget-plugin-platform/utils/debounce";
@@ -17,7 +19,7 @@ export interface DatasourceSource {
     captionAttributeId?: ListAttributeValue["id"];
     /** Selected items that stay resolvable even when the loaded page does not hold them. */
     selected?: ObjectItem[];
-    /** A read-only control loads no options at all. */
+    /** A read-only control loads no options, at most the selected one for its caption. */
     readOnly: boolean;
     /** The status the datasource limit follows, when it is not the datasource's own: the bound attribute's. */
     limitStatus?: ValueStatus;
@@ -39,7 +41,7 @@ export class DatasourceOptionsProvider extends BaseOptionsProvider implements Se
     private lastPage: ObjectItem[] = [];
     /** The datasource a page was requested on; the request is pending until new props replace it. */
     private loadRequestedOn?: ListValue = undefined;
-    /** Lazy loading: the datasource is narrowed to the bound value by `loadSelectedValue`, not to a page. */
+    /** The datasource is narrowed to the bound value by `loadSelectedValue`, not to a page. */
     private selectedValueLookup = false;
     /** Lazy loading: the datasource filter the first page was requested for. */
     private firstPageFor?: { filter: ListValue["filter"] } = undefined;
@@ -57,22 +59,26 @@ export class DatasourceOptionsProvider extends BaseOptionsProvider implements Se
             (condition: FilterCondition | undefined) => this.ds.setFilter(condition),
             config.filterInputDebounceInterval
         );
-        makeObservable<this, "lastPage" | "page" | "byId" | "loadRequestedOn" | "wantedLimit">(this, {
-            lastPage: observable.ref,
-            page: computed,
-            byId: computed,
-            ids: computed,
-            loadRequestedOn: observable.ref,
-            status: computed,
-            hasMore: computed,
-            isLoading: computed,
-            sortOrder: computed,
-            datasourceFilter: computed,
-            wantedLimit: computed,
-            loadMore: action,
-            requestFirstPage: action,
-            loadSelectedValue: action
-        });
+        makeObservable<this, "lastPage" | "page" | "byId" | "loadRequestedOn" | "selectedValueLookup" | "wantedLimit">(
+            this,
+            {
+                lastPage: observable.ref,
+                page: computed,
+                byId: computed,
+                ids: computed,
+                loadRequestedOn: observable.ref,
+                selectedValueLookup: observable,
+                status: computed,
+                hasMore: computed,
+                isLoading: computed,
+                sortOrder: computed,
+                datasourceFilter: computed,
+                wantedLimit: computed,
+                loadMore: action,
+                requestFirstPage: action,
+                loadSelectedValue: action
+            }
+        );
         host.add(this);
     }
 
@@ -93,7 +99,12 @@ export class DatasourceOptionsProvider extends BaseOptionsProvider implements Se
      */
     private get firstPageRequested(): boolean {
         const requested = this.firstPageFor;
-        return requested !== undefined && requested.filter === this.ds.filter && this.ds.limit > 0;
+        return (
+            requested !== undefined &&
+            !this.selectedValueLookup &&
+            requested.filter === this.ds.filter &&
+            this.ds.limit > 0
+        );
     }
 
     private get byId(): Map<string, ObjectItem> {
@@ -175,24 +186,32 @@ export class DatasourceOptionsProvider extends BaseOptionsProvider implements Se
         }
     }
 
-    /** Lazy loading: fetches a bound value that is not in the loaded page by itself, so its caption can show. */
-    loadSelectedValue(value: string, attributeId?: ListAttributeValue["id"]): void {
-        const id = attributeId ?? this.source.props.captionAttributeId;
-        if (this.config.lazyLoading && id) {
+    /**
+     * Fetches a bound value that is not in the loaded page by itself, so its caption can show. Only
+     * lazy loading and read-only controls leave it out; any other control loads the whole list.
+     */
+    loadSelectedValue(value: string | Big, attributeId: ListAttributeValue["id"]): void {
+        if (this.config.lazyLoading || this.source.props.readOnly) {
             this.selectedValueLookup = true;
-            this.setFilter(datasourceFilter("containsExact", value, id));
+            // The client freezes a filter's values, and a frozen number breaks the bound attribute's validation.
+            const operand = value instanceof Big ? new Big(value) : value;
+            this.setFilter(equals(attribute(attributeId), literal(operand)));
             this.ds.setLimit(1);
         }
     }
 
     /**
-     * The datasource limit the widget wants: nothing while unavailable or read-only, the current
-     * page while lazy loading (its first page is requested by the Core on open), no limit otherwise.
+     * The datasource limit the widget wants: nothing while unavailable, at most the looked-up
+     * selected item while read-only, the current page while lazy loading (its first page is
+     * requested by the Core on open), no limit otherwise.
      */
     private get wantedLimit(): number | undefined {
         const { ds } = this;
         const { lazyLoading } = this.config;
         const status = this.source.props.limitStatus ?? ds.status;
+        if (status === "available" && this.source.props.readOnly && this.selectedValueLookup) {
+            return 1;
+        }
         if (status !== "available" || this.source.props.readOnly) {
             if (status === "loading" && lazyLoading) {
                 return ds.limit === Infinity || !ds.limit ? 0 : ds.limit;
@@ -241,6 +260,20 @@ export class DatasourceOptionsProvider extends BaseOptionsProvider implements Se
                     }
                 },
                 { fireImmediately: true }
+            )
+        );
+        add(
+            reaction(
+                () => this.source.props.readOnly,
+                readOnly => {
+                    // Without lazy loading an editable control loads the whole list, so nothing else ends the lookup.
+                    if (!readOnly && !this.config.lazyLoading && this.selectedValueLookup) {
+                        this.selectedValueLookup = false;
+                        this.abortFilter();
+                        this.ds.setFilter(undefined);
+                    }
+                },
+                { scheduler: this.host.schedule }
             )
         );
         add(this.abortFilter);
