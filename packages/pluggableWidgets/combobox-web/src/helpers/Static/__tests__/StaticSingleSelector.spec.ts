@@ -91,6 +91,27 @@ describe("StaticSingleSelector", () => {
         expect(selector.currentId).toBe("0");
     });
 
+    it.each([
+        ["an entry `empty`", undefined],
+        ["an entry ''", ""]
+    ])("selects %s while a string attribute is empty", (_name, entryValue) => {
+        const emptyValue = dynamic.available(entryValue) as unknown as DynamicValue<StaticValue>;
+        const entries = [...staticEntries, { ...staticEntry("", "All"), staticDataSourceValue: emptyValue }];
+        const { selector, setProps } = createHarness<StaticSingleSelector>(
+            staticProps(attribute("two").build(), { optionsSourceStaticDataSource: entries })
+        );
+        expect(selector.currentId).toBe("1");
+
+        setProps(staticProps(attribute("").build(), { optionsSourceStaticDataSource: entries }));
+        expect(selector.currentId).toBe("3");
+    });
+
+    it("selects nothing while a string attribute is empty and no entry is", () => {
+        const selector = createSelector(staticProps(attribute("").build()));
+
+        expect(selector.currentId).toBeNull();
+    });
+
     it("uses the attribute display value as the empty caption when there is one", () => {
         // Quirk: the display value of the bound attribute overrides the empty-option text.
         const withValue = createSelector(staticProps(attribute("two").build()));

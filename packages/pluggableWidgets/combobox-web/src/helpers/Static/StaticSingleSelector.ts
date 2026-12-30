@@ -10,6 +10,13 @@ import { StaticGateProps } from "./gate";
 import { StaticCaptionsProvider } from "./StaticCaptionsProvider";
 import { StaticOptionsProvider } from "./StaticOptionsProvider";
 
+type StaticValue = string | Big | boolean | Date;
+
+/** The client delivers an empty string attribute as "", but an option value of `empty` as undefined. */
+function isEmpty(value: StaticValue | undefined): boolean {
+    return value === undefined || value === "";
+}
+
 /** A selector over a list of entries configured in Studio Pro; the option ids are the entry indices. */
 export class StaticSingleSelector implements SingleSelector {
     readonly type = "single";
@@ -61,13 +68,14 @@ export class StaticSingleSelector implements SingleSelector {
     /** The index of the entry whose value equals the attribute's. */
     get currentId(): string | null {
         const { value } = this.attr;
-        if (!this.available || value === "") {
+        if (!this.available) {
             return null;
         }
+        const matches = isEmpty(value)
+            ? isEmpty
+            : (entryValue: StaticValue | undefined): boolean => _valuesIsEqual(entryValue, value);
         const index = this.entries.findIndex(
-            entry =>
-                entry.staticDataSourceValue.status === "available" &&
-                _valuesIsEqual(entry.staticDataSourceValue.value, value)
+            entry => entry.staticDataSourceValue.status === "available" && matches(entry.staticDataSourceValue.value)
         );
         return index === -1 ? null : index.toString();
     }
