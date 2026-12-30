@@ -128,8 +128,8 @@ export class DatabaseSingleSelectionSelector extends BaseDatabaseSelector implem
     }
 
     /**
-     * Keeps the datasource selection in step with the bound attribute, and with lazy loading
-     * fetches a bound value that is outside the loaded page so its caption can show.
+     * Keeps the datasource selection in step with the bound attribute, and fetches a
+     * bound value that is outside the loaded page so its caption can show.
      */
     setup(): () => void {
         const [add, disposeAll] = disposeBatch();
@@ -160,22 +160,25 @@ export class DatabaseSingleSelectionSelector extends BaseDatabaseSelector implem
                 () => ({
                     value: this.attr?.value,
                     ids: this.options.ids,
+                    readOnly: this.readOnly,
+                    searching: this.options.searchTerm !== "",
                     ready: this.available && this.ds.status === "available" && this.attr?.status === "available"
                 }),
-                ({ value, ids, ready }) => {
+                ({ value, ids, readOnly, searching, ready }) => {
                     if (!ready) {
                         return;
                     }
                     const id = this.currentId;
                     const selection = this.selectionValue;
-                    if (value && id === null && ids.length <= 1 && this.options.searchTerm === "") {
-                        const valueAttribute = this.gate.props.optionsSourceDatabaseValueAttribute;
-                        this.options.loadSelectedValue(value.toString(), valueAttribute?.id);
+                    const valueAttribute = this.gate.props.optionsSourceDatabaseValueAttribute;
+                    if (value && valueAttribute && id === null && ids.length <= 1 && !searching) {
+                        this.options.loadSelectedValue(value, valueAttribute.id);
                     }
                     if (!value && selection?.selection) {
                         selection.setSelection(undefined);
                     }
-                    if (id !== null && selection && selection.selection === undefined) {
+                    // Initializing the selection runs "On selection", which a read-only control must not do.
+                    if (id !== null && !readOnly && selection && selection.selection === undefined) {
                         selection.setSelection(this.options.item(id));
                     }
                 },

@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - We fixed an issue where a combo box with a database data source and no target attribute showed no value when it was shown again, even though an item was still selected in its data source.
 - We fixed an issue where a combo box with multi selection could ignore a click on an option when options were picked in quick succession.
 - We fixed an issue where a combo box with single selection lost the first letter typed right after picking an option.
+- We fixed an issue where a combo box with a database data source and lazy loading could show the stored value instead of its caption: when it was read-only, or when another option's value contained the stored value (for example "C1" and "C10").
+- We fixed an issue where a combo box with a database data source and lazy loading failed to render when its value attribute was an enumeration.
 
 ## [2.11.1] - 2026-12-10
 
