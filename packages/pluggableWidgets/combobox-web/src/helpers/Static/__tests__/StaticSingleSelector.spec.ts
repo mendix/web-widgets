@@ -1,5 +1,5 @@
 import { Big } from "big.js";
-import { EditableValue } from "mendix";
+import { DynamicValue, EditableValue } from "mendix";
 import { dynamic, EditableValueBuilder } from "@mendix/widget-plugin-test-utils";
 import { ComboboxContainerProps } from "../../../../typings/ComboboxProps";
 import { staticEntries, staticEntry, staticProps } from "../../__tests__/fixtures";
@@ -73,6 +73,22 @@ describe("StaticSingleSelector", () => {
         setProps(staticProps(attribute(undefined).build()));
 
         expect(selector.currentId).toBeNull();
+    });
+
+    it("selects the entry with an empty value while the attribute is empty", () => {
+        // The client delivers an `empty` expression as an available value of undefined, which the typings don't allow.
+        const emptyValue = dynamic.available(undefined) as unknown as DynamicValue<StaticValue>;
+        const entries = [{ ...staticEntry("", "All"), staticDataSourceValue: emptyValue }, ...staticEntries];
+        const { selector, setProps } = createHarness<StaticSingleSelector>(
+            staticProps(attribute().build(), { optionsSourceStaticDataSource: entries })
+        );
+        expect(selector.currentId).toBe("0");
+
+        setProps(staticProps(attribute("two").build(), { optionsSourceStaticDataSource: entries }));
+        expect(selector.currentId).toBe("2");
+
+        setProps(staticProps(attribute().build(), { optionsSourceStaticDataSource: entries }));
+        expect(selector.currentId).toBe("0");
     });
 
     it("uses the attribute display value as the empty caption when there is one", () => {
