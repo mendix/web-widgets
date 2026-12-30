@@ -28,7 +28,8 @@ Component tests, unless marked otherwise.
 - [x] 3.6 Resting pointer: the tooltip opened by focus under it closes on Tab, and a keyboard selection with the menu over it shows no tooltip.
 - [x] 3.7 The tooltip stays open while the pointer crosses the gap to it. Move the pointer into the gap first, because `hover()` jumps straight to its target.
 - [x] 3.8 Accessibility: the description of the input with and without a validation message, no reference left after closing, and `expectAccessible` with the tooltip open.
-- [ ] 3.9 e2e, in `e2e/ComboboxLayout.spec.js` on the existing page: hovering `comboLong` and `comboReadOnly` shows the full caption. This checks the read-only case inside Mendix's own page markup.
+- [x] 3.9 e2e, in `e2e/ComboboxLayout.spec.js` on the existing page: hovering `comboLong` and `comboReadOnly` shows the full caption. This checks the read-only case inside Mendix's own page markup.
+    - Result: the full combobox suite passes locally on Mendix 11.17.0 (66 passed, 9 skipped).
 - [x] 3.10 Break the behavior and confirm the tests fail: always treat the text as cut off, never treat it as cut off, reopen after a selection, drop the validation id from `aria-describedby`.
     - Result: 12 breaks, all caught. The first version of the clear-button test missed one, so it now keeps the old caption while the new value is pending.
 
