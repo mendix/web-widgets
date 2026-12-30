@@ -1,13 +1,14 @@
 ## 1. Baseline and failing tests
 
-- [ ] 1.1 Confirm the facts in the Context of `design.md` in a browser, with a throwaway component test: a cut-off caption measures wider than its element, the root gets `mouseenter` in both read-only styles, and Tab focuses the input without opening the menu. Update the design first if one is wrong.
-- [ ] 1.2 Confirm `pnpm run test` and `pnpm run test:browser` pass before any change.
+- [x] 1.1 Confirm the facts in the Context of `design.md` in a browser, with a throwaway component test: a cut-off caption measures wider than its element, the root gets `mouseenter` in both read-only styles, and Tab focuses the input without opening the menu. Update the design first if one is wrong.
+    - Result: all confirmed. It also showed that a popup opening under a resting pointer fires `mouseenter`, which added a rule to decision 2 and two scenarios to the spec.
+- [x] 1.2 Confirm `pnpm run test` and `pnpm run test:browser` pass before any change.
 - [ ] 1.3 In `component-tests/Combobox.spec.tsx`, let the render helper take a field width, and add failing tests for a cut-off single-select caption: shown on hover, shown on Tab with the menu closed.
 - [ ] 1.4 Add the counterpart: a caption that fits shows no tooltip on hover or focus, and neither does one that was cut off before the field became wider.
 
 ## 2. Implementation
 
-- [ ] 2.1 Add `src/hooks/useCaptionTooltip.ts`: measure on hover and focus, the hover delay, and the state from decisions 3 and 5. Clear the timer on unmount.
+- [ ] 2.1 Add `src/hooks/useCaptionTooltip.ts`: measure on hover and focus, the hover delay, the resting-pointer rule from decision 2, and the state from decisions 3 and 5. Clear the timer on unmount.
 - [ ] 2.2 Add `src/components/CaptionTooltip.tsx`: the positioned element from decision 6, with `role="tooltip"`, its id, `data-overlay-content` and Escape handling.
 - [ ] 2.3 Let `InputPlaceholder` forward a ref to its element.
 - [ ] 2.4 Use both in `SingleSelection`. Combine the handlers with `getRootProps()` and `getInputProps()` without replacing theirs, and add the tooltip id to `aria-describedby`.
@@ -23,11 +24,12 @@ Component tests, unless marked otherwise.
 - [ ] 3.2 Variants without one: labels, and custom content "Yes".
 - [ ] 3.3 Read-only in both styles: shown on hover, and Tab skips the field.
 - [ ] 3.4 Closing: leaving with pointer and focus, Escape (focus and selection unchanged), opening the menu by click, arrow key and typing, and a changed value.
-- [ ] 3.5 Not reopening: after picking an option with the keyboard and with the mouse, and after a click on the field.
-- [ ] 3.6 The tooltip stays open while the pointer crosses the gap to it. Move the pointer into the gap first, because `hover()` jumps straight to its target.
-- [ ] 3.7 Accessibility: the description of the input with and without a validation message, no reference left after closing, and `expectAccessible` with the tooltip open.
-- [ ] 3.8 e2e, in `e2e/ComboboxLayout.spec.js` on the existing page: hovering `comboLong` and `comboReadOnly` shows the full caption. This checks the read-only case inside Mendix's own page markup.
-- [ ] 3.9 Break the behavior and confirm the tests fail: always treat the text as cut off, never treat it as cut off, reopen after a selection, drop the validation id from `aria-describedby`.
+- [ ] 3.5 Not reopening: after picking an option with the keyboard and with the mouse, after a click on the field, and after a click on the clear button with a cut-off placeholder.
+- [ ] 3.6 Resting pointer: the tooltip opened by focus under it closes on Tab, and a keyboard selection with the menu over it shows no tooltip.
+- [ ] 3.7 The tooltip stays open while the pointer crosses the gap to it. Move the pointer into the gap first, because `hover()` jumps straight to its target.
+- [ ] 3.8 Accessibility: the description of the input with and without a validation message, no reference left after closing, and `expectAccessible` with the tooltip open.
+- [ ] 3.9 e2e, in `e2e/ComboboxLayout.spec.js` on the existing page: hovering `comboLong` and `comboReadOnly` shows the full caption. This checks the read-only case inside Mendix's own page markup.
+- [ ] 3.10 Break the behavior and confirm the tests fail: always treat the text as cut off, never treat it as cut off, reopen after a selection, drop the validation id from `aria-describedby`.
 
 ## 4. Verification
 

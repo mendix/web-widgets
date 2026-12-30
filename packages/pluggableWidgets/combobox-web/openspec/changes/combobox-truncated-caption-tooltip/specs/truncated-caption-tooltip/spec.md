@@ -69,7 +69,7 @@ A read-only Combobox SHALL show the tooltip for cut-off text on hover, in both r
 
 ### Requirement: The tooltip stays until it is no longer wanted
 
-The tooltip SHALL stay visible while the pointer is over the widget or the tooltip, or the input has keyboard focus. It SHALL close when neither is true any more, when the menu opens, when the user presses Escape or a mouse button, and when the text in the field changes. After it was closed in one of the last four ways, it SHALL NOT come back until the pointer enters the widget again or the input gets focus again.
+The tooltip SHALL stay visible while the pointer is over the widget or the tooltip, or the input has keyboard focus. It SHALL close when neither is true any more, when the menu opens, when the user presses Escape or a mouse button, and when the text in the field changes. After it was closed in one of the last four ways, it SHALL NOT come back until the pointer enters the widget again or the input gets focus again. A resting pointer that ends up over the widget only because the tooltip or the menu opened under it SHALL NOT count as hovering.
 
 #### Scenario: Moving the pointer onto the tooltip
 
@@ -90,6 +90,16 @@ The tooltip SHALL stay visible while the pointer is over the widget or the toolt
 
 - **WHEN** the user picks an option with a long caption, so the menu closes and focus stays in the input
 - **THEN** no tooltip appears until the pointer enters the widget again or the input gets focus again
+
+#### Scenario: Tooltip opens under a resting pointer
+
+- **WHEN** the tooltip opens through keyboard focus, over a pointer that isn't moving, and the user then tabs away
+- **THEN** the tooltip closes
+
+#### Scenario: Menu opens under a resting pointer
+
+- **WHEN** the user opens the menu with the keyboard, over a pointer that isn't moving, and picks an option with a long caption
+- **THEN** no tooltip appears when the menu closes
 
 #### Scenario: Pressing Escape
 

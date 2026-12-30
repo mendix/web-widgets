@@ -2,7 +2,7 @@
 
 A combo box cuts off a selected caption that is longer than the field and ends it with an ellipsis. The user then has no way to read the full value ([WC-3725](https://mendix.atlassian.net/browse/WC-3725), split from WC-3664, which restored the ellipsis in 2.11.1).
 
-Opening the menu doesn't help: it is as wide as the field, and its options are cut off the same way. In read-only mode there is no menu to open at all.
+Opening the menu rarely helps: it is as wide as the field, so an option gets only a little more room, and a long caption is cut off there too. In read-only mode there is no menu to open at all.
 
 ## What Changes
 
