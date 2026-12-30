@@ -53,6 +53,11 @@ export default class Combobox {
         return this.locator.locator(".widget-combobox-placeholder-text");
     }
 
+    /** Holds the full text of the field while that is cut off and hovered or focused. */
+    get tooltip() {
+        return this.locator.locator("[role=tooltip]");
+    }
+
     /** Selected items of a boxes style multi select. */
     get chips() {
         return this.locator.locator(".widget-combobox-selected-item");

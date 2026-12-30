@@ -2,8 +2,10 @@ import classNames from "classnames";
 import { ReactElement } from "react";
 import { ClearButton } from "../../assets/icons";
 import { getValidationErrorId } from "../../helpers/utils";
+import { useCaptionTooltip } from "../../hooks/useCaptionTooltip";
 import { useComboboxBehavior } from "../../hooks/useComboboxBehavior";
 import { useComboboxPopover } from "../../hooks/useComboboxPopover";
+import { CaptionTooltip } from "../CaptionTooltip";
 import { ComboboxWrapper } from "../ComboboxWrapper";
 import { OptionContent } from "../OptionContent";
 import { InputPlaceholder } from "../Placeholder";
@@ -27,9 +29,14 @@ export function MultiSelection({ snapshot, keepMenuOpen, className }: SelectionP
             : isSelectedItemsBoxStyle
               ? ""
               : snapshot.chips.map(chip => chip.caption).join(", ");
+    const captionTooltip = useCaptionTooltip({ id: snapshot.id, text: selectionText, isMenuOpen: behavior.isOpen });
 
     return (
-        <div className={classNames("widget-combobox", className)} {...behavior.getRootProps()}>
+        <div
+            className={classNames("widget-combobox", className)}
+            {...behavior.getRootProps()}
+            {...captionTooltip.getRootProps()}
+        >
             <ComboboxWrapper
                 ref={popover.setReference}
                 isOpen={behavior.isOpen}
@@ -74,9 +81,11 @@ export function MultiSelection({ snapshot, keepMenuOpen, className }: SelectionP
                         className={classNames("widget-combobox-input", {
                             "widget-combobox-input-nofilter": !snapshot.filterable
                         })}
-                        {...behavior.getInputProps()}
+                        {...captionTooltip.getInputProps(behavior.getInputProps())}
                     />
-                    <InputPlaceholder isEmpty={snapshot.chips.length <= 0}>{selectionText}</InputPlaceholder>
+                    <InputPlaceholder ref={captionTooltip.captionRef} isEmpty={snapshot.chips.length <= 0}>
+                        {selectionText}
+                    </InputPlaceholder>
                 </div>
 
                 {!snapshot.readOnly && snapshot.clearable && snapshot.value !== null && snapshot.value.length > 0 && (
@@ -85,6 +94,7 @@ export function MultiSelection({ snapshot, keepMenuOpen, className }: SelectionP
                     </button>
                 )}
             </ComboboxWrapper>
+            {captionTooltip.tooltip && <CaptionTooltip {...captionTooltip.tooltip} />}
             <MultiSelectionMenu
                 menuHeaderContent={
                     selectAllProps ? (

@@ -53,6 +53,7 @@ Combobox (src/Combobox.tsx)
 | ComboboxOptionWrapper | `src/components/ComboboxOptionWrapper.tsx`          | Individual option with selection/highlight state  |
 | SelectAllButton       | `src/components/MultiSelection/SelectAllButton.tsx` | Three-state checkbox for select-all               |
 | Placeholder           | `src/components/Placeholder.tsx`                    | Unavailable, no-options, input placeholder states |
+| CaptionTooltip        | `src/components/CaptionTooltip.tsx`                 | Full text of the field while it is cut off        |
 | Loader                | `src/components/Loader.tsx`                         | Loading state (spinner or skeleton)               |
 | SpinnerLoader         | `src/components/SpinnerLoader.tsx`                  | Spinner animation                                 |
 | SkeletonLoader        | `src/components/SkeletonLoader.tsx`                 | Skeleton loading animation                        |
@@ -367,6 +368,7 @@ pnpm run format  — Prettier
 - `src/components/ComboboxMenuWrapper.tsx`
 - `src/components/ComboboxOptionWrapper.tsx`
 - `src/components/Placeholder.tsx`
+- `src/components/CaptionTooltip.tsx`
 - `src/components/Loader.tsx`
 - `src/components/SpinnerLoader.tsx`
 - `src/components/SkeletonLoader.tsx`

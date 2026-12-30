@@ -2,8 +2,10 @@ import classNames from "classnames";
 import { ReactElement } from "react";
 import { ClearButton } from "../../assets/icons";
 import { CaptionContent, getValidationErrorId } from "../../helpers/utils";
+import { useCaptionTooltip } from "../../hooks/useCaptionTooltip";
 import { useComboboxBehavior } from "../../hooks/useComboboxBehavior";
 import { useComboboxPopover } from "../../hooks/useComboboxPopover";
+import { CaptionTooltip } from "../CaptionTooltip";
 import { ComboboxWrapper } from "../ComboboxWrapper";
 import { OptionContent } from "../OptionContent";
 import { InputPlaceholder } from "../Placeholder";
@@ -15,9 +17,18 @@ export function SingleSelection({ snapshot, keepMenuOpen, className }: Selection
     const popover = useComboboxPopover(behavior.isOpen, { alwaysOpen: keepMenuOpen });
     const isOpen = behavior.isOpen || keepMenuOpen === true;
     const customContentEverywhere = snapshot.settings.customContentType === "yes";
+    const captionTooltip = useCaptionTooltip({
+        id: snapshot.id,
+        text: customContentEverywhere ? undefined : (snapshot.selected?.caption ?? snapshot.placeholder),
+        isMenuOpen: isOpen
+    });
 
     return (
-        <div className={classNames("widget-combobox", className)} {...behavior.getRootProps()}>
+        <div
+            className={classNames("widget-combobox", className)}
+            {...behavior.getRootProps()}
+            {...captionTooltip.getRootProps()}
+        >
             <ComboboxWrapper
                 ref={popover.setReference}
                 isOpen={isOpen}
@@ -37,9 +48,13 @@ export function SingleSelection({ snapshot, keepMenuOpen, className }: Selection
                         className={classNames("widget-combobox-input", {
                             "widget-combobox-input-nofilter": !snapshot.filterable || snapshot.readOnly
                         })}
-                        {...behavior.getInputProps()}
+                        {...captionTooltip.getInputProps(behavior.getInputProps())}
                     />
-                    <InputPlaceholder isEmpty={!snapshot.value} type={customContentEverywhere ? "custom" : "text"}>
+                    <InputPlaceholder
+                        ref={captionTooltip.captionRef}
+                        isEmpty={!snapshot.value}
+                        type={customContentEverywhere ? "custom" : "text"}
+                    >
                         {snapshot.selected ? (
                             <OptionContent
                                 option={snapshot.selected}
@@ -58,6 +73,7 @@ export function SingleSelection({ snapshot, keepMenuOpen, className }: Selection
                     </button>
                 )}
             </ComboboxWrapper>
+            {captionTooltip.tooltip && <CaptionTooltip {...captionTooltip.tooltip} />}
             <SingleSelectionMenu
                 snapshot={snapshot}
                 behavior={behavior}
