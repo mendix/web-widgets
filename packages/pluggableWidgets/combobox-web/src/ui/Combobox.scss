@@ -104,6 +104,31 @@ $cb-skeleton-dark: #d2d2d2;
         }
     }
 
+    &-tooltip {
+        // Positioning and max-height are applied inline by floating-ui.
+        display: flex;
+        flex-direction: column;
+        width: max-content;
+        max-width: min(400px, calc(100vw - 16px));
+        // Bridges the gap to the field, so the mouse can reach the text without leaving the widget.
+        padding: $cb-spacing 0;
+        z-index: 25;
+
+        &-text {
+            padding: 6px var(--dropdown-outer-padding, $cb-menu-outer-padding);
+            border-radius: var(--dropdown-border-radius, $cb-menu-border-radius);
+            box-shadow: 0px 0px var(--dropdown-outer-padding, $cb-menu-outer-padding) 0px
+                var(--shadow-color-border, $cb-box-shadow-color);
+            background-color: var(--label-info-color, $cb-unselected-item);
+            color: var(--gray-darker, $cb-typography-color);
+            font-weight: normal;
+            text-align: start;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            overflow-y: auto;
+        }
+    }
+
     &-item {
         display: flex;
         flex-direction: row;

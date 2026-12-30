@@ -39,7 +39,7 @@ Hover is detected on the root `.widget-combobox`, because in read-only mode it i
 
 Only focus on the input opens the tooltip. Focus on the clear button doesn't.
 
-**A popup that opens under a resting pointer isn't a hover.** The menu and the tooltip are descendants of the root, so when one opens under a pointer that isn't moving, the browser fires `mouseenter` on the root. Task 1.1 showed this for the menu during a keyboard-only selection, and for a stand-in tooltip opened by focus. Without a rule for it, the tooltip would stay open after the user tabs away, or appear when the menu closes. So `mouseenter` is ignored while the menu is open, and when the pointer is over the tooltip and not over the field.
+**A popup that opens under a resting pointer isn't a hover.** The menu and the tooltip are descendants of the root, so when one opens under a pointer that isn't moving, the browser fires `mouseenter` on the root. Task 1.1 showed this for the menu during a keyboard-only selection, and for a stand-in tooltip opened by focus. Without a rule for it, the tooltip would stay open after the user tabs away, or appear when the menu closes. So `mouseenter` counts only when the pointer is within the root's own box, which the menu and the tooltip lie outside of.
 
 Hover opens the tooltip after a short delay (300 ms), so moving the mouse across a grid doesn't flash tooltips. Keyboard focus opens it at once.
 
@@ -64,7 +64,7 @@ Floating UI's `useHover` and `useFocus` aren't used. They have to run in the alw
 
 The tooltip is shown while its stored text equals the current text of the field and the menu is closed. A value change therefore hides it in the same render, and the old text is never shown next to the new value.
 
-Opening the menu, Escape and a mouse press clear the state. Only a new `mouseenter` on the root or `focus` on the input sets it again. Picking an option causes neither, so the tooltip doesn't pop up after every selection. Focus that follows a mouse press is ignored. `:focus-visible` can't tell the two apart, because it also matches a text input focused by the mouse. The clear button is where this matters: clicking it focuses the input while the menu is closed, and a long placeholder would then open the tooltip.
+A mismatch or an open menu also clears the state, and so do Escape and a mouse press. Only a new `mouseenter` on the root or `focus` on the input sets it again. Picking an option causes neither, so the tooltip doesn't pop up after every selection. Focus that follows a mouse press is ignored. `:focus-visible` can't tell the two apart, because it also matches a text input focused by the mouse. The clear button is where this matters: clicking it focuses the input while the menu is closed and the old caption is still shown, so the tooltip would flash until the cleared value arrives.
 
 ### 6. Positioned like the menu, above the field
 

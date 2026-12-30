@@ -1,5 +1,8 @@
 import { configure } from "mobx";
 
+// jsdom has no layout and doesn't implement this; the field measures its text with it on focus and hover.
+Range.prototype.getBoundingClientRect = () => new DOMRect();
+
 // Every observable mutation must go through an action. MobX only warns about violations, so the
 // warning is turned into a failure here; in Studio Pro the same mistake shows up as stale UI.
 configure({ enforceActions: "always" });

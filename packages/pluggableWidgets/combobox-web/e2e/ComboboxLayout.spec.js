@@ -63,6 +63,38 @@ test.describe("combobox-web layout with long selected values", () => {
             );
         });
 
+        test("shows the full single select caption in a tooltip on hover and keyboard focus", async ({ page }) => {
+            const long = new Combobox(page.locator(".mx-name-autoFillRow .mx-name-comboLong"));
+            const caption = await long.selectedText.textContent();
+
+            await long.root.hover();
+            await expect(long.tooltip).toHaveText(caption);
+
+            await page.mouse.move(0, 0);
+            await expect(long.tooltip).toBeHidden();
+
+            await long.input.focus();
+            await expect(long.tooltip).toHaveText(caption);
+            await expect(long.input).toHaveAttribute("aria-expanded", "false");
+        });
+
+        test("shows the full read-only caption in a tooltip on hover", async ({ page }) => {
+            const readOnly = new Combobox(page.locator(".mx-name-autoFillReadOnlyRow .mx-name-comboReadOnly"));
+            const caption = await readOnly.selectedText.textContent();
+
+            await readOnly.root.hover();
+            await expect(readOnly.tooltip).toHaveText(caption);
+        });
+
+        test("shows no tooltip for a caption that fits", async ({ page }) => {
+            const scope = page.locator(".mx-name-autoFillRow");
+            const short = new Combobox(scope.locator(".mx-name-comboShort"));
+
+            await short.input.focus();
+            await expect(short.input).toBeFocused();
+            await expect(short.tooltip).toBeHidden();
+        });
+
         test("shows the typed filter text across the whole field", async ({ page }) => {
             const long = new Combobox(page.locator(".mx-name-autoFillRow .mx-name-comboLong"));
             const fieldWidth = Math.round(

@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { PropsWithChildren, ReactElement } from "react";
+import { forwardRef, PropsWithChildren, ReactElement, Ref } from "react";
 import { DownArrow } from "../assets/icons";
 
 export function Placeholder(): ReactElement {
@@ -29,9 +29,10 @@ interface InputPlaceholderProps extends PropsWithChildren {
     isEmpty: boolean;
     type?: "text" | "custom";
 }
-export function InputPlaceholder(props: InputPlaceholderProps): ReactElement {
+export const InputPlaceholder = forwardRef((props: InputPlaceholderProps, ref: Ref<HTMLDivElement>): ReactElement => {
     return (
         <div
+            ref={ref}
             className={classNames(`widget-combobox-placeholder-${props.type ?? "text"}`, {
                 "widget-combobox-placeholder-empty": props.isEmpty
             })}
@@ -39,4 +40,6 @@ export function InputPlaceholder(props: InputPlaceholderProps): ReactElement {
             {props.children}
         </div>
     );
-}
+});
+
+InputPlaceholder.displayName = "InputPlaceholder";
