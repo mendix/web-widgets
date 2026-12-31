@@ -2,6 +2,10 @@ import { test, expect } from "@mendix/run-e2e/fixtures";
 import { waitForMendixApp } from "@mendix/run-e2e/mendix-helpers";
 
 test.describe("color-picker-web", () => {
+    // One worker: each data view on these pages deletes the first color in the database and creates a new one,
+    // so tests in parallel delete the color that another test is showing.
+    test.describe.configure({ mode: "default" });
+
     test.describe("render a picker of mode", () => {
         test("button", async ({ page, browserName }) => {
             const isFirefox = browserName === "firefox";
