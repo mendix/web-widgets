@@ -1,5 +1,5 @@
 import { expect, test } from "@mendix/run-e2e/fixtures";
-import { waitForMendixApp } from "@mendix/run-e2e/mendix-helpers";
+import { waitForMendixApp, waitFrames } from "@mendix/run-e2e/mendix-helpers";
 
 /**
  * Empties the editor before a test types its own content.
@@ -37,16 +37,22 @@ async function clickToolbarButton(widget, title) {
 }
 
 /**
- * Scrolls a widget into view once its toolbar icons can no longer change its layout.
+ * Scrolls a widget into view and lays it out from scratch, so its screenshot has one possible result.
  *
- * The icon font is requested only when the toolbar renders. Each worker reuses one page, so the
- * font is cached for every test but the first, and a fresh page (the first test, or a retry) is
- * still loading it when the test scrolls. Icons arriving after the scroll move the widget by a
- * fraction of a pixel, which draws the toolbar edges one pixel off.
+ * The widget sits at a fraction of a pixel, and Chromium keeps the rounding from whatever had loaded
+ * when it first painted the toolbar. Pages with cached and uncached fonts then draw the ends of the
+ * toolbar separators one pixel apart, although every element has the same size and position.
  */
-async function scrollIntoViewWithIcons(page, locator) {
+async function scrollIntoViewWithFreshLayout(page, locator) {
     await expect(locator.locator(".tiptap-toolbar").first()).toBeVisible();
     await page.evaluate(() => document.fonts.load('1em "RichTextIconFont"'));
+    await locator.evaluate(element => {
+        element.style.display = "none";
+    });
+    await waitFrames(page);
+    await locator.evaluate(element => {
+        element.style.display = "";
+    });
     await locator.scrollIntoViewIfNeeded();
 }
 
@@ -130,7 +136,7 @@ test.describe("RichText", () => {
     }) => {
         await page.goto("/p/custom");
         await waitForMendixApp(page);
-        await scrollIntoViewWithIcons(page, page.locator(".mx-name-richText3"));
+        await scrollIntoViewWithFreshLayout(page, page.locator(".mx-name-richText3"));
         await expect(page.locator(".mx-name-richText3")).toBeVisible();
         await expect(page.locator(".mx-name-richText3")).toHaveScreenshot(`customModeAllOptions.png`);
     });
@@ -140,7 +146,7 @@ test.describe("RichText", () => {
     }) => {
         await page.goto("/p/custom");
         await waitForMendixApp(page);
-        await scrollIntoViewWithIcons(page, page.locator(".mx-name-richText4"));
+        await scrollIntoViewWithFreshLayout(page, page.locator(".mx-name-richText4"));
         await expect(page.locator(".mx-name-richText4")).toBeVisible();
         await expect(page.locator(".mx-name-richText4")).toHaveScreenshot(`customModeNoneOptions.png`);
     });

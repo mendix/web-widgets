@@ -4,6 +4,8 @@ const canvas = (page, name) => page.locator(`.mx-name-${name} canvas`);
 const state = (page, name) => page.locator(`.mx-name-textState${name}`);
 
 async function drawStroke(page, target) {
+    // The canvas has no width attribute until the signature pad is attached; a stroke before that is lost.
+    await expect(target).toHaveAttribute("width");
     const box = await target.boundingBox();
     await page.mouse.move(box.x + 60, box.y + 120);
     await page.mouse.down();
