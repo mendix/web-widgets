@@ -1,6 +1,13 @@
 import { test, expect } from "@mendix/run-e2e/fixtures";
 import { waitForMendixApp } from "@mendix/run-e2e/mendix-helpers";
 
+// Until its data arrives, the widget renders a disabled placeholder slider and replaces it afterwards.
+// A drag that starts on the placeholder is lost.
+async function waitForValue(slider) {
+    await expect(slider.locator(".rc-slider")).toBeVisible();
+    await expect(slider.locator(".rc-slider")).not.toHaveClass(/rc-slider-disabled/);
+}
+
 test.describe("Slider", () => {
     test("renders with context", async ({ page }) => {
         await page.goto("/");
@@ -69,6 +76,7 @@ test.describe("Slider", () => {
         await page.goto("/p/after-slide");
         await waitForMendixApp(page);
 
+        await waitForValue(page.locator(".mx-name-sliderMicroflow"));
         await page
             .locator(".mx-name-sliderMicroflow .rc-slider-handle")
             .dragTo(page.locator(".mx-name-sliderMicroflow .rc-slider .rc-slider-dot:nth-child(3)"));
@@ -79,6 +87,7 @@ test.describe("Slider", () => {
         await page.goto("/p/after-slide");
         await waitForMendixApp(page);
 
+        await waitForValue(page.locator(".mx-name-sliderNanoflow"));
         await page
             .locator(".mx-name-sliderNanoflow .rc-slider-handle")
             .dragTo(page.locator(".mx-name-sliderNanoflow .rc-slider .rc-slider-dot:nth-child(3)"));
